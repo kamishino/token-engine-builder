@@ -15,7 +15,6 @@ import test from 'node:test';
 import {
   buildSbom,
   crc32,
-  planArtifacts,
   planRelease,
   runPackage,
   SBOM_ROOTS,
@@ -107,7 +106,6 @@ test('planRelease returns complete release plan and respects keyPresent', () => 
     assert.equal(planWithoutKey.artifacts.length, 5);
     assert.ok(planWithoutKey.artifacts.some((a) => a.kind === 'sbom' && a.name.includes('1.5.0')));
     assert.ok(!planWithoutKey.artifacts.some((a) => a.kind === 'signature'));
-    assert.equal(planArtifacts(dir, '1.5.0', { keyPresent: false }).length, 5);
 
     const planWithKey = planRelease(dir, '1.5.0', { keyPresent: true });
     assert.equal(planWithKey.artifacts.length, 6);

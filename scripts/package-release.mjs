@@ -209,9 +209,6 @@ export function planRelease(root, version, { keyPresent = false } = {}) {
   };
 }
 
-export function planArtifacts(root, version, options) {
-  return planRelease(root, version, options).artifacts;
-}
 
 export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}) {
   const dryRun = hasFlag(argv, '--dry-run');
