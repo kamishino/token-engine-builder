@@ -16,7 +16,7 @@ Bounded, **read-only** scan: record each finding as one evidence line (`"<path>:
 | Brand                  | `public/**` logos/favicons, `fonts/**`, brand guidelines                                                                             | Font stack default; anchor candidate from logo color                                 |
 | Locales                | `locales/`, `i18n*`, `messages/**`                                                                                                   | Type-scale headroom (long-string languages argue against expressive ratios)          |
 
-A missing group is still a finding ("no token files found — greenfield"). Never guess a fact you can read; never ask the human for one you can read either.
+A missing group is still a finding ("no token files found"). Never guess a fact you can read; never ask the human for one you can read either.
 
 ### How findings enter the record
 
@@ -62,11 +62,11 @@ The winner becomes the candidate anchor. Backgrounds and text colors are common 
 
 ## State → next action
 
-The engine's state evaluation command is authoritative:
+The engine's state evaluation command reads project state and prints recommended next actions; it does not execute those commands. Combine its observations with the project evidence in the Step 1 context brief. Apply a recommendation only within the route and scope established in Steps 1–2; review remains read-only. `route --root . --json` (without `--scaffold`) reports state without modifying files:
 ```bash
 node <skill-root>/scripts/token-engine.mjs route --root . --json
 ```
-Deterministic transitions (missing tokens → `generate`, missing audit stamp → `audit`, missing build → `build`, certified → `diagnose`) are executed automatically or suggested by `route`. Two states require agent judgment:
+State observations feed a brief, not direct execution; example interpretations include a missing spec suggesting extraction or palette discovery for an authorized create/improve route, or an invalid spec suggesting a scoped repair. Neither authorizes review writes.
 
 | State | Detected Condition | Next Action | Rationale |
 | :--- | :--- | :--- | :--- |

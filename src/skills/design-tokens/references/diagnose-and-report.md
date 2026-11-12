@@ -138,17 +138,12 @@ graph LR
 </html>
 ```
 
-## Proposal Scaffold (only for a genuine greenfield system)
+## Missing foundation in a review
 
-When `state.spec.status === 'missing'` **and** no styles, tokens, or brand documents exist, replace the findings cards with a **System Proposal**:
-- **Brand & Domain Goal**: inferred from package description and README.
-- **Proposed Palette**: 3–5 named OKLCH anchors (primary, secondary, accent, neutral temperature), clearly labeled as a proposal.
-- **Typography & Scale**: base font family, modular scale ratio (1.25 balanced default), base line-height.
-- **Layout & Density**: 4px grid spacing, density setting (`comfortable` vs `compact`), corner radii presets.
-- **Specification Skeleton**: a valid, complete `tokens.config.json` preview ready to be recorded.
-- **Handoff Action**: proceed to Step 2 (choose the smallest justified change) to record the proposal into the project root.
+When `state.spec.status === 'missing'` **and** no styles, tokens, or brand documents exist, report the missing foundation and its evidence, recommend a separate create task, and end at the report. Design the proposal and record it in a later explicit create/fix-now task, not within this review request.
 
 When `state.spec.status === 'missing'` but styles or brand evidence exist, report that existing system with evidence-backed findings instead; do not present the request as greenfield.
+
 
 ## Presenting the report
 
