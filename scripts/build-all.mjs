@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 /**
  * Builds each skill in its own Vite pass (SKILL_ENTRY) so every
- * dist/<skill>/scripts/*.mjs is fully self-contained — no shared chunks.
- * Skills without scripts are still synced by the sync-skill-packages plugin.
+ * staged skill scripts/*.mjs is fully self-contained — no shared chunks.
+ * Passes append into a temporary staging directory; selected packages
+ * publish atomically to root skills/ only after every pass succeeds.
  *
  * Usage: node scripts/build-all.mjs [skill...] — with names, only those
- * skills build (dist/ is wiped only for full builds, filtered builds append).
+ * skills build (others are published untouched).
  */
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, rmSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from '../src/shared/paths.ts';
 import {
   discoverScriptEntries,
   listSkills,
+  publishSkillPackages,
   syncSkillPackages,
-  syncSkillsMirror,
   writeBuildStamp,
 } from './build-engine.mjs';
 
@@ -24,6 +26,9 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export function planBuildPasses(skillsDir, only = []) {
   const allSkills = listSkills(skillsDir);
+  if (allSkills.length === 0) {
+    throw new Error(`no skills found under ${skillsDir}`);
+  }
   const unknown = only.filter((name) => !allSkills.includes(name));
   if (unknown.length > 0) throw new Error(`unknown skill: ${unknown.join(', ')}`);
   const requested = only.length === 0 ? allSkills : only;
@@ -47,67 +52,79 @@ export function planBuildPasses(skillsDir, only = []) {
 export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runVite } = {}) {
   const only = argv.filter((arg) => !arg.startsWith('-'));
   const skillsDir = join(root, 'src', 'skills');
-  const distDir = join(root, 'dist');
+  const outputDir = join(root, 'skills');
   const plan = planBuildPasses(skillsDir, only);
-  if (plan.wipe) rmSync(distDir, { recursive: true, force: true });
+  const selectedPackages = plan.wipe ? plan.allSkills : plan.requested;
 
-  const runner =
-    runVite ??
-    ((pass) => {
-      execFileSync(
-        process.execPath,
-        [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'],
-        {
-          cwd: root,
-          stdio: 'inherit',
-          env: { ...process.env, ...pass.env },
+  const stageDir = mkdtempSync(join(tmpdir(), 'token-engine-build-'));
+  try {
+    const runner =
+      runVite ??
+      ((pass) => {
+        execFileSync(
+          process.execPath,
+          [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'],
+          {
+            cwd: root,
+            stdio: 'inherit',
+            env: { ...process.env, ...pass.env },
+          },
+        );
+      });
+
+    plan.scriptEntries.forEach(({ skill, script }) => {
+      console.log(`\n[build] ${skill}/${script}`);
+      const entryKey = `${skill}/scripts/${script}`;
+      const expected = join(stageDir, skill, 'scripts', `${script}.mjs`);
+      runner({
+        skill,
+        script,
+        entry: entryKey,
+        output: expected,
+        env: {
+          SKILL_ENTRY: entryKey,
+          SKILL_BUILD_DIR: stageDir,
         },
-      );
+      });
+      if (!existsSync(expected)) {
+        throw new Error(`missing staged bundle: ${skill}/scripts/${script}.mjs`);
+      }
     });
 
-  plan.scriptEntries.forEach(({ skill, script }, index) => {
-    console.log(`\n[build] ${skill}/${script}`);
-    runner({
-      skill,
-      script,
-      env: {
-        SKILL_ENTRY: `${skill}/scripts/${script}`,
-        SKILL_EMPTY: plan.wipe && index === 0 ? '1' : '0',
-      },
-    });
-  });
-
-  const shouldBuildCli = only.length === 0 || only.includes('design-tokens');
-  if (shouldBuildCli) {
-    console.log(`\n[build] cli/token-engine`);
-    runner({
-      skill: 'cli',
-      script: 'token-engine',
-      env: {
-        SKILL_ENTRY: 'cli/token-engine',
-        SKILL_EMPTY: '0',
-      },
-    });
-    const cliOutput = join(distDir, 'cli', 'token-engine.mjs');
-    if (existsSync(cliOutput)) {
+    const shouldBuildCli = selectedPackages.includes('design-tokens');
+    if (shouldBuildCli && !plan.scriptEntries.some((e) => e.skill === 'design-tokens')) {
+      console.log('\n[build] cli/token-engine');
+      const cliOutput = join(stageDir, 'design-tokens', 'scripts', 'token-engine.mjs');
+      runner({
+        skill: 'design-tokens',
+        script: 'token-engine',
+        entry: 'design-tokens/scripts/token-engine',
+        output: cliOutput,
+        env: {
+          SKILL_ENTRY: 'design-tokens/scripts/token-engine',
+          SKILL_BUILD_DIR: stageDir,
+        },
+      });
+      if (!existsSync(cliOutput)) {
+        throw new Error('missing staged bundle: design-tokens/scripts/token-engine.mjs');
+      }
       chmodSync(cliOutput, 0o755);
     }
-  }
 
-  // Statics are copied on every pass; call directly so a static-only build syncs too.
-  syncSkillPackages(skillsDir, distDir);
-  for (const skill of [...plan.builtSkills, ...plan.staticSkills]) {
-    writeBuildStamp(distDir, skill);
+    syncSkillPackages(skillsDir, stageDir, selectedPackages);
+    publishSkillPackages(stageDir, outputDir, selectedPackages, { prune: plan.wipe });
+    mkdirSync(outputDir, { recursive: true });
+
+    const skillsToStamp = plan.wipe ? selectedPackages : selectedPackages;
+    for (const skill of skillsToStamp) {
+      writeBuildStamp(root, skill);
+    }
+  } finally {
+    rmSync(stageDir, { recursive: true, force: true });
   }
-  const mirrorDir = join(root, 'skills');
-  const allCurrentSkills = [...new Set([...plan.builtSkills, ...plan.staticSkills])];
-  const skillsToMirror = plan.wipe
-    ? allCurrentSkills
-    : plan.requested.filter((s) => allCurrentSkills.includes(s));
-  syncSkillsMirror(distDir, mirrorDir, skillsToMirror, { prune: plan.wipe });
 
   console.log(
-    `\n[build] done: ${plan.scriptEntries.length} script(s) across ${plan.builtSkills.length} skill(s) → dist/`,
+    `\n[build] done: ${plan.scriptEntries.length} script(s) across ${plan.builtSkills.length} skill(s) → skills/`,
   );
   return plan;
 }

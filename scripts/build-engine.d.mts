@@ -1,8 +1,12 @@
 export function listSkills(skillsDir: string): string[];
-export function syncSkillPackages(skillsDir: string, distDir: string): void;
-export function syncSkillsMirror(
-  distDir: string,
-  mirrorDir: string,
+export function syncSkillPackages(
+  sourceSkillsDir: string,
+  outputDir: string,
+  skillNames?: string[],
+): void;
+export function publishSkillPackages(
+  stagingDir: string,
+  outputDir: string,
   skillNames: string[],
   options?: { prune?: boolean },
 ): void;
@@ -13,11 +17,11 @@ export function discoverScriptEntries(
 ): { scriptEntries: Array<{ skill: string; script: string }>; uniqueSkills: string[] };
 export function computeBundleHash(scriptsDir: string): string;
 export function readBuildStamp(
-  distDir: string,
+  root: string,
   skill: string,
 ): { builtAt: number; bundleHash: string } | null;
 export function writeBuildStamp(
-  distDir: string,
+  root: string,
   skill: string,
 ): { builtAt: number; bundleHash: string };
 export function isSkillStale(skill: string, options: { root: string }): boolean;

@@ -1,38 +1,25 @@
 import { builtinModules } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
-import { discoverSkillEntries, syncSkillPackages } from './scripts/build-engine.mjs';
+import { defineConfig } from 'vite';
+import { discoverSkillEntries } from './scripts/build-engine.mjs';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
 const skillsDir = resolve(rootDir, 'src/skills');
-const distDir = resolve(rootDir, 'dist');
-
-/**
- * Mirrors every `src/skills/<skill>/` package into `dist/<skill>/`:
- * SKILL.md + templates/ + assets/ + examples/ + references/ + agents/ copied verbatim; bundled
- * scripts made executable. dist/ is production-readiness: per-skill README.md
- * files stay in src/ only and never ship.
- */
-function syncSkillPackagesPlugin(): Plugin {
-  return {
-    name: 'sync-skill-packages',
-    closeBundle() {
-      syncSkillPackages(skillsDir, distDir);
-    },
-  };
+const buildDir = process.env['SKILL_BUILD_DIR'];
+if (buildDir === undefined || buildDir === '') {
+  throw new Error('Use npm run build to publish skill packages safely.');
 }
 
 // `npm run build` (scripts/build-all.mjs) builds ONE skill per Vite pass via
 // SKILL_ENTRY=<skill>, so Rollup inlines shared code into that skill's .mjs
-// instead of emitting a dist/_chunks/ shared chunk — each dist/<skill>/ folder
-// must run standalone after being copied to ~/.agents/skills/.
-// A bare `vite build` (all entries, shared chunk) still works for quick checks.
+// instead of emitting a shared chunk — each staged skill folder
+// must run standalone after being copied to an agent's skills directory.
 const onlySkill = process.env['SKILL_ENTRY'];
 const cliEntry = resolve(rootDir, 'src/cli/index.ts');
 const allEntries: Record<string, string> = {
   ...discoverSkillEntries(skillsDir),
-  'cli/token-engine': cliEntry,
+  'design-tokens/scripts/token-engine': cliEntry,
 };
 const entries =
   onlySkill === undefined
@@ -45,7 +32,6 @@ const entries =
 const singleEntry = Object.keys(entries).length === 1;
 
 export default defineConfig({
-  plugins: [syncSkillPackagesPlugin()],
   resolve: {
     alias: { '@shared': resolve(rootDir, 'src/shared') },
     // Node condition: style-dictionary's `./fs` export must resolve to its
@@ -61,8 +47,8 @@ export default defineConfig({
   environments: { ssr: { resolve: { conditions: ['node'] } } },
   build: {
     ssr: true,
-    outDir: distDir,
-    emptyOutDir: process.env['SKILL_EMPTY'] !== '0',
+    outDir: buildDir,
+    emptyOutDir: false,
     target: 'node20',
     // Vite 8 / Rolldown: default minifier is Oxc (replaces 'esbuild').
     sourcemap: false,

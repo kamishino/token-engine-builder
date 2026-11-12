@@ -23,6 +23,8 @@ export function templatePath(importMetaUrl: string, ...segments: string[]): stri
   const root = skillRoot(importMetaUrl);
   const direct = resolve(root, 'templates', ...segments);
   if (existsSync(direct)) return direct;
+  const bundleLocal = resolve(root, 'design-tokens', 'templates', ...segments);
+  if (existsSync(bundleLocal)) return bundleLocal;
   const fromShared = resolve(root, 'shared', 'templates', ...segments);
   if (existsSync(fromShared)) return fromShared;
   const fromParent = resolve(root, '..', 'templates', ...segments);
@@ -39,14 +41,17 @@ function siblingSkillRoot(importMetaUrl: string, skillName: string): string {
 function isDevelopmentPath(pathStr: string): boolean {
   const normalized = pathStr.replace(/\\/g, '/');
   if (
-    normalized.includes('/token-engine-builder/dist') ||
-    normalized.includes('/token-engine-builder/src')
+    normalized.includes('/token-engine-builder/skills') ||
+    normalized.includes('/token-engine-builder/src/skills')
   ) {
     return true;
   }
-  if (/\/(dist|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) {
+  if (/\/(skills|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) {
     try {
-      const grandParent = resolve(pathStr, normalized.includes('/dist/') ? '../..' : '../../..');
+      const grandParent = resolve(
+        pathStr,
+        normalized.includes('/src/skills/') ? '../../..' : '../..',
+      );
       const pkgPath = resolve(grandParent, 'package.json');
       if (existsSync(pkgPath)) {
         const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string };

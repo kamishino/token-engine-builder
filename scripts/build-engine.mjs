@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 
 export function listSkills(skillsDir) {
   if (!existsSync(skillsDir)) return [];
@@ -20,11 +20,18 @@ export function listSkills(skillsDir) {
     .sort();
 }
 
-export function syncSkillPackages(skillsDir, distDir) {
-  for (const skill of readdirSync(skillsDir, { withFileTypes: true })) {
-    if (!skill.isDirectory()) continue;
-    const src = join(skillsDir, skill.name);
-    const dest = join(distDir, skill.name);
+export function syncSkillPackages(
+  sourceSkillsDir,
+  outputDir,
+  skillNames = listSkills(sourceSkillsDir),
+) {
+  if (!existsSync(sourceSkillsDir) || skillNames.length === 0) {
+    throw new Error(`no skills found under ${sourceSkillsDir}`);
+  }
+  for (const skillName of skillNames) {
+    const src = join(sourceSkillsDir, skillName);
+    if (!existsSync(src)) throw new Error(`missing source skill package: ${skillName}`);
+    const dest = join(outputDir, skillName);
     mkdirSync(dest, { recursive: true });
     const skillMd = join(src, 'SKILL.md');
     if (existsSync(skillMd)) cpSync(skillMd, join(dest, 'SKILL.md'));
@@ -33,41 +40,44 @@ export function syncSkillPackages(skillsDir, distDir) {
       if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
     }
     const outScripts = join(dest, 'scripts');
-    if (!existsSync(outScripts)) continue;
-    for (const file of readdirSync(outScripts)) {
-      if (file.endsWith('.mjs')) chmodSync(join(outScripts, file), 0o755);
+    if (existsSync(outScripts)) {
+      for (const file of readdirSync(outScripts)) {
+        if (file.endsWith('.mjs')) chmodSync(join(outScripts, file), 0o755);
+      }
     }
   }
-  const sharedTemplates = join(skillsDir, '..', 'shared', 'templates');
+  const sharedTemplates = join(sourceSkillsDir, '..', 'shared', 'templates');
   if (existsSync(sharedTemplates)) {
-    cpSync(sharedTemplates, join(distDir, 'templates'), { recursive: true });
-    cpSync(sharedTemplates, join(distDir, 'design-tokens', 'templates'), { recursive: true });
-    cpSync(
-      join(sharedTemplates, 'tokens'),
-      join(distDir, 'setup-pre-tokens', 'templates', 'tokens'),
-      { recursive: true },
-    );
-  }
-  const cliOutput = join(distDir, 'cli', 'token-engine.mjs');
-  if (existsSync(cliOutput)) {
-    const dtScripts = join(distDir, 'design-tokens', 'scripts');
-    mkdirSync(dtScripts, { recursive: true });
-    cpSync(cliOutput, join(dtScripts, 'token-engine.mjs'));
-    chmodSync(join(dtScripts, 'token-engine.mjs'), 0o755);
+    for (const skillName of skillNames) {
+      const dest = join(outputDir, skillName);
+      if (skillName === 'design-tokens') {
+        cpSync(sharedTemplates, join(dest, 'templates'), { recursive: true });
+      } else if (skillName === 'setup-pre-tokens') {
+        mkdirSync(join(dest, 'templates'), { recursive: true });
+        cpSync(join(sharedTemplates, 'tokens'), join(dest, 'templates', 'tokens'), {
+          recursive: true,
+        });
+      }
+    }
   }
 }
-export function syncSkillsMirror(distDir, mirrorDir, skillNames, { prune = false } = {}) {
-  mkdirSync(mirrorDir, { recursive: true });
-  for (const skill of skillNames) {
-    const src = join(distDir, skill);
-    const dest = join(mirrorDir, skill);
-    if (!existsSync(src)) continue;
+export function publishSkillPackages(stagingDir, outputDir, skillNames, { prune = false } = {}) {
+  if (!existsSync(stagingDir) || skillNames.length === 0) {
+    throw new Error(`no skills found under ${stagingDir}`);
+  }
+  for (const skillName of skillNames) {
+    const src = join(stagingDir, skillName);
+    if (!existsSync(src) || !existsSync(join(src, 'SKILL.md'))) {
+      throw new Error(`missing staged skill package: ${skillName}`);
+    }
+  }
+  mkdirSync(outputDir, { recursive: true });
+  for (const skillName of skillNames) {
+    const src = join(stagingDir, skillName);
+    const dest = join(outputDir, skillName);
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
-    cpSync(src, dest, {
-      recursive: true,
-      filter: (source) => basename(source) !== '.buildstamp',
-    });
+    cpSync(src, dest, { recursive: true });
     const outScripts = join(dest, 'scripts');
     if (existsSync(outScripts)) {
       for (const file of readdirSync(outScripts)) {
@@ -76,27 +86,26 @@ export function syncSkillsMirror(distDir, mirrorDir, skillNames, { prune = false
     }
   }
 
-  if (prune && existsSync(mirrorDir)) {
-    for (const entry of readdirSync(mirrorDir, { withFileTypes: true })) {
+  if (prune && existsSync(outputDir)) {
+    for (const entry of readdirSync(outputDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       if (!skillNames.includes(entry.name)) {
-        rmSync(join(mirrorDir, entry.name), { recursive: true, force: true });
+        rmSync(join(outputDir, entry.name), { recursive: true, force: true });
       }
     }
   }
 
-  const readmePath = join(mirrorDir, 'README.md');
+  const readmePath = join(outputDir, 'README.md');
   const readmeContent = `# skills/
 
-Generated by \`npm run build\` from \`src/skills/\` + \`src/shared/\` — never hand-edit; CI fails on drift.
+Generated packages from src/skills/ and src/shared/; never hand-edit.
 
 Install:
   npx skills add kamishino/token-engine-builder -g
 `;
   writeFileSync(readmePath, readmeContent, 'utf8');
 }
-
-/** Auto-discover `src/skills/<skill>/scripts/*.ts` → `dist/<skill>/scripts/<name>.mjs` mapping. */
+/** Auto-discover `src/skills/<skill>/scripts/*.ts` -> `<skill>/scripts/<name>.mjs` mapping. */
 export function discoverSkillEntries(skillsDir) {
   const entries = {};
   if (!existsSync(skillsDir)) return entries;
@@ -142,10 +151,15 @@ export function computeBundleHash(scriptsDir) {
   return hash.digest('hex');
 }
 
-/** Read a skill's .buildstamp file. */
-export function readBuildStamp(distDir, skill) {
+/** Private freshness-cache directory (never published). */
+function stampDir(root) {
+  return join(root, 'node_modules', '.cache', 'token-engine-builder');
+}
+
+/** Read a skill's cached build stamp. */
+export function readBuildStamp(root, skill) {
   try {
-    const stampPath = join(distDir, skill, '.buildstamp');
+    const stampPath = join(stampDir(root), `${skill}.json`);
     const parsed = JSON.parse(readFileSync(stampPath, 'utf8'));
     if (typeof parsed.builtAt !== 'number' || typeof parsed.bundleHash !== 'string') return null;
     return { builtAt: parsed.builtAt, bundleHash: parsed.bundleHash };
@@ -154,13 +168,17 @@ export function readBuildStamp(distDir, skill) {
   }
 }
 
-/** Write a skill's .buildstamp file. */
-export function writeBuildStamp(distDir, skill) {
-  const scriptsDir = join(distDir, skill, 'scripts');
+/** Write a skill's cached build stamp after successful publication. */
+export function writeBuildStamp(root, skill) {
+  const scriptsDir = join(root, 'skills', skill, 'scripts');
   const bundleHash = computeBundleHash(scriptsDir);
   const builtAt = Date.now();
-  const stampPath = join(distDir, skill, '.buildstamp');
-  writeFileSync(stampPath, `${JSON.stringify({ builtAt, bundleHash })}\n`, 'utf8');
+  mkdirSync(stampDir(root), { recursive: true });
+  writeFileSync(
+    join(stampDir(root), `${skill}.json`),
+    `${JSON.stringify({ builtAt, bundleHash })}\n`,
+    'utf8',
+  );
   return { builtAt, bundleHash };
 }
 
@@ -191,7 +209,9 @@ const TOOLCHAIN = [
 
 /** Check if a built skill is stale relative to its sources or bundle bytes. */
 export function isSkillStale(skill, { root }) {
-  const stamp = readBuildStamp(join(root, 'dist'), skill);
+  const publishedMd = join(root, 'skills', skill, 'SKILL.md');
+  if (!existsSync(publishedMd)) return true;
+  const stamp = readBuildStamp(root, skill);
   if (stamp === null) return true;
   const sharedNewest = Math.max(
     newestMtime(join(root, 'src', 'shared')),
@@ -201,6 +221,6 @@ export function isSkillStale(skill, { root }) {
     }),
   );
   const sources = Math.max(newestMtime(join(root, 'src', 'skills', skill)), sharedNewest);
-  const currentBundleHash = computeBundleHash(join(root, 'dist', skill, 'scripts'));
+  const currentBundleHash = computeBundleHash(join(root, 'skills', skill, 'scripts'));
   return sources > stamp.builtAt || currentBundleHash !== stamp.bundleHash;
 }
