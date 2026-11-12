@@ -89,12 +89,7 @@ Download a per-skill zip (`token-engine-design-tokens-v*.zip`, `token-engine-set
 
 ## Build from source
 
-```bash
-npm install        # everything is a devDependency — Vite inlines it at build time
-npm run check      # typecheck + lint + skill/style lints + build
-npm run build      # → dist/<skill>/ (SKILL.md + scripts/*.mjs + templates/ + assets/ + references/ + examples/ + agents/)
-npm run deploy     # link dist/* into ~/.agents/skills (default; pass -- --dir <path> for other agents)
-```
+Requires Node `>=22.12` (see `package.json` `engines`). Install dependencies, then use the scripts declared in `package.json` (`check` for the full gate, `build` for packages, `deploy` to link built skills).
 
 ## Use
 

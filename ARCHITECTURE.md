@@ -218,8 +218,8 @@ graph LR
 
 ## 5. Verified behavior (tests and smoke)
 
-Dual-layer verification:
+Verification layers:
 
 1. **Automated unit test suite** (`npm test`, `test/**/*.test.mjs` via Node.js built-in `node:test` runner with zero external dependencies). Covers pure engine contracts: OKLCH gamut clamping and ramp anchor landing at step 500 (`test/colors.test.mjs`), modular type scale and rhythm grid baseline snapping (`test/scales.test.mjs`), token tree deep-merge, tier flattening, and alias cycle detection (`test/tokens.test.mjs`), StyleSpec validation, normalization, and catalog-name warnings (`test/spec.test.mjs`), tamper detection, spec binding, and audit stamp lifecycle (`test/guard.test.mjs`), audit contrast pairs and remedy step suggestions (`test/audit.test.mjs`), override path fail-closed validation (`test/theme-plan.test.mjs`), UI profile mappings (`test/ui-profiles.test.mjs`), and CLI command routing (`test/cli.test.mjs`).
 2. **Portable smoke and gold-standard regression** (`npm run lint:css` via `scripts/sample-css.mjs`). Portable proof: `dist/*` run across generate, audit, and 10 build profiles (including CSS variable syntax, Tailwind v4 `@theme`, and UI profiles). Sample emitted CSS passes stylelint and 12-file gold-diff.
-3. **End-to-end cognitive skill smoke test** (`scripts/smoke-design-tokens.mjs`). Simulates an autonomous agent executing the `design-tokens` skill contract across six end-to-end phases: codebase context discovery, pre-audit baseline generation, single-pass sync, artifact emission, setup-pre-tokens seam handoff, and visual proof.
+3. **Scripted CLI integration smoke** (`scripts/smoke-design-tokens.mjs`). Executes the packaged CLI directly across six fixture phases: codebase context discovery, pre-audit baseline generation, single-pass sync, artifact emission, setup-pre-tokens seam handoff, and preview generation. This proves deterministic CLI and packaging behavior; preview file creation does not prove browser rendering, human acceptance, or agent guidance-following.
