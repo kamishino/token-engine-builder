@@ -5,6 +5,8 @@
 **Evaluator:** Agent Audit Reviewer (under `code-review`, `domain-modeling`, and Matt Pocock benchmark guidelines)  
 **Deliverable Status:** Independent audit report with observed vs. inferred findings; no code or skill mutations applied.
 
+> **Historical status (2026-11-12 cleanup)**: This audits the pre-simplification skill and is not the current remediation checklist. F7 (removing explicit `policy.allow_implicit_invocation: true`) and the `--format none` recommendation are rejected — see `docs/research/design-tokens-simplification-evidence.md`. The measured visualizer failures were selector replacement and guide-metadata loss, not universal observed application styling loss. The §5 glossary is audit-only, not active terminology.
+
 ---
 
 ## 1. Verdict

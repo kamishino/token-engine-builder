@@ -6695,6 +6695,18 @@ function loadSpecOrError(pathOrJson) {
 }
 //#endregion
 //#region src/shared/cli-flags.ts
+var COMMAND_KEYS = [
+	"sync",
+	"init",
+	"audit",
+	"build",
+	"extract",
+	"generate",
+	"scaffold",
+	"route",
+	"diagnose",
+	"figma"
+];
 var COMMANDS = {
 	sync: { flags: [
 		{
@@ -7055,6 +7067,19 @@ function isMainModule(importMetaUrl, ...extraSuffixes) {
 /**
 * audit — Core accessibility and contrast gatekeeper over a 3-tier token tree.
 */
+/**
+* Read a pre-audit baseline from an explicit path. Missing or malformed
+* files simply mean "no baseline"; callers own discovery so the core audit
+* never borrows a baseline from an unrelated working directory.
+*/
+function readBaseline(path) {
+	if (path === void 0 || !existsSync(path)) return void 0;
+	try {
+		return JSON.parse(readFileSync(path, "utf8"));
+	} catch {
+		return;
+	}
+}
 function auditTokens(opts) {
 	const { tokensDir, specPath, minApca = 60, theme = "both", baselinePath, treeCache, log = console.log } = opts;
 	let minRatio = opts.minRatio ?? 4.5;
@@ -7090,11 +7115,7 @@ function auditTokens(opts) {
 		cache: treeCache
 	});
 	const semanticDirectory = semanticDir(tokensDir);
-	let baseline;
-	const candidateBaselinePath = baselinePath ?? ".pre-audit-baseline.json";
-	if (existsSync(candidateBaselinePath)) try {
-		baseline = JSON.parse(readFileSync(candidateBaselinePath, "utf8"));
-	} catch {}
+	const baseline = readBaseline(baselinePath);
 	const primaryReport = result.themes[theme] ?? result.themes["light"] ?? Object.values(result.themes)[0];
 	const deltaScorecard = baseline && primaryReport ? computeDeltaScorecard(baseline, primaryReport) : void 0;
 	if (deltaScorecard !== void 0) log(renderDeltaScorecardTable(deltaScorecard));
@@ -7151,6 +7172,7 @@ function auditTokens(opts) {
 		code: result.pass ? EXIT.OK : EXIT.AUDIT,
 		report: result,
 		treeHash,
+		deltaScorecard,
 		error: result.pass ? void 0 : errorLines.join("\n") || "audit failed"
 	};
 }
@@ -7187,12 +7209,7 @@ function runAudit(argv = process.argv.slice(2)) {
 		log: asJson ? () => {} : console.log
 	});
 	if (asJson && result.report) {
-		let baseline;
-		if (baselinePath && existsSync(baselinePath)) try {
-			baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
-		} catch {}
-		const primaryReport = result.report.themes[theme] ?? result.report.themes["light"] ?? Object.values(result.report.themes)[0];
-		const deltaScorecard = baseline && primaryReport ? computeDeltaScorecard(baseline, primaryReport) : void 0;
+		const deltaScorecard = result.deltaScorecard;
 		console.log(JSON.stringify({
 			pass: result.report.pass,
 			minRatio: result.report.minRatio,
@@ -42502,6 +42519,7 @@ Commands:
   extract     Extract color and typography signals from existing CSS/code
   generate    Scaffold 3-tier token tree and populate primitives from spec
   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
+  route       Inspect project state and recommend the next action
   diagnose    Evaluate design system health, find holes, and report next actions
   figma       Import from or export to Figma Variables REST format
 
@@ -42509,7 +42527,7 @@ Options:
   --spec <path>         Path to tokens.config.json (default: tokens.config.json)
   --tokens <dir>        Tokens directory (default: tokens)
   --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: 'all' (default for multi-theme) or theme name (default: light)
+  --theme <name>        Theme to compile: light (default), dark, or all (request all explicitly)
   --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
   --package [name]      Scaffold a monorepo workspace package.json
   --root <dir>          Target project root directory (default: current working directory)
@@ -42529,48 +42547,6 @@ Exit codes:
   4  Audit failure (contrast floor or unresolved alias gatekeeper shortfall)
   5  Validation failure (tokens.config.json schema validation, syntax, or JSON parse error)`;
 }
-var SYNC_USAGE = `Usage: token-engine sync [options]
-
-Run complete token pipeline in one pass (extract → math → audit → build).
-
-Options:
-  --spec <path>         Path to tokens.config.json (default: tokens.config.json)
-  --tokens <dir>        Tokens directory (default: tokens)
-  --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: 'all' (default for multi-theme) or theme name (default: light)
-  --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
-  --package [name]      Scaffold a monorepo workspace package.json
-  --root <dir>          Root directory for scanning and output resolution (default: .)
-  --baseline <file>     Pre-audit baseline JSON for Before-vs-After delta scorecard
-  --allow-unaudited     Proceed to build even if contrast audit fails
-  --force               Overwrite existing tokens and outputs
-  --dry-run             Preview actions without writing to disk
-  --json                Emit structured JSON completion payload
-  --quiet               Suppress progress output
-  --help                Show this help message`;
-var INIT_USAGE = `Usage: token-engine init [options]
-
-Detect codebase context and initialize tokens.config.json.
-
-Options:
-  --spec <path>         Path to tokens.config.json (default: tokens.config.json)
-  --root <dir>          Root directory to scan (default: .)
-  --force               Overwrite existing spec file
-  --dry-run             Preview extraction without writing
-  --json                Emit machine-readable JSON output
-  --help                Show this help message`;
-var SCAFFOLD_USAGE = `Usage: token-engine scaffold [options]
-
-Generate starter companion configs for formatter, linter, and CSS setup.
-
-Options:
-  --root <dir>          Target project directory (default: .)
-  --formatter <name>    Formatter config to generate: prettier (default), biome, or none
-  --linter <name>       Style linter config to generate: stylelint (default), eslint, or none
-  --css <name>          CSS import file to generate: native (default) or tailwind
-  --dry-run             Preview scaffolding without writing
-  --json                Emit machine-readable JSON output
-  --help                Show this help message`;
 async function runSync(argv) {
 	const rootArg = getArg(argv, "--root");
 	const root = rootArg !== void 0 ? fromCwd(rootArg) : process.cwd();
@@ -42718,41 +42694,14 @@ async function runCli(argv = process.argv.slice(2)) {
 	}
 	const command = argv[0] ?? "";
 	const rest = argv.slice(1);
-	if (hasFlag$1(rest, "--help")) switch (command) {
-		case "sync":
-			console.log(SYNC_USAGE);
+	if (hasFlag$1(rest, "--help")) {
+		if (COMMAND_KEYS.includes(command)) {
+			console.log(usageText(command));
 			return EXIT.OK;
-		case "init":
-			console.log(INIT_USAGE);
-			return EXIT.OK;
-		case "scaffold":
-			console.log(SCAFFOLD_USAGE);
-			return EXIT.OK;
-		case "audit":
-			console.log(usageText("audit"));
-			return EXIT.OK;
-		case "build":
-			console.log(usageText("build"));
-			return EXIT.OK;
-		case "extract":
-			console.log(usageText("extract"));
-			return EXIT.OK;
-		case "generate":
-			console.log(usageText("generate"));
-			return EXIT.OK;
-		case "figma":
-			console.log(usageText("figma"));
-			return EXIT.OK;
-		case "diagnose":
-			console.log(usageText("diagnose"));
-			return EXIT.OK;
-		case "route":
-			console.log(usageText("route"));
-			return EXIT.OK;
-		default:
-			console.error(`unknown command "${command}"\n`);
-			console.log(usage());
-			return EXIT.USAGE;
+		}
+		console.error(`unknown command "${command}"\n`);
+		console.log(usage());
+		return EXIT.USAGE;
 	}
 	switch (command) {
 		case "sync": return runSync(rest);

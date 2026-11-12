@@ -1,6 +1,6 @@
 # Discovery & Evidence Reference
 
-Read during Phase 1 (Context Triage) on brownfield projects, or Phase 2 (Socratic Aesthetic Synthesis) when extracting or interpreting candidate styling.
+Read during Step 1 (Inspect and route) on brownfield projects, or Step 2 (Choose the smallest justified change) when extracting or interpreting candidate styling.
 
 ## Scan before interviewing
 

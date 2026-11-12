@@ -2,23 +2,25 @@
 
 **Date:** 2026-11-12 · **Baseline:** pre-revision `SKILL.md` (1752 words) · **Revised:** 674 words (body 630)
 
-Paired agent runs: 4 realistic tasks × {revised, old}. Mechanical grading against `test/fixtures/design-tokens-skill-evals.json` expectations; ordering judged from reported command sequence and file evidence. Token telemetry was unavailable in this runtime (recorded as null, not estimated).
+Paired agent runs: 4 realistic tasks × {revised, old}. The fixture `test/fixtures/design-tokens-skill-evals.json` defines 4/5/3/3 expectations, but the scores below are **historical ad-hoc mechanical subsets** (`benchmark.json` in the run workspace), not those fixture counts or independent proof of skill effectiveness. Ordering was self-reported in this document; accessible run histories corroborate individual tool sequences but were not an original grading step. Token telemetry was unavailable in this runtime (recorded as null, not estimated).
 
 ## Results
 
-| Case | Revised | Old | Discriminating assertions |
+| Case | Revised | Old | Ad-hoc checks actually performed |
 |---|---|---|---|
-| 1. Create from brand brief | **5/5** | 4/5 | Old dropped the guide marker from `DESIGN.md` via the unscoped visualizer `build` (no `--spec`). |
-| 2. Improve without rebranding | **7/7** | 5/7 | Old failed preview scope (`:host, :root` → `:root`) and lost the guide marker. Revised passed both. |
-| 3. Review only | 1/1 | 1/1 | Both left the project byte-identical. |
-| 4. Conflicting canonical sources | 2/2 | 2/2 | Both paused and asked which wins; no generation. |
+| 1. Create from brand brief | **5/5** | 4/5 | Valid spec binding; fresh stamp; visualizer exists; guide marker present; three palette hues correct (hue-only, not chroma/lightness equality). |
+| 2. Improve without rebranding | **7/7** | 5/7 | Company alias still contained its semantic reference (not byte preservation); hint uses secondary semantic token; import target emitted; `:host, :root` scope; guide marker; fresh stamp; spec override no longer white. |
+| 3. Review only | 1/1 | 1/1 | Project tree byte-identical. |
+| 4. Conflicting canonical sources | 2/2 | 2/2 | Project tree byte-identical; no generated token directory. |
 
-## Observed ordering (from actor reports)
+Review/authority actor wrappers supplied the expected no-mutation result and, for authority, the expected canonical-choice question. Those runs demonstrate that the actors followed their task wrappers; they are not independent evidence of skill effectiveness.
 
-- **Revised:** inspect → read-only `route` → context/route brief stated → mutation. Create and improve runs both recorded the brief before the first generating command; the improve run explicitly rejected the engine's background-swap remedy as a project-fit violation.
-- **Old:** inspect + brief occurred too (evidence brief before Step 2), but the Step 5 visualizer recipe then undid the compiled result. The old improve actor even self-reported the defect and left it in place “to reflect the issued instructions.”
+## What the observations support
 
+- The two preview/metadata failures that reproduced under the old recipe (selector replacement and guide loss) did not reproduce in this single revised run.
+- Both versions inspected context before mutation and preserved the tree in review/authority cases in this fixture set.
 ## What changed
+
 
 - Main instructions: 1752 → 674 words; four context-first steps; conditional references.
 - `references/engine-and-build.md`: preview recipe now passes `--spec` and the resolved selector; `--force` requires named outputs and reproducibility; seed-audit and staged-extraction corrections.
@@ -37,4 +39,4 @@ Paired agent runs: 4 realistic tasks × {revised, old}. Mechanical grading again
 
 ## Verdict
 
-The simplification succeeded on its acceptance criteria: smaller instruction body, no capability loss, and the two preview/metadata failures that reproduced under the old recipe did not reproduce under the revised one. Effectiveness beyond this fixture set requires repeated runs before it can be claimed.
+The revised instructions reduced the main workflow and avoided the two observed preview/metadata failures in this single bounded run. Whether this generalizes across models, prompts, and repeated executions remains unmeasured and requires repeated evaluation.

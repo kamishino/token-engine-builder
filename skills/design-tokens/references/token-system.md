@@ -1,6 +1,6 @@
 # Token System — DTCG Schema, Contract, Scales, and Ramp Math
 
-Read during Phase 3 (Architect Tokens) when formulating `tokens.config.json`, verifying DTCG tier decoupling, binding layout roles, or explaining generated ramp values.
+Read during Step 3 (Apply the selected change) when formulating `tokens.config.json`, verifying DTCG tier decoupling, binding layout roles, or explaining generated ramp values.
 
 ## 3-tier DTCG schema
 

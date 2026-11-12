@@ -1,6 +1,6 @@
 # Design System Review — Report Format
 
-Read during Phase 1 (Context Triage) when handling a review-only or diagnostic request that outputs an HTML health report.
+Read during Step 1 (Inspect and route) when handling a review-only or diagnostic request that outputs an HTML health report.
 
 The design system review is rendered as a single self-contained HTML file in the OS temp directory (`<tmpdir>/design-system-review-<timestamp>.html`). Tailwind and Mermaid both come from CDNs, paired with a small inline fallback CSS block so the document remains legible offline.
 

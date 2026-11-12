@@ -2,7 +2,7 @@
 
 ![check](https://github.com/kamishino/token-engine-builder/actions/workflows/check.yml/badge.svg) ![release](https://img.shields.io/github/v/release/kamishino/token-engine-builder) ![license](https://img.shields.io/github/license/kamishino/token-engine-builder)
 
-Builds and packages self-contained AI agent skills and a unified CLI for 3-tier W3C DTCG design tokens. The flagship cognitive skill `design-tokens` guides autonomous agents, while `token-engine sync` executes the deterministic math, contrast gates, and multi-theme compilation in a single command.
+Builds and packages self-contained AI agent skills and a unified CLI for 3-tier W3C DTCG design tokens. The flagship cognitive skill `design-tokens` guides autonomous agents through context detection, design/audit decisions, and application integration, while `token-engine` executes the deterministic math, contrast gates, and multi-theme compilation.
 
 ## Skills
 
@@ -26,7 +26,7 @@ Agent tools read skills from different folders. Common locations (check your age
 
 ## Why this exists
 
-Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one OKLCH anchor through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships each pipeline stage as a portable skill with its dependencies inlined at build time.
+Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one recorded spec through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships it as two portable skills with their dependencies inlined at build time.
 
 Built with TypeScript, Vite (SSR/Node lib mode), `colorjs.io/fn` partial imports (only `sRGB` + `OKLCH` registered), and Style Dictionary v5 driven programmatically.
 
@@ -52,7 +52,7 @@ tokens/ (DTCG JSON)    tokens.css          tokens.js + tokens.d.ts
 (3-tier ramps)         (:host / :root)     (typed ESM dictionary)
 ```
 
-The legacy 7 micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`) were retired in v2.0; their capabilities live in `token-engine` CLI subcommands (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) and the flagship `design-tokens` skill.
+The legacy 7 micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`) were retired in v2.0; their capabilities live in `token-engine` CLI subcommands and the two current skills.
 
 Raw values live only in `primitive/`; semantic (per-theme) and component tokens are `{alias}`-only. See `ARCHITECTURE.md` §3.
 
@@ -108,11 +108,11 @@ For greenfield or brownfield projects lacking styling tooling or token compilati
 
 ### 1. Single-Pass Execution (Recommended)
 
-Run the complete pipeline end-to-end with the unified CLI:
+From a repo checkout, run the complete pipeline end-to-end with the unified CLI. Installed skills use the bundled invocation (`<skill-root>/scripts/token-engine.mjs`) instead — see the canonical scoped recipe in `src/skills/design-tokens/references/engine-and-build.md`:
 
 ```bash
 # Batch compile all themes (light, dark, high-contrast) with Web Component Shadow DOM support:
-npx token-engine sync --theme all --selector ":host, :root" --package @tokens
+npx token-engine sync --spec tokens.config.json --out build/engine --force --theme all --selector ":host, :root"
 ```
 
 Outputs generated in one pass:
@@ -152,7 +152,7 @@ npm run package     # build + write release/ zips + SHA256SUMS.txt
 gh release create v<version> release/* --title "v<version>"
 ```
 
-Artifacts: per-skill packages (`token-engine-<skill>-v<version>.zip`), functional bucket packages (`token-engine-creation-v<version>.zip` and `token-engine-governance-v<version>.zip`), full bundle (`token-engine-builder-v<version>.zip`), and a CycloneDX 1.5 JSON SBOM (`token-engine-builder-v<version>.cyclonedx.json`). `release/` is gitignored; artifacts attach to the GitHub release.
+Artifacts: per-skill packages (`token-engine-<skill>-v<version>.zip`), the full bundle (`token-engine-builder-v<version>.zip`), an optional CycloneDX 1.5 JSON SBOM (`token-engine-builder-v<version>.cyclonedx.json`), and `SHA256SUMS.txt` (plus `SHA256SUMS.txt.minisig` when a release key is present). `release/` is gitignored; artifacts attach to the GitHub release.
 
 Verify downloads: keep `SHA256SUMS.txt` beside the zips, then run `sha256sum -c SHA256SUMS.txt`. Cryptographic authenticity: each release signs `SHA256SUMS.txt` with Ed25519; verify using `minisign -Vm SHA256SUMS.txt -p release.pub` (the public key is checked in at `release.pub`).
 

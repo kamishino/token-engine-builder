@@ -2,13 +2,13 @@
 
 Operational guide for invoking the bundled `token-engine` CLI and managing build artifacts alongside target project compilers.
 
-Read during Phase 1 (Context Triage) to verify engine availability, or Phase 3 (Architect Tokens) and Phase 4 (Codebase Modernization) when executing CLI subcommands, targeting UI profiles, or coordinating compilers of record.
+Read during Step 1 (Inspect and route) to verify engine availability, or Step 3 (Apply the selected change) and Step 4 (Verify the requested outcome) when executing CLI subcommands, targeting UI profiles, or coordinating compilers of record.
 
 ---
 
 ## 1. Execution Lane Decision
 
-The bundled engine is required. During Phase 1 (Context Triage), verify that `scripts/token-engine.mjs` exists in the active skill root directory (`<skill-root>`). The agent uses the bundled binary to execute mathematical generation, contrast gating, and artifact staging in a single deterministic pass.
+The bundled engine is required. During Step 1 (Inspect and route), verify that `scripts/token-engine.mjs` exists in the active skill root directory (`<skill-root>`). The agent uses the bundled binary to execute mathematical generation, contrast gating, and artifact staging in a single deterministic pass.
 
 If the bundled CLI is absent, stop and report that the skill installation is incomplete (rebuild or reinstall the skill package) — do not attempt to hand-author mathematical tokens.
 
@@ -25,7 +25,7 @@ node <skill-root>/scripts/token-engine.mjs sync --spec tokens.config.json --forc
 ```
 
 ### Flag Rationale & Adoption Semantics
-- `--spec tokens.config.json`: Points to the tokens.config.json brand contract formulated in Phase 2.
+- `--spec tokens.config.json`: Points to the tokens.config.json brand contract formulated in Step 2.
 - `--force`: Overwrites existing managed token/output files and rewrites provenance. Before passing it, name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec. Without it, existing outputs halt with `exit 3` (`EXIT.REFUSAL`); extra user files survive regardless.
 - `--out build/engine`: Staging directory for engine-specific artifacts (`tokens.js`, `tokens.d.ts`, `theme.css`, `components.md`, `DESIGN.md`). Isolating engine outputs prevents collisions with the target project's `build/tokens.css` and ensures target Style Dictionary builds are not overwritten.
 - `--theme all`: Generates and compiles all three themes (`light`, `dark`, and `high-contrast`).
@@ -84,10 +84,10 @@ Route/diagnose mutate nothing. Present evidence and let the human decide whether
 ### Staged extraction
 
 ```bash
-node <skill-root>/scripts/token-engine.mjs extract --root . --out <resolved temp candidate.json> --audit-baseline
+node <skill-root>/scripts/token-engine.mjs extract --root . --out "<candidate-spec-path>" --audit-baseline
 ```
 
-Stage the candidate and baseline in the OS temp directory, present the proposal, and write the accepted canonical `tokens.config.json` only after its decision. Reuse an existing valid spec rather than extracting over it. When syncing from a staged proposal, pass `--baseline <staged baseline>` explicitly.
+Stage the candidate and baseline in the OS temp directory (`"<candidate-spec-path>"` is a resolved absolute temp-file path), present the proposal, and write the accepted canonical `tokens.config.json` only after its decision. Reuse an existing valid spec rather than extracting over it. When syncing from a staged proposal, pass `--baseline <staged baseline>` explicitly.
 
 ### Visual verification
 
