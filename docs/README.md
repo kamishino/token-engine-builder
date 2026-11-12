@@ -2,6 +2,10 @@
 
 This is the entry point to `docs/`. **Maintained planning, decisions, and security** are current references. **Dated reusable research** records external observations from its original date; use it as context, not as present-tense implementation authority. **Historical archive** preserves dated feedback, evaluations, and superseded proposals for provenance; do not treat archived claims as current behavior.
 
+## Guides
+
+- [Human, agent, and engine: design-tokens interaction](diagrams/design-tokens-interaction.html) — Human decisions, agent orchestration, and deterministic engine handoffs. Open the HTML file in a browser; GitHub may display it as source.
+
 ## Maintained planning and decisions
 
 - [Roadmap](ROADMAP.md) — current horizon, trigger-gated work, and selected shipped milestones.
@@ -20,6 +24,7 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 - [Stitch skills architecture](research/stitch-skills-architecture.md) — upstream plugin/MCP study and current local comparison.
 - [Skill categorization and style detection](research/skill-categorization-and-style-detection.md) — lifecycle/audience axes and current route/evidence model.
 - [Design skills survey](research/design-skills-survey.md) — 2026-10-17 comparison of four upstream design repositories.
+- [Design-tokens/Pocock concept alignment](research/design-tokens-pocock-alignment.md) — 2026-11-12 rubric score for conceptual alignment; not an effectiveness benchmark.
 
 ## Historical archive
 
