@@ -6979,6 +6979,8 @@ function templatePath(importMetaUrl, ...segments) {
 	const root = skillRoot(importMetaUrl);
 	const direct = resolve(root, "templates", ...segments);
 	if (existsSync(direct)) return direct;
+	const bundleLocal = resolve(root, "design-tokens", "templates", ...segments);
+	if (existsSync(bundleLocal)) return bundleLocal;
 	const fromShared = resolve(root, "shared", "templates", ...segments);
 	if (existsSync(fromShared)) return fromShared;
 	const fromParent = resolve(root, "..", "templates", ...segments);
@@ -6992,9 +6994,9 @@ function siblingSkillRoot(importMetaUrl, skillName) {
 /** True if the directory belongs to a development/builder worktree. */
 function isDevelopmentPath(pathStr) {
 	const normalized = pathStr.replace(/\\/g, "/");
-	if (normalized.includes("/token-engine-builder/dist") || normalized.includes("/token-engine-builder/src")) return true;
-	if (/\/(dist|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) try {
-		const grandParent = resolve(pathStr, normalized.includes("/dist/") ? "../.." : "../../..");
+	if (normalized.includes("/token-engine-builder/skills") || normalized.includes("/token-engine-builder/src/skills")) return true;
+	if (/\/(skills|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) try {
+		const grandParent = resolve(pathStr, normalized.includes("/src/skills/") ? "../../.." : "../..");
 		const pkgPath = resolve(grandParent, "package.json");
 		if (existsSync(pkgPath)) {
 			if (JSON.parse(readFileSync(pkgPath, "utf8")).name === "token-engine-builder") return true;
