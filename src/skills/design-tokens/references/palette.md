@@ -1,6 +1,6 @@
 # Palette Reference — Clusters, Mappings, Architecture, and Naming
 
-Read during Phase 2 (Socratic Aesthetic Synthesis) when conducting the greenfield palette interview, adjusting anchors for vibe/brand intent, or naming primitive color keys.
+Read only when creating a palette, adjusting anchors, or naming primitive color keys. Preserve explicit user colors and existing identity; clusters guide proposals, never force restyling.
 
 ## Style clusters — Kobayashi adjective → OKLCH bounds
 

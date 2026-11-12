@@ -123,7 +123,7 @@ Components bind **layout roles**, never raw spacing steps. Layout tokens are gen
 
 ## Ramp math the engine applies
 
-The engine computes ramps deterministically (`token-engine generate` / `token-engine sync`). Use these mathematical specifications and coordinate tables to explain generated values, choose override steps, or hand-edit aliases.
+The engine computes ramps deterministically (`token-engine generate` / `token-engine sync`). Use these mathematical specifications and coordinate tables to explain generated values, choose override steps, or record overrides in the spec; never hand-edit generated aliases.
 
 ### The 11-step OKLCH lightness ramp
 

@@ -138,16 +138,17 @@ graph LR
 </html>
 ```
 
-## Proposal Scaffold (when no system exists)
+## Proposal Scaffold (only for a genuine greenfield system)
 
-When `state.spec.status === 'missing'`, replace the findings cards with a **System Proposal**:
-
+When `state.spec.status === 'missing'` **and** no styles, tokens, or brand documents exist, replace the findings cards with a **System Proposal**:
 - **Brand & Domain Goal**: inferred from package description and README.
-- **Proposed Palette**: 3–5 named OKLCH anchors (primary, secondary, accent, neutral temperature).
+- **Proposed Palette**: 3–5 named OKLCH anchors (primary, secondary, accent, neutral temperature), clearly labeled as a proposal.
 - **Typography & Scale**: base font family, modular scale ratio (1.25 balanced default), base line-height.
 - **Layout & Density**: 4px grid spacing, density setting (`comfortable` vs `compact`), corner radii presets.
 - **Specification Skeleton**: a valid, complete `tokens.config.json` preview ready to be recorded.
-- **Handoff Action**: invoke `design-tokens` (or `token-engine extract` if code colors exist) to record the proposal into the project root.
+- **Handoff Action**: proceed to Step 2 (choose the smallest justified change) to record the proposal into the project root.
+
+When `state.spec.status === 'missing'` but styles or brand evidence exist, report that existing system with evidence-backed findings instead; do not present the request as greenfield.
 
 ## Presenting the report
 

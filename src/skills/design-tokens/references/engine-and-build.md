@@ -26,7 +26,7 @@ node <skill-root>/scripts/token-engine.mjs sync --spec tokens.config.json --forc
 
 ### Flag Rationale & Adoption Semantics
 - `--spec tokens.config.json`: Points to the tokens.config.json brand contract formulated in Phase 2.
-- `--force`: Mandatory when running against existing seed trees (such as those scaffolded by `setup-pre-tokens`). Without `--force`, the engine's tamper guard (`decideWrite`) detects existing token files without a provenance manifest and halts (`exit 3` / `EXIT.REFUSAL`). With `--force`, the engine writes `.token-engine-tokens-manifest.json`, replacing starter seed files wholesale while preserving any extra user-authored component tokens.
+- `--force`: Overwrites existing managed token/output files and rewrites provenance. Before passing it, name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec. Without it, existing outputs halt with `exit 3` (`EXIT.REFUSAL`); extra user files survive regardless.
 - `--out build/engine`: Staging directory for engine-specific artifacts (`tokens.js`, `tokens.d.ts`, `theme.css`, `components.md`, `DESIGN.md`). Isolating engine outputs prevents collisions with the target project's `build/tokens.css` and ensures target Style Dictionary builds are not overwritten.
 - `--theme all`: Generates and compiles all three themes (`light`, `dark`, and `high-contrast`).
 
@@ -61,12 +61,47 @@ In projects initialized by `setup-pre-tokens`, the **target project's Style Dict
 
 ## 5. Audit Invariants on Starter Seeds
 
-The `token-engine audit` gate evaluates 42 canonical contrast pairs (`AUDIT_PAIRS`), including feedback roles and 9 standard component slots.
+The `token-engine audit` gate evaluates 42 canonical contrast pairs, including feedback roles and component slots.
 
-- **Running Audit on Raw Seeds**: Running `token-engine audit` directly on starter seeds before generation fails with `exit 4` / `EXIT.AUDIT` because starter seeds intentionally omit feedback roles and optional component templates.
-- **Engine Lane Sequencing**: `token-engine sync` automatically resolves this by running `generate` *before* `audit`, creating the full token tree before the contrast gate evaluates.
+- **Canonical starter seeds pass immediately**: running `token-engine audit --tokens <seed-dir> --theme both` on the canonical starter seeds exits 0 (`audit PASS` across all 42 pairs). No generation step is needed before the audit passes.
+- Pair coverage certifies the canonical pair matrix, not the whole application surface. Always inspect actual component usage and the visualizer for complete assurance.
+- **Engine Lane Sequencing**: `token-engine sync` runs `generate` *before* `audit` in the same pass, so the gate evaluates the full generated tree either way.
+- Regeneration requires explicit consent: `--force` overwrites existing managed outputs; name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec before passing it.
 
 ---
+
+## 5b. Recipes
+
+### Read-only review
+
+```bash
+node <skill-root>/scripts/token-engine.mjs route --root . --json
+node <skill-root>/scripts/token-engine.mjs diagnose --root .
+```
+
+Route/diagnose mutate nothing. Present evidence and let the human decide whether to proceed.
+
+### Staged extraction
+
+```bash
+node <skill-root>/scripts/token-engine.mjs extract --root . --out <resolved temp candidate.json> --audit-baseline
+```
+
+Stage the candidate and baseline in the OS temp directory, present the proposal, and write the accepted canonical `tokens.config.json` only after its decision. Reuse an existing valid spec rather than extracting over it. When syncing from a staged proposal, pass `--baseline <staged baseline>` explicitly.
+
+### Visual verification
+
+Pass `--spec` and the same selector used for compilation, otherwise standalone `build` defaults to `:root` and drops recorded brand metadata:
+
+```bash
+node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build/engine --theme all --selector ":host, :root" --spec tokens.config.json --visualizer --force
+```
+
+Use `--selector ":root"` for standard DOM. Use `--force` only for the scoped generated outputs already approved.
+
+### Integration (when requested)
+
+Migrate foreground literals in the requested scope to semantic tokens, keep residual literals reported with reasons, and rebuild the compiler of record after token updates so Sass/Tailwind outputs stay current. Generate the visual preview, then pause for human review where interactive. Audit failures return to the remediation ladder in `contrast.md`.
 
 ## 6. Subcommand Capability & Flag Reference
 

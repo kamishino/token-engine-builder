@@ -27,14 +27,7 @@ Light-cluster systems (anchor lightness ≥ 0.65) land action pairs near ≈4.5:
 2. **Checkpoint (anchor shift)**: when step moves can't fix it (whole ramp misplaced), present the failing pairs, the proposed anchor (old OKLCH → new, Δl ≥ 0.05), and its brand consequence; edit `tokens.config.json` and re-run `token-engine generate` only after the user's reaction. Under autonomous opt-out, state the shift as a default and apply it.
 3. **Gate** — **Escalate** with the failing pairs table after 3 loops. Lowering `--min-ratio` or `--min-apca` is the user's call, never a remediation.
 
-## Quick ΔL check
+## Quick ΔL check (unreliable heuristic)
 
-When verifying contrast ratios mentally or spot-checking hand edits before running an audit, use these delta lightness ($\Delta L = |L_{\text{foreground}} - L_{\text{background}}|$) thresholds:
+Delta lightness can be a rough sanity signal, but it is **not** a guarantee: OKLCH $L$ is perceptual while WCAG/APCA measure relative luminance. A $\Delta L$ of 0.45 on a dark canvas (for example foreground $L=0.50$, background $L=0.05$) measures about 3.49:1 / APCA 24 — below both WCAG 4.5:1 and APCA 60 floors. Do not use $\Delta L$ thresholds as pass criteria; `token-engine audit` is the only authoritative gate.
 
-- **Text on Background**: Maintain $\Delta L \ge 0.45$.
-  - Guarantees WCAG 2.1 AA $\ge 4.5:1$ (normal text).
-  - Guarantees APCA $|Lc| \ge 60$ (readability floor).
-- **Borders & Non-Text UI**: Maintain $\Delta L \ge 0.30$.
-  - Guarantees WCAG 2.1 AA $\ge 3.0:1$ (graphical objects and user interface components).
-
-The command `token-engine audit` remains the authoritative gatekeeper.

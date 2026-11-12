@@ -22,8 +22,8 @@ A missing group is still a finding ("no token files found — greenfield"). Neve
 
 - Existing brand color found → propose it as the anchor candidate (converted to OKLCH) at read-back; cluster resolution then _checks_ which cluster box it falls in instead of choosing freely.
 - Extract candidates → the Step 2 candidate table: one row per `evidence:` line (OKLCH · source/name · verdict: winner / runner-up / collapsed→role).
-- Existing tokens found → default posture is replace-the-color-layer, report-the-rest; explicit "keep" from the user overrides.
-- Nothing found → pure interview path ([`palette.md`](palette.md)), no scan output to reconcile.
+- Existing tokens found → default posture is preserve-and-repair: fix only the requested deficiencies, report the rest, and treat a change of recorded identity as redesign requiring agreement. Replace-the-color-layer is the exception, never the default.
+- Nothing found beyond `tokens.config.json` → do not assume greenfield design; probe styles and brand documents before choosing `create`.
 
 Adapted from the kamiflow `design-system-tokens` Pass 0 discovery checklist; decision-record and platform machinery dropped (this pipeline records `tokens.config.json` only).
 
