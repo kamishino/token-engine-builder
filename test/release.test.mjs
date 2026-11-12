@@ -71,9 +71,10 @@ test('runPackage packages per-skill zips, bundle, SBOM, and checksums into isola
 
     const skills = ['design-tokens', 'setup-pre-tokens'];
     for (const s of skills) {
-      const sDir = join(dir, 'dist', s);
-      mkdirSync(sDir, { recursive: true });
-      writeFileSync(join(sDir, 'SKILL.md'), `# ${s}`, 'utf8');
+      const sDir = join(dir, 'skills', s);
+      mkdirSync(join(sDir, 'scripts'), { recursive: true });
+      writeFileSync(join(dir, 'skills', s, 'SKILL.md'), `# ${s}`, 'utf8');
+      writeFileSync(join(sDir, 'scripts', 'token-engine.mjs'), '#!/usr/bin/env node\n', 'utf8');
     }
 
     const code = runPackage(['--skip-build'], { root: dir });

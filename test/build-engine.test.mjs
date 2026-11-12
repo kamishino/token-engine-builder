@@ -9,9 +9,9 @@ import {
   discoverSkillEntries,
   isSkillStale,
   listSkills,
+  publishSkillPackages,
   readBuildStamp,
   syncSkillPackages,
-  syncSkillsMirror,
   writeBuildStamp,
 } from '../scripts/build-engine.mjs';
 
@@ -49,9 +49,10 @@ test('buildstamp writing, reading, and staleness detection round-trip cleanly', 
   const rootDir = mkdtempSync(join(tmpdir(), 'build-engine-test-'));
   try {
     const skill = 'mock-skill';
-    const distScriptsDir = join(rootDir, 'dist', skill, 'scripts');
+    const distScriptsDir = join(rootDir, 'skills', skill, 'scripts');
     mkdirSync(distScriptsDir, { recursive: true });
     writeFileSync(join(distScriptsDir, 'script.mjs'), 'console.log("hello");', 'utf8');
+    writeFileSync(join(rootDir, 'skills', skill, 'SKILL.md'), `# ${skill}\n`, 'utf8');
 
     const srcSkillDir = join(rootDir, 'src', 'skills', skill);
     mkdirSync(srcSkillDir, { recursive: true });
@@ -61,11 +62,11 @@ test('buildstamp writing, reading, and staleness detection round-trip cleanly', 
     mkdirSync(sharedDir, { recursive: true });
     writeFileSync(join(sharedDir, 'types.ts'), 'export type X = 1;', 'utf8');
 
-    const stamp = writeBuildStamp(join(rootDir, 'dist'), skill);
+    const stamp = writeBuildStamp(rootDir, skill);
     assert.equal(typeof stamp.builtAt, 'number');
     assert.ok(stamp.bundleHash.length === 64);
 
-    const read = readBuildStamp(join(rootDir, 'dist'), skill);
+    const read = readBuildStamp(rootDir, skill);
     assert.deepEqual(read, stamp);
 
     // Freshness check: source not newer, bundle untouched
@@ -112,71 +113,59 @@ test('listSkills lists all directory names sorted', () => {
   }
 });
 
-test('syncSkillPackages copies SKILL.md and static directories to dist', () => {
+test('syncSkillPackages copies selected SKILL.md and static directories to output', () => {
   const root = mkdtempSync(join(tmpdir(), 'sync-skills-test-'));
   try {
     const skillsDir = join(root, 'src', 'skills');
-    const distDir = join(root, 'dist');
+    const distDir = join(root, 'stage');
     mkdirSync(join(skillsDir, 'alpha', 'references'), { recursive: true });
     writeFileSync(join(skillsDir, 'alpha', 'SKILL.md'), '# alpha\n', 'utf8');
     writeFileSync(join(skillsDir, 'alpha', 'references', 'x.md'), 'ref x\n', 'utf8');
 
-    syncSkillPackages(skillsDir, distDir);
+    syncSkillPackages(skillsDir, distDir, ['alpha']);
     assert.ok(existsSync(join(distDir, 'alpha', 'SKILL.md')));
     assert.ok(existsSync(join(distDir, 'alpha', 'references', 'x.md')));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
-test('syncSkillsMirror copies dist skills to mirror, excludes buildstamp, handles prune and deletion', () => {
-  const root = mkdtempSync(join(tmpdir(), 'sync-mirror-test-'));
+test('publishSkillPackages replaces selected packages, handles prune and deletion', () => {
+  const root = mkdtempSync(join(tmpdir(), 'publish-test-'));
   try {
-    const distDir = join(root, 'dist');
-    const mirrorDir = join(root, 'skills');
+    const stageDir = join(root, 'stage');
+    const outputDir = join(root, 'skills');
 
-    // Setup dist/alpha with SKILL.md, a script, a subfolder, and a .buildstamp
-    mkdirSync(join(distDir, 'alpha', 'scripts'), { recursive: true });
-    mkdirSync(join(distDir, 'alpha', 'references'), { recursive: true });
-    writeFileSync(join(distDir, 'alpha', 'SKILL.md'), '# alpha\n', 'utf8');
-    writeFileSync(join(distDir, 'alpha', 'scripts', 'run.mjs'), 'console.log("run");\n', 'utf8');
-    writeFileSync(join(distDir, 'alpha', 'references', 'guide.md'), '# guide\n', 'utf8');
-    writeFileSync(
-      join(distDir, 'alpha', '.buildstamp'),
-      JSON.stringify({ builtAt: 12345, bundleHash: 'abc' }),
-      'utf8',
-    );
+    mkdirSync(join(stageDir, 'alpha', 'scripts'), { recursive: true });
+    mkdirSync(join(stageDir, 'alpha', 'references'), { recursive: true });
+    writeFileSync(join(stageDir, 'alpha', 'SKILL.md'), '# alpha\n', 'utf8');
+    writeFileSync(join(stageDir, 'alpha', 'scripts', 'run.mjs'), 'console.log("run");\n', 'utf8');
+    writeFileSync(join(stageDir, 'alpha', 'references', 'guide.md'), '# guide\n', 'utf8');
 
-    // Setup dist/beta
-    mkdirSync(join(distDir, 'beta'), { recursive: true });
-    writeFileSync(join(distDir, 'beta', 'SKILL.md'), '# beta\n', 'utf8');
+    mkdirSync(join(stageDir, 'beta'), { recursive: true });
+    writeFileSync(join(stageDir, 'beta', 'SKILL.md'), '# beta\n', 'utf8');
 
-    // Initial sync of both skills with prune: true
-    syncSkillsMirror(distDir, mirrorDir, ['alpha', 'beta'], { prune: true });
+    publishSkillPackages(stageDir, outputDir, ['alpha', 'beta'], { prune: true });
 
-    assert.ok(existsSync(join(mirrorDir, 'alpha', 'SKILL.md')));
-    assert.ok(existsSync(join(mirrorDir, 'alpha', 'scripts', 'run.mjs')));
-    assert.ok(existsSync(join(mirrorDir, 'alpha', 'references', 'guide.md')));
-    assert.ok(!existsSync(join(mirrorDir, 'alpha', '.buildstamp')), 'must exclude .buildstamp');
-    assert.ok(existsSync(join(mirrorDir, 'beta', 'SKILL.md')));
-    assert.ok(existsSync(join(mirrorDir, 'README.md')), 'must write skills/README.md');
+    assert.ok(existsSync(join(outputDir, 'alpha', 'SKILL.md')));
+    assert.ok(existsSync(join(outputDir, 'alpha', 'scripts', 'run.mjs')));
+    assert.ok(existsSync(join(outputDir, 'alpha', 'references', 'guide.md')));
+    assert.ok(existsSync(join(outputDir, 'beta', 'SKILL.md')));
+    assert.ok(existsSync(join(outputDir, 'README.md')), 'must write skills/README.md');
 
-    // File deleted from dist/alpha/references/guide.md should disappear on re-sync
-    rmSync(join(distDir, 'alpha', 'references', 'guide.md'));
-    syncSkillsMirror(distDir, mirrorDir, ['alpha'], { prune: false });
+    rmSync(join(stageDir, 'alpha', 'references', 'guide.md'));
+    publishSkillPackages(stageDir, outputDir, ['alpha'], { prune: false });
     assert.ok(
-      !existsSync(join(mirrorDir, 'alpha', 'references', 'guide.md')),
+      !existsSync(join(outputDir, 'alpha', 'references', 'guide.md')),
       'deleted file must disappear',
     );
-    // beta remains because prune was false
     assert.ok(
-      existsSync(join(mirrorDir, 'beta', 'SKILL.md')),
-      'prune:false must keep sibling mirror',
+      existsSync(join(outputDir, 'beta', 'SKILL.md')),
+      'prune:false must keep sibling package',
     );
 
-    // Re-sync with prune: true and only ['alpha'] -> beta must be pruned
-    syncSkillsMirror(distDir, mirrorDir, ['alpha'], { prune: true });
-    assert.ok(!existsSync(join(mirrorDir, 'beta')), 'prune:true must remove unlisted skill');
-    assert.ok(existsSync(join(mirrorDir, 'alpha', 'SKILL.md')), 'alpha must remain');
+    publishSkillPackages(stageDir, outputDir, ['alpha'], { prune: true });
+    assert.ok(!existsSync(join(outputDir, 'beta')), 'prune:true must remove unlisted skill');
+    assert.ok(existsSync(join(outputDir, 'alpha', 'SKILL.md')), 'alpha must remain');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

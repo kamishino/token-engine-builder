@@ -48,9 +48,9 @@ test('leaves a missing sibling placeholder intact', () => {
 test('retains placeholder when sibling points to a development worktree', () => {
   const dir = mkdtempSync(join(tmpdir(), 'token-engine-builder-'));
   try {
-    const distDir = join(dir, 'token-engine-builder', 'dist');
-    const skillA = join(distDir, 'token-math');
-    const skillB = join(distDir, 'token-audit');
+    const buildDir = join(dir, 'token-engine-builder', 'skills');
+    const skillA = join(buildDir, 'token-math');
+    const skillB = join(buildDir, 'token-audit');
     mkdirSync(join(skillA, 'scripts'), { recursive: true });
     mkdirSync(join(skillB, 'scripts'), { recursive: true });
     const meta = pathToFileURL(join(skillA, 'scripts', 'generate.mjs')).href;
