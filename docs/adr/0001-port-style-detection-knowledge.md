@@ -2,9 +2,11 @@
 
 Status: accepted (2026-10-17)
 
+> **Current state (2026-11-12):** The original pipeline and reference names are historical. The cluster work now lives in `src/skills/design-tokens/references/palette.md`, the contract is `tokens.config.json`, and the following previously deferred items now ship: APCA+WCAG dual audit, derived `DESIGN.md`, optional `visualizer.html`, and the shadcn UI profile. An available preview does not itself prove human acceptance.
+
 ## Context
 
-The kamiflow `design-system-tokens` skill (predecessor of this repo) runs a unified style pipeline: discovery scan + interview (Pass 0 / Gate A), Kobayashi 16-cluster palette mapping with admissible OKLCH bounds, APCA+WCAG dual certification, DESIGN.md contract generation, and a visualizer approval gate (Gate B). This repo's 4-skill pipeline (`token-style → token-math → token-audit → token-build`) shipped interview-first only, with a single inline adjective→hue rule. Research notes (`docs/research/skill-categorization-and-style-detection.md`, `design-skills-survey.md`, `skills-architecture-comparison.md`) catalogued the gap. A double-check of the old knowledge base found it mostly sound, with defects to fix on port: heuristic APCA formula, non-spec `$type` names, string color values, raw literals inside its component seed, drifting version numbers, and two contradictory sine-chroma formulas.
+The kamiflow `design-system-tokens` skill (predecessor of this repo) runs a unified style pipeline: discovery scan + interview (Pass 0 / Gate A), Kobayashi 16-cluster palette mapping with admissible OKLCH bounds, APCA+WCAG dual certification, DESIGN.md contract generation, and a visualizer approval gate (Gate B). This repo's 4-skill pipeline (`token-style → token-math → token-audit → token-build`) shipped interview-first only, with a single inline adjective→hue rule. Research notes (`docs/research/skill-categorization-and-style-detection.md`, `design-skills-survey.md`, `docs/archive/research/skills-architecture-comparison.md`) catalogued the gap. A double-check of the old knowledge base found it mostly sound, with defects to fix on port: heuristic APCA formula, non-spec `$type` names, string color values, raw literals inside its component seed, drifting version numbers, and two contradictory sine-chroma formulas.
 
 ## Decision
 

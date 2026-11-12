@@ -2,6 +2,8 @@
 
 Status: accepted (2026-10-19)
 
+> **Current state (2026-11-12):** The pair count is now 42 per theme (`AUDIT_PAIRS` in `src/shared/roles.ts`). The kind-specific floors remain: text targets APCA |Lc| ≥ 60 and WCAG 4.5; meaningful borders target 3.0 and Lc 30; decorative hairlines are reported but not gated.
+
 ## Context
 
 The vertical-rhythm baseline hardcoded a 1.5 line-height multiplier, so brands choosing a different base line-height silently broke the rhythm derivation. The semantic role set covered only 11 roles (no subtle, tertiary, disabled, focus, link, or feedback roles), and the audit gate checked 7 text pairs per theme — borders were never contrast-compared, so bg/fg/border relationships shipped unmeasured. A deps check also evaluated replacing the hand-rolled sRGB clamp with colorjs.io's `toGamut`.

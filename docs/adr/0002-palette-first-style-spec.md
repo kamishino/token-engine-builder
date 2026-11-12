@@ -2,6 +2,8 @@
 
 Status: accepted (2026-10-19)
 
+> **Current state (2026-11-12):** Palette decisions and ramp rules remain; `other` is also a valid role. Offline color naming now uses the vendored catalog in `src/shared/color-names.ts`. Retired skill names map to `src/skills/design-tokens/` and token-engine subcommands, not compatibility aliases.
+
 ## Context
 
 Spec v1 derived the color system mathematically from one `brandAnchor`: `generate` rotated fixed harmony offsets for secondary/accent, returned fixed feedback anchors, always emitted 11-step ramps under role keys (`brand`, `secondary`, `accent`). That made the agent's creative judgement invisible — the same anchor always produced the same palette, harmony/feedback choices could not depart from the math, ramp density was not a user decision, and primitive keys carried roles instead of color identity.

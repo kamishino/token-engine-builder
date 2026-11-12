@@ -2,6 +2,8 @@
 
 Read-only audit performed 2026-10-17 against source (no builds run during the audit). Severity reflects impact on user projects first, maintainer supply chain second. Remediation refers to the hardening plan steps; status is updated as they land.
 
+> **Current-state note (2026-11-12, source-reviewed documentation reconciliation only — no new security test or dependency recheck):** The original findings and remediation list remain dated evidence. Current limits: `assertSafeOutDir` is a deny-list (cwd / ancestor / home), not path containment; a tree with no provenance manifest gets a note, not an audit failure; Minisign signing is emitted only when a release key is present; CycloneDX 1.5 SBOM now ships; build freshness hashes/stamps live under `node_modules/.cache/token-engine-builder/`, not published `.buildstamp`; link pruning recognizes this checkout's canonical `skills/` and legacy `dist/` ownership roots. Do not reopen or close any finding from this reconciliation.
+
 ## Findings
 
 | ID  | Severity | Finding                                                                                                                                                        | Evidence                                                                                                               | Remediation                                                                                                                                                                                                                                                                                                                                                                                                                                                  |

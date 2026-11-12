@@ -4,7 +4,7 @@ Internal planning document. Items move horizons only by editing this file with t
 
 ## Product snapshot
 
-token-engine-builder is an agent-skill pipeline and deterministic CLI that turns a recorded brand palette into certified 3-tier W3C DTCG design tokens, 8 UI-library profiles, Figma Variable sync payloads, and CSS/Tailwind v4 output via the flagship cognitive skill `design-tokens`, setup skill `setup-pre-tokens`, and unified `token-engine` CLI (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`). Primary user: the owner's daily design-token work. Secondary: public installers via signed GitHub release zips. Current state: **v2.0 architecture**; 2 standardized cognitive skills (`design-tokens`, `setup-pre-tokens`); dual Claude Code (`.claude/plugin.json`) & OpenAI Agent manifests; 144-color vendored offline naming catalog; CycloneDX 1.5 JSON SBOM & Ed25519 Minisign release signing; rendered DOM extraction (`--url` / `--html`); structured Tailwind v3/v4 & CSS theme ingestion; 8 UI-library profiles (`shadcn`, `bootstrap`, `primevue`, `antd`, `mui`, `chakra`, `radix`, `fluent`); bidirectional Figma sync (`token-engine figma`); 9 DTCG component specs with 42 contrast pairs; dynamic custom theme authoring; interactive `visualizer.html` surface; automated GitHub Actions CI green on `main`.
+token-engine-builder is an agent-skill pipeline and deterministic CLI that turns a recorded brand palette into certified 3-tier W3C DTCG design tokens, 8 UI-library profiles, Figma Variable sync payloads, and CSS/Tailwind v4 output via the flagship cognitive skill `design-tokens`, setup skill `setup-pre-tokens`, and unified `token-engine` CLI (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`). Primary user: the owner's daily design-token work. Secondary: public installers via signed GitHub release zips. **Snapshot (2026-11-12):** package version **2.2.0** (`package.json` authority); 2 standardized cognitive skills (`design-tokens`, `setup-pre-tokens`); dual Claude Code (`.claude/plugin.json`) & OpenAI Agent manifests; 144-color vendored offline naming catalog; CycloneDX 1.5 JSON SBOM & Ed25519 Minisign release signing (when a release key is present); rendered DOM extraction (`--url` / `--html`); structured Tailwind v3/v4 & CSS theme ingestion; 8 UI-library profiles (`shadcn`, `bootstrap`, `primevue`, `antd`, `mui`, `chakra`, `radix`, `fluent`); bidirectional Figma sync (`token-engine figma`); 9 DTCG component specs with 42 contrast pairs; dynamic custom theme authoring; interactive `visualizer.html` surface; GitHub Actions validation configured for pushes/PRs (`.github/workflows/check.yml`).
 
 ## Principles (decision filters)
 
@@ -17,14 +17,14 @@ token-engine-builder is an agent-skill pipeline and deterministic CLI that turns
 
 ## Now — Active Cycle
 
-With the unified `token-engine` CLI, cognitive `design-tokens` skill, Dual-Audit pipeline, and workspace packaging completed in v1.5.0, the pipeline focuses on visual inspection and emerging standards alignment:
+With the unified `token-engine` CLI, cognitive `design-tokens` skill, Dual-Audit pipeline, and workspace packaging shipped in v2.2.0 (v1.5.0 unified CLI; v2.0 retired the 7 legacy micro-skills into the 2 current skills), the pipeline focuses on visual inspection and emerging standards alignment:
 
 ### E1. Visual Contrast Heatmap in Visualizer Surface
 
-- **Why**: `visualizer.html` displays color chips and live component specimens, but human designers inspecting a token system need an at-a-glance APCA / WCAG 2.1 contrast matrix heatmap showing exact pass/fail margins across all background-foreground combinations.
-- **Scope**: Extend `visualizerHtmlFormat` in `src/shared/compiler.ts` with a dynamic contrast matrix grid charting all 42 audited pairs, color-coded by APCA $|L_c|$ and WCAG ratio thresholds under the active theme.
+- **Why**: `visualizer.html` displays color chips and live component specimens, but human designers inspecting a token system need an at-a-glance APCA / WCAG 2.1 contrast matrix heatmap showing exact pass/fail margins across the 42 curated audit pairs.
+- **Scope**: Extend `buildVisualizerModel` (`src/shared/compiler.ts`) with the 42 curated `AUDIT_PAIRS` (`src/shared/roles.ts`, including decorative measured-only pairs), and render the matrix in `renderVisualizerHtml` (`src/shared/visualizer.ts`). Implement by extending the current model/renderer, not by replacing `visualizerHtmlFormat` (current thin delegate in `src/shared/compiler.ts`).
 - **Exit criteria**: `build/visualizer.html` includes an interactive contrast heatmap matrix table; verified in gold samples and visualizer test.
-## Next — v2.0 Architecture Horizon
+## Next
 
 ### E3. W3C DTCG Format 2025/2026 Spec Alignment
 
@@ -33,25 +33,27 @@ With the unified `token-engine` CLI, cognitive `design-tokens` skill, Dual-Audit
 
 ### E4. Zero-Runtime React / Web Components Design System Preview
 
-- **Why**: Provide automated code snippet generation (JSX/HTML) alongside component specifications in `components.md`.
+- **Why**: Provide automated code snippet generation (JSX/HTML) alongside component specifications in `components.md`. **Scope location**: Future work in `componentSpecsFormat` (`src/shared/compiler.ts`); current output is component specifications only, so this is not yet implemented.
 
 ## Later — Trigger-Gated
 
 | ID  | Item                   | Trigger that promotes it                                                                                                                                                                                          |
 | --- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L3  | TypeScript 7 Migration | `typescript-eslint` peer range admits TypeScript ≥7 (re-verified live 2026-10-20: `typescript-eslint@8.72.0` hard-crashes with "typescript-eslint does not support TS 7.0", peer `<6.1.0` remains strict blocker) |
+| L3  | TypeScript 7 Migration | `typescript-eslint` peer range admits TypeScript ≥7 (historical check 2026-10-20: `typescript-eslint@8.72.0` hard-crashes with "typescript-eslint does not support TS 7.0", peer `<6.1.0` remains strict blocker; not re-tested during this documentation reconciliation — `package.json` currently declares TypeScript `^6.0.3` and typescript-eslint `^8.71.2`) |
 | L4  | `setup-pre-commit` skill (scriptless port) | `setup-pre-tokens` has run successfully in a real project and the owner wants hook automation |
 | L5  | `design-tokens` branches: CSS-architecture review, token audit, brownfield migration | a session needs one of these as a standalone, repeatable pass rather than inside a `design-tokens` run |
 
 ## Maintenance cadence
 
 - Deps evidence check quarterly: typescript-eslint peer range (L3), the `npm audit` critical-level exception for the stylelint/braces chain, engine floors.
-- A changeset with every user-visible change; research notes in `docs/research/` for external-taxonomy questions; ADRs for foundation decisions (next number: 0005).
+- A changeset with every user-visible change; reusable dated research in `docs/research/` for external-taxonomy questions; superseded proposals and evaluation snapshots in `docs/archive/` with citation links preserved; ADRs for foundation decisions (next number: 0005).
 
-## Shipped History (v0.3.0 – v1.5.0)
+## Selected Shipped Milestones (v0.3.0 – v2.2.0)
 
 | Version     | Scope                            | Key Capabilities Shipped                                                                                                              |
 | ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **v2.2.0**  | Canonical output + version (commit `15776fd`) | Staged atomic publication of `skills/` with private `node_modules/.cache/token-engine-builder/` freshness stamps; whole-set version bump via changesets. |
+| **v2.0** | Skill consolidation | Retired 7 legacy micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`); consolidated into `design-tokens` + `setup-pre-tokens` and unified `token-engine` CLI (commit `7bfe29e`, README.md:44-45). |
 | **v1.5.0**  | Unified Architecture & DX (E2)   | Unified `token-engine` CLI (`sync`, `init`, `audit`, `build`, `extract`, `scaffold`), flagship cognitive `design-tokens` skill, Dual-Audit baseline & delta scorecard, multi-theme batch build (`--theme all`), Shadow DOM `:host` scoping, and workspace packaging (`--package`). |
 | **v1.4.0**  | CSS Ingestion Refinement (C4)    | Structured theme extraction from Tailwind v3 configs, Tailwind v4 `@theme`, and CSS root custom properties into `style-spec.json`.    |
 | **v1.2.0**  | Custom Theme Authoring (C2)      | Dynamic custom named themes declared in `style-spec.json` with base mode polarity, surface steps, and action step overrides.          |

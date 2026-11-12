@@ -2,6 +2,8 @@
 
 Research on the architecture of [mattpocock/skills](https://github.com/mattpocock/skills) (Matt Pocock's AI agent skills repo), read from primary sources on 2026-10-17. Every factual claim links the source file that owns it. Intended as a reference for maintaining skills in this repo (token-engine-builder), which builds colocated `src/skills/<skill>` packages into Vite-bundled `dist/<skill>` folders.
 
+> **Current state (2026-11-12):** Upstream study is preserved. Local comparisons that said “four skills,” package 0.1.0, `dist/` installation, no sidecars/manifests, or no versioning are superseded: there are two skills, generated `skills/` packages, whole-set changesets, Claude/OpenAI manifests. `setup-pre-tokens` disables model invocation; `design-tokens` does not. The authoritative local contract is `src/skills/design-tokens/SKILL.md`; installation ownership is in [README](../../README.md) and [ARCHITECTURE.md](../../ARCHITECTURE.md).
+
 ## 1. Repo layout: how skills are organized
 
 Skills live under `skills/` in bucket folders. The five buckets are [listed by the repo's own API listing](https://api.github.com/repos/mattpocock/skills/contents/skills?ref=main): `engineering/`, `productivity/`, `misc/`, `in-progress/`, `deprecated/`. (An ADR also mentions a former `personal/` bucket, since removed; see [ADR 0002](https://raw.githubusercontent.com/mattpocock/skills/main/.agents/adr/0002-ship-as-a-claude-code-plugin.md).)

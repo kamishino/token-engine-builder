@@ -2,6 +2,8 @@
 
 **Accessed:** 2026-11-12
 
+> **Current state (2026-11-12):** This note records the decisions and corrections that shaped the revised `design-tokens` workflow. Its [paired simplification evaluation](../archive/feedback/2026-11-12-design-tokens-simplification-evaluation.md) covered four cases but is bounded to one run per configuration and ad-hoc mechanical subsets; it does not establish reliability or general effectiveness. The [pre-simplification audit](../archive/feedback/2026-11-12-design-tokens-skill-audit.md) remains historical, and its rejected recommendations stay rejected. Skills are now `src/skills/design-tokens/` and `src/skills/setup-pre-tokens/`; `tokens.config.json` is the recorded contract; current inspection/routing is in `src/skills/design-tokens/SKILL.md`.
+
 ## User decisions
 
 - Preserve design, audit, generation, and application-integration outcomes.
@@ -34,8 +36,8 @@
 
 - Explicit `policy.allow_implicit_invocation: true` is **not** a defect; upstream formatting is not a local correctness requirement.
 - `--format none` is **not** a supported `token-engine build` flag; never recommend it.
-- The delta-lightness guarantee in `references/contrast.md` was disproved by measurement (documented $\Delta L=0.45$ yields 3.49:1 / APCA 24, not 4.5:1 / 60); remove it.
-- The prior audit's remediation directions otherwise stand: preserve spec overrides, keep the audit gate, fix the visualizer selector/spec overwrite, and terminate review-only flows.
+- The delta-lightness guarantee in `references/contrast.md` was disproved by measurement (documented $\Delta L=0.45$ yields 3.49:1 / APCA 24, not 4.5:1 / 60); **done** — the current `src/skills/design-tokens/references/contrast.md` already states this correction.
+- The prior audit's remediation directions otherwise stand and are **done** in the current skill: preserve spec overrides, keep the audit gate, fix the visualizer selector/spec overwrite, and terminate review-only flows.
 
 ## Fixture preparation recipes (for paired evaluation)
 

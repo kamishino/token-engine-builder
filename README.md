@@ -149,11 +149,11 @@ gh release create v<version> release/* --title "v<version>"
 
 Artifacts: per-skill packages (`token-engine-<skill>-v<version>.zip`), the full bundle (`token-engine-builder-v<version>.zip`), an optional CycloneDX 1.5 JSON SBOM (`token-engine-builder-v<version>.cyclonedx.json`), and `SHA256SUMS.txt` (plus `SHA256SUMS.txt.minisig` when a release key is present). `release/` is gitignored; artifacts attach to the GitHub release.
 
-Verify downloads: keep `SHA256SUMS.txt` beside the zips, then run `sha256sum -c SHA256SUMS.txt`. Cryptographic authenticity: each release signs `SHA256SUMS.txt` with Ed25519; verify using `minisign -Vm SHA256SUMS.txt -p release.pub` (the public key is checked in at `release.pub`).
+Verify downloads: keep `SHA256SUMS.txt` beside the zips, then run `sha256sum -c SHA256SUMS.txt`. Signature authentication (when a release key was present and a `.minisig` ships with the release): verify using `minisign -Vm SHA256SUMS.txt -p release.pub` (the public key is checked in at `release.pub`).
 
 ## Contributing
 
-Small, colocated changes: edit `src/skills/<skill>/` or `src/shared/`, run `npm run check`, and update the owning doc in the same commit (`AGENTS.md` for rules, `ARCHITECTURE.md` for design moves). Conventional commits (`type(scope): description`, ≤72 chars, imperative). Never hand-edit `skills/`; commit regenerated output. Planning: see [the roadmap](docs/ROADMAP.md).
+Small, colocated changes: edit `src/skills/<skill>/` or `src/shared/`, run `npm run check`, and update the owning doc in the same commit (`AGENTS.md` for rules, `ARCHITECTURE.md` for design moves). Conventional commits (`type(scope): description`, ≤72 chars, imperative). Never hand-edit `skills/`; commit regenerated output. Planning: see [the roadmap](docs/ROADMAP.md); all `docs/` material is indexed in [docs/README.md](docs/README.md).
 
 ## License
 

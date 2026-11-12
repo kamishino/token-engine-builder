@@ -2,6 +2,8 @@
 
 Research mapping the NN/g taxonomy onto this repo, read from the primary source on 2026-10-19. Article claims cite the article; repo claims cite files. Observations in the implications section are labeled as such and commit the project to nothing.
 
+> **Current state (2026-11-12):** NN/g taxonomy is preserved. Current local mapping: nine component templates live in `src/shared/templates/tokens/component/` and generated components documentation exists; component tokens are not executable library code. Generated Stitch-format `DESIGN.md` exists, but there is still no complete usage guide. Palette guidance lives in `src/skills/design-tokens/references/palette.md`. These exports do not establish a complete design system.
+
 ## The article's taxonomy
 
 NN/g (Kelley Gordon, "Design Systems vs. Style Guides", 2024) frames a **parent-child relationship**: the design system is the parent — "a complete set of standards intended to manage design at scale using reusable components and patterns" — and style guides are one kind of child inside it ([article, comparison table](https://www.nngroup.com/articles/design-systems-vs-style-guides/)). The children that collectively make up a design system are:
