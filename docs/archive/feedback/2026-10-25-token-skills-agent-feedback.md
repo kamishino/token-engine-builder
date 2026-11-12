@@ -10,6 +10,8 @@ tags: [design-tokens, dtcg, agent-skills, developer-experience, evaluation, styl
 
 # Token-* Agent Skills — Real-World Experience Feedback
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 ## Executive Summary
 
 During an end-to-end integration within a high-density, real-time TypeScript gaming monorepo (`hordes-automation` featuring WebGL, Playwright automation harnesses, and custom Shadow DOM UI HUDs), we put the `token-*` agent skills suite through an exhaustive real-world trial:

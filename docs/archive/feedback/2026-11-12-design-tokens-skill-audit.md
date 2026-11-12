@@ -1,11 +1,13 @@
 # Audit Review: `src/skills/design-tokens/` & Matt Pocock Skill Concept
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 **Date:** 2026-11-12  
 **Review Target:** `src/skills/design-tokens/` (flagship cognitive skill)  
 **Evaluator:** Agent Audit Reviewer (under `code-review`, `domain-modeling`, and Matt Pocock benchmark guidelines)  
 **Deliverable Status:** Independent audit report with observed vs. inferred findings; no code or skill mutations applied.
 
-> **Historical status (2026-11-12 cleanup)**: This audits the pre-simplification skill and is not the current remediation checklist. F7 (removing explicit `policy.allow_implicit_invocation: true`) and the `--format none` recommendation are rejected — see `docs/research/design-tokens-simplification-evidence.md`. The measured visualizer failures were selector replacement and guide-metadata loss, not universal observed application styling loss. The §5 glossary is audit-only, not active terminology.
+> **Historical status (2026-11-12 cleanup)**: This audits the pre-simplification skill and is not the current remediation checklist. F7 (removing explicit `policy.allow_implicit_invocation: true`) and the `--format none` recommendation are rejected — see [current simplification evidence](../../research/design-tokens-simplification-evidence.md). The measured visualizer failures were selector replacement and guide-metadata loss, not universal observed application styling loss. The §5 glossary is audit-only, not active terminology. Its paired evaluation is [archived here](2026-11-12-design-tokens-simplification-evaluation.md) and remains bounded to one run per configuration.
 
 ---
 

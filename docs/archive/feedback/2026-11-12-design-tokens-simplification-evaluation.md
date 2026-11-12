@@ -1,6 +1,10 @@
 # Evaluation: Context-First Simplification of `design-tokens`
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 **Date:** 2026-11-12 · **Baseline:** pre-revision `SKILL.md` (1752 words) · **Revised:** 674 words (body 630)
+
+> Current evidence and rejected recommendations: [simplification evidence](../../research/design-tokens-simplification-evidence.md). Its [pre-simplification audit](2026-11-12-design-tokens-skill-audit.md) remains historical.
 
 Paired agent runs: 4 realistic tasks × {revised, old}. The fixture `test/fixtures/design-tokens-skill-evals.json` defines 4/5/3/3 expectations, but the scores below are **historical ad-hoc mechanical subsets** (`benchmark.json` in the run workspace), not those fixture counts or independent proof of skill effectiveness. Ordering was self-reported in this document; accessible run histories corroborate individual tool sequences but were not an original grading step. Token telemetry was unavailable in this runtime (recorded as null, not estimated).
 

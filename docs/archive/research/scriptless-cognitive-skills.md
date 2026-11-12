@@ -1,5 +1,7 @@
 # Operating Without Scripts: How LLMs Reason Through Pure Cognitive Skills
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 Research reflection and operational evaluation on how autonomous AI agents understand, reason through, and execute skills that carry zero executable scripts. Grounded in the transformation of the `design-tokens` skill in `token-engine-builder`.
 
 ---

@@ -1,6 +1,8 @@
 # Architecture flowcharts — token-engine-builder
 
-Visual companion to [`ARCHITECTURE.md`](../../ARCHITECTURE.md). Source of truth stays there; these diagrams mirror it.
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
+Visual companion to [`ARCHITECTURE.md`](../../../ARCHITECTURE.md). Source of truth stays there; these diagrams mirror it.
 
 ## 1. End-to-end token pipeline
 

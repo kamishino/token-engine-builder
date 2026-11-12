@@ -1,5 +1,7 @@
 # Agent Skill Intelligence: Balancing AX, DX, and Generative Creativity
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 Research and architectural evaluation on designing high-leverage AI agent skills that maximize Agent Experience (AX) and Developer Experience (DX) while preserving the LLM's generative creativity and aesthetic intelligence. Grounded in the architectural transformation of `token-engine-builder` from 7 fragmented micro-skills to the unified Matt Pocock cognitive skill model (`design-tokens`) and deterministic CLI (`token-engine`).
 
 ---

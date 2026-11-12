@@ -1,5 +1,7 @@
 # The `StyleSpec` Design Contract: Architecture, Provenance, and Remediation
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 Research and architectural documentation on the role of `style-spec.json` in modern design token engineering. Grounded in the design system architecture of `token-engine-builder`.
 
 ---

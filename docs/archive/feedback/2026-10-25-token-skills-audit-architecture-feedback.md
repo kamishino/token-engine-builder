@@ -10,6 +10,8 @@ tags: [token-audit, style-dictionary, pre-audit, design-systems, architecture-cr
 
 # Strategic Audit Feedback & Architectural Critique for `token-*` Skills
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 ## Executive Summary
 
 Following a complete, end-to-end integration of the `token-*` design token skills suite into a production TypeScript monorepo (`hordes-automation`), this report provides direct, evidence-based answers to three fundamental architectural questions:

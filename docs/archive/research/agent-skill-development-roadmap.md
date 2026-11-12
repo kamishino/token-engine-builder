@@ -1,5 +1,7 @@
 # Research: The Agent Skill Development Roadmap & Engineering Lifecycle
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 Comprehensive research on the architectural standards, execution models, security governance, and future evolution of **AI Agent Skills**, gathered from primary specifications and industry implementations on 2026-10-20.
 
 ---

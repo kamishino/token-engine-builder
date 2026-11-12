@@ -1,5 +1,7 @@
 # Dependency update check — 2026-10
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 Evidence gathered 2026-10-19: `npm outdated` plus live registry peer/engine ranges. Exactly three packages are behind, all majors (Wanted == Current everywhere else, so no patch/minor updates exist to apply).
 
 | Package       | Current | Latest | Decision | Reason                                                                                                                                                                                                                                                                                           |

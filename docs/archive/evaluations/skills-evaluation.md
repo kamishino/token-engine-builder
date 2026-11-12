@@ -1,5 +1,7 @@
 # Skills Evaluation — src/skills
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 ## Scope and method
 
 This document evaluates the seven design-system skills packaged in this repository (`src/skills/`):
@@ -15,7 +17,7 @@ This document evaluates the seven design-system skills packaged in this reposito
 - **Evaluation date:** 2026-10-21
 - **Files audited:** all seven `SKILL.md` files, all seven per-skill `README.md` files, all seven `agents/openai.yaml` manifests, `.claude/plugin.json`, `ask-kami/references/routing-table.md`, cross-skill reference targets (`style-clusters.md`, `color-architecture.md`, `scales.md`, `style-spec.example.json`), `scripts/build-engine.mjs`, `vite.config.ts`, `AGENTS.md`, and top-level `README.md`.
 - **Command verification:** executed full clean repo validation (`npm run check`), verifying `typecheck`, `lint`, `lint:skills`, `test` (141 tests), `build` (7 bundled scripts across 6 skills), and `lint:css` (zero gold drift).
-- **Scope constraint:** this evaluation makes no source-code changes. The command run wrote only to gitignored `dist/`. The actionable execution spec for remediating all findings is catalogued separately in `local://skills-fix-plan.md`.
+- **Scope constraint:** this evaluation makes no source-code changes. The command run wrote only to gitignored `dist/`. The actionable execution spec for remediating all findings was catalogued separately in `local://skills-fix-plan.md` (session-local, unavailable in this repository).
 
 > **Path policy update (2026-10-21):** the H1/H4 recommendations below are superseded by the install-agnostic `<skill-root>` contract in `AGENTS.md` invariant 5. Keep `~/.agents/skills` only as the deploy default and one example, never as a required path. Every SKILL.md with a <...-root> command now requires the agent to state the resolved root and stop on failure; lint:skills enforces the guard.
 
@@ -82,7 +84,7 @@ The top four architectural issues are:
   - `src/skills/*/SKILL.md:1-6` in all 7 skills: frontmatter omits `disable-model-invocation: true`.
   - All 7 `SKILL.md` descriptions use pushy, model-facing trigger phrasing: `"Use when starting a design system..."`, `"Use when the user asks where to start..."`, `"Use after generating or editing tokens..."`.
 - **Why it matters:** In Claude Code, omitting `disable-model-invocation: true` means every skill is model-invoked and loaded into the model's auto-callable tool registry. In OpenAI Agent / Codex environments, `allow_implicit_invocation: false` prohibits autonomous invocation, turning every skill into a user-typed command. Furthermore, human-invoked skills should have concise, trigger-free descriptions to minimize context load, whereas model-invoked skills require trigger keywords. Having opposite settings across hosts breaks predictable agent orchestration.
-- **Verification nature:** Static manifest inspection compared against the specification rules defined in `docs/research/matt-pocock-skills-architecture.md` §2 and `docs/research/skills-architecture-comparison.md` §1.
+- **Verification nature:** Static manifest inspection compared against the specification rules defined in `docs/research/matt-pocock-skills-architecture.md` §2 and `docs/archive/research/skills-architecture-comparison.md` §1.
 - **Recommended fix:** Align hosts around the **Mixed** model:
   - Mark `ask-kami` and `improve-design-system` as user-invoked in both runtimes: add `disable-model-invocation: true` to their `SKILL.md` frontmatter, retain `policy.allow_implicit_invocation: false` in `agents/openai.yaml`, and condense descriptions to human-facing command summaries.
   - Mark `token-extract`, `token-style`, `token-math`, `token-audit`, and `token-build` as model-invoked: delete the `policy:` block from their `agents/openai.yaml` manifests and retain their trigger-rich `SKILL.md` descriptions.
@@ -121,7 +123,7 @@ The top four architectural issues are:
   - `src/skills/token-extract/SKILL.md:29-30`: `3. **Hand off** to token-math (generate.mjs --spec style-spec.json)... - Done when: token-math has generated from the confirmed spec.`
   - `src/skills/token-math/SKILL.md:26-27`: `3. **Hand off** to token-audit before building anything. - Done when: audit has been run against this exact tokens/ tree.`
 - **Why it matters:** A completion criterion (`Done when:`) must evaluate whether the current skill completed its own task. Setting the done condition to the _completion of the subsequent skill_ forces the agent to either prematurely claim a future task succeeded or overstep boundaries by autonomously executing downstream scripts before yielding to the user.
-- **Verification nature:** Agent behavior anti-pattern identified by `docs/research/skill-md-best-practices.md` §3.
+- **Verification nature:** Agent behavior anti-pattern identified by `docs/archive/research/skill-md-best-practices.md` §3.
 - **Recommended fix:** Bound completion criteria strictly to the skill's own deliverable:
   - `token-extract`: Done when the user has confirmed or overridden the anchor and the next-step command is presented.
   - `token-math`: Done when exit 0, files exist, and the user has the exact `token-audit` command.
@@ -177,12 +179,12 @@ The top four architectural issues are:
 ### L2 — Research documents contain stale historical skill counts and assertions (Low)
 
 - **Evidence:**
-  - `docs/research/skills-architecture-comparison.md:33`: `src/skills/ holds four pipeline skills with no bucket/plugin/promotion layer...`
-  - `docs/research/skills-architecture-comparison.md:34`: `Our skills carry neither marker...` (claims no `allowed-tools` or `agents/openai.yaml` exist).
-  - `docs/research/skills-architecture-comparison.md:37`: `Our verification gate is explicitly "smoke, not tests" with no test suite...`
-  - `docs/research/skill-md-best-practices.md:35`: `there is no references/ dir...`
+  - `docs/archive/research/skills-architecture-comparison.md:33`: `src/skills/ holds four pipeline skills with no bucket/plugin/promotion layer...`
+  - `docs/archive/research/skills-architecture-comparison.md:34`: `Our skills carry neither marker...` (claims no `allowed-tools` or `agents/openai.yaml` exist).
+  - `docs/archive/research/skills-architecture-comparison.md:37`: `Our verification gate is explicitly "smoke, not tests" with no test suite...`
+  - `docs/archive/research/skill-md-best-practices.md:35`: `there is no references/ dir...`
 - **Why it matters:** These research notes were written early in the project lifecycle (prior to the addition of `ask-kami`, `token-extract`, `improve-design-system`, the 141-test suite, and `agents/openai.yaml`). While historical notes are expected to age, unannotated claims that the repository has "no test suite" and "four skills" mislead engineers reviewing architecture history.
-- **Verification nature:** Comparison of `docs/research/` against current repository structure.
+- **Verification nature:** Comparison of `docs/archive/research/` against current repository structure.
 - **Recommended fix:** Add a standard markdown blockquote header to `skills-architecture-comparison.md` and `skill-md-best-practices.md`:
   `> **Historical note:** This research note records architectural comparisons from v0.3.0–v0.4.0 (4 skills, pre-test-suite). See README.md and ARCHITECTURE.md for current system status.`
 

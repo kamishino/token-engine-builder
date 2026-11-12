@@ -1,5 +1,7 @@
 # Smoke Test Evaluation and Bundled Skills Validation
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 > Comprehensive audit and runtime validation of the token-engine-builder smoke harness (`scripts/smoke-all.mjs`) and all 7 packaged AI agent skills. Evaluated on 2026-10-21 against the agent-agnostic path contract.
 
 ## Post-Remediation Verification (2026-10-21)

@@ -10,6 +10,8 @@ tags: [design-tokens, dtcg, agent-experience, developer-experience, smoke-test, 
 
 # AI Agent Smoke Test & Audit Feedback Report: `design-tokens` Cognitive Skill
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 ## Executive Summary
 
 Following the consolidation of 7 fragmented script-skills into the **Matt Pocock Cognitive Model** (a single zero-dependency deterministic engine `token-engine` paired with the flagship cognitive skill `design-tokens`), we executed an end-to-end automated smoke test simulating an autonomous coding agent operating in a complex brownfield monorepo (`hordes-automation` Web Component HUD simulation).

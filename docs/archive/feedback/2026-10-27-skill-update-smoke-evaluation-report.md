@@ -12,6 +12,8 @@ tags: [design-tokens, setup-pre-tokens, dtcg, smoke-test, visualizer, agent-expe
 
 # Skill Update Smoke Evaluation Report: Canonical 3-Tier Templates & Visualizer
 
+> Historical evidence (archived 2026-11-12): observations and results from this document's original date — not present-tense guidance for the current implementation. See the [documentation index](../../README.md) and [ARCHITECTURE.md](../../../ARCHITECTURE.md) for current context.
+
 ## Executive Summary
 
 Following commit `f748e51` (`feat(tokens): unify 3-tier template canon and elevate visualizer`), we designed, implemented, and executed a comprehensive smoke evaluation suite to validate the updated skills architecture. The update eliminated the divergent starter seeds by establishing a single canonical 3-tier DTCG token hierarchy under `src/shared/templates/tokens/` mirrored into both `design-tokens` and `setup-pre-tokens`, elevated the standalone HTML visualizer with live typography specimens and reverse-mapped semantic role badges, and aligned CLI flag registries with user documentation.
