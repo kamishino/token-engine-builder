@@ -1,11 +1,12 @@
+/* global process */
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { evaluateAudit as auditTokens } from '../src/shared/audit-report.ts';
-import { runAudit } from '../src/shared/audit.ts';
+import { evaluateAudit } from '../src/shared/audit-report.ts';
+import { auditTokens, runAudit } from '../src/shared/audit.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/shared/generate.ts';
 
@@ -66,7 +67,7 @@ test('auditTokens returns a passing report for the generated example tree', () =
       '--out',
       tokensDir,
     ]);
-    const result = auditTokens(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
+    const result = evaluateAudit(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
     assert.equal(result.pass, true);
     assert.equal(result.provenance.status, 'clean');
     assert.equal(result.themes.light.pairs.length, 42);
@@ -120,7 +121,7 @@ test('auditTokens computes remedy suggestions for failed pairs and includes them
     const tokensDir = join(dir, 'tokens');
     assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
 
-    const result = auditTokens(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
+    const result = evaluateAudit(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
     assert.equal(result.pass, false);
     const failedPairs = result.themes.light.pairs.filter((p) => !p.pass);
     assert.ok(failedPairs.length > 0);
@@ -155,7 +156,7 @@ test('auditTokens falls back to background suggestion when no foreground step pa
     const tokensDir = join(dir, 'tokens');
     assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
 
-    const result = auditTokens(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
+    const result = evaluateAudit(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
     assert.equal(result.pass, false);
     const primaryPair = result.themes.light.pairs.find(
       (p) =>
@@ -227,16 +228,25 @@ test('runAudit with --baseline displays before-vs-after delta scorecard', () => 
       output += args.join(' ') + '\n';
     };
     try {
-      const code = runAudit(['--tokens', tokensDir, '--baseline', baselinePath]);
+      let code = runAudit(['--tokens', tokensDir, '--baseline', baselinePath]);
       assert.equal(code, 0);
+      const textOutput = output;
+      output = '';
+      code = runAudit(['--tokens', tokensDir, '--baseline', baselinePath, '--json']);
+      assert.equal(code, 0);
+      const json = JSON.parse(output);
+      assert.equal(json.deltaScorecard.totalCompared, 2);
+      assert.equal(json.deltaScorecard.fixedCount, 1);
+      const rows = Object.fromEntries(json.deltaScorecard.rows.map((r) => [r.roleOrSelector, r.status]));
+      assert.equal(rows['.btn-primary'], 'Fixed by Token Math');
+      assert.equal(rows['body'], 'Maintained');
+      assert.ok(textOutput.includes('DUAL-AUDIT DELTA SCORECARD'));
+      assert.ok(textOutput.includes('.btn-primary'));
+      assert.ok(textOutput.includes('Fixed by Token Math'));
+      assert.ok(textOutput.includes('Maintained'));
     } finally {
       console.log = originalLog;
     }
-
-    assert.ok(output.includes('DUAL-AUDIT DELTA SCORECARD'));
-    assert.ok(output.includes('.btn-primary'));
-    assert.ok(output.includes('Fixed by Token Math'));
-    assert.ok(output.includes('Maintained'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -295,5 +305,85 @@ test('auditTokens fails with code 4 when themes have asymmetric semantic token p
     assert.equal(result, EXIT.AUDIT);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('auditTokens without a baseline path never borrows a baseline from the working directory', () => {
+  const base = mkdtempSync(join(tmpdir(), 'audit-baseline-isolation-'));
+  try {
+    const foreignDir = join(base, 'foreign');
+    const projectDir = join(base, 'project');
+    mkdirSync(foreignDir, { recursive: true });
+    writeFileSync(
+      join(foreignDir, '.pre-audit-baseline.json'),
+      JSON.stringify({
+        timestamp: new Date().toISOString(),
+        pairs: [
+          {
+            id: 'app.css::.foreign-project',
+            selector: '.foreign-project',
+            file: 'app.css',
+            fgHex: '#ffffff',
+            bgHex: '#38bdf8',
+            wcagRatio: 2.85,
+            apcaLc: 42.1,
+            passWcag: false,
+            passApca: false,
+            roleTag: 'button',
+          },
+        ],
+        summary: { total: 1, passWcag: 0, failWcag: 1, passApca: 0, failApca: 1, avgRatio: 2.85 },
+      }),
+      'utf8',
+    );
+    const tokensDir = join(projectDir, 'tokens');
+    runGenerate([
+      '--spec',
+      'src/skills/design-tokens/assets/tokens.config.example.json',
+      '--out',
+      tokensDir,
+    ]);
+    const prevCwd = process.cwd();
+    let captured = '';
+    try {
+      process.chdir(foreignDir);
+      const result = auditTokens({
+        tokensDir,
+        theme: 'light',
+        log: (m) => { captured += (m ?? '') + '\n'; },
+      });
+      assert.equal(result.code, 0);
+      assert.equal(captured.includes('.foreign-project'), false);
+      assert.equal(result.deltaScorecard, undefined);
+    } finally {
+      process.chdir(prevCwd);
+    }
+    // Explicit baseline remains the caller's choice.
+    const explicit = auditTokens({
+      tokensDir,
+      theme: 'light',
+      baselinePath: join(foreignDir, '.pre-audit-baseline.json'),
+      log: () => {},
+    });
+    assert.equal(explicit.code, 0);
+    assert.equal(explicit.deltaScorecard?.totalCompared, 1);
+    // The runAudit wrapper keeps its intentional cwd auto-discovery.
+    const originalLog = console.log;
+    let wrapperOutput = '';
+    console.log = (...args) => { wrapperOutput += args.join(' ') + '\n'; };
+    try {
+      const prevCwd = process.cwd();
+      process.chdir(foreignDir);
+      try {
+        assert.equal(runAudit(['--tokens', tokensDir]), 0);
+      } finally {
+        process.chdir(prevCwd);
+      }
+    } finally {
+      console.log = originalLog;
+    }
+    assert.ok(wrapperOutput.includes('.foreign-project'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });

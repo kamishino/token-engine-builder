@@ -3,10 +3,11 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import {
-  evaluateAudit,
   computeDeltaScorecard,
+  evaluateAudit,
   renderDeltaScorecardTable,
   type AuditResult,
+  type DeltaScorecard,
   type PreAuditBaseline,
 } from './audit-report.js';
 import { EXIT } from './exit-codes.js';
@@ -38,6 +39,21 @@ export interface AuditTokensResult {
   error?: string | undefined;
   report?: AuditResult | undefined;
   treeHash?: string | undefined;
+  deltaScorecard?: DeltaScorecard | undefined;
+}
+
+/**
+ * Read a pre-audit baseline from an explicit path. Missing or malformed
+ * files simply mean "no baseline"; callers own discovery so the core audit
+ * never borrows a baseline from an unrelated working directory.
+ */
+function readBaseline(path: string | undefined): PreAuditBaseline | undefined {
+  if (path === undefined || !existsSync(path)) return undefined;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as PreAuditBaseline;
+  } catch {
+    return undefined;
+  }
 }
 
 export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
@@ -89,15 +105,7 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
   });
 
   const semanticDirectory = semanticDir(tokensDir);
-  let baseline: PreAuditBaseline | undefined;
-  const candidateBaselinePath = baselinePath ?? '.pre-audit-baseline.json';
-  if (existsSync(candidateBaselinePath)) {
-    try {
-      baseline = JSON.parse(readFileSync(candidateBaselinePath, 'utf8')) as PreAuditBaseline;
-    } catch {
-      // ignore unreadable baseline
-    }
-  }
+  const baseline = readBaseline(baselinePath);
 
   const primaryReport =
     result.themes[theme] ?? result.themes['light'] ?? Object.values(result.themes)[0];
@@ -186,6 +194,7 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
     code: result.pass ? EXIT.OK : EXIT.AUDIT,
     report: result,
     treeHash,
+    deltaScorecard,
     error: result.pass ? undefined : errorLines.join('\n') || 'audit failed',
   };
 }
@@ -237,18 +246,7 @@ export function runAudit(argv = process.argv.slice(2)): number {
   });
 
   if (asJson && result.report) {
-    let baseline: PreAuditBaseline | undefined;
-    if (baselinePath && existsSync(baselinePath)) {
-      try {
-        baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as PreAuditBaseline;
-      } catch {
-        // ignore unreadable baseline
-      }
-    }
-    const primaryReport =
-      result.report.themes[theme] ?? result.report.themes['light'] ?? Object.values(result.report.themes)[0];
-    const deltaScorecard =
-      baseline && primaryReport ? computeDeltaScorecard(baseline, primaryReport) : undefined;
+    const deltaScorecard = result.deltaScorecard;
 
     console.log(
       JSON.stringify(
