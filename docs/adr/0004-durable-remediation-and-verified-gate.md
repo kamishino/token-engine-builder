@@ -2,9 +2,11 @@
 
 Status: accepted (2026-10-19)
 
+> **Current state (2026-11-12):** Overrides may also target `layout.*`; the audit spec floor applies when `--spec` is supplied; and cluster-bounds mismatch is a spec-validation warning rather than generate failure. The verified audit stamp remains the build gate, with `--allow-unaudited` as the explicit bypass.
+
 ## Context
 
-The usage/iteration research (`docs/research/agent-usage-scenarios-and-iteration.md`) found three procedural seams where a SKILL.md instruction, not code, carried the rule: remediation rung 1 edited a generated semantic file that the next `generate` rewrites (fix evaporates and trips provenance); `token-build` never verified the audit ran (the gate was an honour rule at the build boundary); and cluster conformance was checked only by the agent's own read-back (an out-of-cluster anchor passed every script). It also found `targets.minWcagRatio` recorded in every spec but read by no script, and DESIGN.md files invisible to token-extract.
+The usage/iteration research (`docs/archive/research/agent-usage-scenarios-and-iteration.md`) found three procedural seams where a SKILL.md instruction, not code, carried the rule: remediation rung 1 edited a generated semantic file that the next `generate` rewrites (fix evaporates and trips provenance); `token-build` never verified the audit ran (the gate was an honour rule at the build boundary); and cluster conformance was checked only by the agent's own read-back (an out-of-cluster anchor passed every script). It also found `targets.minWcagRatio` recorded in every spec but read by no script, and DESIGN.md files invisible to token-extract.
 
 ## Decision
 

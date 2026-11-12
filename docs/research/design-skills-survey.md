@@ -1,6 +1,8 @@
 # Design-skills survey: Superdesign, Better Design, design-taste, Canvas UI
 
-Comparative architecture study of four design-related GitHub repos, read from primary sources (each repo's own files via `github.com` / `api.github.com` / `raw.githubusercontent.com`, plus the Agent Skills specification) on 2026-10-17, for token-engine-builder (colocated `src/skills/<skill>` → Vite-bundled `dist/<skill>` packages for a 3-tier DTCG token pipeline, per [../../ARCHITECTURE.md](../../ARCHITECTURE.md)). Neutral observations only. Prior frames are reused, not re-derived: categorization axes (Pocock lifecycle buckets vs Stitch installable plugins vs a flat pipeline) and the three style-detection approaches — **A. Interview-first**, **B. Extraction-first**, **C. Palette-mapping** — come from [skill-categorization-and-style-detection.md](./skill-categorization-and-style-detection.md); the Pocock/Stitch architecture background comes from [matt-pocock-skills-architecture.md](./matt-pocock-skills-architecture.md), [stitch-skills-architecture.md](./stitch-skills-architecture.md), and [skills-architecture-comparison.md](./skills-architecture-comparison.md).
+
+> **Current state (2026-11-12):** This four-upstream-repo survey remains a dated observation. Locally, published packages now flow from `src/skills/` through staged building into committed `skills/<skill>/` (generated `skills/README.md` says never hand-edit). There are two skills (`design-tokens`, `setup-pre-tokens`), not the old `dist/` pipeline described below.
+Comparative architecture study of four design-related GitHub repos, read from primary sources (each repo's own files via `github.com` / `api.github.com` / `raw.githubusercontent.com`, plus the Agent Skills specification) on 2026-10-17, for token-engine-builder (colocated `src/skills/<skill>` → Vite-bundled `dist/<skill>` packages for a 3-tier DTCG token pipeline, per [../../ARCHITECTURE.md](../../ARCHITECTURE.md)). Neutral observations only. Prior frames are reused, not re-derived: categorization axes (Pocock lifecycle buckets vs Stitch installable plugins vs a flat pipeline) and the three style-detection approaches — **A. Interview-first**, **B. Extraction-first**, **C. Palette-mapping** — come from [skill-categorization-and-style-detection.md](./skill-categorization-and-style-detection.md); the Pocock/Stitch architecture background comes from [matt-pocock-skills-architecture.md](./matt-pocock-skills-architecture.md), [stitch-skills-architecture.md](./stitch-skills-architecture.md), and [skills-architecture-comparison.md](../archive/research/skills-architecture-comparison.md).
 
 Two of the four repos are not Agent Skills repos at all; they are covered for what they actually are, with only their design-system/token-relevant mechanics described, and skill-specific axes marked N/A rather than forced.
 
@@ -254,7 +256,7 @@ Spec and local files (paths relative to the token-engine-builder root):
 - `docs/research/skill-categorization-and-style-detection.md`
 - `docs/research/matt-pocock-skills-architecture.md` (prior frame reference)
 - `docs/research/stitch-skills-architecture.md` (prior frame reference)
-- `docs/research/skills-architecture-comparison.md` (prior frame reference)
+- `docs/archive/research/skills-architecture-comparison.md` (prior frame reference, archived 2026-11-12)
 
 Repo metadata and trees (api.github.com):
 

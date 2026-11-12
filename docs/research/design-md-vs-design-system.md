@@ -2,6 +2,8 @@
 
 Research positioning the Stitch-format `DESIGN.md` against token-engine-builder's architecture, from primary sources on 2026-10-19. Purpose: settle what DESIGN.md is, what it is not, and where it belongs in the roadmap (X1) relative to the five skills.
 
+> **Current state (2026-11-12):** Stitch-format `DESIGN.md` generation already ships as a derived view; `token-engine extract` can ingest foreign Stitch frontmatter as evidence toward a candidate spec (`tokens.config.json`), but recorded decisions and the audit remain authoritative. The historical "never input" verdict below is not current policy. The machine-local kamiflow source path in Sources is a dated external reference, not a portable repository link.
+
 ## 1. The Stitch DESIGN.md standard
 
 The format, as shipped in the kamiflow design-contract template (which declares "Google Stitch format. Sections 1-8 are normative and ordered; Repo Extensions is non-normative") and produced upstream by Stitch's `extract-design-md` (source-reading) and `design-md` (render-reading) skills (see [stitch-skills-architecture.md](./stitch-skills-architecture.md) §§1–2):
@@ -15,9 +17,9 @@ So DESIGN.md is a **contract document**: a brand/design brief in a machine-skimm
 
 ## 2. This repo's architecture: where the system of record lives
 
-Authority flows one direction ([ARCHITECTURE.md §§1–3](../ARCHITECTURE.md), [ADR-0002](../adr/0002-palette-first-style-spec.md)):
+Authority flows one direction ([ARCHITECTURE.md §§1–3](../../ARCHITECTURE.md), [ADR-0002](../adr/0002-palette-first-style-spec.md)):
 
-`style-spec.json` (recorded decisions: creative palette, ramp steps, cluster) → `tokens/` (values: 3-tier DTCG, alias-only above primitives, sRGB-gamut-clamped) → `token-audit` (measured dual WCAG + APCA gate, 28 pairs/theme, provenance manifests) → `tokens.css` + `theme.css` + `components.md` (compiled views). Nothing downstream is a source; a value that disagrees with the gate fails the build.
+`tokens.config.json` (recorded decisions: palette anchors, cluster, overrides) → `tokens/` (3-tier DTCG, alias-only above primitives, sRGB-gamut-clamped) → `token-engine audit` (measured dual WCAG + APCA gate, 42 pairs/theme, provenance manifests + `.token-engine-audit.json` stamp) → `build/` (`tokens.css`, `theme.css`, `tokens.js`/`tokens.d.ts`, `components.md`, `DESIGN.md` derived view, optional `visualizer.html`). Nothing downstream is a source; a value that disagrees with the gate fails the build.
 
 Relationship of DESIGN.md concepts to our artifacts:
 
@@ -48,5 +50,5 @@ DESIGN.md in the Stitch format is an NN/g front-end style-guide child rendered i
 
 - `C:\Users\toanh\Desktop\Projects\kamiflow-skills\dist\skills\design-system-tokens\assets\templates\design-contract.template.md` (frontmatter + section structure, read directly)
 - [stitch-skills-architecture.md](./stitch-skills-architecture.md) §§1–2 (upstream extract/design-md production, frontmatter semantics)
-- [ARCHITECTURE.md](../ARCHITECTURE.md) §§1–5; [ADR-0001](../adr/0001-port-style-detection-knowledge.md), [ADR-0002](../adr/0002-palette-first-style-spec.md), [ADR-0003](../adr/0003-configurable-baseline-and-full-audit-matrix.md)
+- [ARCHITECTURE.md](../../ARCHITECTURE.md) §§1–5; [ADR-0001](../adr/0001-port-style-detection-knowledge.md), [ADR-0002](../adr/0002-palette-first-style-spec.md), [ADR-0003](../adr/0003-configurable-baseline-and-full-audit-matrix.md)
 - [design-systems-vs-style-guides.md](./design-systems-vs-style-guides.md) (NN/g child taxonomy)
