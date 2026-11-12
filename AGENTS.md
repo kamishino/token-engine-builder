@@ -4,14 +4,14 @@
 
 ## WHAT — stack and layout
 
-TypeScript + Vite (SSR/Node lib mode) builder that packages colocated AI agent skills. `src/skills/<skill>/` → `dist/<skill>/`, 1:1. Each skill is standalone after copy into an agent's skills directory (for example `~/.agents/skills/<skill>/`; node only, no install).
+TypeScript + Vite (SSR/Node lib mode) builder that packages colocated AI agent skills. `src/skills/<skill>/` → `skills/<skill>/`, 1:1. Each skill is standalone after copy into an agent's skills directory (for example `~/.agents/skills/<skill>/`; node only, no install).
 
 - `src/shared/` — bundled engine: `colors.ts` (OKLCH), `scales.ts` (type/spacing), `compiler.ts` (Style Dictionary v5), `paths.ts` (portable resolution), `types.ts` (DTCG types).
-- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `dist/cli/token-engine.mjs`): single-pass `sync`, `init`, `audit`, `build`, `extract`, `scaffold`.
+- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `skills/design-tokens/scripts/token-engine.mjs`): single-pass `sync`, `init`, `audit`, `build`, `extract`, `scaffold`.
 - `src/skills/` — flagship cognitive skill `design-tokens` (Matt Pocock model: discovery, Socratic palette, single-pass sync, framework wiring) and prerequisite setup skill `setup-pre-tokens`.
-- `scripts/build-all.mjs` — one Vite pass per skill/CLI so no shared chunk leaks into `dist/`.
-- `vite.config.ts` — entry discovery, `sync-skill-packages` plugin (`SKILL.md` + `templates/` + `assets/` + `examples/` + `references/` mirror, `chmod 0o755`).
-- `skills/` — generated mirror of built `dist/<skill>/` for `npx skills add`; never hand-edit, CI diff-gates it.
+- `scripts/build-all.mjs` — one Vite pass per skill/CLI staged into a temp dir, then atomically published to `skills/` so no shared chunk leaks into published packages.
+- `scripts/build-engine.mjs` — staged publishing, per-skill freshness cache under `node_modules/.cache/token-engine-builder/`, resource syncing, `chmod 0o755` on bundles.
+- `skills/` — committed built output (1:1 installable packages) for `npx skills add` and release archives; never hand-edit, CI diff-gates it.
 
 ## WHY — intent
 
@@ -22,12 +22,12 @@ Tiers: raw values only in `primitive/`; `semantic/` (per-theme, same paths) and 
 ```bash
 npm install        # all deps are devDependencies — Vite inlines them
 npm run check      # typecheck + lint + lint:skills + test + build + lint:css
-npm run build      # → dist/<skill>/ + dist/cli/ via scripts/build-all.mjs
-npm run deploy     # link dist/* into ~/.agents/skills (default; --dir <path> for others; rebuilds stale, prunes dead)
-npx token-engine   # repo-local bin (checkout only); skills bundle dist/cli as scripts/token-engine.mjs
+npm run build      # → skills/<skill>/ via scripts/build-all.mjs (staged, atomic)
+npm run deploy     # link skills/* into ~/.agents/skills (default; --dir <path> for others; rebuilds stale, prunes owned dead links)
+npx token-engine   # repo-local bin (checkout only); skills bundle skills/design-tokens/scripts/token-engine.mjs
 ```
 
-Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests in `test/`); portable smoke (`lint:css`) proves `dist/*` generation and gold parity.
+Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests in `test/`); portable smoke (`lint:css`) proves `skills/*` generation and gold parity.
 
 ## Hard invariants (never violate; ESLint enforces #1)
 
@@ -39,7 +39,7 @@ Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests i
 
 ## Working rules
 
-- Edit source, not the mirror: engine code in `src/shared/` + `src/cli/`, skill content in `src/skills/<skill>/` (`SKILL.md`, `references/`, `assets/`; token templates live in `src/shared/templates/tokens/` and mirror into both skills at build). Never hand-edit `dist/` or `skills/`.
+- Edit source, not output: engine code in `src/shared/` + `src/cli/`, skill content in `src/skills/<skill>/` (`SKILL.md`, `references/`, `assets/`; token templates live in `src/shared/templates/tokens/` and mirror into both skills at build). Never hand-edit `skills/`; commit regenerated output.
 - Shared code goes in `src/shared/`; skills import it — Rollup inlines it per skill at build time.
 - New CLI flag → update that skill's `SKILL.md` usage line in the same commit.
 - Token schema move → update `src/shared/templates` + `compiler.ts` + audit expectations together.
@@ -50,7 +50,7 @@ Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests i
 ## Skill lifecycle (adding, renaming, deprecating)
 
 - New skill: folder `src/skills/<slug>/` with `SKILL.md` (`name` = slug, quoted trigger-style `description`, `license`, `compatibility`), `scripts/`, `templates/`, `assets/` as needed. Use `<skill-root>`/`<target-skill-root>` in commands; never hardcode an install directory. Register it: pipeline order words in description, README pipeline + Use sections, ARCHITECTURE diagram if it moves a seam, changeset file. `lint:skills` enforces frontmatter; `check` proves the bundle.
-- Rename: move folder + update every reference (grep the old slug, excluding lock/dist) + docs + changeset, one commit, no aliases.
+- Rename: move folder + update every reference (grep the old slug, excluding lock) + docs + changeset, one commit, no aliases.
 - Deprecate: keep the folder one release with a `deprecated:` frontmatter note and a changeset, remove next release.
 
 ## Progressive disclosure (read on demand)

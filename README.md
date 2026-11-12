@@ -81,7 +81,7 @@ npx skills remove kamishino/token-engine-builder -g
 
 > **Windows tip**: If symlink creation fails due to Windows Developer Mode permissions, re-run with `--copy` to install independent copies instead of symlinks.
 >
-> **Contributor warning**: If you work on this repo locally and use `npm run deploy` (which links `dist/` directly via junctions into `~/.agents/skills`), do not run `npx skills add -g` into the same directory to avoid overwriting live dev symlinks.
+> **Contributor warning**: If you work on this repo locally and use `npm run deploy` (which links `skills/` directly via junctions into `~/.agents/skills`), do not run `npx skills add -g` into the same directory to avoid overwriting live dev symlinks.
 
 ### Offline / manual install (release zips)
 
@@ -134,7 +134,7 @@ npx token-engine extract --root . --audit-baseline
 npx token-engine scaffold --formatter prettier --linter stylelint --css tailwind
 ```
 
-Each `dist/<skill>/` also carries its own `SKILL.md` (agent instructions) and whichever of `templates/`, `assets/`, `references/`, `examples/`, and `agents/` the skill ships — see `ARCHITECTURE.md` §1. Agents working in this repo should start at `AGENTS.md`.
+Each `skills/<skill>/` also carries its own `SKILL.md` (agent instructions) and whichever of `templates/`, `assets/`, `references/`, `examples/`, and `agents/` the skill ships — see `ARCHITECTURE.md` §1. Agents working in this repo should start at `AGENTS.md`.
 
 ## Releases
 
@@ -153,7 +153,7 @@ Verify downloads: keep `SHA256SUMS.txt` beside the zips, then run `sha256sum -c 
 
 ## Contributing
 
-Small, colocated changes: edit `src/skills/<skill>/` or `src/shared/`, run `npm run check`, and update the owning doc in the same commit (`AGENTS.md` for rules, `ARCHITECTURE.md` for design moves). Conventional commits (`type(scope): description`, ≤72 chars, imperative). Never hand-edit `dist/`. Planning: see [the roadmap](docs/ROADMAP.md).
+Small, colocated changes: edit `src/skills/<skill>/` or `src/shared/`, run `npm run check`, and update the owning doc in the same commit (`AGENTS.md` for rules, `ARCHITECTURE.md` for design moves). Conventional commits (`type(scope): description`, ≤72 chars, imperative). Never hand-edit `skills/`; commit regenerated output. Planning: see [the roadmap](docs/ROADMAP.md).
 
 ## License
 
