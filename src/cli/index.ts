@@ -16,7 +16,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { auditTokens, runAudit } from '../shared/audit.js';
 import { compileTokens, runBuild } from '../shared/build.js';
-import { usageText } from '../shared/cli-flags.js';
+import { COMMAND_KEYS, usageText, type CommandKey } from '../shared/cli-flags.js';
 import { runDiagnose } from '../shared/diagnose.js';
 import { EXIT } from '../shared/exit-codes.js';
 import { runExtract } from '../shared/extract.js';
@@ -44,6 +44,7 @@ Commands:
   extract     Extract color and typography signals from existing CSS/code
   generate    Scaffold 3-tier token tree and populate primitives from spec
   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
+  route       Inspect project state and recommend the next action
   diagnose    Evaluate design system health, find holes, and report next actions
   figma       Import from or export to Figma Variables REST format
 
@@ -51,7 +52,7 @@ Options:
   --spec <path>         Path to tokens.config.json (default: tokens.config.json)
   --tokens <dir>        Tokens directory (default: tokens)
   --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: 'all' (default for multi-theme) or theme name (default: light)
+  --theme <name>        Theme to compile: light (default), dark, or all (request all explicitly)
   --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
   --package [name]      Scaffold a monorepo workspace package.json
   --root <dir>          Target project root directory (default: current working directory)
@@ -72,50 +73,6 @@ Exit codes:
   5  Validation failure (tokens.config.json schema validation, syntax, or JSON parse error)`;
 }
 
-const SYNC_USAGE = `Usage: token-engine sync [options]
-
-Run complete token pipeline in one pass (extract → math → audit → build).
-
-Options:
-  --spec <path>         Path to tokens.config.json (default: tokens.config.json)
-  --tokens <dir>        Tokens directory (default: tokens)
-  --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: 'all' (default for multi-theme) or theme name (default: light)
-  --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
-  --package [name]      Scaffold a monorepo workspace package.json
-  --root <dir>          Root directory for scanning and output resolution (default: .)
-  --baseline <file>     Pre-audit baseline JSON for Before-vs-After delta scorecard
-  --allow-unaudited     Proceed to build even if contrast audit fails
-  --force               Overwrite existing tokens and outputs
-  --dry-run             Preview actions without writing to disk
-  --json                Emit structured JSON completion payload
-  --quiet               Suppress progress output
-  --help                Show this help message`;
-
-const INIT_USAGE = `Usage: token-engine init [options]
-
-Detect codebase context and initialize tokens.config.json.
-
-Options:
-  --spec <path>         Path to tokens.config.json (default: tokens.config.json)
-  --root <dir>          Root directory to scan (default: .)
-  --force               Overwrite existing spec file
-  --dry-run             Preview extraction without writing
-  --json                Emit machine-readable JSON output
-  --help                Show this help message`;
-
-const SCAFFOLD_USAGE = `Usage: token-engine scaffold [options]
-
-Generate starter companion configs for formatter, linter, and CSS setup.
-
-Options:
-  --root <dir>          Target project directory (default: .)
-  --formatter <name>    Formatter config to generate: prettier (default), biome, or none
-  --linter <name>       Style linter config to generate: stylelint (default), eslint, or none
-  --css <name>          CSS import file to generate: native (default) or tailwind
-  --dry-run             Preview scaffolding without writing
-  --json                Emit machine-readable JSON output
-  --help                Show this help message`;
 
 export async function runSync(argv: string[]): Promise<number> {
   const rootArg = getArg(argv, '--root');
@@ -275,42 +232,13 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
 
   // Per-command help routing
   if (hasFlag(rest, '--help')) {
-    switch (command) {
-      case 'sync':
-        console.log(SYNC_USAGE);
-        return EXIT.OK;
-      case 'init':
-        console.log(INIT_USAGE);
-        return EXIT.OK;
-      case 'scaffold':
-        console.log(SCAFFOLD_USAGE);
-        return EXIT.OK;
-      case 'audit':
-        console.log(usageText('audit'));
-        return EXIT.OK;
-      case 'build':
-        console.log(usageText('build'));
-        return EXIT.OK;
-      case 'extract':
-        console.log(usageText('extract'));
-        return EXIT.OK;
-      case 'generate':
-        console.log(usageText('generate'));
-        return EXIT.OK;
-      case 'figma':
-        console.log(usageText('figma'));
-        return EXIT.OK;
-      case 'diagnose':
-        console.log(usageText('diagnose'));
-        return EXIT.OK;
-      case 'route':
-        console.log(usageText('route'));
-        return EXIT.OK;
-      default:
-        console.error(`unknown command "${command}"\n`);
-        console.log(usage());
-        return EXIT.USAGE;
+    if ((COMMAND_KEYS as readonly string[]).includes(command)) {
+      console.log(usageText(command as CommandKey));
+      return EXIT.OK;
     }
+    console.error(`unknown command "${command}"\n`);
+    console.log(usage());
+    return EXIT.USAGE;
   }
 
   switch (command) {

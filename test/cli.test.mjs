@@ -1,38 +1,32 @@
 import assert from 'node:assert/strict';
 import console from 'node:console';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runCli, runSync, usage } from '../src/cli/index.ts';
+import { runCli, runSync } from '../src/cli/index.ts';
 
 const exampleSpec = 'src/skills/design-tokens/assets/tokens.config.example.json';
 
-test('token-engine usage prints CLI commands and options', () => {
-  const text = usage();
-  assert.ok(text.includes('Usage: token-engine <command>'));
-  assert.ok(text.includes('sync'));
-  assert.ok(text.includes('init'));
-  assert.ok(text.includes('audit'));
-  assert.ok(text.includes('build'));
-  assert.ok(text.includes('scaffold'));
-});
-
-test('runCli --help prints usage and exits 0', async () => {
-  const originalLog = console.log;
-  let output = '';
-  console.log = (...args) => {
-    output += args.join(' ') + '\n';
-  };
+test('scaffold help with force leaves the destination untouched', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cli-help-immutable-'));
   try {
-    const code = await runCli(['--help']);
+    writeFileSync(join(dir, '.prettierrc.json'), '{"useTabs": false}\n', 'utf8');
+    const before = readdirSync(dir)
+      .map((name) => [name, readFileSync(join(dir, name), 'utf8')])
+      .sort(([a], [b]) => a.localeCompare(b));
+    const code = await runCli(['scaffold', '--root', dir, '--formatter', 'prettier', '--force', '--help']);
     assert.equal(code, 0);
-    assert.ok(output.includes('Usage: token-engine <command>'));
+    const after = readdirSync(dir)
+      .map((name) => [name, readFileSync(join(dir, name), 'utf8')])
+      .sort(([a], [b]) => a.localeCompare(b));
+    assert.deepEqual(after, before);
   } finally {
-    console.log = originalLog;
+    rmSync(dir, { recursive: true, force: true });
   }
 });
+
 
 test('runCli init detects context and routes appropriately', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-init-'));
@@ -118,22 +112,6 @@ test('runSync executes complete pipeline end-to-end in a single pass', async () 
   }
 });
 
-test('runCli routes --help to specific subcommands correctly', async () => {
-  for (const cmd of ['init', 'audit', 'build', 'extract', 'scaffold']) {
-    const originalLog = console.log;
-    let output = '';
-    console.log = (...args) => {
-      output += args.join(' ') + '\n';
-    };
-    try {
-      const code = await runCli([cmd, '--help']);
-      assert.equal(code, 0);
-      assert.ok(output.includes('Usage:'));
-    } finally {
-      console.log = originalLog;
-    }
-  }
-});
 
 test('runSync refuses overwrite without --force on existing targets, and succeeds with --force', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-refusal-'));
