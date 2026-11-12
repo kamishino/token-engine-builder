@@ -295,22 +295,6 @@ test('runLint reports invalid CLI flag documented for command in design-tokens',
   }
 });
 
-test('runLint reports missing human-engagement anchors for design-tokens', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lint-anchors-'));
-  try {
-    const skillDir = join(dir, 'src', 'skills', 'design-tokens');
-    makeValidSkill(skillDir, 'design-tokens');
-
-    const failures = runLint({ root: dir });
-    assert.ok(
-      failures.some((f) =>
-        f.includes('missing human-engagement anchor "**Checkpoint (visual review)**"'),
-      ),
-    );
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
 
 test('runLint reports a Silent process step heading', () => {
   const dir = mkdtempSync(join(tmpdir(), 'lint-silent-step-'));

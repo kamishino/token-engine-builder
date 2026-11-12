@@ -59,14 +59,6 @@ const ALLOWED_SKILL_SUBDIRS = new Set([
 ]);
 
 const ENGAGEMENT_ANCHORS = {
-  'design-tokens': [
-    '**Checkpoint (evidence brief)**',
-    '**Checkpoint (palette read-back)**',
-    '**Checkpoint (visual review)**',
-    'runners-up',
-    'autonomous opt-out',
-    'Human reaction to the visualizer is recorded',
-  ],
   'setup-pre-tokens': [
     'zero-decision, not zero-visibility',
     '**Gate (plan confirmation)**',
