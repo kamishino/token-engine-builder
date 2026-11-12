@@ -1,6 +1,8 @@
 node_modules/
 dist/
 release/
+# release packaging staging (see scripts/package-release.mjs)
+/release.tmp/
 *.log
 .release-key.json
 .DS_Store
