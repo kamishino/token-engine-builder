@@ -5,15 +5,12 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = join(rootDir, 'dist');
+const distDir = join(rootDir, 'skills');
 
-const SKILLS = [
-  'design-tokens',
-  'setup-pre-tokens',
-];
+const SKILLS = ['design-tokens', 'setup-pre-tokens'];
 
 if (!existsSync(distDir)) {
-  console.error('dist/ directory missing; run npm run build first');
+  console.error('skills/ directory missing; run npm run build first');
   process.exit(1);
 }
 
@@ -30,7 +27,7 @@ for (const skill of SKILLS) {
   const skillDir = join(distDir, skill);
   const skillMdPath = join(skillDir, 'SKILL.md');
   if (!existsSync(skillMdPath)) {
-    fail(`${skill}: dist/${skill}/SKILL.md missing`);
+    fail(`${skill}: skills/${skill}/SKILL.md missing`);
     continue;
   }
 

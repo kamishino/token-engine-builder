@@ -13,24 +13,16 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const startTime = Date.now();
 
-// 1. Locate the token-engine binary (prefer built dist/cli, fallback to active installed skill)
-const localCli = join(root, 'dist', 'cli', 'token-engine.mjs');
-const installedCli = join(
-  homedir(),
-  '.agents',
-  'skills',
-  'design-tokens',
-  'scripts',
-  'token-engine.mjs',
-);
-const cliPath = existsSync(localCli) ? localCli : installedCli;
+// 1. Locate the canonical bundled token-engine binary (no installed fallback)
+const localCli = join(root, 'skills', 'design-tokens', 'scripts', 'token-engine.mjs');
+const cliPath = localCli;
 
 if (!existsSync(cliPath)) {
   console.error(`FAIL: token-engine CLI not found at ${cliPath}; run npm run build first`);
@@ -226,8 +218,8 @@ try {
   const setupTempDir = mkdtempSync(join(tmpdir(), 'smoke-setup-seam-'));
   const standaloneSkillDir = mkdtempSync(join(tmpdir(), 'smoke-dt-standalone-'));
   try {
-    // 1. Copy dist/design-tokens to standalone dir (no sibling skills)
-    const distDt = join(root, 'dist', 'design-tokens');
+    // 1. Copy skills/design-tokens to standalone dir (no sibling skills)
+    const distDt = join(root, 'skills', 'design-tokens');
     cpSync(distDt, standaloneSkillDir, { recursive: true });
     const standaloneCli = join(standaloneSkillDir, 'scripts', 'token-engine.mjs');
     assert(existsSync(standaloneCli), 'standalone skill contains scripts/token-engine.mjs');
@@ -286,9 +278,9 @@ try {
       readFileSync(join(templatesDir, 'configs/sd.dark.config.mjs'), 'utf8'),
     );
 
-    const setupTokensDist = join(root, 'dist', 'setup-pre-tokens', 'templates', 'tokens');
+    const setupTokensDist = join(root, 'skills', 'setup-pre-tokens', 'templates', 'tokens');
     if (!existsSync(setupTokensDist)) {
-      console.error('dist/setup-pre-tokens/templates/tokens missing; run npm run build first');
+      console.error('skills/setup-pre-tokens/templates/tokens missing; run npm run build first');
       process.exit(1);
     }
     cpSync(setupTokensDist, join(setupTempDir, 'tokens'), { recursive: true });

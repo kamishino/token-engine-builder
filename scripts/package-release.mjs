@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Package dist/ into versioned release artifacts under release/:
+ * Package skills/ into versioned release artifacts under release/:
  * one zip per skill, one full bundle zip, plus SHA256SUMS.txt.
  *
  * Self-contained ZIP writer (STORE method + CRC32) — no external zip binary
@@ -28,7 +28,7 @@ import { hasFlag, isMainModule } from '../src/shared/paths.ts';
 import { listSkills } from './build-engine.mjs';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = join(rootDir, 'dist');
+const distDir = join(rootDir, 'skills');
 
 function walk(dir, visit) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -177,12 +177,12 @@ export function buildSbom({ name, version, license, components, serialNumber, ti
 }
 
 export function planRelease(root, version, { keyPresent = false } = {}) {
-  const distDir = join(root, 'dist');
-  const skillsDir = join(root, 'src', 'skills');
-  const skills = existsSync(distDir)
-    ? listSkills(distDir)
-    : existsSync(skillsDir)
-      ? listSkills(skillsDir)
+  const skillsDir = join(root, 'skills');
+  const srcSkillsDir = join(root, 'src', 'skills');
+  const skills = existsSync(skillsDir)
+    ? listSkills(skillsDir)
+    : existsSync(srcSkillsDir)
+      ? listSkills(srcSkillsDir)
       : [];
 
   if (skills.length === 0) {
@@ -209,11 +209,10 @@ export function planRelease(root, version, { keyPresent = false } = {}) {
   };
 }
 
-
 export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}) {
   const dryRun = hasFlag(argv, '--dry-run');
   const skipBuild = hasFlag(argv, '--skip-build');
-  const currentDistDir = join(root, 'dist');
+  const currentDistDir = join(root, 'skills');
   const currentReleaseDir = join(root, 'release');
   const currentPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const currentVersion = currentPkg.version;
@@ -266,7 +265,7 @@ export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}
     );
   }
   if (!existsSync(currentDistDir)) {
-    console.error('[package] dist/ missing — run npm run build first (or drop --skip-build)');
+    console.error('[package] skills/ missing — run npm run build first (or drop --skip-build)');
     return 1;
   }
 
@@ -293,14 +292,15 @@ export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}
       console.log(`[package] ${item.skill} → release/${item.name}`);
     } else if (item.kind === 'bundle') {
       const entries = plan.skills.flatMap((skill) => skillEntries.get(skill) ?? []);
-      const cliDir = join(currentDistDir, 'cli');
-      if (existsSync(cliDir)) {
-        walk(cliDir, (path) =>
-          entries.push({ path, arc: `cli/${relative(cliDir, path).replaceAll('\\', '/')}` }),
-        );
+      const cliEntry = join(currentDistDir, 'design-tokens', 'scripts', 'token-engine.mjs');
+      if (existsSync(cliEntry)) {
+        entries.push({ path: cliEntry, arc: 'cli/token-engine.mjs' });
       }
       if (pluginEntry !== null) entries.push(pluginEntry);
-      writeZip(entries.sort((a, b) => a.arc.localeCompare(b.arc)), out);
+      writeZip(
+        entries.sort((a, b) => a.arc.localeCompare(b.arc)),
+        out,
+      );
       artifacts.push(out);
       console.log(`[package] bundle → release/${item.name}`);
     } else if (item.kind === 'sbom') {

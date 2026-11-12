@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Standalone smoke-test harness: runs 44 end-to-end scenarios against
- * freshly built dist/ skill copies in an isolated temporary install root.
+ * freshly built skills/ skill copies in an isolated temporary install root.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import {
@@ -21,23 +21,23 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const distDir = join(root, 'dist');
+const distDir = join(root, 'skills');
 const SKILLS = ['design-tokens', 'setup-pre-tokens'];
 
 if (!existsSync(distDir)) {
-  console.error('dist/ directory missing; run npm run build first');
+  console.error('skills/ directory missing; run npm run build first');
   process.exit(1);
 }
 
-const cliEntry = join(distDir, 'cli', 'token-engine.mjs');
+const cliEntry = join(distDir, 'design-tokens', 'scripts', 'token-engine.mjs');
 if (!existsSync(cliEntry)) {
-  console.error('dist/cli/token-engine.mjs missing; run npm run build first');
+  console.error('skills/design-tokens/scripts/token-engine.mjs missing; run npm run build first');
   process.exit(1);
 }
 
 for (const skill of SKILLS) {
   if (!existsSync(join(distDir, skill))) {
-    console.error(`dist/${skill} missing; run npm run build first`);
+    console.error(`skills/${skill} missing; run npm run build first`);
     process.exit(1);
   }
 }
@@ -354,7 +354,7 @@ const CASES = [
   // --- Bundled Engine & Pipeline Seed ---
   {
     id: 'S0',
-    title: 'bundled engine sync end-to-end via dist/design-tokens',
+    title: 'bundled engine sync end-to-end via skills/design-tokens',
     run: async () => {
       const dir = work('S0');
       cpSync(

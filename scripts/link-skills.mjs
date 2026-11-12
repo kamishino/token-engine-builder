@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Deploy built skills: link (or copy) every dist/<skill>/ into an agents
+ * Deploy built skills: link (or copy) every skills/<skill>/ into an agents
  * skills directory (default ~/.agents/skills).
  *
  * Freshness: a skill rebuilds when anything it bundles is newer than its
@@ -31,8 +31,9 @@ const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /**
  * Decide deploy actions without touching the filesystem. `existing` maps each
  * skill to what currently sits at its destination; `pruneCandidates` are link
- * names resolving inside this repo's dist/. Stops at the first refusal so the
- * executor never touches a later skill (matches the single-pass deploy).
+ * names resolving inside this repo's skills/ (or the legacy dist/). Stops at the
+ * first refusal so the executor never touches a later skill (matches the
+ * single-pass deploy).
  */
 export function planDeploy({
   skills,
@@ -81,7 +82,7 @@ export function runLink(argv = process.argv.slice(2), { root = rootDir } = {}) {
   }
 
   const currentSkillsDir = join(root, 'src', 'skills');
-  const currentDistDir = join(root, 'dist');
+  const currentDistDir = join(root, 'skills');
   const targetDir = resolve(getArg(argv, '--dir') ?? join(homedir(), '.agents', 'skills'));
   const copyMode = hasFlag(argv, '--copy');
   const forceCopy = hasFlag(argv, '--force');
@@ -127,7 +128,7 @@ export function runLink(argv = process.argv.slice(2), { root = rootDir } = {}) {
 
   mkdirSync(targetDir, { recursive: true });
 
-  // Rebuild stale skills before linking so dist/ always matches src/.
+  // Rebuild stale skills before linking so skills/ always matches src/.
   const stale = skills.filter(isStale);
   if (stale.length > 0) {
     console.log(`[deploy] refreshing stale: ${stale.join(', ')}`);
@@ -152,10 +153,11 @@ export function runLink(argv = process.argv.slice(2), { root = rootDir } = {}) {
       const path = join(targetDir, name);
       if (!isLink(path)) return false;
       const target = resolve(targetDir, readlinkSync(path));
-      return (
-        target === currentDistDir ||
-        target.startsWith(`${currentDistDir}\\`) ||
-        target.startsWith(`${currentDistDir}/`)
+      return [currentDistDir, join(root, 'dist')].some(
+        (ownedRoot) =>
+          target === ownedRoot ||
+          target.startsWith(`${ownedRoot}\\`) ||
+          target.startsWith(`${ownedRoot}/`),
       );
     });
 

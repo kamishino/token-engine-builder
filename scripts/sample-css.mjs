@@ -27,10 +27,7 @@ export const GOLD_PAIRS = [
   ...UI_PROFILE_IDS.map((profile) => {
     const fileName = profileFileName(profile);
     const extension = fileName.endsWith('.json') ? 'json' : 'css';
-    return [
-      `build/profiles/${fileName}`,
-      `test/fixtures/gold/${profile}.example.${extension}`,
-    ];
+    return [`build/profiles/${fileName}`, `test/fixtures/gold/${profile}.example.${extension}`];
   }),
 ];
 
@@ -58,17 +55,14 @@ export function runSampleCss({ root = rootDir } = {}) {
     });
   }
 
-  const cliScript = 'dist/cli/token-engine.mjs';
-  const exampleSpec = join(rootDir, 'dist/design-tokens/assets/tokens.config.example.json').replaceAll('\\', '/');
+  const cliScript = 'skills/design-tokens/scripts/token-engine.mjs';
+  const exampleSpec = join(
+    rootDir,
+    'skills/design-tokens/assets/tokens.config.example.json',
+  ).replaceAll('\\', '/');
 
   try {
-    run(cliScript, [
-      'generate',
-      '--spec',
-      exampleSpec,
-      '--out',
-      'tokens',
-    ]);
+    run(cliScript, ['generate', '--spec', exampleSpec, '--out', 'tokens']);
     run(cliScript, ['audit', '--tokens', 'tokens']);
     run(cliScript, [
       'build',
@@ -81,15 +75,7 @@ export function runSampleCss({ root = rootDir } = {}) {
       '--spec',
       exampleSpec,
     ]);
-    run(cliScript, [
-      'build',
-      '--tokens',
-      'tokens',
-      '--out',
-      'build/dark',
-      '--theme',
-      'dark',
-    ]);
+    run(cliScript, ['build', '--tokens', 'tokens', '--out', 'build/dark', '--theme', 'dark']);
     for (const profile of UI_PROFILE_IDS) {
       run(cliScript, [
         'build',

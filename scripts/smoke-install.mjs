@@ -16,7 +16,7 @@ import { isMainModule } from '../src/shared/paths.ts';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const EXCLUDED_TOP_LEVEL = new Set(['.git', 'node_modules', 'dist', 'release']);
+const EXCLUDED_TOP_LEVEL = new Set(['.git', 'node_modules', 'release']);
 
 function copyCleanSource(sourceRoot, destRoot) {
   mkdirSync(destRoot, { recursive: true });
@@ -72,15 +72,12 @@ export function runSmokeInstall({ root = rootDir } = {}) {
   const tempProject = join(tempBase, 'project');
 
   try {
-    console.log('[smoke:install] Preparing clean repo source without dist/ or node_modules/ ...');
+    console.log('[smoke:install] Preparing clean repo source without node_modules/ ...');
     copyCleanSource(root, cleanSourceDir);
 
-    // Verify cleanSource has no dist/ or node_modules/
-    if (
-      existsSync(join(cleanSourceDir, 'dist')) ||
-      existsSync(join(cleanSourceDir, 'node_modules'))
-    ) {
-      console.error('FAIL: clean source unexpectedly contains dist/ or node_modules/');
+    // Verify cleanSource has no node_modules/
+    if (existsSync(join(cleanSourceDir, 'node_modules'))) {
+      console.error('FAIL: clean source unexpectedly contains node_modules/');
       return 1;
     }
 
