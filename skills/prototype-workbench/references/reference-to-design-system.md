@@ -7,6 +7,8 @@ Use this guide whenever a visual reference is supplied. It turns the reference i
 - **Design reference:** the user's image, URL or page. It supplies consumer foundations, components and compositions.
 - **Presentation reference:** an example such as a styleguide that supplies how the catalog documents specimens. It supplies presentation grammar, not the consumer's brand, fonts, colors or content.
 
+Default presentation reference: [8xflow styleguide](https://8xflow-styleguide.webflow.io/8xflow-figma-to-webflow-styleguide), unless the human supplies another. Use its compact class/token–value–sample tables and Typography → Colors → Spacing → Grid → Imagery hierarchy, followed by the consumer's friendly Atomic component groups. Its fonts, colors and measurements are not consumer brand evidence.
+
 Inspect the whole supplied resource. For a URL, inspect rendered content and accessible styles. For a raster, distinguish observed structure from estimated values; the raster's stored dimensions are facts, while its displayed size does not establish a viewport. Exact fonts, breakpoint behavior and interactions that cannot be recovered are **estimated** or **unknown**, never presented as extracted. Current-site font or style evidence is separate from proof of the historical screenshot's face.
 
 ### Measurement ledger
@@ -50,6 +52,10 @@ Foundations (type, color, spacing, grids, imagery rules) are documented separate
 - **Layout:** content measure, gutters, container widths and one-to-four-column responsive grids.
 - **Imagery:** aspect ratios/crops, required alt text, real local photography and media provenance.
 
+Lead with a compact visual overview: a four-tile bento showing typography/direction, palette, shape, and spacing/layout. Keep framing shell-owned and specimens consumer-owned. Populate swatches, radius/spacing samples and geometry readouts from resolved tokens and measured layouts; keep explanatory copy under150 words and disclose estimates/constraints. No separate DESIGN.md or duplicated measurement ledger is required.
+
+Colors use one complete semantic-role table, including feedback and distinct aliases: role, token, swatch, selected-format value, use, evidence badge. Evidence badges are provenance—not approval. Contrast uses intended foreground/background pairs with both swatches, a live text sample, measured ratio and normal-text AA/AAA status. Missing feedback text roles stay unspecified; never invent a passing pair.
+
 Replace defaults contradicted by the reference in consumer specimens and Preview. A disclosed sans substitute is allowed when an exact face cannot be recovered; retaining a visibly wrong serif is not. Visually present the few evidence-based headline/body pairing proposals, recommend one, and allow a reversible trial before an explicit user selection. A trial or provisional substitution is not approval; after the human names the selected pairing, update the consumer tokens and remove that consumer's trial plumbing. All displayed catalog values should be read from computed styles so the documentation cannot drift from the specimen.
 
 ## 4. Derive components and compose the page
@@ -67,6 +73,7 @@ Build isolated live specimens for every inventory type and compose organisms/tem
 - Keep documentation headings as the catalog outline; rendered type-class examples may use spans when another page heading would corrupt the outline.
 - Maintain an explicit four-pixel rhythm with principal 8/16/24/32/48/64px gaps. Measure actual content gaps.
 - Product names, prices and actions must not collide; repeated controls align; crops preserve object silhouettes.
+- Verify actual token consumption on isolated specimens AND assembled Preview: button block/inline padding, shared radius choices on fields/badges/cards, container gutters, section gaps and footer padding. A declared token is not proof a component uses it; inspect computed styles on the real shared components in both surfaces. Keep measured geometry when replacing literals with aliases, and keep shell tokens independent.
 
 ## 6. Fidelity gate
 

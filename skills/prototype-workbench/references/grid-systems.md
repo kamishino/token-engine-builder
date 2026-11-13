@@ -17,7 +17,7 @@ W = N × C + (N − 1) × G
 C = (W − (N − 1) × G) / N
 ```
 
- For one column, there are no internal gaps even if a gutter token exists. Record all four display values—Overall Width, Number of Columns, Column Width and Gutter Width—for every real grid specimen, measured from its computed tracks and gap. Show the equation and rounding residual when there is one. Integral canonical widths take priority for documentation: a 1080px content box with a 24px gutter produces 528px two-column, 344px three-column, and 252px four-column tracks.
+For one column there are no internal gaps even if a gutter token exists. Document shared container/gutter rules once and collect each layout's content width, column count, actual column widths and gap in ONE comparison table. Keep specimens visual, without repeated measurement cards. Show the equation and fluid-sizing explanation once below the table. Canonical1080px content with24px gutters gives528px two-column,344px three-column and252px four-column tracks; never present one column width as shared by different layouts.
 
  Use the skill's calculation aid when available:
 
