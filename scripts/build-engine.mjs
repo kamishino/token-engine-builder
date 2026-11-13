@@ -39,6 +39,47 @@ export function syncSkillPackages(
       const from = join(src, dir);
       if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
     }
+    if (skillName === 'prototype-workbench') {
+      const exampleRel = 'examples/design-system';
+      const requiredExampleFiles = [
+        'registry.js',
+        'preview.html',
+        'tokens.config.json',
+        'components/button.js',
+        'components/input.js',
+        'components/badge.js',
+        'components/search-field.js',
+        'components/filter-toolbar.js',
+        'components/page-header.js',
+        'components/item-collection.js',
+        'components/workspace-layout.js',
+        'pages/foundations.js',
+        'pages/library-page.js',
+        'pages/item-detail.js',
+        'styles/components.css',
+        'build/tokens.css',
+        'experiments/library-layout.json',
+      ];
+      const canonicalAssets = ['assets/workbench-shell.html', 'assets/specimen-preview.html'];
+      for (const rel of [...canonicalAssets, ...requiredExampleFiles]) {
+        const display = rel.startsWith('assets/') ? rel : `${exampleRel}/${rel}`;
+        if (!existsSync(join(dest, display))) {
+          throw new Error(
+            `missing-example-file: prototype-workbench ${display} (required for examples/design-system publish)`,
+          );
+        }
+      }
+      // Materialize generated entries verbatim from canonical assets; both
+      // keep the authored ./registry.js pointer (entries sit beside registry.js).
+      cpSync(
+        join(dest, 'assets', 'workbench-shell.html'),
+        join(dest, exampleRel, 'index.html'),
+      );
+      cpSync(
+        join(dest, 'assets', 'specimen-preview.html'),
+        join(dest, exampleRel, 'specimen.html'),
+      );
+    }
     const outScripts = join(dest, 'scripts');
     if (existsSync(outScripts)) {
       for (const file of readdirSync(outScripts)) {
