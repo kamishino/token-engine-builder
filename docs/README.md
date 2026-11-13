@@ -30,6 +30,7 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 ## Current feedback
 
 - [Prototype Workbench skill review](feedback/2026-11-13-prototype-workbench-review.md) — evidence-backed improvement feedback, including targeted starter-asset reproductions and verification limits.
+- [PT Tools workbench vs. prototype-workbench skill](feedback/2026-11-13-pt-tools-vs-skill-workbench-comparison.md) — built dashboard and skill-native workflow comparison, with diagram-design organization translated into transferable workbench requirements.
 
 ## Historical archive
 

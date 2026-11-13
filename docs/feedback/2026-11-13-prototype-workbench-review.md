@@ -191,3 +191,81 @@ No script execution through imported data was observed. No progressively compoun
 The local skill clone is at `C:/Users/toanh/Desktop/Projects/_Clients/pt-tools-web/.agents/skills/prototype-workbench`. It remains byte-identical to the global skill and upstream source. **No diagnostic patches were applied:** reproductions and source contradictions were sufficient for actionable feedback.
 
 The small probe assets and recorded results are confined to PT Tools `.tools/prototype-workbench-review/`; PT Tools application code and canonical token assets were not modified. The review server was bound only to localhost and stopped after evidence collection. The only upstream changes for this task are this feedback report and its documentation-index link.
+
+## Follow-up review — updated skill
+
+### Updated scope and verdict
+
+Rechecked the updated installed package on 2026-11-13 against the nine original findings. **The functional fixes are substantial and confirmed:** the earlier decision, navigation, import, token-loading and comparison-sizing failures no longer reproduce on their tested paths.
+
+The updated snapshot contains 18 files, including six new native fixture files. Snapshot and evidence: PT Tools `.tools/prototype-workbench-review/follow-up-20261113-082711/` (`skill/`, `manifest.json`, assembled `site/`, `results.json`, `remaining-results.json`, `final-results.json` and screenshots). The installed subject still matched all 18 recorded hashes at the end of the review.
+
+The original review above is retained as evidence of the earlier version, not as a claim that those failures remain current. No installed/upstream skill implementation or application source was patched. The earlier `.agents/skills/prototype-workbench` clone was absent when checked at the end of this follow-up; this review did not delete or replace it. The original manifest and evidence remain available. The updated installed package, not that earlier clone, was the subject of these checks.
+
+### Disposition of the original nine findings
+
+| Original finding | Disposition | Current evidence |
+|---|---|---|
+| 1. Premature human choice | **Resolved — runtime confirmed** | Initial export is schemaVersion 2, specimenId alpha, chosenVariantId null. Explicit compact/editorial choices each export and restore exactly; changing specimen clears the choice. `refreshDecisionOptions`, shell lines 530–550, preserves the null option and scopes valid choices. |
+| 2. Specimen reset | **Resolved — runtime confirmed** | Beta catalog navigation and alpha → beta select navigation keep docs, selected ID, both iframe specimen IDs and applied URL synchronized. `selectSpecimen`, shell lines 593–619, replaces repeated default initialization. |
+| 3. Partial invalid import / empty rationale | **Resolved — runtime confirmed** | String observations and whitespace-only accepted rationale are rejected with named errors. Control values, draft fields, documentation and frame routes remain unchanged. Valid explicit choices round-trip. `validateRecord` / `applyRecord`, shell lines 735–857, separate preparation from UI commit. |
+| 4. Missing token source | **Resolved — runtime confirmed** | Empty tokenSource, stylesheet 404 and malformed variants array each show a visible error with an empty specimen root. Valid inputs mount the real component. Preview lines 93–138 and 174–225 now validate registry shape, require tokens and catch mount failures. Component CSS loading is a separate remaining issue below. |
+| 5. Narrow comparison overflow | **Resolved — runtime confirmed for measured sequence** | At 1440 → 390 → 1440 host widths, document overflow stays zero. Both iframe layout sizes remain 1440×900; display scales change equally from 0.366667 to 0.248611 and back. Wrappers change from 528px to 358px and back. Resizing plus three Fit clicks produces zero additional frame document navigations. `applyFit`, shell lines 687–703, measures independent viewport containers. |
+| 6. Metadata contract mismatch | **Resolved — runtime/static confirmed** | Both definitions display `States default, empty`. The reference now publishes the exact flat defaultSelection and states that it applies only at startup. `renderDocs` reads Definition.states at shell line 518; specimen stateIds remains distinct. |
+| 7. Ambiguous specimen identity | **Resolved — runtime/static confirmed** | Fresh-context Reopen of the shipped version-2 beta record selects beta despite both specimens sharing compact/editorial IDs. Version 1 with and without `_specimenId` is rejected without UI mutation. The reference explicitly defines separate, user-authorized migration instead of first-match inference. Actual migration was not performed. |
+| 8. Component recipes / visual hierarchy | **Partially resolved** | Real `.field`, `.input`, `.select`, `.btn` and `.textarea` recipes are present. With a verified coarse pointer, Fit, specimen select and Export each measure 44px high. Shell controls are visibly improved. Page/panel heading hierarchy remains weak: h1 and h2 both compute 16px/24px at weight 400. See remaining guidance below. |
+| 9. Coverage and instruction clarity | **Partially resolved — static confirmation** | Native inputs now ship, every listed eval file path resolves, and cases 3 and 5 represent separate acceptance/promotion turns. The entry skill consolidates Framework neutrality/Implementation and describes native versus external-fixture coverage. Greenfield, Storybook and native-brownfield agent runs remain unexecuted; the fixture still has the styling mismatch described below. |
+
+### Remaining P1 — Native fixture previews omit their component stylesheet
+
+**Category:** reproduced integration defect; newly observable in the shipped runnable fixture.
+
+**Sources:** [native registry](../../src/skills/prototype-workbench/evals/files/native/registry.js), `mountSpecimen` lines 166–187; [shared component module](../../src/skills/prototype-workbench/evals/files/native/components.js), `renderForm` / `renderCollection`; [component stylesheet](../../src/skills/prototype-workbench/evals/files/native/components.css); [applied page](../../src/skills/prototype-workbench/evals/files/native/applied.html), stylesheet links; [preview asset](../../src/skills/prototype-workbench/assets/specimen-preview.html), stylesheet loading and mounting.
+
+**Input:** assemble the shipped native contents plus the unmodified shell/preview as instructed in the updated verification reference. Open beta/editorial under ordinary/default/light at the same numeric 1440×900 viewport, once as a specimen and once through its applied URL.
+
+**Observed:**
+
+| Surface | Loaded project stylesheets | Collection display | Collection padding |
+|---|---|---|---|
+| Specimen preview | tokens.css only | block | 0px |
+| Applied Prototype | tokens.css and components.css | grid | 16px |
+
+Screenshots `specimen-preview.html.png` and `applied.html.png` were read visually. The specimen displays a browser-default bulleted list; the applied page displays bordered editorial cards. The real shared render functions are reused, but their component styles are not delivered to both documents. With the current fixture, comparing compact against editorial in the workbench cannot faithfully evaluate the intended structural design difference.
+
+The token sheet is a deliberately hand-authored static fixture and clearly says it is not compiler output. It defines variables but does not import components.css. Neither the preview's token-loader nor the registry/component module loads that stylesheet. This is not a CDN outage or a fixture adapter modification introduced by this review.
+
+**Minimal recommendation:** give the shared native renderer an explicit document-local component-style loading step. For example, `mountSpecimen` can ensure components.css is loaded once, resolved relative to the module, and awaited before mounting. Keep that loading inside the preview/applied renderer path; do not eagerly load project CSS into the shell's metadata import. Another explicit documented style-resource contract is acceptable, but avoid fixing only the smoke harness by injecting CSS that the shipped fixture itself never requests.
+
+**Acceptance:** under identical selections, specimen and applied page load equivalent component/token assets and compute the same collection layout/padding/card treatment. Compact and editorial visibly differ in the workbench. Add a resource/computed-style assertion to the existing smoke test so real-DOM presence alone cannot pass this broken integration.
+
+### Remaining P2 — Shell typography still lacks clear heading roles
+
+The default component recipes are now present and the interaction targets improved. However, the updated shell's `<h1>` and first `<h2>` both compute **16px font size, 24px line height, weight 400**. The inspected `shell-top.png` shows the page title, saved-experiment heading and selected definition title close to ordinary paragraph text in visual prominence.
+
+**Sources:** shell markup around lines 69–71 and 97–120; workspace CSS lines 29–65. This is the unresolved visual-hierarchy portion of original finding 8, not a reason to introduce a second theme.
+
+**Recommendation:** give page title, panel title and supporting metadata distinct scoped type/spacing roles, using the existing library font/colors and compact workspace rhythm. Preserve the now-working control recipes and responsive layout.
+
+**Acceptance:** a desktop/mobile screenshot clearly distinguishes the page title, selected definition, panel/subsection headings and metadata without relying on text content alone. Long titles remain visible and ordinary table labels are not fragmented.
+
+### Coverage improvements and remaining limits
+
+The new native inputs and two-turn promotion exercise are concrete improvements. Updated `references/verification.md` also documents an existing repository command, `npm run smoke:prototype-workbench`, including the distinction between dependency-stubbed logic checks and `--cdn` library checks. Its script was inspected for fixture-copy setup; this follow-up did **not** execute that command or infer its results. The direct probes here used real pinned CDN resources.
+
+**Exercised in this follow-up:**
+
+- Original nine finding paths, with the individual static/runtime distinctions in the table.
+- Actual export downloads and file imports, including explicit-choice round trips, malformed record rejection and legacy-version rejection.
+- Fresh browser context reopening of the shipped saved beta record; this tests file-backed replay, not an agent Save operation.
+- Stable repeated geometry samples at 1440×900, 390×900 and 1440×900; equal scaling, correct iframe dimensions and no frame reload from resize/Fit.
+- Empty token metadata, missing stylesheet response and malformed registry variants, all with no mounted specimen on failure.
+- Coarse-pointer emulation verified by `matchMedia('(pointer: coarse)')`, with 44px measurements for the three sampled controls.
+- One keyboard Tab transition from Fit to Applied Prototype reached an element matching `:focus-visible`; this is not a full focus-ring/accessibility audit.
+- Visual inspection of desktop/mobile shell and direct specimen/applied screenshots.
+
+The first negative-probe setup replaced a registry pointer in a comment instead of the real tag; subsequent setup corrected the copied test documents. Two negative-registry files were also initially missing, producing integration errors rather than the intended paths. `final-results.json` records the corrected missing-stylesheet and malformed-array probes. These harness mistakes are not reported as skill defects.
+
+**Not verified:** agent effectiveness/trigger precision, compiler-driven token identity changes, full keyboard/focus-ring or accessibility audit, reduced motion, CDN outage/Retry, true 200% browser zoom, external greenfield/Storybook/brownfield scenarios, Astro execution, actual version-1 migration or source promotion. No skill or fixture source corrections were applied to make checks pass.
+
+**Next useful changes:** fix native preview component-style delivery first, then finish shell heading hierarchy. Preserve the functional fixes; no new platform, framework, editor backend or benchmark expansion is needed.
