@@ -41,7 +41,8 @@ Foundations (type, color, spacing, grids, imagery rules) are documented separate
 
 ## 3. Derive foundations
 
-Document at least these foundation chapters:
+
+**Confirm direction before building.** Present the palette/type/grid/component interpretation with its evidence labels and per-choice recommendations, then wait for a human correction or confirmation — even if nothing is labeled unknown. A confident inference is not approval; corrections revise this interpretation, not just post-build CSS. Small labeled comparison specimens may illustrate a pending choice.
 
 - **Typography:** heading/body/metadata roles, actual families, weights, sizes, line heights, helper styles and a composed reading example.
 - **Colors:** role matrix, surface/text/action/border uses, swatches and measured contrast.

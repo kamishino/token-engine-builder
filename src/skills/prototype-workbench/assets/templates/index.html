@@ -16,10 +16,10 @@
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="workbench-header" id="workbench-header">
-  <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
-  <a class="brand" href="#typography" id="brand"><span id="brand-word">Workbench</span></a>
+  <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button>
+  <a class="brand" href="#colors" id="brand"><span id="brand-word">Workbench</span></a>
   <nav class="mode-nav" aria-label="Workbench mode">
-    <a href="#typography" id="mode-design" aria-current="page">Design System</a>
+    <a href="#colors" id="mode-design" aria-current="page">Design System</a>
     <a href="#preview" id="mode-preview">Preview</a>
   </nav>
 </header>
@@ -32,19 +32,32 @@
             <details open>
               <summary>Foundations</summary>
               <ul>
-                <li><a href="#typography" data-section-link="typography">Typography</a></li>
-                <li><a href="#typography-helpers" data-section-link="typography-helpers">Type helpers</a></li>
                 <li><a href="#colors" data-section-link="colors">Colors</a></li>
+                <li><a href="#typography" data-section-link="typography">Typography</a></li>
                 <li><a href="#spacing" data-section-link="spacing">Spacing</a></li>
-                <li><a href="#layout" data-section-link="layout">Layout</a></li>
-                <li><a href="#imagery" data-section-link="imagery">Imagery</a></li>
+                <li><a href="#grid" data-section-link="grid">Grid</a></li>
+                <li><a href="#imagery" data-section-link="imagery">Imagery &amp; icons</a></li>
               </ul>
             </details>
           </li>
-          <li><a href="#atoms" data-section-link="atoms">Atoms</a></li>
-          <li><a href="#molecules" data-section-link="molecules">Molecules</a></li>
-          <li><a href="#organisms" data-section-link="organisms">Organisms</a></li>
-          <li><a href="#templates" data-section-link="templates">Templates</a></li>
+          <li>
+            <details open>
+              <summary>Components</summary>
+              <ul>
+                <li><a href="#buttons" data-section-link="buttons">Buttons · Atom</a></li>
+                <li><a href="#cards" data-section-link="cards">Cards · Molecule</a></li>
+                <li><a href="#collections" data-section-link="collections">Collections · Organism</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details open>
+              <summary>Patterns</summary>
+              <ul>
+                <li><a href="#page-layouts" data-section-link="page-layouts">Page layouts · Template</a></li>
+              </ul>
+            </details>
+          </li>
         </ul>
       </div>
       <div id="preview-nav" role="group" aria-label="Preview pages" hidden>
@@ -53,7 +66,7 @@
             <details open>
               <summary>Pages</summary>
               <ul>
-                <li><a href="#preview" data-section-link="preview">Sample library</a></li>
+                <li><a href="#preview" data-section-link="preview">Sample page · Page</a></li>
               </ul>
             </details>
           </li>
@@ -71,57 +84,21 @@
         <p class="page-note">Template samples. Replace these defaults with your reference.</p>
       </div>
 
-      <section class="chapter" id="typography" data-catalog-section aria-labelledby="typography-heading">
-        <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
-        <p class="section-note">Headings and body copy use the sample type scale below.</p>
-        <table class="spec-table spec-table-typography" role="table" aria-label="Typography specimens">
-          <thead><tr><th scope="col">Role</th><th scope="col">Family / weight</th><th scope="col">Size / line-height</th><th scope="col">Sample</th></tr></thead>
-          <tbody>
-            <tr><td role="cell">Display</td><td role="cell" data-type-for="#sample-display">-</td><td role="cell" data-size-for="#sample-display">-</td><td role="cell" class="specimen-cell"><span class="sample-display" id="sample-display">Sample display</span></td></tr>
-            <tr><td role="cell">H1</td><td role="cell" data-type-for="#sample-h1">-</td><td role="cell" data-size-for="#sample-h1">-</td><td role="cell" class="specimen-cell"><span class="sample-h1" id="sample-h1">Sample heading one</span></td></tr>
-            <tr><td role="cell">Title</td><td role="cell" data-type-for="#sample-title">-</td><td role="cell" data-size-for="#sample-title">-</td><td role="cell" class="specimen-cell"><span class="sample-title" id="sample-title">Sample title</span></td></tr>
-            <tr><td role="cell">Section heading</td><td role="cell" data-type-for="#sample-heading">-</td><td role="cell" data-size-for="#sample-heading">-</td><td role="cell" class="specimen-cell"><span class="sample-heading" id="sample-heading">Sample heading</span></td></tr>
-            <tr><td role="cell">Lead</td><td role="cell" data-type-for="#sample-lead">-</td><td role="cell" data-size-for="#sample-lead">-</td><td role="cell" class="specimen-cell"><span class="sample-lead" id="sample-lead">Sample lead copy.</span></td></tr>
-            <tr><td role="cell">Body</td><td role="cell" data-type-for="#sample-body">-</td><td role="cell" data-size-for="#sample-body">-</td><td role="cell" class="specimen-cell"><span class="sample-body" id="sample-body">Sample body text.</span></td></tr>
-            <tr><td role="cell">Small</td><td role="cell" data-type-for="#sample-small">-</td><td role="cell" data-size-for="#sample-small">-</td><td role="cell" class="specimen-cell"><span class="sample-small" id="sample-small">Sample small text.</span></td></tr>
-            <tr><td role="cell">Label</td><td role="cell" data-type-for="#sample-label">-</td><td role="cell" data-size-for="#sample-label">-</td><td role="cell" class="specimen-cell"><span class="sample-label" id="sample-label">Sample label</span></td></tr>
-          </tbody>
-        </table>
-
-
-        <h3 class="subsection-heading" id="font-comparison" data-catalog-section tabindex="-1">Font comparison</h3>
-        <p class="section-note">Three proposed headline/body pairings with identical Ukrainian specimens. A trial is reversible and is not approval.</p>
-        <div class="font-comparison-grid" id="font-comparison-grid"></div>
-        <p class="trial-status" id="font-trial-status" role="status">Current tokens — no pairing approved</p>
-        <p class="preview-actions"><button class="trial-button" type="button" id="font-trial-clear">Clear trial</button></p>
-
-        <h3 class="subsection-heading" id="typography-helpers" data-catalog-section tabindex="-1">Type helpers</h3>
-        <p class="section-note">Inline treatments for emphasis, overflow and alignment.</p>
-        <table class="spec-table">
-          <thead><tr><th scope="col">Treatment</th><th scope="col">Sample</th></tr></thead>
-          <tbody>
-            <tr><td>Emphasis</td><td><span class="sample-emphasis">Sample emphasized text</span></td></tr>
-            <tr><td>Muted</td><td><span class="sample-caption">Sample muted text</span></td></tr>
-            <tr><td>Uppercase</td><td><span class="sample-label" style="text-transform: uppercase;">Sample label</span></td></tr>
-            <tr><td>Underlined</td><td><span style="text-decoration: underline;">Sample underlined text</span></td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="chapter" id="colors" data-catalog-section aria-labelledby="colors-heading">
+      <section class="chapter" id="colors" data-catalog-section aria-labelledby="colors-heading" data-color-format="hex">
         <h2 class="section-heading" id="colors-heading" tabindex="-1">Colors</h2>
         <p class="section-note">Values are read from the live sample styles.</p>
-        <table class="spec-table spec-table-colors">
-          <thead><tr><th scope="col">Role</th><th scope="col">Swatch</th><th scope="col">HEX</th><th scope="col">OKLCH</th><th scope="col">Used for</th></tr></thead>
+
+        <h3 class="subsection-heading" id="color-roles-heading" tabindex="-1">Roles</h3>
+        <table class="spec-table spec-table-stacked">
+          <thead><tr><th scope="col">Role</th><th scope="col">Swatch</th><th scope="col">Value</th><th scope="col">Used for</th></tr></thead>
           <tbody>
-            <tr><td>Surface</td><td><span class="swatch" id="swatch-surface"></span></td><td data-color-for="#swatch-surface">-</td><td data-oklch-for="--sandbox-semantic-color-canvas">-</td><td>Card and page ground</td></tr>
-            <tr><td>Ink</td><td><span class="swatch" id="swatch-ink"></span></td><td data-color-for="#swatch-ink">-</td><td data-oklch-for="--sandbox-semantic-color-text">-</td><td>Primary text</td></tr>
-            <tr><td>Accent</td><td><span class="swatch" id="swatch-accent"></span></td><td data-color-for="#swatch-accent">-</td><td data-oklch-for="--sandbox-semantic-color-action">-</td><td>Action and highlights</td></tr>
+            <tr><td>Canvas</td><td><span class="swatch" id="swatch-surface"></span></td><td data-color-role="--sandbox-semantic-color-canvas">-</td><td>Card and page ground</td></tr>
+            <tr><td>Text</td><td><span class="swatch" id="swatch-ink"></span></td><td data-color-role="--sandbox-semantic-color-text">-</td><td>Primary text</td></tr>
+            <tr><td>Accent</td><td><span class="swatch" id="swatch-accent"></span></td><td data-color-role="--sandbox-semantic-color-action">-</td><td>Action and highlights</td></tr>
           </tbody>
         </table>
 
-        <h3 class="subsection-heading" id="color-inspection" data-catalog-section tabindex="-1">Color inspection</h3>
-        <p class="section-note">Live HEX, OKLCH, ramps and contrast from the current tokens. Status colors are proposed.</p>
+        <h3 class="subsection-heading" id="color-ramps-heading" tabindex="-1">Ramps</h3>
         <div class="color-actions">
           <label for="ramp-steps">Ramp steps</label>
           <select id="ramp-steps">
@@ -129,12 +106,21 @@
             <option value="9">9</option>
             <option value="5">5</option>
           </select>
+          <label for="color-format">Color format</label>
+          <select id="color-format">
+            <option value="hex" selected>HEX</option>
+            <option value="oklch">OKLCH</option>
+            <option value="rgb">RGB</option>
+          </select>
           <button class="trial-button" type="button" id="color-refresh">Refresh values</button>
         </div>
         <div id="color-ramps"></div>
-        <h4 class="subsection-heading">Semantic status (proposed)</h4>
+
+        <h3 class="subsection-heading" id="status-colors-heading" tabindex="-1">Status colors</h3>
+        <p class="section-note">Semantic feedback colors. These are proposed, not extracted from a reference.</p>
         <div class="status-grid" id="status-grid"></div>
-        <h4 class="subsection-heading">Contrast (normal text)</h4>
+
+        <h3 class="subsection-heading" id="color-contrast-heading" tabindex="-1">Contrast</h3>
         <div class="contrast-actions">
           <label>Foreground <select id="contrast-fg"></select></label>
           <label>Background <select id="contrast-bg"></select></label>
@@ -143,77 +129,129 @@
         <div id="color-errors" class="trial-status" role="alert"></div>
       </section>
 
-      <section class="chapter" id="spacing" data-catalog-section aria-labelledby="spacing-heading">
-        <h2 class="section-heading" id="spacing-heading" tabindex="-1">Spacing</h2>
-        <p class="section-note">Bars use the live spacing tokens.</p>
-        <table class="spec-table spec-table-colors">
-          <thead><tr><th scope="col">Role</th><th scope="col">Value</th><th scope="col">Example</th></tr></thead>
+      <section class="chapter" id="typography" data-catalog-section aria-labelledby="typography-heading">
+        <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
+        <p class="section-note">Headings and body copy use the sample type scale below.</p>
+
+        <h3 class="subsection-heading" id="heading-scale-heading" tabindex="-1">Heading scale</h3>
+        <table class="spec-table spec-table-stacked" role="table" aria-label="Heading specimens">
+          <thead><tr><th scope="col">Role</th><th scope="col">Family / weight</th><th scope="col">Size / line-height</th><th scope="col">Sample</th></tr></thead>
           <tbody>
-            <tr><td>Space 1</td><td data-space-for="--sandbox-semantic-space-xs">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xs"></span></td></tr>
-            <tr><td>Space 2</td><td data-space-for="--sandbox-semantic-space-sm">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-sm"></span></td></tr>
-            <tr><td>Space 3</td><td data-space-for="--sandbox-semantic-space-compact">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-compact"></span></td></tr>
-            <tr><td>Space 4</td><td data-space-for="--sandbox-semantic-space-md">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-md"></span></td></tr>
-            <tr><td>Space 5</td><td data-space-for="--sandbox-semantic-space-lg">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-lg"></span></td></tr>
-            <tr><td>Space 6</td><td data-space-for="--sandbox-semantic-space-xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xl"></span></td></tr>
-            <tr><td>Space 7</td><td data-space-for="--sandbox-semantic-space-2xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-2xl"></span></td></tr>
-            <tr><td>Space 8</td><td data-space-for="--sandbox-semantic-space-3xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-3xl"></span></td></tr>
+            <tr><td role="cell">Display</td><td role="cell" data-type-for="#sample-display">-</td><td role="cell" data-size-for="#sample-display">-</td><td role="cell" class="specimen-cell"><span class="sample-display" id="sample-display">Sample display</span></td></tr>
+            <tr><td role="cell">H1</td><td role="cell" data-type-for="#sample-h1">-</td><td role="cell" data-size-for="#sample-h1">-</td><td role="cell" class="specimen-cell"><span class="sample-h1" id="sample-h1">Sample heading one</span></td></tr>
+            <tr><td role="cell">H2</td><td role="cell" data-type-for="#sample-h2">-</td><td role="cell" data-size-for="#sample-h2">-</td><td role="cell" class="specimen-cell"><span class="sample-h2" id="sample-h2">Sample heading two</span></td></tr>
+            <tr><td role="cell">H3</td><td role="cell" data-type-for="#sample-h3">-</td><td role="cell" data-size-for="#sample-h3">-</td><td role="cell" class="specimen-cell"><span class="sample-h3" id="sample-h3">Sample heading three</span></td></tr>
+            <tr><td role="cell">H4</td><td role="cell" data-type-for="#sample-h4">-</td><td role="cell" data-size-for="#sample-h4">-</td><td role="cell" class="specimen-cell"><span class="sample-h4" id="sample-h4">Sample heading four</span></td></tr>
+            <tr><td role="cell">H5</td><td role="cell" data-type-for="#sample-h5">-</td><td role="cell" data-size-for="#sample-h5">-</td><td role="cell" class="specimen-cell"><span class="sample-h5" id="sample-h5">Sample heading five</span></td></tr>
+            <tr><td role="cell">H6</td><td role="cell" data-type-for="#sample-h6">-</td><td role="cell" data-size-for="#sample-h6">-</td><td role="cell" class="specimen-cell"><span class="sample-h6" id="sample-h6">Sample heading six</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="subsection-heading" id="body-text-heading" tabindex="-1">Body text</h3>
+        <table class="spec-table spec-table-stacked" role="table" aria-label="Body specimens">
+          <thead><tr><th scope="col">Role</th><th scope="col">Family / weight</th><th scope="col">Size / line-height</th><th scope="col">Sample</th></tr></thead>
+          <tbody>
+            <tr><td role="cell">Body large</td><td role="cell" data-type-for="#sample-body-lg">-</td><td role="cell" data-size-for="#sample-body-lg">-</td><td role="cell" class="specimen-cell"><span class="sample-body-lg" id="sample-body-lg">Sample large body text.</span></td></tr>
+            <tr><td role="cell">Body normal</td><td role="cell" data-type-for="#sample-body">-</td><td role="cell" data-size-for="#sample-body">-</td><td role="cell" class="specimen-cell"><span class="sample-body" id="sample-body">Sample body text.</span></td></tr>
+            <tr><td role="cell">Body small</td><td role="cell" data-type-for="#sample-body-sm">-</td><td role="cell" data-size-for="#sample-body-sm">-</td><td role="cell" class="specimen-cell"><span class="sample-body-sm" id="sample-body-sm">Sample small text.</span></td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="subsection-heading" id="font-comparison-heading" tabindex="-1">Font comparison</h3>
+        <p class="section-note">Three proposed headline/body pairings with identical Ukrainian specimens. A trial is reversible and is not approval.</p>
+        <div class="font-comparison-grid" id="font-comparison-grid"></div>
+        <p class="trial-status" id="font-trial-status" role="status">Current tokens — no pairing approved</p>
+        <p class="preview-actions"><button class="trial-button" type="button" id="font-trial-clear" disabled>Clear trial</button></p>
+
+        <h3 class="subsection-heading" id="text-styles-heading" tabindex="-1">Text styles</h3>
+        <p class="section-note">Inline treatments for emphasis, overflow and alignment.</p>
+        <table class="spec-table">
+          <thead><tr><th scope="col">Treatment</th><th scope="col">Sample</th></tr></thead>
+          <tbody>
+            <tr><td>Label</td><td><span class="sample-label">Sample label</span></td></tr>
+            <tr><td>Caption</td><td><span class="sample-caption">Sample caption</span></td></tr>
+            <tr><td>Emphasis</td><td><span class="sample-emphasis">Sample emphasized text</span></td></tr>
+            <tr><td>Muted</td><td><span class="sample-caption">Sample muted text</span></td></tr>
+            <tr><td>Uppercase</td><td><span class="sample-label" style="text-transform: uppercase;">Sample label</span></td></tr>
+            <tr><td>Underlined</td><td><span style="text-decoration: underline;">Sample underlined text</span></td></tr>
           </tbody>
         </table>
       </section>
 
-      <section class="chapter" id="layout" data-catalog-section aria-labelledby="layout-heading">
-        <h2 class="section-heading" id="layout-heading" tabindex="-1">Layout</h2>
-        <p class="section-note">Container and grid specimens. Boxes are layout diagrams, not photographs.</p>
-        <div class="layout-demo layout-demo-2">
-          <div class="layout-box">Two columns</div><div class="layout-box">Two columns</div>
-        </div>
+      <section class="chapter" id="spacing" data-catalog-section aria-labelledby="spacing-heading">
+        <h2 class="section-heading" id="spacing-heading" tabindex="-1">Spacing</h2>
+        <p class="section-note">Bars use the live spacing tokens.</p>
+        <table class="spec-table spec-table-stacked">
+          <thead><tr><th scope="col">Role</th><th scope="col">Value</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>XS</td><td data-space-for="--sandbox-semantic-space-xs">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xs"></span></td></tr>
+            <tr><td>SM</td><td data-space-for="--sandbox-semantic-space-sm">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-sm"></span></td></tr>
+            <tr><td>Compact</td><td data-space-for="--sandbox-semantic-space-compact">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-compact"></span></td></tr>
+            <tr><td>MD</td><td data-space-for="--sandbox-semantic-space-md">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-md"></span></td></tr>
+            <tr><td>LG</td><td data-space-for="--sandbox-semantic-space-lg">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-lg"></span></td></tr>
+            <tr><td>XL</td><td data-space-for="--sandbox-semantic-space-xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xl"></span></td></tr>
+            <tr><td>2XL</td><td data-space-for="--sandbox-semantic-space-2xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-2xl"></span></td></tr>
+            <tr><td>3XL</td><td data-space-for="--sandbox-semantic-space-3xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-3xl"></span></td></tr>
+          </tbody>
+        </table>
+      </section>
 
-        <div class="grid-measurements" id="grid-measurements"></div>
-        <p class="grid-equation" id="grid-equation"></p>
-        <div class="layout-demo layout-demo-3">
+      <section class="chapter" id="grid" data-catalog-section aria-labelledby="grid-heading">
+        <h2 class="section-heading" id="grid-heading" tabindex="-1">Grid</h2>
+        <p class="section-note">Container and grid specimens. Boxes are layout diagrams, not photographs. Sized for the reference width; narrower viewports use fluid tracks.</p>
+
+        <figure class="grid-specimen grid-specimen-2" data-grid-specimen data-grid-name="Two columns">
+          <div class="layout-box">Two columns</div><div class="layout-box">Two columns</div>
+        </figure>
+        <figure class="grid-specimen grid-specimen-3" data-grid-specimen data-grid-name="Three columns">
           <div class="layout-box">Three columns</div><div class="layout-box">Three columns</div><div class="layout-box">Three columns</div>
-        </div>
-        <div class="layout-demo layout-demo-4">
+        </figure>
+        <figure class="grid-specimen grid-specimen-4" data-grid-specimen data-grid-name="Four columns">
           <div class="layout-box">Four columns</div><div class="layout-box">Four columns</div><div class="layout-box">Four columns</div><div class="layout-box">Four columns</div>
-        </div>
+        </figure>
       </section>
 
       <section class="chapter" id="imagery" data-catalog-section aria-labelledby="imagery-heading">
-        <h2 class="section-heading" id="imagery-heading" tabindex="-1">Imagery</h2>
+        <h2 class="section-heading" id="imagery-heading" tabindex="-1">Imagery &amp; icons</h2>
         <p class="section-note">Crop ratios for photography. Every image needs descriptive alt text.</p>
-        <div class="layout-demo layout-demo-2">
+        <div class="imagery-specimen">
           <div class="layout-box ratio-box">4 : 3</div>
           <div class="layout-box ratio-box ratio-box-wide">16 : 9</div>
         </div>
+        <p class="section-note">Use the project's own icon set when one exists; otherwise inline local SVG at a consistent 24px viewBox. Decorative icons are hidden from assistive tech; icon-only actions keep an accessible name.</p>
       </section>
 
-      <section class="chapter" id="atoms" data-catalog-section aria-labelledby="atoms-heading">
-        <h2 class="section-heading" id="atoms-heading" tabindex="-1">Atoms</h2>
-        <p class="section-note">This is a local demo, not a backend save.</p>
-        <div id="atom-sample"></div>
+      <section class="chapter" id="buttons" data-catalog-section aria-labelledby="buttons-heading">
+        <h2 class="section-heading" id="buttons-heading" tabindex="-1">Buttons <span class="atomic-label">· Atom</span></h2>
+        <p class="section-note">Hover, press, selected, and disabled states. The disabled control never fires.</p>
+        <div class="button-specimen-row">
+          <div id="button-specimen"></div>
+          <button class="sample-button" type="button" disabled>Unavailable</button>
+        </div>
       </section>
 
-      <section class="chapter" id="molecules" data-catalog-section aria-labelledby="molecules-heading">
-        <h2 class="section-heading" id="molecules-heading" tabindex="-1">Molecules</h2>
-        <div id="molecule-sample" class="sample-card-wrap"></div>
+      <section class="chapter" id="cards" data-catalog-section aria-labelledby="cards-heading">
+        <h2 class="section-heading" id="cards-heading" tabindex="-1">Cards <span class="atomic-label">· Molecule</span></h2>
+        <p class="section-note">A heading, body copy, and action composed from atoms.</p>
+        <div id="card-specimen" class="sample-card-wrap"></div>
       </section>
 
-      <section class="chapter" id="organisms" data-catalog-section aria-labelledby="organisms-heading">
-        <h2 class="section-heading" id="organisms-heading" tabindex="-1">Organisms</h2>
-        <p class="section-note">A collection composed from the shared molecules.</p>
-        <div id="organism-sample"></div>
+      <section class="chapter" id="collections" data-catalog-section aria-labelledby="collections-heading">
+        <h2 class="section-heading" id="collections-heading" tabindex="-1">Collections <span class="atomic-label">· Organism</span></h2>
+        <p class="section-note">A collection composed from the shared cards.</p>
+        <div id="collection-specimen"></div>
       </section>
 
-      <section class="chapter" id="templates" data-catalog-section aria-labelledby="templates-heading">
-        <h2 class="section-heading" id="templates-heading" tabindex="-1">Templates</h2>
+      <section class="chapter" id="page-layouts" data-catalog-section aria-labelledby="page-layouts-heading">
+        <h2 class="section-heading" id="page-layouts-heading" tabindex="-1">Page layouts <span class="atomic-label">· Template</span></h2>
         <p class="section-note">The applied page composes atoms, molecules and organisms into one template.</p>
-        <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open the applied template</a></p>
+        <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open the applied template<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
       </section>
     </div>
     <div id="preview-panel" hidden>
       <section aria-labelledby="preview-heading">
         <h1 class="page-title" id="preview-heading" tabindex="-1">Preview</h1>
-        <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open Preview</a></p>
+        <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open Preview<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
 
         <div class="preview-controls" role="group" aria-label="Preview viewport">
           <button type="button" data-preview-mode="fullscreen" aria-pressed="false">Fullscreen</button>

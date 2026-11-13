@@ -4528,12 +4528,27 @@ function parseOpaque(css) {
 	return color;
 }
 function inspectColor(css) {
-	const color = parseToOklch(css);
 	return {
-		hex: oklchToHex(color),
-		oklch: formatOklch(color),
-		alpha: color.alpha ?? 1
+		hex: formatColor(css, "hex"),
+		oklch: formatColor(css, "oklch"),
+		rgb: formatColor(css, "rgb"),
+		alpha: parseToOklch(css).alpha ?? 1
 	};
+}
+function formatColor(css, format = "hex") {
+	if (format !== "hex" && format !== "oklch" && format !== "rgb") throw new RangeError(`Unknown color format: ${String(format)}`);
+	const color = parseToOklch(css);
+	if (format === "hex") return oklchToHex(color);
+	if (format === "oklch") return formatOklch(color);
+	return serialize(to({
+		spaceId: "oklch",
+		coords: [
+			color.l,
+			color.c,
+			color.h
+		],
+		alpha: color.alpha ?? 1
+	}, srgb_default), { format: "rgb" });
 }
 function createRamp(css, steps = 11) {
 	if (steps !== 5 && steps !== 9 && steps !== 11) throw new RangeError("Ramp requires 5, 9, or 11 steps");
@@ -4541,7 +4556,16 @@ function createRamp(css, steps = 11) {
 	return Object.entries(ramp).map(([step, color]) => ({
 		step: Number(step),
 		hex: oklchToHex(color),
-		oklch: formatOklch(color)
+		oklch: formatOklch(color),
+		rgb: serialize(to({
+			spaceId: "oklch",
+			coords: [
+				color.l,
+				color.c,
+				color.h
+			],
+			alpha: color.alpha ?? 1
+		}, srgb_default), { format: "rgb" })
 	})).sort((a, b) => a.step - b.step);
 }
 function contrastStatus(foreground, background) {
@@ -4575,4 +4599,4 @@ function statusAnchors() {
 	return buildFeedbackColors();
 }
 //#endregion
-export { calculateGrid, contrastStatus, createRamp, inspectColor, statusAnchors };
+export { calculateGrid, contrastStatus, createRamp, formatColor, inspectColor, statusAnchors };

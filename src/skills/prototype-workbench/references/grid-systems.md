@@ -17,13 +17,16 @@ W = N × C + (N − 1) × G
 C = (W − (N − 1) × G) / N
 ```
 
-For one column, there are no internal gaps even if a gutter token exists. Record all four display values—Overall Width, Number of Columns, Column Width and Gutter Width—for every real grid specimen, measured from its computed tracks and gap. Show the equation and rounding residual when there is one.
+ For one column, there are no internal gaps even if a gutter token exists. Record all four display values—Overall Width, Number of Columns, Column Width and Gutter Width—for every real grid specimen, measured from its computed tracks and gap. Show the equation and rounding residual when there is one. Integral canonical widths take priority for documentation: a 1080px content box with a 24px gutter produces 528px two-column, 344px three-column, and 252px four-column tracks.
 
-Use the skill's calculation aid when available:
+ Use the skill's calculation aid when available:
 
-```text
-node <skill-root>/scripts/grid.mjs --width 1140 --columns 12 --gutter 24
-node <skill-root>/scripts/grid.mjs --width 960 --columns 8 --gutter 16
-```
+ ```text
+ node <skill-root>/scripts/grid.mjs --width 1080 --columns 3 --gutter 24
+ node <skill-root>/scripts/grid.mjs --width 1140 --columns 12 --gutter 24
+ node <skill-root>/scripts/grid.mjs --width 960 --columns 8 --gutter 16
+ ```
 
-The first returns a 73px column; the second returns 106px. Invalid or missing values fail rather than producing a silent layout. This is a behind-the-scenes geometry aid, not a mandatory cloned calculator UI.
+ The canonical three-column grid returns a 344px column; the other examples return 73px and 106px. Invalid or missing values fail rather than producing a silent layout. This is a behind-the-scenes geometry aid, not a mandatory cloned calculator UI.
+
+ Fractional widths are valid in responsive CSS. At intermediate viewports, report the browser's actual track widths (a fractional width is fluid, not an error) and build CSS with `grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px` — never hardcode a calculated fractional column width.

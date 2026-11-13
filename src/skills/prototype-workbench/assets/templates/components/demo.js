@@ -17,7 +17,7 @@ export function renderButton(container) {
 }
 export function renderCard(container, headingTag = 'h3') {
   const card = el('article', 'sample-card');
-  const heading = el(headingTag, 'sample-heading', 'Layout study');
+  const heading = el(headingTag, 'sample-h3', 'Layout study');
   const body = el('p', 'sample-body sample-measure', 'Template sample card. Replace this neutral copy with the consumer reference content.');
   const host = el('div');
   renderButton(host);
@@ -34,7 +34,7 @@ export function renderCollection(container, headingTag = 'h2') {
   container.replaceChildren(wrap);
 }
 export function renderPreview(container) {
-  const title = el('h1', 'sample-title', 'Sample library');
+  const title = el('h1', 'sample-h1', 'Sample library');
   const collection = el('div');
   renderCollection(collection, 'h2');
   container.replaceChildren(title, collection);

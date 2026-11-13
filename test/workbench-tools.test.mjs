@@ -4,6 +4,7 @@ import { calculateGrid } from '../src/shared/workbench-grid.ts';
 import {
   contrastStatus,
   createRamp,
+  formatColor,
   inspectColor,
 } from '../src/skills/prototype-workbench/scripts/color-tools.ts';
 
@@ -12,6 +13,12 @@ test('calculateGrid solves the overall-width equation', () => {
     overallWidth: 1140,
     columns: 12,
     columnWidth: 73,
+    gutterWidth: 24,
+  });
+  assert.deepEqual(calculateGrid(1080, 3, 24), {
+    overallWidth: 1080,
+    columns: 3,
+    columnWidth: 344,
     gutterWidth: 24,
   });
   assert.deepEqual(calculateGrid(960, 8, 16), {
@@ -40,6 +47,7 @@ test('inspectColor round-trips the existing palette anchors', () => {
   assert.deepEqual(inspectColor('#ffffff'), {
     hex: '#fff',
     oklch: 'oklch(100% 0 0deg)',
+    rgb: 'rgb(100% 100% 100%)',
     alpha: 1,
   });
   assert.equal(inspectColor('#111827').hex.toLowerCase(), '#111827');
@@ -60,6 +68,8 @@ test('contrastStatus classifies raw WCAG normal-text ratios', () => {
     () => contrastStatus('rgba(17, 24, 39, 0.5)', '#ffffff'),
     /^RangeError: Contrast requires opaque colors$/,
   );
+  const preAlpha = formatColor('rgba(255, 0, 0, 0.5)', 'rgb');
+  assert.ok(preAlpha.includes('50%') || preAlpha.includes('0.5'));
 });
 
 test('createRamp preserves engine step labels and legible stop values', () => {
@@ -77,5 +87,11 @@ test('createRamp preserves engine step labels and legible stop values', () => {
     createRamp('#ffcd70', 9).map(({ step }) => step),
     [100, 200, 300, 400, 500, 600, 700, 800, 900],
   );
+  assert.equal(createRamp('#ffcd70', 11)[5].rgb.includes('rgb('), true);
   assert.throws(() => createRamp('#ffcd70', 6), RangeError);
+});
+test('formatColor renders every requested space through the shared engine', () => {
+  const alphaRgb = formatColor('rgba(255, 0, 0, 0.5)', 'rgb');
+  const alphaOklch = formatColor(alphaRgb, 'oklch');
+  assert.match(alphaOklch, /\/ 50%\)$/);
 });

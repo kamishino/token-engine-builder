@@ -1,4 +1,4 @@
-import { ColorSpace, contrastWCAG21, OKLCH, sRGB } from 'colorjs.io/fn';
+import { ColorSpace, contrastWCAG21, OKLCH, serialize, sRGB, to } from 'colorjs.io/fn';
 import {
   buildFeedbackColors,
   buildRamp,
@@ -11,16 +11,19 @@ import type { FeedbackRole, OklchColor, RampStepCount } from '../../../shared/ty
 export { calculateGrid } from '../../../shared/workbench-grid.js';
 export type { GridGeometry } from '../../../shared/workbench-grid.js';
 
-export interface InspectedColor {
-  hex: string;
-  oklch: string;
-  alpha: number;
-}
+ export interface InspectedColor {
+   hex: string;
+   oklch: string;
+   rgb: string;
+   alpha: number;
+ }
+ export type ColorFormat = 'hex' | 'oklch' | 'rgb';
 
 export interface RampStop {
   step: number;
   hex: string;
   oklch: string;
+  rgb: string;
 }
 
 export interface ContrastStatus {
@@ -47,10 +50,24 @@ function parseOpaque(css: string): OklchColor {
   return color;
 }
 
-export function inspectColor(css: string): InspectedColor {
-  const color = parseToOklch(css);
-  return { hex: oklchToHex(color), oklch: formatOklch(color), alpha: color.alpha ?? 1 };
-}
+ export function inspectColor(css: string): InspectedColor {
+   return {
+     hex: formatColor(css, 'hex'),
+     oklch: formatColor(css, 'oklch'),
+     rgb: formatColor(css, 'rgb'),
+     alpha: parseToOklch(css).alpha ?? 1,
+   };
+ }
+
+ export function formatColor(css: string, format: ColorFormat = 'hex'): string {
+   if (format !== 'hex' && format !== 'oklch' && format !== 'rgb') {
+     throw new RangeError(`Unknown color format: ${String(format)}`);
+   }
+   const color = parseToOklch(css);
+   if (format === 'hex') return oklchToHex(color);
+   if (format === 'oklch') return formatOklch(color);
+  return serialize(to({ spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 }, sRGB), { format: 'rgb' });
+ }
 
 export function createRamp(css: string, steps: RampStepCount = 11): RampStop[] {
   if (steps !== 5 && steps !== 9 && steps !== 11) {
@@ -62,6 +79,7 @@ export function createRamp(css: string, steps: RampStepCount = 11): RampStop[] {
       step: Number(step),
       hex: oklchToHex(color),
       oklch: formatOklch(color),
+      rgb: serialize(to({ spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 }, sRGB), { format: 'rgb' }),
     }))
     .sort((a, b) => a.step - b.step);
 }

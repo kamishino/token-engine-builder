@@ -57,10 +57,6 @@
   --sandbox-semantic-weight-regular: var(--sandbox-primitive-weight-regular);
   --sandbox-semantic-weight-medium: var(--sandbox-primitive-weight-medium);
   --sandbox-semantic-weight-semibold: var(--sandbox-primitive-weight-semibold);
-  --sandbox-semantic-size-title: var(--sandbox-primitive-size-32);
-  --sandbox-semantic-leading-title: var(--sandbox-primitive-size-40);
-  --sandbox-semantic-size-heading: var(--sandbox-primitive-size-24);
-  --sandbox-semantic-leading-heading: var(--sandbox-primitive-size-32);
   --sandbox-semantic-size-body: var(--sandbox-primitive-size-16);
   --sandbox-semantic-leading-body: var(--sandbox-primitive-size-24);
   --sandbox-semantic-size-note: var(--sandbox-primitive-size-14);
@@ -78,10 +74,10 @@
   --sandbox-semantic-leading-h5: var(--sandbox-primitive-size-24);
   --sandbox-semantic-size-h6: var(--sandbox-primitive-size-16);
   --sandbox-semantic-leading-h6: var(--sandbox-primitive-size-24);
-  --sandbox-semantic-size-lead: var(--sandbox-primitive-size-20);
-  --sandbox-semantic-leading-lead: var(--sandbox-primitive-size-32);
-  --sandbox-semantic-size-small: var(--sandbox-primitive-size-14);
-  --sandbox-semantic-leading-small: var(--sandbox-primitive-size-20);
+  --sandbox-semantic-size-body-lg: var(--sandbox-primitive-size-20);
+  --sandbox-semantic-leading-body-lg: var(--sandbox-primitive-size-32);
+  --sandbox-semantic-size-body-sm: var(--sandbox-primitive-size-14);
+  --sandbox-semantic-leading-body-sm: var(--sandbox-primitive-size-20);
   --sandbox-semantic-size-label: var(--sandbox-primitive-size-14);
   --sandbox-semantic-leading-label: var(--sandbox-primitive-size-20);
   --sandbox-semantic-leading-note: var(--sandbox-primitive-size-20);
@@ -91,6 +87,7 @@
   --sandbox-semantic-space-md: var(--sandbox-primitive-size-16);
   --sandbox-semantic-space-lg: var(--sandbox-primitive-size-24);
   --sandbox-semantic-space-xl: var(--sandbox-primitive-size-32);
+  --sandbox-semantic-space-2xl: var(--sandbox-primitive-size-48);
   --sandbox-semantic-space-3xl: var(--sandbox-primitive-size-64);
   --sandbox-semantic-radius-sm: var(--sandbox-primitive-size-4);
   --sandbox-semantic-radius-md: var(--sandbox-primitive-size-6);
@@ -101,7 +98,6 @@
   --sandbox-semantic-control-height: var(--sandbox-primitive-size-44);
   --sandbox-semantic-swatch-width: var(--sandbox-primitive-size-48);
   --sandbox-semantic-swatch-height: var(--sandbox-primitive-size-32);
-  --sandbox-semantic-space-64: var(--sandbox-primitive-size-64);
   --sandbox-semantic-bar-height: var(--sandbox-primitive-size-16);
   --sandbox-semantic-measure-body: var(--sandbox-primitive-measure-body);
   --sandbox-semantic-measure-page: var(--sandbox-primitive-measure-page);
@@ -153,21 +149,21 @@
 }
 .sandbox * { box-sizing: border-box; }
 
-.sandbox .sample-title {
-  font-family: var(--sandbox-semantic-font-display);
-  font-weight: var(--sandbox-semantic-weight-semibold);
-  font-size: var(--sandbox-semantic-size-title);
-  line-height: var(--sandbox-semantic-leading-title);
-  margin: 0;
-}
+ .sandbox .sample-h2 {
+   font-family: var(--sandbox-semantic-font-display);
+   font-weight: var(--sandbox-semantic-weight-semibold);
+   font-size: var(--sandbox-semantic-size-h2);
+   line-height: var(--sandbox-semantic-leading-h2);
+   margin: 0;
+ }
 
-.sandbox .sample-heading {
-  font-family: var(--sandbox-semantic-font-display);
-  font-weight: var(--sandbox-semantic-weight-semibold);
-  font-size: var(--sandbox-semantic-size-heading);
-  line-height: var(--sandbox-semantic-leading-heading);
-  margin: 0;
-}
+ .sandbox .sample-h3 {
+   font-family: var(--sandbox-semantic-font-display);
+   font-weight: var(--sandbox-semantic-weight-semibold);
+   font-size: var(--sandbox-semantic-size-h3);
+   line-height: var(--sandbox-semantic-leading-h3);
+   margin: 0;
+ }
 
 .sandbox .sample-body {
   font-weight: var(--sandbox-semantic-weight-regular);
@@ -217,19 +213,19 @@
   margin: 0;
 }
 
-.sandbox .sample-lead {
-  font-weight: var(--sandbox-semantic-weight-regular);
-  font-size: var(--sandbox-semantic-size-lead);
-  line-height: var(--sandbox-semantic-leading-lead);
-  margin: 0;
-}
+ .sandbox .sample-body-lg {
+   font-weight: var(--sandbox-semantic-weight-regular);
+   font-size: var(--sandbox-semantic-size-body-lg);
+   line-height: var(--sandbox-semantic-leading-body-lg);
+   margin: 0;
+ }
 
-.sandbox .sample-small {
-  font-weight: var(--sandbox-semantic-weight-regular);
-  font-size: var(--sandbox-semantic-size-small);
-  line-height: var(--sandbox-semantic-leading-small);
-  margin: 0;
-}
+ .sandbox .sample-body-sm {
+   font-weight: var(--sandbox-semantic-weight-regular);
+   font-size: var(--sandbox-semantic-size-body-sm);
+   line-height: var(--sandbox-semantic-leading-body-sm);
+   margin: 0;
+ }
 
 .sandbox .sample-label {
   font-weight: var(--sandbox-semantic-weight-medium);
@@ -258,21 +254,30 @@
   cursor: pointer;
   transition: box-shadow var(--sandbox-component-motion-duration) var(--sandbox-component-motion-easing);
 }
-.sandbox .sample-button:hover { box-shadow: inset 0 0 0 var(--sandbox-semantic-border-width) var(--sandbox-semantic-color-text); }
+ .sandbox .sample-button:hover { box-shadow: inset 0 0 0 var(--sandbox-semantic-border-width) var(--sandbox-semantic-color-text); }
+ .sandbox .sample-button:active { box-shadow: inset 0 0 0 var(--sandbox-semantic-focus-width) var(--sandbox-semantic-color-text); }
 
 .sandbox .sample-button:focus-visible {
   outline: var(--sandbox-component-focus-width) solid var(--sandbox-component-focus-color);
   outline-offset: var(--sandbox-component-focus-offset);
 }
 
-.sandbox .sample-button[aria-pressed="true"] {
-  background: var(--sandbox-component-button-selected-bg);
-  color: var(--sandbox-component-button-selected-text);
-}
+ .sandbox .sample-button[aria-pressed="true"] {
+   background: var(--sandbox-component-button-selected-bg);
+   color: var(--sandbox-component-button-selected-text);
+ }
 
-@media (prefers-reduced-motion: reduce) {
-  .sandbox .sample-button { transition: none; }
-}
+ .sandbox .sample-button:disabled {
+   color: var(--sandbox-semantic-color-muted);
+   background: var(--sandbox-semantic-color-canvas);
+   border-color: var(--sandbox-semantic-color-border);
+   cursor: not-allowed;
+   box-shadow: none;
+ }
+
+ @media (prefers-reduced-motion: reduce) {
+   .sandbox .sample-button { transition: none; }
+ }
 
 .sandbox .sample-card {
   display: grid;
@@ -289,12 +294,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sandbox-component-grid-min)), 1fr));
 }
 
-.sandbox .sample-note {
-  color: var(--sandbox-semantic-color-muted);
-  font-size: var(--sandbox-semantic-size-note);
-  line-height: var(--sandbox-semantic-leading-note);
-  margin: 0;
-}
 
 .sandbox .swatch {
   display: inline-block;
