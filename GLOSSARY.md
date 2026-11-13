@@ -7,8 +7,13 @@ Domain language for exploring token-driven components, comparing design alternat
 **Developer Design System Workbench**: The developer-facing environment for exploring reusable interface parts, their contracts, supported states, and design alternatives.
 _Avoid_: Storybook (when none exists), Visualizer
 
-**Applied Prototype**: Representative pages and connected flows assembled from the same components explored in the workbench, usable without developer controls.
-_Avoid_: Preview, demo
+**Design System**: The reusable foundations and components, including supported states, used to assemble the Preview.
+_Avoid_: Application theme, catalog-only page
+
+**Preview**: Representative live pages or flows assembled from the Design System's components, usable without developer controls.
+_Avoid_: Demo, widget dump
+
+**Component Preview**: A reproducible example of one component or composition under stated content, state, theme, and viewport conditions.
 
 **Token Visualizer**: The existing token-inspection surface showing ramps, semantics, and typography. It is distinct from a component workbench and from an applied prototype.
 _Avoid_: Workbench, prototype
@@ -36,8 +41,7 @@ _Avoid_: Instance, implementation
 
 **Instance**: One occurrence of a component in a rendered page or flow.
 _Avoid_: Definition
-
-**Shell / Preview / Applied zone**: The three styling-ownership zones: developer chrome, a single isolated specimen, and representative pages or flows. Project tokens belong to the latter two zones, not automatically to the shell.
+**Styling Zones**: The three styling-ownership zones: developer chrome, component previews, and the assembled Preview. Project tokens belong to the latter two zones, not automatically to developer chrome.
 _Avoid_: Global styles
 
 **Reference Site**: The supplied rendered example a consumer points to as a visual model; its composition and legibility guide the workbench without its assets becoming the workbench.
@@ -46,8 +50,6 @@ _Avoid_: Template, clone source
 **Developer Dashboard**: The developer-facing workspace surface combining a project/actions header, a navigation sidebar, and the selected design-system or component content.
 _Avoid_: Applied view, catalog-only page
 
-**Applied Design System view**: The live representative UI assembled from the same shared components and tokens explored in the dashboard, presented without developer controls.
-_Avoid_: Widget dump, theme preview
 
 **Design Sandbox**: Independently owned tokens, components, and layouts for trying design ideas without restyling the current application; moving an idea into the application is a separate authorized step.
 _Avoid_: Application source, promotion
