@@ -24,13 +24,18 @@ export function renderCard(container, headingTag = 'h3') {
   card.append(heading, body, host);
   container.replaceChildren(card);
 }
-export function renderPreview(container) {
+export function renderCollection(container, headingTag = 'h2') {
   const wrap = el('div', 'sample-grid');
   const first = el('div');
   const second = el('div');
-  renderCard(first, 'h2');
-  renderCard(second, 'h2');
+  renderCard(first, headingTag);
+  renderCard(second, headingTag);
   wrap.append(first, second);
+  container.replaceChildren(wrap);
+}
+export function renderPreview(container) {
   const title = el('h1', 'sample-title', 'Sample library');
-  container.replaceChildren(title, wrap);
+  const collection = el('div');
+  renderCollection(collection, 'h2');
+  container.replaceChildren(title, collection);
 }
