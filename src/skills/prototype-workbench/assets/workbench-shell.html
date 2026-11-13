@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer Design System Workbench</title>
+<!--
+  Workbench shell — copy/adapt starting document (not a demo app, not a framework integration).
+
+  Integration contract (consumer owns all of these; this file ships none of them):
+  - Registry: a browser-safe ES module named by the deployment-authored tag below,
+    `<script type="module" data-workbench-registry="./registry.js">`, relative to this
+    document's URL. It must export: definitions, specimens, themes, fixtures,
+    experimentUrls, defaultSelection, resolveSpecimenUrl(specimenId, selection),
+    resolveAppliedUrl(specimenId, selection), mountSpecimen(container, specimenId, selection).
+    The registry must not eagerly import project CSS/components into this shell.
+  - Serve this file over HTTP (never file://) together with specimen-preview.html and
+    the registry; the registry resolves render/applied/token URLs against its own URL.
+  - An unconfigured copy (missing/unimportable/invalid registry) shows an integration
+    error and renders NO specimens. There are no fallback or fake specimens.
+  - Isolation: this shell imports only the pinned shell profile below plus registry
+    metadata. It must never import project token CSS, prototype CSS, or brand fonts.
+    Specimens render in separate preview documents (iframes) for that reason.
+  - Save vs export: Export/Import below is draft transfer only, never project
+    persistence. Project Save is performed by the agent writing a validated record
+    to the consumer's prototype-workbench/experiments/<id>.json store; there is
+    deliberately no browser Save/Promote button that pretends to write source.
+-->
+<style>
+  /* Workspace layout only. Component chrome belongs to the pinned shell library;
+     project token/identity styling must never be added here. */
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  .wb-layout { display: grid; grid-template-columns: minmax(16rem, 20rem) 1fr; gap: 1rem; padding: 1rem; align-items: start; }
+  .wb-sidebar { display: grid; gap: 1rem; }
+  .wb-main { display: grid; gap: 1rem; min-width: 0; }
+  .wb-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .wb-frame-wrap { overflow: hidden; }
+  .wb-frame-wrap iframe { border: 1px solid currentColor; transform-origin: top left; }
+  .wb-controls { display: grid; gap: 0.75rem; }
+  .wb-controls label { display: grid; gap: 0.25rem; min-height: 44px; align-content: center; }
+  .wb-definition-list { display: grid; gap: 0.25rem; }
+  .wb-definition-list button { min-height: 44px; text-align: left; }
+  .wb-status { padding: 0.75rem; border: 1px solid currentColor; }
+  .wb-status[hidden] { display: none; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { padding: 0.5rem; text-align: left; vertical-align: top; }
+  @media (max-width: 48rem) { .wb-layout, .wb-compare { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Developer Design System Workbench</h1>
+  <p>Explore real definitions, compare design variants under equal conditions, and open the Applied Prototype. This shell carries no project identity.</p>
+</header>
+
+<!-- Retry lives OUTSIDE the disabled controls region so it stays usable on CDN failure. -->
+<div id="library-error" class="wb-status" role="alert" hidden>
+  <p id="library-error-text">Shell library unavailable</p>
+  <button id="retry-library" type="button">Retry loading shell library</button>
+</div>
+
+<div id="registry-error" class="wb-status" role="alert" hidden>
+  <p id="registry-error-text"></p>
+</div>
+<div id="status" class="wb-status" role="status" hidden><p id="status-text"></p></div>
+
+<!-- Deployment-authored registry pointer. Relative to this document's URL. -->
+<script type="module" data-workbench-registry="./registry.js"></script>
+
+<div class="wb-layout">
+  <aside class="wb-sidebar" aria-label="Catalog">
+    <div>
+      <label for="search">Search definitions</label>
+      <input id="search" type="search" autocomplete="off">
+    </div>
+    <nav aria-label="Definitions">
+      <div id="definition-list" class="wb-definition-list"></div>
+    </nav>
+    <section aria-label="Saved experiments">
+      <h2>Saved experiments</h2>
+      <p>Fetched from the consumer project store. Browser drafts are never project saves.</p>
+      <ul id="saved-list"></ul>
+    </section>
+  </aside>
+
+  <main class="wb-main">
+    <fieldset id="workbench-controls">
+      <legend>Comparison controls</legend>
+      <div class="wb-controls">
+        <label for="specimen-select">Specimen</label>
+        <select id="specimen-select"></select>
+
+        <section aria-label="Definition documentation">
+          <h2 id="doc-title">Definition</h2>
+          <p id="doc-purpose"></p>
+          <table>
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody id="doc-body"></tbody>
+          </table>
+          <p id="doc-source"></p>
+          <p id="doc-composition"></p>
+        </section>
+
+        <label for="baseline-variant">Baseline variant</label>
+        <select id="baseline-variant"></select>
+        <label for="candidate-variant">Candidate variant</label>
+        <select id="candidate-variant"></select>
+
+        <label for="fixture-select">Fixture</label>
+        <select id="fixture-select"></select>
+        <label for="state-select">Interaction state</label>
+        <select id="state-select"></select>
+        <label for="theme-select">Token theme</label>
+        <select id="theme-select"></select>
+
+        <label for="layout-width">Layout width (numeric, px)</label>
+        <input id="layout-width" type="number" min="1" step="1" value="1440">
+        <label for="layout-height">Layout height (numeric, px)</label>
+        <input id="layout-height" type="number" min="1" step="1" value="900">
+        <button id="fit-button" type="button">Fit</button>
+        <p id="scale-label">Layout: — &middot; Display scale: —</p>
+
+        <p><a id="applied-link" target="_blank" rel="noopener">Open Applied Prototype</a></p>
+      </div>
+    </fieldset>
+
+    <section aria-label="Comparison" class="wb-compare">
+      <figure>
+        <figcaption id="baseline-caption">Baseline</figcaption>
+        <div class="wb-frame-wrap" id="baseline-wrap"><iframe id="baseline-frame" title="Baseline specimen"></iframe></div>
+      </figure>
+      <figure>
+        <figcaption id="candidate-caption">Candidate</figcaption>
+        <div class="wb-frame-wrap" id="candidate-wrap"><iframe id="candidate-frame" title="Candidate specimen"></iframe></div>
+      </figure>
+    </section>
+
+    <section aria-label="Experiment draft">
+      <h2>Experiment draft</h2>
+      <div class="wb-controls">
+        <label for="exp-id">Experiment ID</label>
+        <input id="exp-id" type="text">
+        <label for="exp-title">Title</label>
+        <input id="exp-title" type="text">
+        <label for="exp-hypothesis">Hypothesis</label>
+        <textarea id="exp-hypothesis" rows="3"></textarea>
+        <label for="exp-observations">Observations (one per line)</label>
+        <textarea id="exp-observations" rows="3"></textarea>
+        <label for="decision-status">Decision status</label>
+        <select id="decision-status">
+          <option value="draft">draft</option>
+          <option value="reviewed">reviewed</option>
+          <option value="accepted">accepted</option>
+          <option value="rejected">rejected</option>
+        </select>
+        <label for="decision-chosen">Chosen variant (null until a human choice)</label>
+        <select id="decision-chosen"><option value="">null — no choice made</option></select>
+        <label for="decision-rationale">Rationale</label>
+        <textarea id="decision-rationale" rows="3"></textarea>
+        <label for="source-revision">Source revision (null = uncommitted)</label>
+        <input id="source-revision" type="text" placeholder="null">
+        <label for="token-source">Token source</label>
+        <input id="token-source" type="text">
+        <button id="export-button" type="button">Export draft JSON (draft transfer, not saved to project)</button>
+        <label for="import-file">Import draft JSON</label>
+        <input id="import-file" type="file" accept="application/json,.json">
+        <p id="import-error" role="alert"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+// =============================================================================
+// Shell profile — the single source of pinned shell asset URLs. Retry reloads
+// exactly these resources; never a substitute or "latest" version.
+// =============================================================================
+const SHELL_PROFILE = {
+  basecoatCss: "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css",
+  basecoatJs: "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/all.min.js",
+  lucideJs: "https://cdn.jsdelivr.net/npm/lucide@1.72.0/dist/umd/lucide.min.js"
+};
+
+const $ = (id) => document.getElementById(id);
+const controls = $("workbench-controls");
+const DECISION_STATUSES = ["draft", "reviewed", "accepted", "rejected"];
+let registry = null;
+let registryUrl = null;
+let selectedDefinitionId = null;
+let currentSelection = null;
+
+function showStatus(message) {
+  $("status-text").textContent = message;
+  $("status").hidden = false;
+}
+function clearStatus() { $("status").hidden = true; $("status-text").textContent = ""; }
+function showRegistryError(message) {
+  $("registry-error-text").textContent = message;
+  $("registry-error").hidden = false;
+}
+function setLibraryFailed(failed) {
+  const box = $("library-error");
+  box.hidden = !failed;
+  // Dependency-requiring controls are disabled; Retry (outside this fieldset set) stays enabled.
+  for (const el of controls.querySelectorAll("select, input, textarea, button")) el.disabled = failed;
+}
+
+// --- CDN loading: dynamic, failure-tracked, idempotent init -----------------
+let libraryLoadPromise = null;
+function loadShellLibrary() {
+  if (libraryLoadPromise) return libraryLoadPromise;
+  libraryLoadPromise = (async () => {
+    const failures = [];
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = SHELL_PROFILE.basecoatCss;
+    const cssSettled = new Promise((resolve) => {
+      css.addEventListener("error", () => { failures.push(SHELL_PROFILE.basecoatCss); resolve(); });
+      css.addEventListener("load", resolve);
+    });
+    document.head.appendChild(css);
+    const loadScript = (src) => new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = src; s.defer = true;
+      s.addEventListener("error", () => { failures.push(src); resolve(); });
+      s.addEventListener("load", resolve);
+      document.head.appendChild(s);
+    });
+    await Promise.all([loadScript(SHELL_PROFILE.basecoatJs), loadScript(SHELL_PROFILE.lucideJs), cssSettled]);
+    if (failures.length || typeof window.basecoat === "undefined" || typeof window.lucide === "undefined") {
+      libraryLoadPromise = null;
+      $("library-error-text").textContent =
+        "Shell library unavailable: failed to load " + (failures.join(", ") || "a required shell global") +
+        ". Retry reloads the same pinned profile.";
+      setLibraryFailed(true);
+      return false;
+    }
+    // Idempotent per library docs: safe to call again; re-run only for new icon nodes.
+    window.basecoat.initAll();
+    window.lucide.createIcons();
+    setLibraryFailed(false);
+    return true;
+  })();
+  return libraryLoadPromise;
+}
+$("retry-library").addEventListener("click", async () => {
+  libraryLoadPromise = null;
+  const ok = await loadShellLibrary();
+  if (ok) showStatus("Shell library loaded (same pinned profile).");
+});
+
+// --- Registry loading ---------------------------------------------------------
+function registryPath() {
+  const tag = document.querySelector("script[data-workbench-registry]");
+  return tag ? tag.getAttribute("data-workbench-registry") : null;
+}
+function isSafeUrl(raw) {
+  if (typeof raw !== "string" || /^\s*javascript:/i.test(raw)) return false;
+  try {
+    const u = new URL(raw, registryUrl || location.href);
+    return u.protocol === "http:" || u.protocol === "https:" || u.protocol === "blob:";
+  } catch { return false; }
+}
+function validateRegistry(reg) {
+  const required = ["definitions", "specimens", "themes", "fixtures", "experimentUrls",
+    "defaultSelection", "resolveSpecimenUrl", "resolveAppliedUrl", "mountSpecimen"];
+  for (const key of required) if (!(key in reg)) throw new Error("Registry is missing required export: " + key);
+  if (!Array.isArray(reg.definitions) || !reg.definitions.length) throw new Error("Registry definitions must be a non-empty array.");
+  if (!Array.isArray(reg.specimens) || !reg.specimens.length) throw new Error("Registry specimens must be a non-empty array.");
+  if (!Array.isArray(reg.themes) || !reg.themes.length) throw new Error("Registry themes must be a non-empty array.");
+  if (!Array.isArray(reg.fixtures) || !reg.fixtures.length) throw new Error("Registry fixtures must be a non-empty array.");
+  if (typeof reg.resolveSpecimenUrl !== "function" || typeof reg.resolveAppliedUrl !== "function" ||
+      typeof reg.mountSpecimen !== "function") throw new Error("Registry must provide resolveSpecimenUrl, resolveAppliedUrl and mountSpecimen functions.");
+}
+async function loadRegistry() {
+  const path = registryPath();
+  if (!path) {
+    showRegistryError("Workbench integration error: no registry configured. Add a deployment-authored <script type=\"module\" data-workbench-registry=\"./registry.js\"> tag pointing at the consumer registry module. No specimens are shown.");
+    return false;
+  }
+  registryUrl = new URL(path, document.baseURI).href;
+  try {
+    registry = await import(registryUrl);
+    validateRegistry(registry);
+  } catch (err) {
+    showRegistryError("Workbench integration error: registry failed to load or validate (" + (err && err.message ? err.message : String(err)) +
+      "). No specimens are shown; configure the registry module, then reload.");
+    return false;
+  }
+  $("registry-error").hidden = true;
+  return true;
+}
+
+// --- Metadata helpers ---------------------------------------------------------
+const specimenById = (id) => registry.specimens.find((s) => s.id === id);
+const definitionById = (id) => registry.definitions.find((d) => d.id === id);
+function fillSelect(select, items, textOf, valueOf) {
+  select.textContent = "";
+  for (const item of items) {
+    const opt = document.createElement("option");
+    opt.value = valueOf(item); opt.textContent = textOf(item);
+    select.appendChild(opt);
+  }
+}
+function supports(specimen, kind, id) {
+  if (kind === "variant") return specimen.variants.some((v) => v.id === id);
+  if (kind === "state") return specimen.stateIds.includes(id);
+  if (kind === "theme") return specimen.themeIds.includes(id);
+  if (kind === "fixture") return specimen.fixtureIds.includes(id);
+  return false;
+}
+function intersection(specimens, kind) {
+  // Conditions both sides support, so comparison stays under equal conditions.
+  const key = kind === "variant" ? null : kind + "Ids";
+  return specimens.reduce((acc, s) => {
+    const ids = kind === "variant" ? s.variants.map((v) => v.id) : s[key];
+    return acc.filter((id) => ids.includes(id));
+  }, kind === "variant" ? (specimens[0] ? specimens[0].variants.map((v) => v.id) : []) : (specimens[0] ? [...specimens[0][key]] : []));
+}
+
+// --- Rendering from the single registry source --------------------------------
+function renderCatalog(filter) {
+  const list = $("definition-list");
+  list.textContent = "";
+  const q = (filter || "").trim().toLowerCase();
+  for (const def of registry.definitions) {
+    if (q && !(def.id + " " + def.label + " " + (def.purpose || "")).toLowerCase().includes(q)) continue;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = def.label + " (" + def.id + ")";
+    btn.addEventListener("click", () => { selectedDefinitionId = def.id; renderDocs(def); syncSpecimenForDefinition(def); });
+    list.appendChild(btn);
+  }
+  if (!list.children.length) showStatus("No definitions match the search.");
+}
+function row(body, name, value) {
+  const tr = document.createElement("tr");
+  const th = document.createElement("th"); th.textContent = name;
+  const td = document.createElement("td"); td.textContent = value;
+  tr.append(th, td); body.appendChild(tr);
+}
+function renderDocs(def) {
+  $("doc-title").textContent = def.label;
+  $("doc-purpose").textContent = def.purpose || "";
+  const body = $("doc-body"); body.textContent = "";
+  row(body, "ID", def.id);
+  row(body, "Atomic level", def.atomicLevel || "—");
+  row(body, "Props / inputs", Array.isArray(def.props) ? def.props.map((p) => typeof p === "string" ? p : p.name + ": " + (p.description || "")).join("; ") || "—" : String(def.props || "—"));
+  row(body, "Slots", Array.isArray(def.slots) ? def.slots.map((s) => typeof s === "string" ? s : s.name).join(", ") || "—" : String(def.slots || "—"));
+  row(body, "States", Array.isArray(def.stateIds) ? def.stateIds.join(", ") || "—" : "—");
+  row(body, "Token bindings", Array.isArray(def.tokenBindings) ? def.tokenBindings.join(", ") || "—" : "—");
+  row(body, "Composes", Array.isArray(def.composes) ? def.composes.join(", ") || "—" : "—");
+  const src = def.source || {};
+  $("doc-source").textContent = "Source: " + ((src.path || "—") + (src.anchor ? " (" + src.anchor + ")" : ""));
+  $("doc-composition").textContent = "Composition: " + (def.composes && def.composes.length
+    ? def.composes.map((id) => { const d = definitionById(id); return d ? d.label + " (" + id + ")" : id + " (missing definition)"; }).join("; ")
+    : "none");
+}
+function syncSpecimenForDefinition(def) {
+  const specimen = registry.specimens.find((s) => s.definitionId === def.id);
+  if (!specimen) { showStatus("Definition " + def.id + " has no linked specimen in the registry."); return; }
+  $("specimen-select").value = specimen.id;
+  refreshControls(specimen);
+}
+function refreshControls(specimen) {
+  // Baseline and candidate are variants of the same specimen, compared under
+  // common fixture/state/theme/viewport unless the independent variable is explicit.
+  const variants = specimen.variants;
+  fillSelect($("baseline-variant"), variants, (v) => v.label, (v) => v.id);
+  fillSelect($("candidate-variant"), variants, (v) => v.label, (v) => v.id);
+  if (variants.length > 1) $("candidate-variant").selectedIndex = 1;
+  fillSelect($("decision-chosen"), variants, (v) => v.label + " (" + v.id + ")", (v) => v.id);
+  const fixtureIds = intersection([specimen], "fixture");
+  const stateIds = intersection([specimen], "state");
+  const themeIds = intersection([specimen], "theme");
+  fillSelect($("fixture-select"), registry.fixtures.filter((f) => fixtureIds.includes(f.id)), (f) => f.label, (f) => f.id);
+  fillSelect($("state-select"), stateIds.map((id) => ({ id })), (s) => s.id, (s) => s.id);
+  fillSelect($("theme-select"), registry.themes.filter((t) => themeIds.includes(t.id)), (t) => t.label, (t) => t.id);
+  applyDefaultConditions(specimen);
+  updatePreviews();
+}
+function readSelection(specimen) {
+  const sel = {
+    variantId: $("candidate-variant").value,
+    stateId: $("state-select").value,
+    themeId: $("theme-select").value,
+    fixtureId: $("fixture-select").value,
+    viewport: { width: Number($("layout-width").value), height: Number($("layout-height").value) }
+  };
+  if (!Number.isFinite(sel.viewport.width) || sel.viewport.width <= 0 ||
+      !Number.isFinite(sel.viewport.height) || sel.viewport.height <= 0) {
+    showStatus("Layout viewport must be finite positive numbers; previews were not updated.");
+    return null;
+  }
+  if (!supports(specimen, "variant", sel.variantId) || !supports(specimen, "state", sel.stateId) ||
+      !supports(specimen, "theme", sel.themeId) || !supports(specimen, "fixture", sel.fixtureId)) {
+    showStatus("Selected combination is not supported by specimen " + specimen.id + "; previews were not updated.");
+    return null;
+  }
+  clearStatus();
+  return sel;
+}
+function specimenUrl(specimenId, selection) {
+  const raw = registry.resolveSpecimenUrl(specimenId, selection);
+  if (!isSafeUrl(raw)) throw new Error("resolveSpecimenUrl returned an unsafe or invalid URL for specimen " + specimenId);
+  return new URL(raw, registryUrl).href;
+}
+function updatePreviews() {
+  const specimen = specimenById($("specimen-select").value);
+  if (!specimen) { showStatus("Selected specimen does not exist in the registry."); return; }
+  const selection = readSelection(specimen);
+  if (!selection) return;
+  currentSelection = selection;
+  try {
+    const baselineSel = { ...selection, variantId: $("baseline-variant").value };
+    $("baseline-frame").src = specimenUrl(specimen.id, baselineSel);
+    $("candidate-frame").src = specimenUrl(specimen.id, selection);
+    $("baseline-caption").textContent = "Baseline: " + variantLabel(specimen, baselineSel.variantId);
+    $("candidate-caption").textContent = "Candidate: " + variantLabel(specimen, selection.variantId);
+    const applied = registry.resolveAppliedUrl(specimen.id, selection);
+    if (!isSafeUrl(applied)) { $("applied-link").removeAttribute("href"); showStatus("Applied Prototype URL was rejected as unsafe."); }
+    else $("applied-link").href = new URL(applied, registryUrl).href;
+  } catch (err) {
+    showStatus("Preview error: " + (err && err.message ? err.message : String(err)));
+  }
+  applyFit();
+}
+function variantLabel(specimen, id) {
+  const v = specimen.variants.find((x) => x.id === id);
+  return v ? v.label + " (" + v.id + ")" : id + " (missing variant)";
+}
+function applyDefaultConditions(specimen) {
+  const d = registry.defaultSelection || {};
+  const pick = (sel, allowed, fallback) => (allowed.includes(sel) ? sel : fallback);
+  if (d.specimenId && specimenById(d.specimenId)) $("specimen-select").value = d.specimenId;
+  if (d.baselineVariantId && supports(specimen, "variant", d.baselineVariantId)) $("baseline-variant").value = d.baselineVariantId;
+  if (d.candidateVariantId && supports(specimen, "variant", d.candidateVariantId)) $("candidate-variant").value = d.candidateVariantId;
+  if (d.fixtureId && supports(specimen, "fixture", d.fixtureId)) $("fixture-select").value = d.fixtureId;
+  if (d.stateId && supports(specimen, "state", d.stateId)) $("state-select").value = d.stateId;
+  if (d.themeId && supports(specimen, "theme", d.themeId)) $("theme-select").value = d.themeId;
+  if (d.viewport) {
+    if (Number.isFinite(d.viewport.width) && d.viewport.width > 0) $("layout-width").value = d.viewport.width;
+    if (Number.isFinite(d.viewport.height) && d.viewport.height > 0) $("layout-height").value = d.viewport.height;
+  }
+}
+
+// Fit: scale = min(1, availableWidth / layoutWidth), identical for both sides
+// (computed from the smaller available width). Only wrapper footprint/transform
+// change on resize — iframe src/layout size never change, so no reload/shrink.
+function applyFit() {
+  const layoutWidth = Number($("layout-width").value);
+  const layoutHeight = Number($("layout-height").value);
+  if (!Number.isFinite(layoutWidth) || layoutWidth <= 0 || !Number.isFinite(layoutHeight) || layoutHeight <= 0) return;
+  const available = Math.min($("baseline-wrap").clientWidth || layoutWidth, $("candidate-wrap").clientWidth || layoutWidth);
+  const scale = Math.min(1, available / layoutWidth); // Fit = min(1, availableWidth / layoutWidth)
+  for (const [wrap, frame] of [[$("baseline-wrap"), $("baseline-frame")], [$("candidate-wrap"), $("candidate-frame")]]) {
+    frame.style.width = layoutWidth + "px";
+    frame.style.height = layoutHeight + "px";
+    frame.style.transform = "scale(" + scale + ")";
+    wrap.style.width = Math.round(layoutWidth * scale) + "px";
+    wrap.style.height = Math.round(layoutHeight * scale) + "px";
+  }
+  $("scale-label").textContent =
+    "Layout: " + layoutWidth + " × " + layoutHeight + " px (numeric layout viewport) · Display scale: " + Math.round(scale * 100) + "% (equal for both sides)";
+}
+
+// --- Experiment draft: export / import / saved records ------------------------
+function buildRecord() {
+  const specimen = specimenById($("specimen-select").value);
+  return {
+    schemaVersion: 1,
+    id: $("exp-id").value.trim(),
+    title: $("exp-title").value.trim(),
+    hypothesis: $("exp-hypothesis").value,
+    baselineVariantId: $("baseline-variant").value,
+    candidateVariantId: $("candidate-variant").value,
+    conditions: currentSelection ? { ...currentSelection } : {
+      fixtureId: $("fixture-select").value, themeId: $("theme-select").value,
+      stateId: $("state-select").value,
+      viewport: { width: Number($("layout-width").value), height: Number($("layout-height").value) }
+    },
+    sourceRevision: $("source-revision").value.trim() || null,
+    tokenSource: $("token-source").value.trim(),
+    observations: $("exp-observations").value.split("\n").map((s) => s.trim()).filter(Boolean),
+    decision: {
+      status: $("decision-status").value,
+      chosenVariantId: $("decision-chosen").value || null,
+      rationale: $("decision-rationale").value
+    },
+    _specimenId: specimen ? specimen.id : null
+  };
+}
+function validateRecord(rec) {
+  const fail = (m) => { throw new Error(m); };
+  if (!rec || typeof rec !== "object") fail("Record must be a JSON object.");
+  if (rec.schemaVersion !== 1) fail("Unsupported schemaVersion (expected 1).");
+  if (typeof rec.id !== "string" || !/^[A-Za-z0-9._-]+$/.test(rec.id) || rec.id.includes("..")) fail("Invalid experiment id.");
+  const specimen = rec._specimenId ? specimenById(rec._specimenId)
+    : registry.specimens.find((s) => supports(s, "variant", rec.baselineVariantId) && supports(s, "variant", rec.candidateVariantId));
+  if (!specimen) fail("Baseline/candidate variant IDs do not resolve to a known specimen.");
+  if (!supports(specimen, "variant", rec.baselineVariantId)) fail("Unknown baselineVariantId: " + rec.baselineVariantId);
+  if (!supports(specimen, "variant", rec.candidateVariantId)) fail("Unknown candidateVariantId: " + rec.candidateVariantId);
+  const c = rec.conditions;
+  if (!c || typeof c !== "object") fail("Missing conditions.");
+  if (!supports(specimen, "fixture", c.fixtureId)) fail("Unknown fixtureId: " + c.fixtureId);
+  if (!supports(specimen, "theme", c.themeId)) fail("Unknown themeId: " + c.themeId);
+  if (!supports(specimen, "state", c.stateId)) fail("Unknown stateId: " + c.stateId);
+  if (!c.viewport || !Number.isFinite(c.viewport.width) || c.viewport.width <= 0 ||
+      !Number.isFinite(c.viewport.height) || c.viewport.height <= 0) fail("Viewport width/height must be finite positive numbers.");
+  if (!DECISION_STATUSES.includes(rec.decision && rec.decision.status)) fail("Invalid decision.status.");
+  const chosen = rec.decision.chosenVariantId;
+  if (chosen !== null && chosen !== rec.baselineVariantId && chosen !== rec.candidateVariantId) fail("chosenVariantId must be null or one of the compared variants.");
+  if (rec.decision.status === "accepted" && !chosen) fail("An accepted decision needs a chosen variant.");
+  if (typeof rec.tokenSource === "string" && /^\s*javascript:/i.test(rec.tokenSource)) fail("tokenSource must not be a javascript: URL.");
+  return specimen;
+}
+function applyRecord(rec) {
+  const specimen = validateRecord(rec);
+  $("specimen-select").value = specimen.id;
+  refreshControls(specimen);
+  $("baseline-variant").value = rec.baselineVariantId;
+  $("candidate-variant").value = rec.candidateVariantId;
+  $("fixture-select").value = rec.conditions.fixtureId;
+  $("state-select").value = rec.conditions.stateId;
+  $("theme-select").value = rec.conditions.themeId;
+  $("layout-width").value = rec.conditions.viewport.width;
+  $("layout-height").value = rec.conditions.viewport.height;
+  $("exp-id").value = rec.id; $("exp-title").value = rec.title || "";
+  $("exp-hypothesis").value = rec.hypothesis || "";
+  $("exp-observations").value = (rec.observations || []).join("\n");
+  $("decision-status").value = rec.decision.status;
+  $("decision-chosen").value = rec.decision.chosenVariantId || "";
+  $("decision-rationale").value = rec.decision.rationale || "";
+  $("source-revision").value = rec.sourceRevision || "";
+  $("token-source").value = rec.tokenSource || "";
+  updatePreviews();
+}
+$("export-button").addEventListener("click", () => {
+  // Draft transfer only: this download is NOT project persistence (agent Save writes the file).
+  const rec = buildRecord();
+  try { validateRecord(rec); }
+  catch (err) { $("import-error").textContent = "Cannot export invalid draft: " + err.message; return; }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(rec, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = (rec.id || "experiment") + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showStatus("Draft exported for transfer. This is not saved to the project — agent Save writes prototype-workbench/experiments/<id>.json.");
+});
+$("import-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  $("import-error").textContent = "";
+  if (!file) return;
+  try {
+    const rec = JSON.parse(await file.text());
+    applyRecord(rec); // validated; primitives rendered via textContent/value only, never executed
+    showStatus("Draft imported and validated: " + rec.id);
+  } catch (err) {
+    $("import-error").textContent = "Import rejected: " + (err && err.message ? err.message : String(err));
+  }
+});
+async function loadSavedExperiments() {
+  const list = $("saved-list");
+  list.textContent = "";
+  for (const entry of registry.experimentUrls || []) {
+    const li = document.createElement("li");
+    const txt = document.createElement("span");
+    txt.textContent = entry.id;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = "Reopen";
+    btn.addEventListener("click", async () => {
+      try {
+        if (!isSafeUrl(entry.url)) throw new Error("Saved experiment URL is unsafe.");
+        const res = await fetch(new URL(entry.url, registryUrl).href);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        applyRecord(await res.json());
+      } catch (err) {
+        showStatus("Saved experiment " + entry.id + " could not be loaded: " + (err && err.message ? err.message : String(err)));
+      }
+    });
+    li.append(txt, " ", btn);
+    list.appendChild(li);
+  }
+  if (!list.children.length) {
+    const li = document.createElement("li"); li.textContent = "No saved experiments declared."; list.appendChild(li);
+  }
+}
+
+// --- Wiring -------------------------------------------------------------------
+for (const id of ["baseline-variant", "candidate-variant", "fixture-select", "state-select", "theme-select", "layout-width", "layout-height"]) {
+  $(id).addEventListener("change", updatePreviews);
+}
+$("specimen-select").addEventListener("change", () => refreshControls(specimenById($("specimen-select").value)));
+$("search").addEventListener("input", (e) => renderCatalog(e.target.value));
+$("fit-button").addEventListener("click", applyFit);
+let resizeTimer = null;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyFit, 50); });
+
+(async () => {
+  await loadShellLibrary();
+  const ok = await loadRegistry();
+  if (!ok) return; // unconfigured / broken registry: explicit error above, no fake specimens
+  fillSelect($("specimen-select"), registry.specimens, (s) => s.label + " (" + s.id + ")", (s) => s.id);
+  renderCatalog("");
+  const firstDef = registry.definitions[0];
+  selectedDefinitionId = firstDef.id;
+  renderDocs(firstDef);
+  const firstSpecimen = registry.specimens.find((s) => s.definitionId === firstDef.id) || registry.specimens[0];
+  $("specimen-select").value = firstSpecimen.id;
+  refreshControls(firstSpecimen);
+  const theme = registry.themes.find((t) => t.id === $("theme-select").value);
+  if (theme) $("token-source").value = theme.tokenSource || "";
+  await loadSavedExperiments();
+})();
+</script>
+</body>
+</html>

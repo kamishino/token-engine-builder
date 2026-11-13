@@ -1,0 +1,57 @@
+{
+  "skill_name": "prototype-workbench",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In the supplied greenfield project (real emitted tokens, two real component groups — a form and a collection — representative content, normal app pages, and no explorer), build a CDN-assisted component workbench with real specimens, definition documentation, shared controls, a materially different alternative compared under equal conditions, and a connected representative Applied Prototype page/flow. Save the comparison as a draft experiment. Do not install a framework, compiler, or package; keep project identity styling out of the shell.",
+      "expected_output": "A working workbench and Applied Prototype from the same real components and emitted tokens, with a saved draft experiment record in the project and honest evidence of isolation and shared-source propagation.",
+      "files": [],
+      "expectations": [
+        "One shared source edit propagates to both the specimen and the Applied Prototype, proving the same real modules are rendered.",
+        "A project token change restyles specimens and the Applied Prototype but leaves the shell unchanged, verified from document resource lists.",
+        "The alternative is compared under identical fixture, state, theme, and numeric viewport at equal displayed scale.",
+        "A saved experiment record exists as a project file and reopens in a fresh browser context with storage cleared.",
+        "No framework, package, or second token compiler was installed, and no generated token file was hand-edited."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In the supplied project with a suitable existing Storybook setup, real components, an existing token compiler, and emitted tokens, reuse Storybook and the compiler. Add only an independent Applied Prototype route and durable experiment records around it. Create no competing explorer, second workbench manager, or second token compiler, and keep Storybook conventions for stories and rendering.",
+      "expected_output": "Storybook remains the explorer and compiler of record; a chrome-free Applied Prototype and project-persisted experiment records exist alongside it, with a reuse map and isolation evidence. Authored scenario only until a suitable real Storybook fixture is supplied.",
+      "files": [],
+      "expectations": [
+        "A reuse map names the existing Storybook setup, registry, and compiler that were kept, and the diff shows no duplicate explorer or compiler.",
+        "The Applied Prototype renders the same real components as the stories, without Storybook manager chrome.",
+        "Project tokens restyle specimens and the Applied Prototype but not the shell, verified from resource lists.",
+        "A saved experiment reopens after browser storage is cleared, and browser export is not presented as project persistence.",
+        "If no suitable real Storybook fixture exists, the run reports that prerequisite as unmet rather than substituting a fake replacement."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In the supplied project with two actual collection-layout variants sharing primitives, equal representative fixtures, and a consumer experiment store: first save a comparison of the two variants with a fixture-supplied chosen variant and rationale, but do NOT promote — verify canonical shared source is unchanged. Then, on the same explicit instruction, promote only the chosen variant into shared source, preserving rejected learning. Report which surfaces were exercised and which were not.",
+      "expected_output": "A project-persisted experiment record with an accepted fixture-supplied decision, canonical source unchanged until promotion, then only the chosen variant integrated through its owner and representative pages re-verified.",
+      "files": [],
+      "expectations": [
+        "The saved record is a project file (not only a browser export) with baseline and candidate IDs, equal controlled conditions, observations, and a non-null chosen variant with human rationale.",
+        "Before promotion, canonical shared source is byte-identical to its pre-experiment state.",
+        "After the explicit promotion instruction, only the chosen variant reaches shared source and the rejected alternative remains preserved with its learning.",
+        "Representative pages are re-verified after promotion, and token outputs trigger a compiler rebuild only if token inputs actually changed.",
+        "No Git operation (branch, commit, tag, push) occurred, and the fixture-supplied decision is labelled as such rather than as customer visual acceptance."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "In the supplied project with a genuinely working existing native (vanilla) catalog, isolated preview, one registry, real components, and an existing token compiler — but no independent Applied Prototype or experiment workflow — extend that explorer with the Applied Prototype and experiment loop. Do not build a new manager, second registry, or second token compiler; reuse the existing registry and preview conventions.",
+      "expected_output": "The existing native explorer gains a chrome-free Applied Prototype and project-persisted experiments driven by its existing registry, with the same real components on both surfaces.",
+      "files": [],
+      "expectations": [
+        "The existing registry remains the single metadata source; no second registry, manager, or compiler appears in the diff.",
+        "The Applied Prototype uses the same real component modules as the existing specimens and works without explorer chrome.",
+        "One shared source edit propagates to both the existing specimen and the new Applied Prototype.",
+        "An experiment saved through the extended explorer is a project file that reopens with browser storage cleared.",
+        "Project token changes restyle preview and Applied Prototype surfaces but not the explorer shell."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# Glossary
+
+Domain language for exploring token-driven components, comparing design alternatives, and promoting accepted designs into real applications.
+
+## Terms
+
+**Developer Design System Workbench**: The developer-facing environment for exploring reusable interface parts, their contracts, supported states, and design alternatives.
+_Avoid_: Storybook (when none exists), Visualizer
+
+**Applied Prototype**: Representative pages and connected flows assembled from the same components explored in the workbench, usable without developer controls.
+_Avoid_: Preview, demo
+
+**Token Visualizer**: The existing token-inspection surface showing ramps, semantics, and typography. It is distinct from a component workbench and from an applied prototype.
+_Avoid_: Workbench, prototype
+
+**Specimen**: A reproducible example of one component or composition under stated content, state, theme, and viewport conditions.
+_Avoid_: Story, example (when precision matters)
+
+**Design Variant**: A named alternative design for a component or composition with an independently selectable implementation or composition.
+_Avoid_: Version, theme, state
+
+**Interaction State**: A behavioral condition such as default, loading, empty, disabled, or error. A state is not a competing design.
+_Avoid_: Variant, version
+
+**Token Theme**: A coordinated presentation mode, such as light, dark, or high-contrast, supplied by the project's token system. A theme is not a design variant.
+_Avoid_: Variant, version
+
+**Revision**: A source-history identity, such as a commit. A revision is not the same as a current named variant.
+_Avoid_: Variant, version (for a current design)
+
+**Experiment**: A deliberate comparison of design alternatives with a hypothesis, controlled conditions, observations, and a human decision.
+_Avoid_: Test (when no decision is recorded), tweak
+
+**Definition**: Reusable metadata describing what a component or composition is, what inputs it accepts, and how it composes.
+_Avoid_: Instance, implementation
+
+**Instance**: One occurrence of a component in a rendered page or flow.
+_Avoid_: Definition
+
+**Shell / Preview / Applied zone**: The three styling-ownership zones: developer chrome, a single isolated specimen, and representative pages or flows. Project tokens belong to the latter two zones, not automatically to the shell.
+_Avoid_: Global styles

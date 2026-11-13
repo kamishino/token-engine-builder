@@ -35,7 +35,7 @@ export function syncSkillPackages(
     mkdirSync(dest, { recursive: true });
     const skillMd = join(src, 'SKILL.md');
     if (existsSync(skillMd)) cpSync(skillMd, join(dest, 'SKILL.md'));
-    for (const dir of ['templates', 'assets', 'examples', 'references', 'agents']) {
+    for (const dir of ['templates', 'assets', 'examples', 'references', 'agents', 'evals']) {
       const from = join(src, dir);
       if (existsSync(from)) cpSync(from, join(dest, dir), { recursive: true });
     }

@@ -56,6 +56,7 @@ const ALLOWED_SKILL_SUBDIRS = new Set([
   'examples',
   'references',
   'agents',
+  'evals',
 ]);
 
 const ENGAGEMENT_ANCHORS = {

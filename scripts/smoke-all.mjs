@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'skills');
-const SKILLS = ['design-tokens', 'setup-pre-tokens'];
+const SKILLS = ['design-tokens', 'setup-pre-tokens', 'prototype-workbench'];
 
 if (!existsSync(distDir)) {
   console.error('skills/ directory missing; run npm run build first');
@@ -270,6 +270,7 @@ const CASES = [
       const expectedDirs = {
         'design-tokens': ['assets', 'references', 'templates', 'scripts'],
         'setup-pre-tokens': ['references', 'templates'],
+        'prototype-workbench': ['assets', 'references', 'agents', 'evals'],
       };
 
       for (const [skill, dirs] of Object.entries(expectedDirs)) {
@@ -285,7 +286,7 @@ const CASES = [
   },
   {
     id: 'P4',
-    title: 'packaging: canonical 3-tier templates mirrored identically to both skills',
+    title: 'packaging: canonical 3-tier templates mirrored identically to the two token skills',
     run: async () => {
       const expectedTemplateTokens = [
         'component/alert.tokens.json',
@@ -310,7 +311,7 @@ const CASES = [
         'semantic/light.tokens.json',
       ];
 
-      for (const skill of SKILLS) {
+      for (const skill of ['design-tokens', 'setup-pre-tokens']) {
         const tokensDir = join(skillsRoot, skill, 'templates', 'tokens');
         if (!existsSync(tokensDir)) {
           throw new Error(`expected templates/tokens missing in ${skill}`);

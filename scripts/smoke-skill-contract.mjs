@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(rootDir, 'skills');
 
-const SKILLS = ['design-tokens', 'setup-pre-tokens'];
+const SKILLS = ['design-tokens', 'setup-pre-tokens', 'prototype-workbench'];
 
 if (!existsSync(distDir)) {
   console.error('skills/ directory missing; run npm run build first');

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specimen Preview</title>
+<!--
+  Specimen preview — copy/adapt starting document (isolated preview, not an app).
+
+  Integration contract:
+  - Registry: the deployment-authored tag below,
+    `<script type="module" data-workbench-registry="./registry.js">`, relative to
+    this document's URL. This preview reads its OWN authored attribute — never an
+    arbitrary registry URL from the query string or an imported experiment record.
+  - Selection comes only from query IDs (specimenId, variantId, stateId, themeId,
+    fixtureId, width, height). Every ID is validated against registry metadata
+    before any load/render effect; unknown or unsupported IDs show an error, never
+    a silent fallback.
+  - The only stylesheet this document loads is the selected theme's tokenSource,
+    resolved against the registry module URL from registry metadata. It loads no
+    shell library and no workbench chrome. The real component module is loaded by
+    the registry's mountSpecimen(container, specimenId, selection), which the
+    registry implements with a dynamic import of the actual shared component.
+  - Serve over HTTP alongside the registry and the consumer's real component
+    modules / emitted token CSS (never file://).
+-->
+<style>
+  /* Nothing here: project identity comes solely from the emitted token CSS and
+     the real component mounted below. No shell styles, no resets. */
+  #preview-error { padding: 0.75rem; border: 1px solid currentColor; }
+  #preview-error[hidden] { display: none; }
+</style>
+</head>
+<body>
+<p id="preview-error" role="alert" hidden></p>
+<main id="specimen-root" aria-label="Specimen"></main>
+
+<!-- Deployment-authored registry pointer. Relative to this document's URL. -->
+<script type="module" data-workbench-registry="./registry.js"></script>
+
+<script type="module">
+const root = document.getElementById("specimen-root");
+const errorBox = document.getElementById("preview-error");
+
+function showError(message) {
+  errorBox.textContent = message; // textContent only: errors/IDs are never executed as HTML
+  errorBox.hidden = false;
+}
+function clearError() { errorBox.hidden = true; errorBox.textContent = ""; }
+
+function registryPath() {
+  const tag = document.querySelector("script[data-workbench-registry]");
+  return tag ? tag.getAttribute("data-workbench-registry") : null;
+}
+function parseSelection() {
+  const q = new URLSearchParams(location.search);
+  const num = (name, fallback) => {
+    const raw = q.get(name);
+    if (raw === null) return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : NaN;
+  };
+  return {
+    specimenId: q.get("specimenId"),
+    variantId: q.get("variantId"),
+    stateId: q.get("stateId"),
+    themeId: q.get("themeId"),
+    fixtureId: q.get("fixtureId"),
+    viewport: { width: num("width", 1440), height: num("height", 900) }
+  };
+}
+
+async function main() {
+  const path = registryPath();
+  if (!path) {
+    showError("Preview integration error: no registry configured on this document. Add a deployment-authored <script type=\"module\" data-workbench-registry=\"./registry.js\"> tag. Nothing was rendered.");
+    return;
+  }
+  const registryUrl = new URL(path, document.baseURI).href;
+  let registry;
+  try {
+    registry = await import(registryUrl);
+  } catch (err) {
+    showError("Preview integration error: registry failed to load (" + (err && err.message ? err.message : String(err)) + "). Nothing was rendered.");
+    return;
+  }
+  for (const key of ["specimens", "themes", "fixtures", "mountSpecimen"]) {
+    if (!(key in registry)) { showError("Preview integration error: registry is missing required export: " + key + ". Nothing was rendered."); return; }
+  }
+  const sel = parseSelection();
+  if (!sel.specimenId) { showError("Preview error: missing specimenId in the URL. Nothing was rendered."); return; }
+  const specimen = registry.specimens.find((s) => s.id === sel.specimenId);
+  if (!specimen) { showError("Preview error: unknown specimenId \"" + sel.specimenId + "\". Nothing was rendered."); return; }
+  const theme = registry.themes.find((t) => t.id === sel.themeId);
+  if (!theme) { showError("Preview error: unknown themeId \"" + sel.themeId + "\". Nothing was rendered."); return; }
+  const fixture = registry.fixtures.find((f) => f.id === sel.fixtureId);
+  if (!fixture) { showError("Preview error: unknown fixtureId \"" + sel.fixtureId + "\". Nothing was rendered."); return; }
+  if (!specimen.variants.some((v) => v.id === sel.variantId)) { showError("Preview error: variantId \"" + sel.variantId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
+  if (!specimen.stateIds.includes(sel.stateId)) { showError("Preview error: stateId \"" + sel.stateId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
+  if (!specimen.themeIds.includes(sel.themeId)) { showError("Preview error: themeId \"" + sel.themeId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
+  if (!specimen.fixtureIds.includes(sel.fixtureId)) { showError("Preview error: fixtureId \"" + sel.fixtureId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
+  if (!Number.isFinite(sel.viewport.width) || !Number.isFinite(sel.viewport.height)) {
+    showError("Preview error: width/height must be finite positive numbers. Nothing was rendered.");
+    return;
+  }
+
+  // Load ONLY the selected theme's emitted token stylesheet, declared in
+  // registry metadata and resolved against the trusted registry module URL.
+  // No shell library, no workbench CSS, no query-supplied URLs.
+  if (theme.tokenSource) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = new URL(theme.tokenSource, registryUrl).href;
+    try {
+      await new Promise((resolve, reject) => {
+        link.addEventListener("load", resolve, { once: true });
+        link.addEventListener("error", () => reject(new Error("token stylesheet failed to load: " + link.href)), { once: true });
+        document.head.appendChild(link);
+      });
+    } catch (err) {
+      showError("Preview error: " + err.message + ". Specimen not rendered.");
+      return;
+    }
+  }
+
+  root.textContent = "";
+  try {
+    // Real shared implementation only; the registry dynamically imports it.
+    await registry.mountSpecimen(root, specimen.id, {
+      variantId: sel.variantId, stateId: sel.stateId, themeId: sel.themeId,
+      fixtureId: sel.fixtureId, viewport: sel.viewport
+    });
+    clearError();
+  } catch (err) {
+    showError("Preview error: mountSpecimen failed for specimen " + specimen.id + " (" + (err && err.message ? err.message : String(err)) + ").");
+  }
+}
+main();
+</script>
+</body>
+</html>
