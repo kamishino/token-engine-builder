@@ -1,8 +1,8 @@
 Additional asset: https://api.iconify.design/lucide/minus.svg (retrieved 2026-11-14), used for UNAVAILABLE results, retained exact body. Covered by the licenses below.
-Icon data: Iconify Lucide (https://api.iconify.design/lucide.json?icons=menu,panel-left-close,panel-left-open,home,search,user,moon,sun,tag,trash-2,pencil,arrow-right,check,x,grid-3x3)
+Icon data: Iconify Lucide (https://api.iconify.design/lucide.json?icons=menu,panel-left-close,panel-left-open,home,search,user,moon,sun,tag,trash-2,pencil,arrow-right,check,x,grid-3x3,maximize,minimize,monitor,tablet,smartphone)
 Upstream: https://github.com/lucide-icons/lucide
 Retrieved: 2026-11-14
-Bundled names: menu, panel-left-close, panel-left-open, home, search, user, moon, sun, tag, trash-2, pencil, arrow-right, check, x, grid-3x3. Iconify aliases home=house and trash-2=trash retain the exact returned parent bodies.
+Bundled names: menu, panel-left-close, panel-left-open, home, search, user, moon, sun, tag, trash-2, pencil, arrow-right, check, x, grid-3x3, maximize, minimize, monitor, tablet, smartphone. Iconify aliases home=house and trash-2=trash retain the exact returned parent bodies.
 License source: https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE
 
 ISC License

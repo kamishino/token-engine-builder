@@ -177,3 +177,28 @@ browser-evidence file — those claims are unverified, and the old run's
 evidence corroboration is stronger. Neither probe claims final design
 approval. Full comparisons: convention-comparison.md, screenshot-comparison.md
 in the evaluation root (not committed).
+
+## Feedback polish — 2026-11-14
+
+All nine feedback items applied to reusable source/built skill and retained
+consumer. Technical names/values render as quiet code chips (141 starter /
+139 consumer); Fira Code JS demo and Class/Token headers removed; HEX
+display uppercased (#FFCD70 / #F2620F) without changing authored values;
+terminal primitive token only in source column with Unavailable errors
+preserved; base step bold at recorded anchor (default 500); five Atomic
+chips in headings and nav; icon-only Preview toolbar with aria-label/title
+and fullscreen/grid state sync.
+
+Grid: framework-first, Bootstrap 5.3-compatible local geometry, then custom.
+Measured: iframe1280→1140 outer/12×71/gap24; 1440→1320/12×86/24;
+768→720/12×36/24; 390→390/12×8.5/24. Starter 4 regions, consumer 12 regions,
+all with real 12-column overlays; collection gap stays 23px. Disposable
+fixtures: recorded 700 base bold and subset-visible; invalid 999 errors with
+no brand highlight; cyclic/missing aliases Unavailable. Fresh preservation
+probe kept supplied 960/3/20 grid (306.67px tracks) without Bootstrap.
+Checks: build, helper tests 6/6, contract smoke, ESLint/Stylelint/lint:skills
+pass. Fixed alongside: consumer contrast crash (undefined cell), flex/internal
+wrapped region overlays, plugin version drift to 2.8.0. Fullscreen enter not
+exercised in headless browser; Escape/state sync implemented and unblocked.
+Screenshots: feedback-colors.png, feedback-preview-toolbar.webp. Technical
+checks are not final design acceptance; 3.22:1 action contrast unchanged.

@@ -69,14 +69,14 @@
                 <details open>
                   <summary>Components</summary>
                   <ul>
-                    <li><a href="#buttons" data-section-link="buttons">Buttons · Atom</a></li>
+                    <li><a href="#buttons" data-section-link="buttons">Buttons <span class="atomic-chip" data-atomic-level="atom">Atom</span></a></li>
                     <li>
-                      <a href="#forms" data-section-link="forms">Forms · Atoms &amp; molecule</a>
+                      <a href="#forms" data-section-link="forms">Forms <span class="atomic-chip" data-atomic-level="atom">Atom</span> <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></a>
                     </li>
-                    <li><a href="#cards" data-section-link="cards">Cards · Molecule</a></li>
+                    <li><a href="#cards" data-section-link="cards">Cards <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></a></li>
                     <li>
                       <a href="#collections" data-section-link="collections"
-                        >Collections · Organism</a
+                        >Collections <span class="atomic-chip" data-atomic-level="organism">Organism</span></a
                       >
                     </li>
                   </ul>
@@ -88,7 +88,7 @@
                   <ul>
                     <li>
                       <a href="#page-layouts" data-section-link="page-layouts"
-                        >Page layouts · Template</a
+                        >Page layouts <span class="atomic-chip" data-atomic-level="templates">Templates</span></a
                       >
                     </li>
                   </ul>
@@ -102,7 +102,7 @@
                 <details open>
                   <summary>Pages</summary>
                   <ul>
-                    <li><a href="#preview" data-section-link="preview">Sample page · Page</a></li>
+                    <li><a href="#preview" data-section-link="preview">Sample page <span class="atomic-chip" data-atomic-level="pages">Pages</span></a></li>
                   </ul>
                 </details>
               </li>
@@ -154,10 +154,6 @@
           >
             <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
             <p class="section-note">Headings and body copy use the sample type scale below.</p>
-            <p class="code-specimen"><code>const rhythm = "Fira Code"; // 0123456789</code></p>
-            <p class="page-note">
-              Code uses Fira Code when available, with a local monospace fallback.
-            </p>
 
             <h3 class="subsection-heading" id="heading-scale-heading" tabindex="-1">
               Heading scale
@@ -169,7 +165,7 @@
             >
               <thead>
                 <tr>
-                  <th scope="col">Class / Token</th>
+                  <th scope="col">Token</th>
                   <th scope="col">Value: family / weight</th>
                   <th scope="col">Value: size / leading</th>
                   <th scope="col">Sample</th>
@@ -239,7 +235,7 @@
             <table class="spec-table spec-table-stacked" role="table" aria-label="Body specimens">
               <thead>
                 <tr>
-                  <th scope="col">Class / Token</th>
+                  <th scope="col">Token</th>
                   <th scope="col">Value: family / weight</th>
                   <th scope="col">Value: size / leading</th>
                   <th scope="col">Sample</th>
@@ -379,7 +375,7 @@
                   <tr>
                     <th scope="col">Role</th>
                     <th scope="col">Token</th>
-                    <th scope="col">Authored primitive-source chain</th>
+                    <th scope="col">Primitive token</th>
                     <th scope="col">Swatch</th>
                     <th scope="col">Value</th>
                     <th scope="col">Used for</th>
@@ -514,8 +510,10 @@
           <section class="chapter" id="grid" data-catalog-section aria-labelledby="grid-heading">
             <h2 class="section-heading" id="grid-heading" tabindex="-1">Grid</h2>
             <p class="section-note">
-              Container and grid specimens. Boxes are layout diagrams, not photographs. Sized for
-              the reference width; narrower viewports use fluid tracks.
+              Page-grid container and grid specimens. Boxes are layout diagrams, not photographs.
+              Outer container widths follow the Bootstrap 5.3-compatible page grid; usable width
+              subtracts 12px edge padding on each side, and actual tracks plus gutters divide the
+              remainder. Narrower viewports use fluid tracks.
             </p>
             <button type="button" class="trial-button" id="grid-guides-toggle" aria-pressed="false">
               Show grid guidelines
@@ -630,7 +628,7 @@
             aria-labelledby="buttons-heading"
           >
             <h2 class="section-heading" id="buttons-heading" tabindex="-1">
-              Buttons <span class="atomic-label">· Atom</span>
+              Buttons <span class="atomic-chip" data-atomic-level="atom">Atom</span>
             </h2>
             <p class="section-note">
               Hover, press, selected, and disabled states. The disabled control never fires.
@@ -646,8 +644,10 @@
 
           <section class="chapter" id="forms" data-catalog-section aria-labelledby="forms-heading">
             <h2 class="section-heading" id="forms-heading" tabindex="-1">
-              Forms <span class="atomic-label">· Field atoms &amp; Form molecule</span>
+              Forms
             </h2>
+            <h3 class="subsection-heading">Field atoms <span class="atomic-chip" data-atomic-level="atom">Atom</span></h3>
+            <h3 class="subsection-heading">Form molecule <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></h3>
             <p class="section-note">
               Native controls and a local validation example. No data is sent.
             </p>
@@ -655,7 +655,7 @@
           </section>
           <section class="chapter" id="cards" data-catalog-section aria-labelledby="cards-heading">
             <h2 class="section-heading" id="cards-heading" tabindex="-1">
-              Cards <span class="atomic-label">· Molecule</span>
+              Cards <span class="atomic-chip" data-atomic-level="molecule">Molecule</span>
             </h2>
             <p class="section-note">A heading, body copy, and action composed from atoms.</p>
             <div id="card-specimen" class="sample-card-wrap"></div>
@@ -668,7 +668,7 @@
             aria-labelledby="collections-heading"
           >
             <h2 class="section-heading" id="collections-heading" tabindex="-1">
-              Collections <span class="atomic-label">· Organism</span>
+              Collections <span class="atomic-chip" data-atomic-level="organism">Organism</span>
             </h2>
             <p class="section-note">A collection composed from the shared cards.</p>
             <div id="collection-specimen"></div>
@@ -681,7 +681,7 @@
             aria-labelledby="page-layouts-heading"
           >
             <h2 class="section-heading" id="page-layouts-heading" tabindex="-1">
-              Page layouts <span class="atomic-label">· Template</span>
+              Page layouts <span class="atomic-chip" data-atomic-level="templates">Templates</span>
             </h2>
             <p class="section-note">
               The applied page composes atoms, molecules and organisms into one template.
@@ -723,16 +723,12 @@
             </p>
 
             <div class="preview-controls" role="group" aria-label="Preview viewport">
-              <button type="button" data-preview-mode="fullscreen" aria-pressed="false">
-                Fullscreen
-              </button>
-              <button type="button" data-preview-mode="desktop" aria-pressed="true">Desktop</button>
-              <button type="button" data-preview-mode="tablet" aria-pressed="false">Tablet</button>
-              <button type="button" data-preview-mode="phone" aria-pressed="false">Phone</button>
+              <button type="button" data-preview-mode="fullscreen" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen"></button>
+              <button type="button" data-preview-mode="desktop" aria-pressed="true" aria-label="Desktop" title="Desktop"></button>
+              <button type="button" data-preview-mode="tablet" aria-pressed="false" aria-label="Tablet" title="Tablet"></button>
+              <button type="button" data-preview-mode="phone" aria-pressed="false" aria-label="Phone" title="Phone"></button>
               <span id="preview-dimensions" role="status">1440 × 900</span>
-              <button type="button" id="preview-grid-toggle" aria-pressed="false">
-                Show page grid
-              </button>
+              <button type="button" id="preview-grid-toggle" aria-pressed="false" aria-label="Show page grid" title="Show page grid"></button>
               <span id="preview-grid-status" role="status"></span>
             </div>
             <div class="preview-stage" id="preview-stage">

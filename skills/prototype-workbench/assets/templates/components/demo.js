@@ -320,7 +320,6 @@ export function renderCard(container, headingTag = 'h3') {
 }
 export function renderCollection(container, headingTag = 'h2') {
   const wrap = el('div', 'sample-grid');
-  wrap.dataset.pageGrid = '';
   const first = el('div');
   const second = el('div');
   renderCard(first, headingTag);
@@ -328,7 +327,17 @@ export function renderCollection(container, headingTag = 'h2') {
   wrap.append(first, second);
   container.replaceChildren(wrap);
 }
+function pageRegion(container, tag, content) {
+  const region = el(tag, 'page-grid');
+  region.dataset.pageGrid = '';
+  const inner = el('div');
+  inner.append(...content);
+  region.append(inner);
+  container.append(region);
+  return region;
+}
 export function renderPreview(container) {
+  const headerContent = [el('p', 'sample-body', 'Sample library header')];
   const title = el('h1', 'sample-h1', 'Sample library');
   const collection = el('div');
   renderCollection(collection, 'h2');
@@ -337,5 +346,14 @@ export function renderPreview(container) {
   const fields = el('div');
   renderForms(fields);
   forms.append(fields);
-  container.replaceChildren(title, collection, forms);
+  pageRegion(container, 'header', headerContent);
+  const main = el('main');
+  main.className = 'page-grid';
+  main.dataset.pageGrid = '';
+  const mainInner = el('div');
+  mainInner.append(title, collection);
+  main.append(mainInner);
+  container.append(main);
+  pageRegion(container, 'section', [forms]);
+  pageRegion(container, 'footer', [el('p', 'sample-body', 'Sample library footer')]);
 }

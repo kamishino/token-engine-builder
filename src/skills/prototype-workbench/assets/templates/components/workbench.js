@@ -54,7 +54,7 @@ function token(role) {
 function refreshSpacing() {
   for (const cell of document.querySelectorAll('[data-space-for]')) {
     const value = token(cell.dataset.spaceFor);
-    cell.textContent = value || `Missing token: ${cell.dataset.spaceFor}`;
+    cell.replaceChildren(value ? technicalChip(value) : document.createTextNode(`Missing token: ${cell.dataset.spaceFor}`));
   }
   for (const bar of document.querySelectorAll('[data-space-bar]')) {
     const value = token(bar.dataset.spaceBar);
@@ -75,14 +75,23 @@ function refreshTypeReadouts() {
   for (const cell of document.querySelectorAll('[data-type-for]')) {
     const style = getComputedStyle(document.querySelector(cell.dataset.typeFor));
     const family = style.fontFamily.split(',')[0].replaceAll('"', '').replaceAll("'", '').trim();
-    cell.textContent = family + ' ' + style.fontWeight;
+    cell.replaceChildren(technicalChip(family), document.createTextNode(' '), technicalChip(style.fontWeight));
   }
   for (const cell of document.querySelectorAll('[data-size-for]')) {
     const style = getComputedStyle(document.querySelector(cell.dataset.sizeFor));
-    cell.textContent = style.fontSize + ' / ' + style.lineHeight;
+    cell.replaceChildren(technicalChip(style.fontSize), document.createTextNode(' / '), technicalChip(style.lineHeight));
     const specimen = document.querySelector(cell.dataset.sizeFor);
     const suffix = specimen.id.replace('sample-', '');
-    cell.parentElement.firstElementChild.textContent = `.${specimen.classList[0]} / --sandbox-semantic-size-${suffix}`;
+    const tokenName = `--sandbox-semantic-size-${suffix}`;
+    // tokenDefinitions may not be populated yet; verify against tokens.css when available.
+    try {
+      const definitions = tokenDefinitions.size ? tokenDefinitions : readTokenDefinitions();
+      cell.parentElement.firstElementChild.replaceChildren(
+        definitions.has(tokenName) ? technicalChip(tokenName) : document.createTextNode('Unavailable'),
+      );
+    } catch {
+      cell.parentElement.firstElementChild.replaceChildren(document.createTextNode('Unavailable'));
+    }
   }
 }
 
@@ -209,18 +218,45 @@ function readTokenDefinitions() {
   return definitions;
 }
 
-function aliasChain(name, seen = new Set()) {
+function primitiveSource(name, seen = new Set()) {
   if (seen.has(name)) throw new Error(`Cyclic alias: ${name}`);
   const authored = tokenDefinitions.get(name);
   if (!authored) throw new Error(`Missing declaration: ${name}`);
   seen.add(name);
   if (name.startsWith('--sandbox-primitive-')) {
     if (authored.includes('var(')) throw new Error(`Primitive is not a literal: ${name}`);
-    return `${name}: ${authored}`;
+    return name;
   }
   const match = /^var\(\s*(--sandbox-[\w-]+)\s*\)$/.exec(authored);
   if (!match) throw new Error(`Invalid alias: ${name}`);
-  return `${authored} → ${aliasChain(match[1], seen)}`;
+  return primitiveSource(match[1], seen);
+}
+
+function displayColor(value, format) {
+  const formatted = formatColor(value, format);
+  return /^#[0-9a-fA-F]{3,8}$/.test(formatted) ? formatted.toUpperCase() : formatted;
+}
+
+function technicalChip(text) {
+  const chip = document.createElement('code');
+  chip.className = 'technical-chip';
+  chip.textContent = text;
+  return chip;
+}
+
+function codeCell(text) {
+  const cell = document.createElement('td');
+  cell.append(technicalChip(text));
+  return cell;
+}
+
+function rampBase(family) {
+  const raw = root?.dataset?.[`rampBase${family.charAt(0).toUpperCase()}${family.slice(1)}`];
+  if (raw === undefined || raw === '') return { base: 500, error: '' };
+  const base = Number(raw);
+  if (!Number.isInteger(base) || ![50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].includes(base))
+    return { base: null, error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted` };
+  return { base, error: '' };
 }
 
 function resultCell(pass) {
@@ -295,10 +331,10 @@ function refreshColors() {
     };
     try {
       if (definitionsError) throw new Error(definitionsError);
-      role.alias = aliasChain(name);
+      role.alias = primitiveSource(name);
       if (!role.value || !window.CSS.supports('color', role.value))
         throw new Error('Missing or invalid color');
-      role.formatted = formatColor(role.value, format);
+      role.formatted = displayColor(role.value, format);
     } catch (error) {
       role.error = `Unavailable: ${name} (${error.message})`;
     }
@@ -315,10 +351,10 @@ function refreshColors() {
     evidence.append(evidenceBadge(role.evidence));
     row.append(
       textCell(role.label),
-      textCell(role.token),
-      textCell(role.alias || role.error),
+      codeCell(role.token),
+      role.error ? textCell(role.error) : codeCell(role.alias),
       swatchCell,
-      textCell(role.error || role.formatted),
+      role.error ? textCell(role.error) : codeCell(role.formatted),
       textCell(role.usedFor),
       evidence,
     );
@@ -356,9 +392,9 @@ function renderRamps() {
     const value = computed.getPropertyValue(name).trim();
     const entry = { token: name, value };
     try {
-      aliasChain(name);
+      primitiveSource(name);
       if (!value || !window.CSS.supports('color', value)) throw new Error('Invalid color');
-      entry.formatted = formatColor(value, format);
+      entry.formatted = displayColor(value, format);
     } catch (error) {
       entry.error = `Unavailable: ${error.message}`;
     }
@@ -372,14 +408,17 @@ function renderRamps() {
       const row = document.createElement('tr');
       const chip = document.createElement('td');
       chip.append(paletteSwatch(entry));
-      row.append(textCell(name), chip, textCell(entry.error || entry.formatted));
+      row.append(codeCell(name), chip, entry.error ? textCell(entry.error) : codeCell(entry.formatted));
       singletons.append(row);
     }
   }
+  const baseErrors = [];
   for (const [name, entries] of families) {
     const section = document.createElement('section');
     const heading = document.createElement('h4');
     heading.textContent = name;
+    const { base, error: baseError } = rampBase(name);
+    if (baseError) baseErrors.push(baseError);
     const scroll = document.createElement('div');
     scroll.className = 'ramp-scroll';
     scroll.tabIndex = 0;
@@ -388,12 +427,13 @@ function renderRamps() {
     const ramp = document.createElement('div');
     ramp.className = 'ramp-grid';
     const subset = entries
-      .filter((entry) => allowed.includes(entry.step))
+      .filter((entry) => allowed.includes(entry.step) || entry.step === base)
       .sort((a, b) => a.step - b.step);
     ramp.style.setProperty('--ramp-steps', String(subset.length));
     for (const entry of subset) {
       const stop = document.createElement('div');
       stop.className = 'ramp-stop';
+      if (base !== null && entry.step === base) stop.classList.add('ramp-base');
       const chip = document.createElement('div');
       chip.className = 'ramp-chip';
       if (!entry.error) chip.style.background = entry.value;
@@ -409,6 +449,10 @@ function renderRamps() {
     scroll.append(ramp);
     section.append(heading, scroll);
     host.append(section);
+  }
+  if (baseErrors.length) {
+    const existing = document.querySelector('#color-errors').textContent;
+    showColorError([existing, ...baseErrors].filter(Boolean).join('; '));
   }
 }
 
@@ -475,7 +519,8 @@ function renderContrast() {
       const cell = document.createElement('td');
       cell.append(
         paletteSwatch(role),
-        document.createTextNode(`${role?.label || suffix} · ${role?.formatted || 'Unavailable'}`),
+        document.createTextNode(`${role?.label || suffix} · `),
+        role?.formatted ? technicalChip(role.formatted) : document.createTextNode('Unavailable'),
       );
       row.append(cell);
     }
@@ -526,13 +571,11 @@ function refreshGrids() {
     const max = Math.max(...tracks);
     const row = document.createElement('tr');
     row.append(
-      ...[
-        figure.dataset.gridName || 'Grid',
-        measurementValue(width),
-        String(tracks.length),
-        min === max ? measurementValue(max) : `${measurementValue(min)} – ${measurementValue(max)}`,
-        measurementValue(gutter),
-      ].map(textCell),
+      textCell(figure.dataset.gridName || 'Grid'),
+      codeCell(measurementValue(width)),
+      codeCell(String(tracks.length)),
+      codeCell(min === max ? measurementValue(max) : `${measurementValue(min)} – ${measurementValue(max)}`),
+      codeCell(measurementValue(gutter)),
     );
     body.append(row);
   }
@@ -548,8 +591,15 @@ function refreshOverview() {
     element.style.fontFamily = style.fontFamily;
     element.style.fontWeight = style.fontWeight;
   }
-  overview.querySelector('[data-overview-font]').textContent =
-    `${display.fontFamily} · ${display.fontWeight} / Body ${body.fontFamily} · ${body.fontWeight}`;
+  overview.querySelector('[data-overview-font]').replaceChildren(
+    technicalChip(display.fontFamily),
+    document.createTextNode(' · '),
+    technicalChip(display.fontWeight),
+    document.createTextNode(' / Body '),
+    technicalChip(body.fontFamily),
+    document.createTextNode(' · '),
+    technicalChip(body.fontWeight),
+  );
   const host = overview.querySelector('#overview-primitive-palette');
   host.replaceChildren();
   for (const family of ['brand', 'neutral', 'success']) {
@@ -559,13 +609,15 @@ function refreshOverview() {
     const section = document.createElement('div');
     section.className = 'overview-family';
     const label = document.createElement('p');
-    const anchor = entries.find((entry) => entry.step === 500);
+    const { base } = rampBase(family);
+    const anchor = entries.find((entry) => entry.step === base);
     label.textContent = `${family} · ${anchor?.formatted || 'Unavailable'}`;
     const ramp = document.createElement('div');
     ramp.className = 'overview-mini-ramp';
     for (const entry of entries.sort((a, b) => a.step - b.step)) {
       const chip = document.createElement('span');
       if (!entry.error) chip.style.background = entry.value;
+      if (base !== null && entry.step === base) chip.classList.add('ramp-base');
       chip.title = `${entry.step}: ${entry.formatted || entry.error}`;
       ramp.append(chip);
     }
@@ -576,7 +628,8 @@ function refreshOverview() {
   const singleton = document.createElement('p');
   singleton.append(
     paletteSwatch(canvas),
-    document.createTextNode(`Canvas · ${canvas?.formatted || 'Unavailable'}`),
+    document.createTextNode('Canvas · '),
+    canvas?.formatted ? technicalChip(canvas.formatted) : document.createTextNode('Unavailable'),
   );
   host.append(singleton);
 }
@@ -603,9 +656,30 @@ function syncFullscreenState() {
   const fullscreen = Boolean(document.fullscreenElement);
   const button = document.querySelector('[data-preview-mode="fullscreen"]');
   button.setAttribute('aria-pressed', String(fullscreen));
+  const name = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
+  button.setAttribute('aria-label', name);
+  button.title = name;
+  button.replaceChildren(createIcon(fullscreen ? 'minimize' : 'maximize'));
   document.querySelector('#preview-dimensions').textContent = fullscreen
     ? 'Fullscreen'
     : `${frame.width} × ${frame.height}`;
+}
+
+function syncGridToggle() {
+  const button = document.querySelector('#preview-grid-toggle');
+  button.setAttribute('aria-pressed', String(previewGuides));
+  const name = previewGuides ? 'Hide page grid' : 'Show page grid';
+  button.setAttribute('aria-label', name);
+  button.title = name;
+  button.replaceChildren(createIcon('grid-3x3'));
+}
+
+function populatePreviewIcons() {
+  document.querySelector('[data-preview-mode="desktop"]').replaceChildren(createIcon('monitor'));
+  document.querySelector('[data-preview-mode="tablet"]').replaceChildren(createIcon('tablet'));
+  document.querySelector('[data-preview-mode="phone"]').replaceChildren(createIcon('smartphone'));
+  syncFullscreenState();
+  syncGridToggle();
 }
 let previewGuides = false;
 function syncPreviewGuides() {
@@ -624,9 +698,9 @@ function syncPreviewGuides() {
     status.textContent = 'Page grid unavailable';
   }
 }
-document.querySelector('#preview-grid-toggle').addEventListener('click', (event) => {
+document.querySelector('#preview-grid-toggle').addEventListener('click', () => {
   previewGuides = !previewGuides;
-  event.currentTarget.setAttribute('aria-pressed', String(previewGuides));
+  syncGridToggle();
   syncPreviewGuides();
 });
 document.querySelector('#grid-guides-toggle').addEventListener('click', (event) => {
@@ -653,6 +727,7 @@ frame?.addEventListener('load', () => {
   if (activeTrial) selectFontTrial(activeTrial);
   syncPreviewGuides();
 });
+populatePreviewIcons();
 setPreviewPreset('desktop');
 for (const button of document.querySelectorAll('[data-preview-mode]')) {
   button.addEventListener('click', async () => {

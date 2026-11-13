@@ -322,8 +322,29 @@ body {
 
 .grid-specimen {
   width: 100%;
-  max-width: var(--shell-measure-42);
+  margin-inline: auto;
+  padding-inline: var(--shell-space-3);
   box-sizing: border-box;
+}
+
+@media (width >= 576px) {
+  .grid-specimen { max-width: 540px; }
+}
+
+@media (width >= 768px) {
+  .grid-specimen { max-width: 720px; }
+}
+
+@media (width >= 992px) {
+  .grid-specimen { max-width: 960px; }
+}
+
+@media (width >= 1200px) {
+  .grid-specimen { max-width: 1140px; }
+}
+
+@media (width >= 1400px) {
+  .grid-specimen { max-width: 1320px; }
 }
 
 .grid-specimen-2 {
@@ -364,9 +385,66 @@ body {
   max-width: var(--shell-measure-43);
 }
 
-.atomic-label {
-  color: var(--shell-muted);
+.technical-chip {
+  display: inline-block;
+  font-family: var(--shell-font-mono);
+  font-size: var(--shell-technical-size);
+  line-height: var(--shell-technical-leading);
+  padding: var(--shell-technical-inset-block) var(--shell-technical-inset-inline);
+  border: var(--shell-border-width) solid var(--shell-border);
+  border-radius: var(--shell-technical-radius);
+  background: var(--shell-surface);
+  color: var(--shell-ink);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.atomic-chip {
+  display: inline-block;
+  font-family: var(--shell-font-body);
+  font-size: var(--shell-atomic-size);
+  line-height: var(--shell-atomic-leading);
   font-weight: var(--shell-weight-500);
+  padding: var(--shell-atomic-inset-block) var(--shell-atomic-inset-inline);
+  border: var(--shell-border-width) solid;
+  border-radius: var(--shell-atomic-radius);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.atomic-chip[data-atomic-level='atom'] {
+  color: var(--shell-atomic-neutral-ink);
+  background: var(--shell-atomic-neutral-surface);
+  border-color: var(--shell-atomic-neutral-border);
+}
+
+.atomic-chip[data-atomic-level='molecule'] {
+  color: var(--shell-atomic-blue-ink);
+  background: var(--shell-atomic-blue-surface);
+  border-color: var(--shell-atomic-blue-border);
+}
+
+.atomic-chip[data-atomic-level='organism'] {
+  color: var(--shell-atomic-violet-ink);
+  background: var(--shell-atomic-violet-surface);
+  border-color: var(--shell-atomic-violet-border);
+}
+
+.atomic-chip[data-atomic-level='templates'] {
+  color: var(--shell-atomic-amber-ink);
+  background: var(--shell-atomic-amber-surface);
+  border-color: var(--shell-atomic-amber-border);
+}
+
+.atomic-chip[data-atomic-level='pages'] {
+  color: var(--shell-atomic-teal-ink);
+  background: var(--shell-atomic-teal-surface);
+  border-color: var(--shell-atomic-teal-border);
+}
+
+.overview-mini-ramp > span.ramp-base {
+  outline: var(--shell-border-width) solid currentcolor;
+  outline-offset: calc(var(--shell-border-width) * -1);
 }
 
 .button-specimen-row {
@@ -773,13 +851,25 @@ body {
 #main .preview-controls button {
   font: inherit;
   font-weight: var(--shell-weight-500);
-  min-height: var(--shell-component-control-height);
+  min-width: var(--shell-measure-36);
+  min-height: var(--shell-measure-36);
+  width: var(--shell-measure-36);
+  height: var(--shell-measure-36);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: var(--shell-border-width) solid var(--shell-border);
   border-radius: var(--shell-radius-sm);
   background: var(--shell-bg);
   color: var(--shell-ink);
-  padding: var(--shell-space-2) var(--shell-space-3);
+  padding: 0;
   cursor: pointer;
+}
+
+#main .preview-controls button svg {
+  width: var(--shell-icon-size);
+  height: var(--shell-icon-size);
+  flex: none;
 }
 
 #main .preview-controls button:hover {

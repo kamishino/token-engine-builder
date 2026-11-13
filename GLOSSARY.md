@@ -64,3 +64,12 @@ _Avoid_: Page rhythm, outer gutters
 
 **Macro-spacing**: Relationships between page or template regions, such as section rhythm, container gutters, and header/footer breathing room.
 _Avoid_: Control padding, icon gaps
+
+**Technical chip**: The noninteractive technical name or value treatment used for token names and technical values in documentation.
+_Avoid_: Badge, interactive chip
+
+**Atomic level**: One of the five Atomic Design levels — Atom, Molecule, Organism, Templates, Pages — classifying a component or composition by its compositional responsibility.
+_Avoid_: Component type (when precision matters), folder
+
+**Page grid**: The shared alignment of major page regions to common container tracks, distinct from internal component layout.
+_Avoid_: Component grid, internal layout

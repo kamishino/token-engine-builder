@@ -26,7 +26,7 @@ Present your interpretation — palette roles, typography hierarchy, spacing/lay
 
 Read [references/workspace-and-preview.md](references/workspace-and-preview.md) before creating or reusing a workspace and before starting the preview. Keep the sandbox independent: its own tokens and styles, separate from developer chrome and the application's styles; no application token pipeline required. Copy a new vanilla workspace from the complete `assets/templates/` tree, then adapt it from the confirmed inventory — catalog and Preview compose the same implementations, so a recolored starter never counts as the consumer design. Label partial slices with their uncovered inventory. Save the brief read-back in `reference-analysis.md`; approximate values stay marked as estimates.
 
-Apply the foundation, Forms/interaction, token-ownership and later-adoption guidance in [reference-to-design-system.md](references/reference-to-design-system.md). Preserve suitable existing conventions; the starter is an example, not a required framework.
+Apply the foundation, Forms/interaction, token-ownership and later-adoption guidance in [reference-to-design-system.md](references/reference-to-design-system.md). Read [references/presentation-rules.md](references/presentation-rules.md) as the central catalog presentation contract (technical chips, uppercase HEX, base ramp step, atomic chips, icon-only Preview controls) and apply it everywhere without restating it. Preserve suitable existing conventions; the starter is an example, not a required framework.
 
 Keep imagery honest: use supplied, reference, or disclosed free-stock images matched for subject, lighting, and crop; missing originals never turn photography into text-only placeholders. Route token generation to design-tokens or the existing token owner.
 
@@ -34,7 +34,7 @@ Keep imagery honest: use supplied, reference, or disclosed free-stock images mat
 
 Follow [references/workspace-and-preview.md](references/workspace-and-preview.md): start the preview yourself, wait for HTTP readiness, open it in a user-visible browser, and exercise navigation, shared components, and interactions at desktop and mobile widths. A screenshot or mounted markup alone is not a functional pass. Report technical verification separately from design review — a pass on mechanics never implies the design is accepted.
 
-Check actual primitive/semantic aliases, micro/macro spacing, Forms and token consumption in both specimens and Pages using the reference guide. Preview sizes are real CSS pixels, not scaled screenshots. Token adoption waits for explicit design approval and generation authorization.
+Check actual output against the taste gate in [references/presentation-rules.md](references/presentation-rules.md): technical chips on all technical cells, token-only names, primitive-name-only source, uppercase HEX, bold base ramp step, five atomic chips, page-grid region coverage, and icon-only accessible Preview controls.
 
 ## 5. Review
 

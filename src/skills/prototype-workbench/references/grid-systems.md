@@ -1,23 +1,47 @@
 # Grid Systems
 
-Use this guide when a reference shows multiple columns or the Layout chapter needs measurable geometry. It explains grid math; the consumer specimen documents the actual selected grid.
+Use this guide when a reference shows multiple columns or the Layout chapter needs measurable
+geometry. It explains grid math; the consumer specimen documents the actual selected grid.
 
 ## Choose the system
 
-1. Inspect the project's existing framework, container, breakpoint and spacing conventions. Reuse a suitable framework grid and document its width, columns, gutter and calculated column width.
-2. For a vanilla workspace, propose a measured custom grid and let the human select it. Do not silently substitute a framework grid.
-3. Keep reference geometry, responsive behavior and proposed unseen-width behavior separate. A screenshot does not prove the breakpoint at which its grid changes.
+1. Reuse a suitable existing framework first: keep its actual version, container, breakpoint and
+   gutter conventions, and document its width, columns, gutter and calculated column width.
+   Never silently replace an existing framework on a future project.
+2. Otherwise propose Bootstrap 5.3-compatible geometry implemented locally, without installing
+   Bootstrap: a border-box `.page-grid` with width 100%, centered max-width, padding-inline
+   0.75rem (12px at root 16px) and 12 equal CSS-grid tracks with column-gap 1.5rem (24px).
+   Container max widths: below 576px fluid; min-width 576px → 540px; 768px → 720px;
+   992px → 960px; 1200px → 1140px; 1400px → 1320px. This is equivalent content alignment,
+   not imported Bootstrap flexbox classes; keep values owned by primitive → semantic →
+   component token aliases, with media thresholds as structural constants.
+3. Choose a custom grid only when the framework geometry does not fit a confirmed requirement.
+   For a vanilla workspace, propose a measured custom grid and let the human select it.
 
 ## Geometry
 
-Overall Width `W` is the content-box width, excluding outer gutters and padding. For `N` equal columns and gutter `G`:
+Overall Width `W` is the content-box width, excluding outer gutters and padding. For `N`
+equal columns and gutter `G`:
 
 ```text
 W = N × C + (N − 1) × G
 C = (W − (N − 1) × G) / N
 ```
 
-For one column there are no internal gaps even if a gutter token exists. Document shared container/gutter rules once and collect each layout's content width, column count, actual column widths and gap in ONE comparison table. Keep specimens visual, without repeated measurement cards. Show the equation and fluid-sizing explanation once below the table. Canonical1080px content with24px gutters gives528px two-column,344px three-column and252px four-column tracks; never present one column width as shared by different layouts.
+For one column there are no internal gaps even if a gutter token exists. Document shared
+container/gutter rules once and collect each layout's content width, column count, actual
+column widths and gap in ONE comparison table. Keep specimens visual, without repeated
+measurement cards. Show the equation and fluid-sizing explanation once below the table.
+Canonical 1080px content with 24px gutters gives 528px two-column, 344px three-column and
+252px four-column tracks; never present one column width as shared by different layouts.
+
+The Bootstrap-compatible page grid is distinct from internal component layout: region children
+span all 12 tracks by default, while component internals keep their own layout. At root 16px:
+iframe 1280 → outer 1140, usable 1116 = 12×71 + 11×24; iframe 1440 → outer 1320, usable
+1296 = 12×86 + 11×24; iframe 768 → outer 720, usable 696 = 12×36 + 11×24; iframe 390 →
+outer 390, usable 366 = 12×8.5 + 11×24. Keep twelve alignment tracks on phones; region
+children span 12, not twelve narrow content items. Always distinguish outer container, usable
+width, actual tracks and gutters; never label an outer width as exact content width.
 
 Use the skill's calculation aid when available:
 
@@ -27,10 +51,20 @@ node <skill-root>/scripts/grid.mjs --width 1140 --columns 12 --gutter 24
 node <skill-root>/scripts/grid.mjs --width 960 --columns 8 --gutter 16
 ```
 
-The canonical three-column grid returns a 344px column; the other examples return 73px and 106px. Invalid or missing values fail rather than producing a silent layout. This is a behind-the-scenes geometry aid, not a mandatory cloned calculator UI.
+The canonical three-column grid returns a 344px column; the other examples return 73px and
+106px. Invalid or missing values fail rather than producing a silent layout. This is a
+behind-the-scenes geometry aid, not a mandatory cloned calculator UI.
 
-Fractional widths are valid in responsive CSS. At intermediate viewports, report the browser's actual track widths (a fractional width is fluid, not an error) and build CSS with `grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px` — never hardcode a calculated fractional column width.
+Fractional widths are valid in responsive CSS. At intermediate viewports, report the browser's
+actual track widths (a fractional width is fluid, not an error) and build CSS with
+`grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px` — never hardcode a calculated
+fractional column width.
 
-The starter also demonstrates six and twelve columns:1080px content/24px gaps gives160px and68px tracks. These are demonstration layouts, not a reason to replace a consumer's existing grid. Guidelines overlay measured column/gutter regions without changing layout or intercepting input. Page guidelines follow the assembled page's actual marked content grids, including responsive changes; a twelve-column diagram is not proof that a page uses twelve columns.
+The starter also demonstrates six and twelve columns: 1080px content/24px gaps gives 160px and
+68px tracks. These are demonstration layouts, not a reason to replace a consumer's existing
+grid. Guidelines overlay measured column/gutter regions without changing layout or intercepting
+input. Page guidelines follow the assembled page's actual marked content grids, including
+responsive changes; a twelve-column diagram is not proof that a page uses twelve columns.
 
-Keep Preview presets at real CSS-pixel sizes. At constrained window widths collapse developer navigation or allow stage-local scrolling; never shrink/zoom the page while labeling it1440px.
+Keep Preview presets at real CSS-pixel sizes. At constrained window widths collapse developer
+navigation or allow stage-local scrolling; never shrink/zoom the page while labeling it 1440px.
