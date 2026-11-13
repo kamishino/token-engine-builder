@@ -7,15 +7,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&amp;family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap"
       rel="stylesheet"
     />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css"
     />
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/workbench-tokens.css" />
     <link rel="stylesheet" href="./styles/sandbox.css" />
     <link rel="stylesheet" href="./styles/workbench.css" />
+    <link rel="stylesheet" href="./styles/forms.css" />
+    <link rel="stylesheet" href="./styles/grid-guides.css" />
     <script
       src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/basecoat.min.js"
       defer
@@ -35,18 +39,8 @@
         aria-expanded="false"
         aria-controls="sidebar"
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path d="M4 6h16M4 12h16M4 18h16" /></svg
-        >Menu
+        <span data-sidebar-icon aria-hidden="true"></span
+        ><span data-sidebar-label>Collapse sidebar</span>
       </button>
       <a class="brand" href="#typography" id="brand"><span id="brand-word">Workbench</span></a>
       <nav class="mode-nav" aria-label="Workbench mode">
@@ -76,6 +70,9 @@
                   <summary>Components</summary>
                   <ul>
                     <li><a href="#buttons" data-section-link="buttons">Buttons · Atom</a></li>
+                    <li>
+                      <a href="#forms" data-section-link="forms">Forms · Atoms &amp; molecule</a>
+                    </li>
                     <li><a href="#cards" data-section-link="cards">Cards · Molecule</a></li>
                     <li>
                       <a href="#collections" data-section-link="collections"
@@ -127,91 +124,21 @@
           <section class="system-overview" id="system-overview" aria-labelledby="overview-heading">
             <h2 class="section-heading" id="overview-heading">Overview</h2>
             <div class="overview-bento">
-              <article class="overview-tile overview-type">
-                <h3>Type &amp; direction</h3>
-                <div class="overview-aa" data-overview-type="display">Aa</div>
-                <p class="overview-headline" data-overview-type="display">
-                  A clear voice, at every scale.
-                </p>
-                <p data-overview-type="body">Useful details. Confident headings. Room to read.</p>
-                <p class="overview-readout" data-overview-font></p>
-                <p id="overview-direction">
-                  A starting interpretation; replace the defaults with your reference.
-                </p>
-              </article>
               <article class="overview-tile overview-palette">
-                <h3>Palette</h3>
-                <div class="overview-colors">
-                  <div data-overview-color="canvas">
-                    <div class="overview-color-chip"></div>
-                    <span class="overview-color-label">Canvas</span
-                    ><output class="overview-color-value"></output
-                    ><span class="overview-color-evidence"></span>
-                  </div>
-                  <div data-overview-color="text">
-                    <div class="overview-color-chip"></div>
-                    <span class="overview-color-label">Text</span
-                    ><output class="overview-color-value"></output
-                    ><span class="overview-color-evidence"></span>
-                  </div>
-                  <div data-overview-color="action">
-                    <div class="overview-color-chip"></div>
-                    <span class="overview-color-label">Action</span
-                    ><output class="overview-color-value"></output
-                    ><span class="overview-color-evidence"></span>
-                  </div>
-                  <div data-overview-color="border">
-                    <div class="overview-color-chip"></div>
-                    <span class="overview-color-label">Border</span
-                    ><output class="overview-color-value"></output
-                    ><span class="overview-color-evidence"></span>
-                  </div>
-                  <div data-overview-color="feedback">
-                    <div class="overview-color-chip"></div>
-                    <span class="overview-color-label">Feedback</span
-                    ><output class="overview-color-value"></output
-                    ><span class="overview-color-evidence"></span>
-                  </div>
-                </div>
+                <h3>Palette families</h3>
+                <div id="overview-primitive-palette"></div>
               </article>
-              <article class="overview-tile overview-shape">
-                <h3>Shape</h3>
-                <div class="overview-shapes">
-                  <div data-overview-radius="--sandbox-component-button-radius">
-                    <div class="overview-shape-sample">Control</div>
-                    <p>Button radius <output></output></p>
-                  </div>
-                  <div data-overview-radius="--sandbox-component-card-radius">
-                    <div class="overview-shape-sample">Surface</div>
-                    <p>Card radius <output></output></p>
-                  </div>
-                </div>
-              </article>
-              <article class="overview-tile overview-layout">
-                <h3>Spacing &amp; layout</h3>
-                <div class="overview-spacing">
-                  <div>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-sm"></span
-                    ><output data-space-for="--sandbox-semantic-space-sm"></output>
-                  </div>
-                  <div>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-md"></span
-                    ><output data-space-for="--sandbox-semantic-space-md"></output>
-                  </div>
-                  <div>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-lg"></span
-                    ><output data-space-for="--sandbox-semantic-space-lg"></output>
-                  </div>
-                  <div>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-2xl"></span
-                    ><output data-space-for="--sandbox-semantic-space-2xl"></output>
-                  </div>
-                </div>
-                <div class="overview-grid-diagram" aria-hidden="true"></div>
-                <p class="overview-readout" data-overview-grid>
-                  Geometry unavailable while hidden.
-                </p>
-              </article>
+              <div class="overview-specimens" id="overview-controls">
+                <article class="overview-tile overview-type">
+                  <h3>Typography</h3>
+                  <div class="overview-aa" data-overview-type="display">Aa</div>
+                  <p class="overview-headline" data-overview-type="display">A clear voice.</p>
+                  <p data-overview-type="body">Useful details. Room to read.</p>
+                  <span class="chip">Label Aa</span>
+                  <p class="overview-readout" data-overview-font></p>
+                  <p id="overview-direction">Proposed interpretation, not design approval.</p>
+                </article>
+              </div>
             </div>
             <p class="page-note" id="overview-provenance">
               Starter tokens are proposed, not recovered brand values. Live specimens are not design
@@ -227,6 +154,10 @@
           >
             <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
             <p class="section-note">Headings and body copy use the sample type scale below.</p>
+            <p class="code-specimen"><code>const rhythm = "Fira Code"; // 0123456789</code></p>
+            <p class="page-note">
+              Code uses Fira Code when available, with a local monospace fallback.
+            </p>
 
             <h3 class="subsection-heading" id="heading-scale-heading" tabindex="-1">
               Heading scale
@@ -408,26 +339,9 @@
             <h2 class="section-heading" id="colors-heading" tabindex="-1">Colors</h2>
             <p class="section-note">Values are read from the live sample styles.</p>
 
-            <h3 class="subsection-heading" id="color-roles-heading" tabindex="-1">Roles</h3>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Color roles">
-              <table class="spec-table" id="color-role-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Role</th>
-                    <th scope="col">Token</th>
-                    <th scope="col">Swatch</th>
-                    <th scope="col">Value</th>
-                    <th scope="col">Used for</th>
-                    <th scope="col">Evidence</th>
-                  </tr>
-                </thead>
-                <tbody id="color-role-rows"></tbody>
-              </table>
-            </div>
-
-            <h3 class="subsection-heading" id="color-ramps-heading" tabindex="-1">Ramps</h3>
+            <h3 class="subsection-heading" id="color-ramps-heading" tabindex="-1">Primitives</h3>
             <div class="color-actions">
-              <label for="ramp-steps">Ramp steps</label>
+              <label for="ramp-steps">Stored ramp subset</label>
               <select id="ramp-steps">
                 <option value="11" selected>11</option>
                 <option value="9">9</option>
@@ -441,8 +355,43 @@
               </select>
               <button class="trial-button" type="button" id="color-refresh">Refresh values</button>
             </div>
+            <p class="section-note">
+              Stored generated design choices; the subset selector never changes tokens.
+            </p>
             <div id="color-ramps"></div>
+            <h4 class="subsection-heading">Singleton primitives</h4>
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Primitive</th>
+                  <th>Swatch</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="color-singletons"></tbody>
+            </table>
+            <h3 class="subsection-heading" id="color-roles-heading" tabindex="-1">
+              Semantic roles
+            </h3>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Color roles">
+              <table class="spec-table" id="color-role-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Role</th>
+                    <th scope="col">Token</th>
+                    <th scope="col">Authored primitive-source chain</th>
+                    <th scope="col">Swatch</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Used for</th>
+                    <th scope="col">Evidence</th>
+                  </tr>
+                </thead>
+                <tbody id="color-role-rows"></tbody>
+              </table>
+            </div>
 
+            <h3 class="subsection-heading">Practical usage</h3>
+            <div class="practical-colors" id="color-practical"></div>
             <h3 class="subsection-heading" id="color-contrast-heading" tabindex="-1">Contrast</h3>
             <p class="section-note">
               Intended normal-text pairs: AA ≥ 4.5:1; AAA ≥ 7:1. Evidence describes provenance, not
@@ -551,6 +500,15 @@
                 </tr>
               </tbody>
             </table>
+            <h3 class="subsection-heading">Micro-spacing · within components</h3>
+            <div id="spacing-micro"></div>
+            <output id="spacing-micro-readout"></output>
+            <h3 class="subsection-heading">Macro-spacing · between page regions</h3>
+            <div class="spacing-macro" id="spacing-macro">
+              <div>Container / section one</div>
+              <div>Section two</div>
+            </div>
+            <output id="spacing-macro-readout"></output>
           </section>
 
           <section class="chapter" id="grid" data-catalog-section aria-labelledby="grid-heading">
@@ -558,6 +516,12 @@
             <p class="section-note">
               Container and grid specimens. Boxes are layout diagrams, not photographs. Sized for
               the reference width; narrower viewports use fluid tracks.
+            </p>
+            <button type="button" class="trial-button" id="grid-guides-toggle" aria-pressed="false">
+              Show grid guidelines
+            </button>
+            <p class="section-note">
+              Guides label actual columns and gutters; measurements remain in the shared table.
             </p>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Grid measurements">
               <table class="spec-table" id="grid-measurements">
@@ -606,6 +570,36 @@
               <div class="layout-box">Four columns</div>
               <div class="layout-box">Four columns</div>
             </figure>
+            <figure
+              class="grid-specimen grid-specimen-6"
+              data-grid-specimen
+              data-grid-name="Six columns"
+            >
+              <div class="layout-box">1</div>
+              <div class="layout-box">2</div>
+              <div class="layout-box">3</div>
+              <div class="layout-box">4</div>
+              <div class="layout-box">5</div>
+              <div class="layout-box">6</div>
+            </figure>
+            <figure
+              class="grid-specimen grid-specimen-12"
+              data-grid-specimen
+              data-grid-name="Twelve columns"
+            >
+              <div class="layout-box">1</div>
+              <div class="layout-box">2</div>
+              <div class="layout-box">3</div>
+              <div class="layout-box">4</div>
+              <div class="layout-box">5</div>
+              <div class="layout-box">6</div>
+              <div class="layout-box">7</div>
+              <div class="layout-box">8</div>
+              <div class="layout-box">9</div>
+              <div class="layout-box">10</div>
+              <div class="layout-box">11</div>
+              <div class="layout-box">12</div>
+            </figure>
           </section>
 
           <section
@@ -643,10 +637,22 @@
             </p>
             <div class="button-specimen-row">
               <div id="button-specimen"></div>
+              <div id="button-secondary"></div>
+              <div id="button-inverted"></div>
+              <div id="button-outlined"></div>
               <button class="sample-button" type="button" disabled>Unavailable</button>
             </div>
           </section>
 
+          <section class="chapter" id="forms" data-catalog-section aria-labelledby="forms-heading">
+            <h2 class="section-heading" id="forms-heading" tabindex="-1">
+              Forms <span class="atomic-label">· Field atoms &amp; Form molecule</span>
+            </h2>
+            <p class="section-note">
+              Native controls and a local validation example. No data is sent.
+            </p>
+            <div id="forms-specimen"></div>
+          </section>
           <section class="chapter" id="cards" data-catalog-section aria-labelledby="cards-heading">
             <h2 class="section-heading" id="cards-heading" tabindex="-1">
               Cards <span class="atomic-label">· Molecule</span>
@@ -724,6 +730,10 @@
               <button type="button" data-preview-mode="tablet" aria-pressed="false">Tablet</button>
               <button type="button" data-preview-mode="phone" aria-pressed="false">Phone</button>
               <span id="preview-dimensions" role="status">1440 × 900</span>
+              <button type="button" id="preview-grid-toggle" aria-pressed="false">
+                Show page grid
+              </button>
+              <span id="preview-grid-status" role="status"></span>
             </div>
             <div class="preview-stage" id="preview-stage">
               <iframe

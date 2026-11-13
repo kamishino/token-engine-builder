@@ -16,7 +16,7 @@ Inspect the whole supplied resource. For a URL, inspect rendered content and acc
 Alongside the component inventory, record the concrete geometry behind foundation claims:
 
 | Source region | Property | Source measurement | Confidence / method | Current-site evidence | Rendered measurement | Discrepancy / correction |
-|---|---|---|---|---|---|---|
+| ------------- | -------- | ------------------ | ------------------- | --------------------- | -------------------- | ------------------------ |
 
 Measure radius, padding, gutters, section gaps, card/image ratios, typography roles and component anatomy in **source pixels** and normalize rendered coordinates by rendered content width divided by source content width. Inspect corners at native resolution and retain an uncertainty range where antialiasing or background similarity prevents an exact radius. A component count, generic starter radius or computed font name alone does not prove geometry or face fidelity. Use actual computed panel/card boxes and component anatomy for rendered measurements.
 
@@ -25,7 +25,7 @@ Measure radius, padding, gutters, section gaps, card/image ratios, typography ro
 Before coding, place an inventory in the workspace `reference-analysis.md`. Use one row per reusable type:
 
 | Region/type | Atomic level | Responsibility | Variants | Evidence | Depends on | Path | Specimen | Preview occurrence |
-|---|---|---|---|---|---|---|---|---|
+| ----------- | ------------ | -------------- | -------- | -------- | ---------- | ---- | -------- | ------------------ |
 
 Use **observed**, **estimated**, **proposed** or **unknown** for each material claim. Components discovered from the reference are entries; an accessibility, responsive or local interaction that the reference cannot prove is proposed. Unknown cart, form, navigation or account behavior stays unknown unless the user supplies it.
 
@@ -43,18 +43,19 @@ Foundations (type, color, spacing, grids, imagery rules) are documented separate
 
 ## 3. Derive foundations
 
-
 **Confirm direction before building.** Present the palette/type/grid/component interpretation with its evidence labels and per-choice recommendations, then wait for a human correction or confirmation — even if nothing is labeled unknown. A confident inference is not approval; corrections revise this interpretation, not just post-build CSS. Small labeled comparison specimens may illustrate a pending choice.
 
 - **Typography:** heading/body/metadata roles, actual families, weights, sizes, line heights, helper styles and a composed reading example.
 - **Colors:** role matrix, surface/text/action/border uses, swatches and measured contrast.
 - **Spacing:** the repeated spacing scale, margin/padding specimens and vertical rhythm.
-- **Layout:** content measure, gutters, container widths and one-to-four-column responsive grids.
+- **Layout:** measured content, gutters and responsive grids; retain a suitable existing project grid instead of imposing a framework or a fixed column count.
 - **Imagery:** aspect ratios/crops, required alt text, real local photography and media provenance.
 
-Lead with a compact visual overview: a four-tile bento showing typography/direction, palette, shape, and spacing/layout. Keep framing shell-owned and specimens consumer-owned. Populate swatches, radius/spacing samples and geometry readouts from resolved tokens and measured layouts; keep explanatory copy under150 words and disclose estimates/constraints. No separate DESIGN.md or duplicated measurement ledger is required.
+Lead with a compact visual overview whose composition follows the presentation reference: a palette-family column beside live typography, controls, forms, spacing and icons. The starter's composition is an example, not a universal consumer layout. Keep framing shell-owned and specimens consumer-owned, with less than150 words of explanation and visible evidence/constraints.
 
-Colors use one complete semantic-role table, including feedback and distinct aliases: role, token, swatch, selected-format value, use, evidence badge. Evidence badges are provenance—not approval. Contrast uses intended foreground/background pairs with both swatches, a live text sample, measured ratio and normal-text AA/AAA status. Missing feedback text roles stay unspecified; never invent a passing pair.
+Document **Primitives → Semantic roles → Practical usage → Contrast**. Store primitive families before rendering their ramps; changing visible step count never changes palette values. Read semantic alias declarations from their source, not by matching resolved hex values—equal colors may have different meanings. Keep unmatched colors as named primitives instead of silently recoloring. Show semantic usage and feedback states, not synthetic ramps labeled as extracted palette families. Missing foreground roles remain unspecified.
+
+Use a complete semantic table with alias source, resolved value, use and provenance. Distinguish neutral evidence badges, taxonomy/value chips, higher-emphasis product/status badges, and PASS/FAIL/UNAVAILABLE result badges. Contrast keeps actual pairs, ratios and thresholds visible, with text/icon cues rather than color alone. Token/code names and values use monospace, not the body face.
 
 Replace defaults contradicted by the reference in consumer specimens and Preview. A disclosed sans substitute is allowed when an exact face cannot be recovered; retaining a visibly wrong serif is not. Visually present the few evidence-based headline/body pairing proposals, recommend one, and allow a reversible trial before an explicit user selection. A trial or provisional substitution is not approval; after the human names the selected pairing, update the consumer tokens and remove that consumer's trial plumbing. All displayed catalog values should be read from computed styles so the documentation cannot drift from the specimen.
 
@@ -66,12 +67,14 @@ Build isolated live specimens for every inventory type and compose organisms/tem
 - Repeated collections reuse one collection implementation; editorial or commerce size/color variants do not duplicate a type.
 - A populated Preview is a page instance. It must show the reference's page regions, hierarchy, density and composition, populated with representative real content and actual imagery.
 - No emoji, fake product images, drawn look-alike logos, screenshots-as-pages or text-only substitutes for observed photography. If media cannot be obtained, report that fidelity criterion as failed.
+- Reuse existing native controls and forms where suitable; otherwise include labeled text/email/password, textarea, select, checkbox and radio examples with help, required/error, focus, disabled and readonly semantics. Compose the same controls into the overview and page, preserving unique IDs and field-local validation. Prototype submission is local-only and says no data was sent; functional-looking controls must actually respond.
+- Use a coherent existing icon set or locally acquired Iconify SVGs with license provenance. Keep runtime rendering independent of the icon API; label icon-only actions, hide decorative SVGs from assistive technology, and preserve consumer brand marks.
 
 ## 5. Typography and rhythm checks
 
 - Check semantic outline, display scale, body leading, line length, adjacent text-block relationships and narrow-screen wrapping separately.
 - Keep documentation headings as the catalog outline; rendered type-class examples may use spans when another page heading would corrupt the outline.
-- Maintain an explicit four-pixel rhythm with principal 8/16/24/32/48/64px gaps. Measure actual content gaps.
+- Separate micro-spacing (control insets, icon/label, help/error and component content gaps) from macro-spacing (containers, sections, templates and header/footer rhythm). Reuse primitive sizes through semantic/component responsibilities; preserve measured exceptions rather than snapping them to an arbitrary grid. Check actual specimen and page gaps.
 - Product names, prices and actions must not collide; repeated controls align; crops preserve object silhouettes.
 - Verify actual token consumption on isolated specimens AND assembled Preview: button block/inline padding, shared radius choices on fields/badges/cards, container gutters, section gaps and footer padding. A declared token is not proof a component uses it; inspect computed styles on the real shared components in both surfaces. Keep measured geometry when replacing literals with aliases, and keep shell tokens independent.
 
@@ -84,3 +87,13 @@ Small slices are allowed only when the user explicitly requests that scope. Labe
 ## 7. Grid selection
 
 Follow [grid-systems.md](grid-systems.md): inspect existing framework, container and breakpoint conventions before proposing a grid. Preserve a suitable framework grid; otherwise propose a measured custom grid. Document content width versus outer margins and compute column width from overall width, column count and gutter. Keep reference geometry distinct from responsive behavior proposed for unseen widths.
+
+Preserving an existing grid includes its behavior at unrecorded widths: lack of a mobile breakpoint is not authorization to add one. If the existing three-column grid stays three columns on a phone, preserve it in the review until a responsive change is explicitly approved. Offer the change as a labeled proposal instead of silently replacing the recorded convention.
+
+## 8. Token readiness and later adoption
+
+Keep sandbox tokens authoritative in a dedicated stylesheet: primitive raw values, semantic aliases and component aliases; keep developer-chrome tokens separate. Read actual declarations for alias provenance and computed styles for consumption. On new projects inspect existing frameworks, control implementations, token ownership and icon conventions first; preserve suitable ones. The standalone starter is not permission to overwrite them.
+
+Before handoff, record token stylesheet paths, palette anchors, semantic/component mappings, typography/spacing/radius choices, evidence, approval state and unresolved contrast in the existing `reference-analysis.md`. After explicit design approval **and** authorization to adopt/generate tokens, use design-tokens' Inspect/route brief. Its recorded spec/compiler determine actual mapping; values not expressible in that contract remain named unresolved mappings, not invented spec fields or a lossy “successful” export. Until then do not create a managed token tree, wire application styles or bypass audit.
+
+Verify real viewport pixels and overlay geometry, not fitted screenshots: collapsing developer navigation may free space, but must not scale the Preview. Guidelines follow actual columns/gutters and do not change layout or intercept input. Check stored primitives, semantic aliases, Forms, micro/macro spacing and real interactions in catalog and Pages; a token declaration or copied specimen alone is not proof.

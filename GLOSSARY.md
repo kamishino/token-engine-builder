@@ -56,6 +56,11 @@ _Avoid_: Template, presentation example
 **Presentation Reference**: The example that guides how the workbench documents a Design System, without supplying the consumer brand.
 _Avoid_: Design Reference, clone source
 
-
 **Design Sandbox**: Independently owned tokens, components, and layouts for trying design ideas without restyling the current application; moving an idea into the application is a separate authorized step.
 _Avoid_: Application source, promotion
+
+**Micro-spacing**: Relationships within a control or composed component, such as icon-to-label gaps, field help, and card content.
+_Avoid_: Page rhythm, outer gutters
+
+**Macro-spacing**: Relationships between page or template regions, such as section rhythm, container gutters, and header/footer breathing room.
+_Avoid_: Control padding, icon gaps

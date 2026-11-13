@@ -108,3 +108,72 @@ Build, helper tests6/6, authored JS/CSS lint, authored formatting check and
 package contract smoke passed. Full repository suite/lint not re-run.
 Screenshots: screenshots/bento-1440.png and screenshots/bento-320.png.
 Prior image-substitution/full-fidelity limitations remain applicable.
+
+## System foundations refinement — 2026-11-14
+
+Retained current workspace/service http://127.0.0.1:51342/; no deletion of
+review files, token-engine adoption, commit or version bump. Updated reusable
+source/built package and generation guidance, not just the consumer page.
+
+Dedicated tokens.css owns consumer declarations; workbench-tokens.css owns
+chrome. Six stored11-step primitive families per workspace replace semantic
+synthetic ramps; exact500 anchors preserved (starter#ffcd70/consumer#f2620f).
+5/9/11 changes visible subsets only. All semantic aliases and colors remain
+stable across these controls. Numbered dark-2 remains a singleton.
+Disposable same-value proof-a/proof-b colors retain distinct authored aliases;
+cyclic/missing definitions show Unavailable without guessed provenance.
+
+Observed built starter and consumer catalogs at1920/1600/1440/1024/768/390/320:
+no document overflow,24px/16px sandbox insets, responsive palette/specimen
+overview, Forms and mono readouts. Fira Code loaded in both. At1600 with
+sidebar auto-hidden, stage1550px fits actual1440×900 iframe without horizontal
+stage scroll; expansion preference restored on returning to Design System.
+Narrow toggle label overflow found and repaired using an accessible icon-only
+button. Mobile Escape closes sidebar and returns focus.
+
+Grid comparison has2/3/4/6/12 layouts, canonical1080/24 tracks
+528/344/252/160/68px. Specimen overlays do not change box rectangles.
+Page overlays follow actual collection grids: consumer4 columns per grid
+desktop/2 phone; local Buy remains clickable and cart state survives presets.
+Overlay pointer-events:none; independent toggles exercised.
+
+Native Forms checkbox/radio/select, disabled/readonly, invalid/valid local
+email and focus paths exercised. Overview icon filtering and selected-state
+navigation work; no runtime icon dependency. Local Lucide16-icon assets
+include provenance/license. Consumer search match/empty/reset and newsletter
+no-send survive shared field migration. Unique catalog IDs checked.
+
+Disposable token changes proved micro control insets32px and icon gaps12px,
+macro section64px/footer80px reach actual specimens and Pages. Canonical
+consumer content1144px/gap23px/padding8px24px/radius0 remain; footer48px24px
+desktop. Action contrast3.22:1 remains FAIL, not recolored.
+
+Checks: authored JS lint, source CSS lint, helper tests6/6, filtered build,
+skill lint and package contract smoke passed. Fullscreen and production asset
+rights were not re-certified. One malformed browser-test selector caused a
+harness diagnostic, not an application error; consumer captured no page errors.
+Screenshots include foundations-overview-1600.png and foundations-grid-guides.png.
+Existing image/fidelity limitations remain; technical checks are not acceptance.
+
+## Paired generation probes — old skill vs revised skill
+
+Existing-conventions (brownfield, 960px/3-col/20px + canvas→paper fixture):
+old 6/6, revised 5/6. Revised run added an unapproved below-600px
+single-column rule — a strict preservation failure, not a desktop failure.
+Guidance repaired: preserving a grid includes its behavior at unrecorded
+widths; a responsive change needs explicit approval. The focused retry of
+that probe and the first revised screenshot run both died on an upstream
+usage limit before summary/grading; retry results below are the fresh runs.
+
+Screenshot-generation (fresh consumer): old 4/6, revised 6/6 per independent
+grading of delivered artifacts. Old skill synthesized ramps at display time
+with no tokens.css and no shared form factory; revised stores six 11-step
+primitive families with explicit var() semantic aliases and shares Forms
+between catalog, overview and Page. Non-discriminating assertions (both
+pass): confirmation-before-generation, real-pixel Preview, no unapproved
+token adoption. Evidence gap: the revised run claimed captured screenshots
+and measured cart/search/newsletter behavior but delivered no PNGs or
+browser-evidence file — those claims are unverified, and the old run's
+evidence corroboration is stronger. Neither probe claims final design
+approval. Full comparisons: convention-comparison.md, screenshot-comparison.md
+in the evaluation root (not committed).

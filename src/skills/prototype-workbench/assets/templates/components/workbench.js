@@ -1,10 +1,46 @@
-import { calculateGrid, contrastStatus, createRamp, formatColor } from './color-tools.mjs';
-import { renderButton, renderCard, renderCollection } from './demo.js';
+import { contrastStatus, formatColor } from './color-tools.mjs';
+import {
+  createFormControl,
+  renderButton,
+  renderCard,
+  renderCollection,
+  renderForms,
+  renderOverviewControls,
+} from './demo.js';
 import { applyFontTrial, clearFontTrial, FONT_TRIALS } from './font-trials.js';
+import { gridGeometry, renderGridGuides } from './grid-guides.js';
+import { createIcon } from './icons.js';
 
 renderButton(document.querySelector('#button-specimen'));
 renderCard(document.querySelector('#card-specimen'));
 renderCollection(document.querySelector('#collection-specimen'), 'h3');
+for (const variant of ['secondary', 'inverted', 'outlined'])
+  renderButton(document.querySelector(`#button-${variant}`), variant);
+renderForms(document.querySelector('#forms-specimen'));
+const overviewControls = document.querySelector('#overview-controls');
+const overviewType = overviewControls.querySelector('.overview-type');
+renderOverviewControls(overviewControls);
+overviewControls.prepend(overviewType);
+const micro = document.querySelector('#spacing-micro');
+const microButton = document.createElement('button');
+microButton.type = 'button';
+microButton.className = 'sample-button spacing-icon-control';
+microButton.setAttribute('aria-pressed', 'false');
+microButton.append(createIcon('check'), document.createTextNode('Select example'));
+microButton.addEventListener('click', () =>
+  microButton.setAttribute(
+    'aria-pressed',
+    String(microButton.getAttribute('aria-pressed') !== 'true'),
+  ),
+);
+micro.append(
+  microButton,
+  createFormControl({
+    id: 'spacing-field',
+    label: 'Field group',
+    help: 'Label and help share micro-spacing.',
+  }),
+);
 
 const root = document.querySelector('#design-system');
 const frame = document.querySelector('#preview-frame');
@@ -25,6 +61,14 @@ function refreshSpacing() {
     bar.style.width = value;
     bar.style.display = value ? '' : 'none';
   }
+  const control = document.querySelector('.spacing-icon-control');
+  document.querySelector('#spacing-micro-readout').textContent =
+    `Icon gap ${getComputedStyle(control).columnGap}; field gap ${token('--sandbox-semantic-micro-field-gap')}; control inset ${token('--sandbox-semantic-micro-control-inset-block')} / ${token('--sandbox-semantic-micro-control-inset-inline')}`;
+  const macro = document.querySelector('#spacing-macro');
+  const regions = macro.children;
+  const gap = regions[1].getBoundingClientRect().top - regions[0].getBoundingClientRect().bottom;
+  document.querySelector('#spacing-macro-readout').textContent =
+    `Section gap ${measurementValue(gap)}; container gutter ${getComputedStyle(macro).paddingLeft}; declared ${token('--sandbox-semantic-macro-section-gap')} / ${token('--sandbox-semantic-macro-container-gutter')}`;
 }
 
 function refreshTypeReadouts() {
@@ -49,7 +93,7 @@ function buildFontComparison() {
     const card = document.createElement('div');
     card.className = 'font-card';
     const badge = document.createElement('p');
-    badge.className = 'badge';
+    badge.className = 'evidence-badge';
     badge.textContent = trial.recommended ? 'Recommended candidate' : 'Candidate';
     const heading = document.createElement('h4');
     heading.textContent = trial.name;
@@ -133,6 +177,64 @@ const COLOR_ROLES = [
   kind: ['success', 'warning', 'error', 'info'].includes(suffix) ? 'feedback' : 'regular',
 }));
 let palette = [];
+let tokenDefinitions = new Map();
+let primitiveColors = [];
+
+// tokens.css is the sole consumer token authority; never traverse shell or CDN sheets.
+function readTokenDefinitions() {
+  const link = [...document.querySelectorAll('link[rel="stylesheet"]')].find((item) => {
+    const url = new URL(item.href, location.href);
+    return url.origin === location.origin && url.pathname.endsWith('/tokens.css');
+  });
+  if (!link?.sheet) throw new Error('tokens.css stylesheet unavailable');
+  const definitions = new Map();
+  function collect(rules) {
+    for (const rule of rules) {
+      if (rule instanceof window.CSSMediaRule) {
+        if (window.matchMedia(rule.conditionText).matches) collect(rule.cssRules);
+      } else if (rule instanceof window.CSSStyleRule && rule.selectorText === '.sandbox') {
+        for (const name of rule.style) {
+          if (name.startsWith('--sandbox-'))
+            definitions.set(name, rule.style.getPropertyValue(name).trim());
+        }
+      }
+    }
+  }
+  try {
+    collect(link.sheet.cssRules);
+  } catch (error) {
+    throw new Error(`tokens.css CSSOM unavailable: ${error.message}`, { cause: error });
+  }
+  if (!definitions.size) throw new Error('tokens.css contains no active .sandbox declarations');
+  return definitions;
+}
+
+function aliasChain(name, seen = new Set()) {
+  if (seen.has(name)) throw new Error(`Cyclic alias: ${name}`);
+  const authored = tokenDefinitions.get(name);
+  if (!authored) throw new Error(`Missing declaration: ${name}`);
+  seen.add(name);
+  if (name.startsWith('--sandbox-primitive-')) {
+    if (authored.includes('var(')) throw new Error(`Primitive is not a literal: ${name}`);
+    return `${name}: ${authored}`;
+  }
+  const match = /^var\(\s*(--sandbox-[\w-]+)\s*\)$/.exec(authored);
+  if (!match) throw new Error(`Invalid alias: ${name}`);
+  return `${authored} → ${aliasChain(match[1], seen)}`;
+}
+
+function resultCell(pass) {
+  const cell = document.createElement('td');
+  const badge = document.createElement('span');
+  const state = pass == null ? 'unavailable' : pass ? 'pass' : 'fail';
+  badge.className = `result-badge result-${state}`;
+  badge.append(
+    createIcon(pass == null ? 'minus' : pass ? 'check' : 'x'),
+    document.createTextNode(state.toUpperCase()),
+  );
+  cell.append(badge);
+  return cell;
+}
 
 function evidenceBadge(evidence) {
   const badge = document.createElement('span');
@@ -170,10 +272,15 @@ function refreshColors() {
   const format = selectedColorFormat();
   document.querySelector('#colors').dataset.colorFormat = format;
   const computed = getComputedStyle(root);
-  const names = new Set(COLOR_ROLES.map((role) => role.token));
-  for (const name of computed) {
-    if (name.startsWith(COLOR_PREFIX)) names.add(name);
+  let definitionsError = '';
+  try {
+    tokenDefinitions = readTokenDefinitions();
+  } catch (error) {
+    tokenDefinitions = new Map();
+    definitionsError = error.message;
   }
+  const names = new Set(COLOR_ROLES.map((role) => role.token));
+  for (const name of tokenDefinitions.keys()) if (name.startsWith(COLOR_PREFIX)) names.add(name);
   palette = [...names].map((name) => {
     const metadata = COLOR_ROLES.find((role) => role.token === name);
     const suffix = name.slice(COLOR_PREFIX.length);
@@ -187,11 +294,13 @@ function refreshColors() {
       value: computed.getPropertyValue(name).trim(),
     };
     try {
+      if (definitionsError) throw new Error(definitionsError);
+      role.alias = aliasChain(name);
       if (!role.value || !window.CSS.supports('color', role.value))
         throw new Error('Missing or invalid color');
       role.formatted = formatColor(role.value, format);
-    } catch {
-      role.error = `Unavailable: ${name} (missing or invalid color)`;
+    } catch (error) {
+      role.error = `Unavailable: ${name} (${error.message})`;
     }
     return role;
   });
@@ -207,6 +316,7 @@ function refreshColors() {
     row.append(
       textCell(role.label),
       textCell(role.token),
+      textCell(role.alias || role.error),
       swatchCell,
       textCell(role.error || role.formatted),
       textCell(role.usedFor),
@@ -221,72 +331,113 @@ function refreshColors() {
       .join('; '),
   );
   renderRamps();
+  renderPracticalColors();
   renderContrast();
 }
 
 function renderRamps() {
   const host = document.querySelector('#color-ramps');
+  const singletons = document.querySelector('#color-singletons');
+  const computed = getComputedStyle(root);
   const format = selectedColorFormat();
-  const steps = Number(document.querySelector('#ramp-steps').value);
+  const count = Number(document.querySelector('#ramp-steps').value);
+  const allowed =
+    count === 5
+      ? [100, 300, 500, 700, 900]
+      : count === 9
+        ? [100, 200, 300, 400, 500, 600, 700, 800, 900]
+        : [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
   host.replaceChildren();
-  const groups = new Map();
-  for (const kind of ['regular', 'feedback']) {
-    const group = document.createElement('div');
-    const heading = document.createElement('h4');
-    heading.className = 'subsection-heading';
-    heading.textContent = kind === 'feedback' ? 'Feedback ramps' : 'Role ramps';
-    group.append(heading);
-    groups.set(kind, group);
-    host.append(group);
+  singletons.replaceChildren();
+  primitiveColors = [];
+  const families = new Map();
+  for (const name of tokenDefinitions.keys()) {
+    if (!name.startsWith('--sandbox-primitive-color-')) continue;
+    const value = computed.getPropertyValue(name).trim();
+    const entry = { token: name, value };
+    try {
+      aliasChain(name);
+      if (!value || !window.CSS.supports('color', value)) throw new Error('Invalid color');
+      entry.formatted = formatColor(value, format);
+    } catch (error) {
+      entry.error = `Unavailable: ${error.message}`;
+    }
+    primitiveColors.push(entry);
+    const match = /^(.*)-(\d+)$/.exec(name.slice('--sandbox-primitive-color-'.length));
+    if (match && [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].includes(Number(match[2]))) {
+      entry.step = Number(match[2]);
+      if (!families.has(match[1])) families.set(match[1], []);
+      families.get(match[1]).push(entry);
+    } else {
+      const row = document.createElement('tr');
+      const chip = document.createElement('td');
+      chip.append(paletteSwatch(entry));
+      row.append(textCell(name), chip, textCell(entry.error || entry.formatted));
+      singletons.append(row);
+    }
   }
-  for (const { label: name, token: role, value: anchor, kind } of palette) {
-    const section = document.createElement('div');
+  for (const [name, entries] of families) {
+    const section = document.createElement('section');
     const heading = document.createElement('h4');
-    heading.className = 'subsection-heading';
-    section.dataset.paletteKind = kind;
     heading.textContent = name;
     const scroll = document.createElement('div');
     scroll.className = 'ramp-scroll';
     scroll.tabIndex = 0;
     scroll.setAttribute('role', 'region');
-    scroll.setAttribute('aria-label', `${name} color ramp`);
+    scroll.setAttribute('aria-label', `${name} stored primitive family`);
     const ramp = document.createElement('div');
     ramp.className = 'ramp-grid';
-    ramp.style.setProperty('--ramp-steps', String(steps));
-    try {
-      if (!anchor) throw new Error('Missing token');
-      for (const stop of createRamp(anchor, steps)) {
-        const item = document.createElement('div');
-        item.className = 'ramp-stop';
-        const chip = document.createElement('div');
-        chip.className = 'ramp-chip';
-        chip.style.background = stop.hex;
-        const step = document.createElement('span');
-        step.className = 'ramp-step';
-        step.textContent = `Step ${stop.step}`;
-        const value = document.createElement('span');
-        value.className = 'ramp-value';
-        value.textContent = stop[format];
-        item.append(chip, step, value);
-        ramp.append(item);
-      }
-      if (steps > 0) {
-        const hint = document.createElement('p');
-        hint.className = 'ramp-scroll-hint';
-        hint.textContent = 'Scroll to see all steps';
-        scroll.append(ramp, hint);
-      } else {
-        scroll.append(ramp);
-      }
-    } catch {
-      const note = document.createElement('p');
-      note.textContent = `Unavailable ramp: ${role}`;
-      ramp.append(note);
-      scroll.append(ramp);
-      showColorError(`Unavailable ramp: ${role}`);
+    const subset = entries
+      .filter((entry) => allowed.includes(entry.step))
+      .sort((a, b) => a.step - b.step);
+    ramp.style.setProperty('--ramp-steps', String(subset.length));
+    for (const entry of subset) {
+      const stop = document.createElement('div');
+      stop.className = 'ramp-stop';
+      const chip = document.createElement('div');
+      chip.className = 'ramp-chip';
+      if (!entry.error) chip.style.background = entry.value;
+      const label = document.createElement('span');
+      label.className = 'ramp-step';
+      label.textContent = String(entry.step);
+      const value = document.createElement('span');
+      value.className = 'ramp-value';
+      value.textContent = entry.error || entry.formatted;
+      stop.append(chip, label, value);
+      ramp.append(stop);
     }
+    scroll.append(ramp);
     section.append(heading, scroll);
-    groups.get(kind).append(section);
+    host.append(section);
+  }
+}
+
+function renderPracticalColors() {
+  const host = document.querySelector('#color-practical');
+  host.replaceChildren();
+  for (const [label, fg, bg] of [
+    ['Text / canvas', 'text', 'canvas'],
+    ['Text / surface', 'text', 'surface'],
+    ['Action', 'on-action', 'action'],
+    ['Success', 'on-success', 'success'],
+    ['Warning', 'on-warning', 'warning'],
+    ['Error', 'on-error', 'error'],
+    ['Info', 'on-info', 'info'],
+  ]) {
+    const foreground = palette.find((role) => role.token === COLOR_PREFIX + fg);
+    const background = palette.find((role) => role.token === COLOR_PREFIX + bg);
+    if (!background) continue;
+    const sample = document.createElement('div');
+    sample.className = 'practical-color';
+    const swatch = paletteSwatch(background);
+    sample.append(swatch, document.createTextNode(label));
+    if (foreground && !foreground.error && !background.error) {
+      sample.style.color = foreground.value;
+      sample.style.background = background.value;
+      sample.append(document.createTextNode(' · actual foreground / background'));
+    } else
+      sample.append(document.createTextNode(' · foreground unspecified; no passing pair assumed'));
+    host.append(sample);
   }
 }
 
@@ -339,15 +490,15 @@ function renderContrast() {
       row.append(
         sample,
         textCell(`${status.ratio.toFixed(2)}:1`),
-        textCell(status.aa ? 'Pass' : 'Fail'),
-        textCell(status.aaa ? 'Pass' : 'Fail'),
+        resultCell(status.aa),
+        resultCell(status.aaa),
       );
     } catch (error) {
       row.append(
         sample,
         textCell(`Unavailable: ${error.message}`),
-        textCell('Unavailable'),
-        textCell('Unavailable'),
+        resultCell(null),
+        resultCell(null),
       );
     }
     body.append(row);
@@ -359,30 +510,15 @@ function measurementValue(value) {
   return `${whole ? '' : '≈ '}${whole ? String(value) : value.toFixed(2)}px`;
 }
 
-function gridGeometry(grid) {
-  if (!grid || grid.getBoundingClientRect().width === 0) return null;
-  const style = getComputedStyle(grid);
-  const tracks = style.gridTemplateColumns
-    .split(' ')
-    .map(Number.parseFloat)
-    .filter(Number.isFinite);
-  if (!tracks.length) return null;
-  const width =
-    grid.getBoundingClientRect().width -
-    (Number.parseFloat(style.paddingLeft) || 0) -
-    (Number.parseFloat(style.paddingRight) || 0) -
-    (Number.parseFloat(style.borderLeftWidth) || 0) -
-    (Number.parseFloat(style.borderRightWidth) || 0);
-  const gutter = Number.parseFloat(style.columnGap) || 0;
-  calculateGrid(width, tracks.length, gutter);
-  return { width, gutter, tracks };
-}
-
 function refreshGrids() {
   const body = document.querySelector('#grid-measurements tbody');
   body.replaceChildren();
   for (const figure of document.querySelectorAll('[data-grid-specimen]')) {
     const grid = figure.querySelector('.layout-box')?.parentElement ?? figure;
+    renderGridGuides(
+      grid,
+      document.querySelector('#grid-guides-toggle').getAttribute('aria-pressed') === 'true',
+    );
     const geometry = gridGeometry(grid);
     if (!geometry) continue;
     const { width, gutter, tracks } = geometry;
@@ -414,43 +550,35 @@ function refreshOverview() {
   }
   overview.querySelector('[data-overview-font]').textContent =
     `${display.fontFamily} · ${display.fontWeight} / Body ${body.fontFamily} · ${body.fontWeight}`;
-  for (const item of overview.querySelectorAll('[data-overview-color]')) {
-    const suffix = item.dataset.overviewColor;
-    const role =
-      suffix === 'feedback'
-        ? palette.find((entry) => entry.kind === 'feedback')
-        : palette.find((entry) => entry.token === COLOR_PREFIX + suffix);
-    item.querySelector('.overview-color-chip').style.background =
-      role && !role.error ? role.value : '';
-    item.querySelector('.overview-color-label').textContent = role?.label || 'Feedback';
-    item.querySelector('.overview-color-value').textContent =
-      role?.error || role?.formatted || 'Unavailable';
-    const evidence = item.querySelector('.overview-color-evidence');
-    evidence.replaceChildren(evidenceBadge(role?.evidence || 'Unknown'));
+  const host = overview.querySelector('#overview-primitive-palette');
+  host.replaceChildren();
+  for (const family of ['brand', 'neutral', 'success']) {
+    const entries = primitiveColors.filter((entry) =>
+      entry.token.startsWith(`--sandbox-primitive-color-${family}-`),
+    );
+    const section = document.createElement('div');
+    section.className = 'overview-family';
+    const label = document.createElement('p');
+    const anchor = entries.find((entry) => entry.step === 500);
+    label.textContent = `${family} · ${anchor?.formatted || 'Unavailable'}`;
+    const ramp = document.createElement('div');
+    ramp.className = 'overview-mini-ramp';
+    for (const entry of entries.sort((a, b) => a.step - b.step)) {
+      const chip = document.createElement('span');
+      if (!entry.error) chip.style.background = entry.value;
+      chip.title = `${entry.step}: ${entry.formatted || entry.error}`;
+      ramp.append(chip);
+    }
+    section.append(label, ramp);
+    host.append(section);
   }
-  for (const item of overview.querySelectorAll('[data-overview-radius]')) {
-    const value = token(item.dataset.overviewRadius);
-    const sample = item.querySelector('.overview-shape-sample');
-    sample.style.borderRadius = value;
-    item.querySelector('output').textContent = value
-      ? getComputedStyle(sample).borderTopLeftRadius
-      : 'Unavailable';
-  }
-  const consumerGrid = root.querySelector('.dn-collection-grid');
-  const grid =
-    consumerGrid && gridGeometry(consumerGrid)
-      ? consumerGrid
-      : [...root.querySelectorAll('[data-grid-specimen]')].find((item) => gridGeometry(item));
-  const geometry = gridGeometry(grid);
-  const diagram = overview.querySelector('.overview-grid-diagram');
-  if (geometry) {
-    const { width, gutter, tracks } = geometry;
-    diagram.style.gridTemplateColumns = tracks.map((track) => `${track}fr`).join(' ');
-    diagram.style.columnGap = `${(gutter / width) * 100}%`;
-    diagram.replaceChildren(...tracks.map(() => document.createElement('span')));
-    overview.querySelector('[data-overview-grid]').textContent =
-      `${measurementValue(width)} content · ${tracks.length} columns · ${measurementValue(gutter)} gutter`;
-  }
+  const canvas = palette.find((entry) => entry.token === COLOR_PREFIX + 'canvas');
+  const singleton = document.createElement('p');
+  singleton.append(
+    paletteSwatch(canvas),
+    document.createTextNode(`Canvas · ${canvas?.formatted || 'Unavailable'}`),
+  );
+  host.append(singleton);
 }
 const PRESETS = {
   desktop: [1440, 900],
@@ -468,6 +596,7 @@ function setPreviewPreset(name) {
     button.setAttribute('aria-pressed', String(button.dataset.previewMode === name));
   }
   if (activeTrial) selectFontTrial(activeTrial);
+  syncPreviewGuides();
 }
 
 function syncFullscreenState() {
@@ -478,6 +607,33 @@ function syncFullscreenState() {
     ? 'Fullscreen'
     : `${frame.width} × ${frame.height}`;
 }
+let previewGuides = false;
+function syncPreviewGuides() {
+  const status = document.querySelector('#preview-grid-status');
+  try {
+    if (typeof frame.contentWindow?.setWorkbenchGridGuides !== 'function')
+      throw new Error('Page grid unavailable');
+    const result = frame.contentWindow.setWorkbenchGridGuides(previewGuides);
+    status.textContent =
+      result?.available === false
+        ? `Page grid unavailable${result.reason ? ': ' + result.reason : ''}`
+        : previewGuides
+          ? `Page grid enabled · ${result?.grids ?? 0} grids`
+          : '';
+  } catch {
+    status.textContent = 'Page grid unavailable';
+  }
+}
+document.querySelector('#preview-grid-toggle').addEventListener('click', (event) => {
+  previewGuides = !previewGuides;
+  event.currentTarget.setAttribute('aria-pressed', String(previewGuides));
+  syncPreviewGuides();
+});
+document.querySelector('#grid-guides-toggle').addEventListener('click', (event) => {
+  const button = event.currentTarget;
+  button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+  refreshGrids();
+});
 
 function refreshReadouts() {
   refreshSpacing();
@@ -495,6 +651,7 @@ document.querySelector('#color-format').addEventListener('change', refreshColors
 document.querySelector('#color-format').addEventListener('change', refreshOverview);
 frame?.addEventListener('load', () => {
   if (activeTrial) selectFontTrial(activeTrial);
+  syncPreviewGuides();
 });
 setPreviewPreset('desktop');
 for (const button of document.querySelectorAll('[data-preview-mode]')) {
@@ -536,10 +693,28 @@ const sections = [...document.querySelectorAll('[data-catalog-section]')].map(
 const documentSections = sections.filter((id) => id !== 'typography-helpers');
 let lastDesignSection = 'typography';
 let previewMode = false;
+let desktopDesignExpanded = true;
+function applySidebar(open) {
+  if (typeof sidebar.open === 'function' && typeof sidebar.close === 'function') {
+    if (open) sidebar.open();
+    else sidebar.close();
+  }
+  syncMenuState();
+}
 
 function syncMenuState() {
   const open = sidebar.getAttribute('aria-hidden') !== 'true';
-  menuButton.setAttribute('aria-expanded', String(open && window.innerWidth < 768));
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Collapse sidebar' : 'Expand sidebar');
+  menuButton.querySelector('[data-sidebar-label]').textContent = open
+    ? 'Collapse sidebar'
+    : 'Expand sidebar';
+  document.body.dataset.sidebarExpanded = String(open);
+  const iconHost = menuButton.querySelector('[data-sidebar-icon]');
+  if (iconHost.dataset.open !== String(open)) {
+    iconHost.replaceChildren(createIcon(open ? 'panel-left-close' : 'panel-left-open'));
+    iconHost.dataset.open = String(open);
+  }
 }
 function setActive(id) {
   for (const link of document.querySelectorAll('[data-section-link]')) {
@@ -564,6 +739,8 @@ function expandBranch(id) {
   if (details) details.open = true;
 }
 function showMode(preview, focusId) {
+  if (preview !== previewMode)
+    applySidebar(preview ? false : window.innerWidth >= 768 && desktopDesignExpanded);
   previewMode = preview;
   designNav.hidden = preview;
   previewNav.hidden = !preview;
@@ -609,14 +786,15 @@ window.addEventListener('scroll', syncActiveFromScroll, { passive: true });
 window.addEventListener('resize', syncActiveFromScroll);
 
 menuButton.addEventListener('click', () => {
-  if (typeof sidebar.toggle === 'function') sidebar.toggle();
+  const open = sidebar.getAttribute('aria-hidden') !== 'true';
+  if (!previewMode && window.innerWidth >= 768) desktopDesignExpanded = !open;
+  applySidebar(!open);
   syncMenuState();
 });
 document.addEventListener('keydown', (event) => {
   if (
     event.key === 'Escape' &&
     !document.fullscreenElement &&
-    window.innerWidth < 768 &&
     sidebar.getAttribute('aria-hidden') !== 'true'
   ) {
     if (typeof sidebar.close === 'function') sidebar.close();
@@ -637,10 +815,7 @@ sidebar.addEventListener('click', (event) => {
 });
 const breakpoint = window.matchMedia('(min-width: 768px)');
 breakpoint.addEventListener('change', () => {
-  if (typeof sidebar.open === 'function' && typeof sidebar.close === 'function') {
-    if (breakpoint.matches) sidebar.open();
-    else sidebar.close();
-  }
+  applySidebar(breakpoint.matches && !previewMode && desktopDesignExpanded);
   syncMenuState();
 });
 new MutationObserver(syncMenuState).observe(sidebar, {
@@ -653,8 +828,10 @@ syncMenuState();
 let ready = false;
 document.addEventListener('basecoat:initialized', () => {
   ready = true;
+  applySidebar(window.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
 });
 window.addEventListener('load', () => {
+  applySidebar(window.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
   window.setTimeout(() => {
     if (!ready && !sidebar.dataset.sidebarInitialized) {
       document.querySelector('#cdn-warning').classList.add('visible');

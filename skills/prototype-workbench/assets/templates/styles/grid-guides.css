@@ -1,0 +1,52 @@
+.workbench-grid-guides {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+  font-family: var(--sandbox-semantic-font-mono, ui-monospace, monospace);
+  font-size: var(--sandbox-semantic-size-note);
+  line-height: var(--sandbox-semantic-leading-note);
+  color: var(--sandbox-semantic-color-text);
+}
+
+.workbench-grid-guides *,
+.workbench-grid-guides *::before,
+.workbench-grid-guides *::after {
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.workbench-grid-guide-column,
+.workbench-grid-guide-gutter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-info);
+  background: color-mix(in srgb, var(--sandbox-semantic-color-info) 16%, transparent);
+  padding-block-start: var(--sandbox-semantic-space-xl);
+}
+
+.workbench-grid-guide-gutter {
+  border-style: dashed;
+  border-color: var(--sandbox-semantic-color-warning);
+  background: color-mix(in srgb, var(--sandbox-semantic-color-warning) 24%, transparent);
+  writing-mode: vertical-rl;
+  padding-block-start: 0;
+  padding-inline-start: var(--sandbox-semantic-space-xl);
+}
+
+.workbench-grid-guide-legend {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline: var(--sandbox-semantic-space-xs);
+  color: var(--sandbox-semantic-color-text);
+  background: var(--sandbox-semantic-color-canvas);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-text);
+}

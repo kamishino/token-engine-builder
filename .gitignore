@@ -7,3 +7,4 @@ release/
 .release-key.json
 .DS_Store
 /.prototype-workbench
+/.smoke-run
