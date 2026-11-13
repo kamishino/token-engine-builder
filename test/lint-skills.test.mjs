@@ -348,3 +348,75 @@ test('runLint reports forbidden Silent Triage literal in a linked reference', ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('runLint accepts an ordinary four-step skill with template resources and a valid sidecar', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-ordinary-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    mkdirSync(join(skillDir, 'agents'), { recursive: true });
+    mkdirSync(join(skillDir, 'assets', 'templates'), { recursive: true });
+    writeFileSync(join(skillDir, 'agents', 'openai.yaml'), 'interface:\n  display_name: Demo\n', 'utf8');
+    writeFileSync(join(skillDir, 'assets', 'templates', 'index.html'), '<!doctype html>\n', 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      `---
+name: demo
+description: 'Ordinary Demo'
+license: MIT
+compatibility: ">=node-22.12"
+allowed-tools: "Bash Read"
+---
+
+# Demo
+
+## 1. Understand
+
+## 2. Build
+
+## 3. Show
+
+## 4. Iterate
+
+Template: [assets/templates/index.html](assets/templates/index.html).
+`,
+      'utf8',
+    );
+    assert.deepEqual(runLint({ root: dir }), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint still fails malformed frontmatter and broken links for an ordinary skill', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-ordinary-bad-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    mkdirSync(join(skillDir, 'agents'), { recursive: true });
+    mkdirSync(join(skillDir, 'assets', 'templates'), { recursive: true });
+    writeFileSync(join(skillDir, 'agents', 'openai.yaml'), 'interface:\n  display_name: Demo\n', 'utf8');
+    writeFileSync(join(skillDir, 'assets', 'templates', 'index.html'), '<!doctype html>\n', 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      `---
+name: demo
+description: 'Ordinary Demo'
+license: Apache-2.0
+compatibility: ">=node-22.12"
+allowed-tools: "Bash Read"
+---
+
+# Demo
+
+## 1. Understand
+
+See [missing](assets/templates/missing.html).
+`,
+      'utf8',
+    );
+    const failures = runLint({ root: dir });
+    assert.ok(failures.some((f) => f.includes('license must be "MIT"')));
+    assert.ok(failures.some((f) => f.includes('relative link target "assets/templates/missing.html" does not exist on disk')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

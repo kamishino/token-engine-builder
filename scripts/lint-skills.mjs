@@ -207,9 +207,10 @@ export function runLint({ root = rootDir } = {}) {
         if (value.includes(': ') && !quoted) fail(`${key} contains an unquoted ": "`);
       }
 
-      // H2 Headings validation (skipped for single-file instruction skills)
-      if (!isSingleFile) {
-        const h2Matches = [...skillContent.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
+      // Canonical skeleton gates apply only when the skill explicitly uses a reserved heading.
+      const h2Matches = [...skillContent.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
+      const usesCanonicalSkeleton = h2Matches.some((h) => EXPECTED_H2_HEADINGS.includes(h));
+      if (usesCanonicalSkeleton) {
         if (
           h2Matches.length !== EXPECTED_H2_HEADINGS.length ||
           !h2Matches.every((h, i) => h === EXPECTED_H2_HEADINGS[i])
@@ -220,10 +221,11 @@ export function runLint({ root = rootDir } = {}) {
         }
       }
 
+
       // Process steps and Done when validation
       const processStart = skillContent.indexOf('## Process');
       const processEnd = skillContent.indexOf('## Pre-Yield Checklist');
-      if (processStart !== -1 && processEnd !== -1 && !isSingleFile) {
+      if (usesCanonicalSkeleton && processStart !== -1 && processEnd !== -1) {
         const processContent = skillContent.slice(processStart, processEnd);
         const h3Headings = [...processContent.matchAll(/^###\s+(.+)$/gm)];
         for (let i = 0; i < h3Headings.length; i++) {
@@ -243,8 +245,7 @@ export function runLint({ root = rootDir } = {}) {
           }
         }
       }
-      // Pre-Yield Checklist validation (skipped for single-file instruction skills)
-      if (processEnd !== -1 && !isSingleFile) {
+      if (usesCanonicalSkeleton && processEnd !== -1) {
         const checklistContent = skillContent.slice(processEnd);
         if (!checklistContent.includes('- [ ]')) {
           fail('Pre-Yield Checklist must contain at least one "- [ ]" item');
