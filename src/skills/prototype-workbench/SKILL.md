@@ -14,24 +14,17 @@ A design sandbox makes an idea visible so the human can react to it. Build the s
 
 Inspect the project's structure, components, styles, and preview commands. Open any supplied reference before building. For a URL, inspect the live page and available styles; for a screenshot, distinguish visible patterns from estimated values. Read back the palette roles, typography hierarchy, spacing, layout density, component patterns, and imagery roles as observed, inferred, or unknown. A screenshot's dimensions do not establish its original viewport or mobile behavior.
 
-State the idea, what you will reuse, and the external workspace path. Ask only about decisions the evidence cannot answer. A review-only request ends with findings, not a new workspace.
+State the idea, what you will reuse, and the workspace path. Ask only about decisions the evidence cannot answer. A review-only request ends with findings, not a new workspace.
 
 ## 2. Build one working slice
 
-Keep the workspace outside the application and installed skill. Honor an explicit external destination; otherwise reuse or create <project-parent>/<project-name>-workbench/. Derive the workspace name from the consumer project's directory basename, not its npm package name. If the consumer project root cannot be established, ask for it before choosing a destination. Preserve existing work. If the destination has unrelated ownership, ask for another external location rather than overwriting it.
+Keep the workspace inside the consumer project at the project root's `.prototype-workbench/` directory. Honor an explicit existing workspace only if its ownership is clear; an external location is an explicit exception and must also have a working HTTP preview. Derive the workspace name from the consumer project's directory basename, not its npm package name. If the consumer project root cannot be established, ask for it before choosing a destination. Preserve existing work. If the destination has unrelated ownership, ask for another location rather than overwriting it.
 
-For a new vanilla workspace, use this layout; keep an existing external workspace's framework conventions and create only populated directories:
+Before writing, confirm with `git ls-files` that the chosen root has no tracked files. If workspace content is already tracked, report that it is not private and ask for a fresh location; never run `git rm --cached`, reset, or rewrite history to make it private. For Git projects, first check `git check-ignore` for the workspace; if it is not ignored, resolve the local exclusion file with `git rev-parse --git-path info/exclude`, append the root-relative escaped rule for the actual workspace without duplicating entries, and verify with `git check-ignore`. Do not change the consumer's tracked `.gitignore`. For non-Git projects, keep the workspace local and state there is no Git exclusion to configure. Local ignore setup and read-only Git inspection are authorized; Git history actions require a separate user instruction. No commit, stage, or deploy is implied.
 
-```text
-index.html               Dashboard: Design System / Preview
-preview.html             Applied page without developer chrome
-components/              Shared component implementations
-styles/                  Foundations and component styles
-assets/                  Locally stored imagery
-reference-analysis.md    Short findings when a reference is supplied
-```
+For a new vanilla workspace, copy the complete starter at [assets/templates/index.html](assets/templates/index.html) (`assets/templates/` tree: `index.html`, `preview.html`, `components/demo.js`, `styles/sandbox.css`) into the workspace. Adapt sample names, styles, and components to the actual reference; preserve existing suitable workbenches and framework conventions. Never call an untouched generic template the requested consumer design.
 
-Provide a project/actions header and two clearly labeled destinations: **Design System** and **Preview**. Design System shows reference-derived colors, typography, spacing, and the components/states needed for this slice, with component navigation and a component preview. Preview shows one assembled page using those same component implementations and styles, not duplicated markup. It is reachable from the dashboard and directly without developer chrome.
+The starter presents a header with brand and Design System/Preview actions, a nested tree sidebar in a long scrolling styleguide, and a Pages-tree Preview mode with a chrome-free applied page. Basecoat 1.1.0 (pinned CDN) styles only the developer chrome; the sample uses its own scoped styles so consumer colors and type do not restyle the header or sidebar. The default starter pairing is Playfair Display headings with Fira Sans body text and a white/ink/yellow sample palette; treat these as starter defaults to replace from the reference, not a requirement. Use text and ordinary SVG only; no emoji anywhere in generated workspaces.
 
 Reuse available tokens and toolchain; an independent sandbox does not require the application's token pipeline. Keep developer chrome, sandbox, and application styles separate. Route requested token generation to design-tokens or the existing token owner.
 

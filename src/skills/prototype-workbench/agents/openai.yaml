@@ -1,0 +1,5 @@
+interface:
+  display_name: 'Prototype Workbench'
+  short_description: 'Build Design System and Preview workspaces'
+policy:
+  allow_implicit_invocation: true
