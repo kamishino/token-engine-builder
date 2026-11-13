@@ -34,12 +34,17 @@ Use supplied/reference imagery when available, otherwise find relevant free-stoc
 
 ## 3. Show it working
 
-Serve the workspace and open its real dashboard and direct Preview URLs. Exercise both destinations, component navigation, and the slice's actual interaction at desktop/mobile widths. Check the shared components/styles and image loads/crops in both surfaces. Fix observed failures and name what you could not verify; a screenshot or mounted markup alone is not a functional pass.
+Start the preview yourself; never make the human launch a server or open HTML files. Reuse a healthy project dev server only when its actual routes serve this workspace's dashboard, direct Preview, and local modules/styles; start a suitable project command if needed.
 
-Share entry paths, launch command/URLs, editable sources, and running/stopped status. Do not call a standalone page a completed workbench when Design System or Preview is missing.
+For a vanilla workspace without a suitable project server, discover an installed Python 3 runtime in order `python3`, `python`, `py -3` (probe the version first). Start it with `-u -m http.server 0 --bind 127.0.0.1 --directory "<absolute-workspace-path>"`, let the OS assign the port, and read the actual port from its output. Start it as a named long-lived agent service or integrated-terminal task so it survives handoff; never use a synchronous blocking call or a subprocess that dies with the tool call. Do not install Python/packages or create a server script. Never terminate or reconfigure another owner's server.
+
+Wait for readiness before opening the browser: request the dashboard, direct Preview, `components/demo.js`, and `styles/sandbox.css` (or their framework equivalents) over HTTP and require successful responses of the correct kinds, not an HTML fallback for module/style paths. Then automatically open the ready dashboard URL in a user-visible browser. With Python, reuse its prefix with `-m webbrowser -t "<actual-dashboard-url>"`; otherwise use the platform's standard URL opener (`powershell -NoProfile -Command Start-Process` on Windows, `open` on macOS, `xdg-open` on Linux). A hidden headless tab is not the human opening. Exercise both destinations, component navigation, and the slice's actual interaction at desktop/mobile widths. Check shared components/styles and image loads/crops in both surfaces. Fix observed failures and name anything unverified; a screenshot or mounted markup alone is not a functional pass. Never claim completion from `file://`; module imports require HTTP.
+
+Leave the review server running after checks and handoff; close only temporary automation tabs and disposable test services. Stop an owned server only when the user asks, it failed, or it is no longer the selected preview. If the environment cannot keep any server alive, state that limitation and give the actual restart command instead of claiming an available preview.
 
 ## 4. Iterate with the human
 
-Summarize what the slice demonstrates and invite feedback. Add variants or broader coverage only for the next question; comparison, experiment records, and production integration stay optional.
+Lead the handoff with clickable dashboard and direct Preview HTTP links, then the actual launch command, served root, running/reused status, and—for an owned service—its handle and stop command. Summarize what the slice demonstrates and invite feedback. Add variants or broader coverage only for the next question; comparison, experiment records, and production integration stay optional.
 
-Application changes, design acceptance, and Git require the user's instruction; a preview is not approval.
+Application changes, design acceptance, and Git require the user's instruction; a preview is not approval. Local preview startup/opening and read-only Git inspection are part of this skill; Git history actions are not.
+
