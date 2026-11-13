@@ -6,121 +6,16 @@
 <title>Prototype Workbench</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="./styles/sandbox.css">
-<style>
-  :root {
-    --shell-bg: #ffffff;
-    --shell-surface: #f8fafc;
-    --shell-ink: #111827;
-    --shell-muted: #4b5563;
-    --shell-border: #e5e7eb;
-    --shell-accent: #ffcd70;
-    --shell-focus: #111827;
-    --shell-header-height: 64px;
-    --shell-font-body: 'Fira Sans', system-ui, sans-serif;
-    --shell-font-display: 'Playfair Display', Georgia, serif;
-    --shell-space-1: 4px;
-    --shell-space-2: 8px;
-    --shell-space-3: 12px;
-    --shell-space-4: 16px;
-    --shell-space-5: 24px;
-    --shell-space-6: 32px;
-    --shell-space-7: 48px;
-    --shell-space-8: 64px;
-    --shell-radius-sm: 6px;
-    --shell-radius-md: 8px;
-    --shell-radius-lg: 12px;
-    --sidebar-width: 16rem;
-    --sidebar-mobile-width: 18rem;
-  }
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; font-family: var(--shell-font-body); color: var(--shell-ink); background: var(--shell-bg); }
-  .skip-link { position: fixed; top: var(--shell-space-2); left: var(--shell-space-2); z-index: 100; padding: var(--shell-space-2) var(--shell-space-3); background: var(--shell-accent); color: var(--shell-ink); transform: translateY(-200%); }
-  .skip-link:focus-visible { transform: none; }
-  .workbench-header {
-    position: sticky; top: 0; z-index: 60; height: var(--shell-header-height);
-    display: flex; align-items: center; gap: var(--shell-space-4); padding: 0 var(--shell-space-5);
-    background: var(--shell-bg); border-bottom: 1px solid var(--shell-border); box-sizing: border-box;
-  }
-  .brand { font-family: var(--shell-font-display); font-weight: 600; font-size: 20px; line-height: 28px; text-decoration: none; color: var(--shell-ink); min-height: 44px; display: inline-flex; align-items: center; flex: none; }
-  .brand img { height: 32px; width: auto; display: block; }
-  .mode-nav { display: flex; gap: var(--shell-space-2); margin-left: auto; align-items: center; }
-  .mode-nav a { font: inherit; font-weight: 500; color: var(--shell-ink); background: transparent; border: 1px solid transparent; border-radius: var(--shell-radius-sm); padding: var(--shell-space-2) var(--shell-space-3); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
-  .mode-nav a[aria-current="page"] { background: var(--shell-accent); border-color: var(--shell-ink); }
-  .menu-button { display: none; font: inherit; font-weight: 500; color: var(--shell-ink); background: var(--shell-bg); border: 1px solid var(--shell-border); border-radius: var(--shell-radius-sm); padding: var(--shell-space-2) var(--shell-space-3); min-height: 44px; }
-  .workbench-header a:focus-visible, .workbench-header button:focus-visible, #sidebar a:focus-visible, #sidebar summary:focus-visible { outline: 2px solid var(--shell-focus); outline-offset: 2px; }
-  #sidebar { margin: 0; padding: 0; border: 0; }
-  #sidebar > nav { top: var(--shell-header-height); bottom: 0; height: auto; padding: var(--shell-space-4); box-sizing: border-box; font-family: var(--shell-font-body); color: var(--shell-ink); background: var(--shell-bg); }
-  #sidebar section { display: flex; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; gap: var(--shell-space-2); }
-  #sidebar [role="group"] { display: flex; flex-direction: column; gap: var(--shell-space-2); }
-  #sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--shell-space-1); }
-  #sidebar ul ul { margin-left: var(--shell-space-4); }
-  #sidebar li > a, #sidebar summary, #sidebar li > details > summary { min-height: 44px; display: flex; align-items: center; text-decoration: none; color: var(--shell-ink); }
-  #sidebar ul ul li > a { margin-left: var(--shell-space-4); }
-  #sidebar a[data-active="true"] { font-weight: 600; background: var(--shell-surface); }
-  #design-nav[hidden], #preview-nav[hidden] { display: none; }
-  #main { padding: var(--shell-space-5); padding-bottom: var(--shell-space-7); box-sizing: border-box; }
-  #main .content-column { width: 100%; max-width: 72rem; min-width: 0; margin: 0 auto; }
-  .page-title { font-family: var(--shell-font-display); font-weight: 600; font-size: 32px; line-height: 40px; margin: 0 0 var(--shell-space-2); }
-  .page-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--shell-muted); }
-  #design-system { margin-top: var(--shell-space-6); }
-  #design-system .chapter { scroll-margin-top: calc(var(--shell-header-height) + 16px); margin: 0 0 var(--shell-space-7); }
-  #design-system .chapter:last-child { margin-bottom: 0; }
-  .section-heading { font-family: var(--shell-font-display); font-weight: 600; font-size: 28px; line-height: 36px; margin: 0 0 var(--shell-space-2); }
-  .subsection-heading { font-family: var(--shell-font-display); font-weight: 600; font-size: 20px; line-height: 28px; margin: var(--shell-space-5) 0 var(--shell-space-2); scroll-margin-top: calc(var(--shell-header-height) + 16px); }
-  .section-note { margin: 0 0 var(--shell-space-4); font-size: 16px; line-height: 24px; color: var(--shell-muted); max-width: 62ch; }
-  .spec-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 24px; }
-  .spec-table th, .spec-table td { text-align: left; padding: var(--shell-space-3); border-bottom: 1px solid var(--shell-border); vertical-align: middle; }
-  .spec-table th { font-weight: 600; font-size: 14px; line-height: 20px; }
-  .spec-table tbody tr:nth-child(even) td { background: var(--shell-surface); }
-  .specimen-cell > span { display: block; }
-  .helper-list { margin: 0; padding-left: var(--shell-space-5); }
-  .helper-list li { margin-bottom: var(--shell-space-2); }
-  .layout-demo { display: grid; gap: var(--shell-space-4); margin-top: var(--shell-space-4); }
-  .layout-demo--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .layout-demo--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .layout-demo--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .layout-box { border: 1px solid var(--shell-border); border-radius: var(--shell-radius-md); background: var(--shell-surface); padding: var(--shell-space-4); min-height: 64px; }
-  .ratio-box { aspect-ratio: 4 / 3; display: grid; place-items: center; }
-  .ratio-box--wide { aspect-ratio: 16 / 9; }
-  .sample-card-wrap { max-width: 42rem; }
-  .unavailable { display: none; margin: 0 0 var(--shell-space-5); padding: var(--shell-space-4); border: 1px solid var(--shell-ink); background: var(--shell-accent); color: var(--shell-ink); border-radius: var(--shell-radius-md); }
-  .unavailable.visible { display: block; }
-  .preview-frame { width: 100%; min-height: 36rem; border: 1px solid var(--shell-border); border-radius: var(--shell-radius-md); background: var(--shell-bg); }
-  .preview-actions { margin: 0 0 var(--shell-space-4); }
-  .preview-actions a { font-weight: 500; color: var(--shell-ink); min-height: 44px; display: inline-flex; align-items: center; }
-  #preview-panel section { scroll-margin-top: calc(var(--shell-header-height) + 16px); }
-  @media (max-width: 767px) {
-    :root { --shell-header-height: 96px; }
-    .workbench-header { padding: var(--shell-space-1) var(--shell-space-4); flex-wrap: wrap; align-content: center; }
-    .menu-button { display: inline-flex; align-items: center; }
-    .brand { order: 1; }
-    .mode-nav { order: 3; margin-left: 0; width: 100%; }
-    .mode-nav a { flex: 1; justify-content: center; }
-    #sidebar { top: var(--shell-header-height); right: 0; bottom: 0; left: 0; height: auto; width: auto; }
-    #main { padding: var(--shell-space-4); padding-bottom: var(--shell-space-7); }
-    #design-system { margin-top: var(--shell-space-5); }
-    #design-system .chapter { margin-bottom: var(--shell-space-6); }
-    .spec-table th, .spec-table td { padding: var(--shell-space-2); }
-    .spec-table--typography thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-    .spec-table--typography tbody, .spec-table--typography tr, .spec-table--typography td { display: grid; grid-template-columns: 1fr; }
-    .spec-table--typography tbody { gap: var(--shell-space-4); }
-    .spec-table--typography tr { border-bottom: 1px solid var(--shell-border); padding-bottom: var(--shell-space-3); }
-    .spec-table--typography td { border: 0; padding: 0; }
-    .spec-table--typography td:first-child { font-weight: 600; margin-bottom: var(--shell-space-1); }
-    .spec-table--typography td:last-child { margin-top: var(--shell-space-2); }
-    .layout-demo--2, .layout-demo--3, .layout-demo--4 { grid-template-columns: minmax(0, 1fr); }
-  }
-</style>
+<link rel="stylesheet" href="./styles/workbench.css">
 <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/basecoat.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/sidebar.min.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="workbench-header">
+<header class="workbench-header" id="workbench-header">
   <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
   <a class="brand" href="#typography" id="brand"><span id="brand-word">Workbench</span></a>
   <nav class="mode-nav" aria-label="Workbench mode">
@@ -171,13 +66,15 @@
   <div class="content-column">
     <p class="unavailable" id="cdn-warning" role="alert">Scaffold UI library unavailable. Visual and mobile sidebar readiness was not verified.</p>
     <div class="sandbox" id="design-system">
-      <h1 class="page-title">Design System</h1>
-      <p class="page-note">Template samples. Replace these defaults with your reference.</p>
+      <div class="catalog-intro">
+        <h1 class="page-title">Design System</h1>
+        <p class="page-note">Template samples. Replace these defaults with your reference.</p>
+      </div>
 
       <section class="chapter" id="typography" data-catalog-section aria-labelledby="typography-heading">
         <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
         <p class="section-note">Headings and body copy use the sample type scale below.</p>
-        <table class="spec-table spec-table--typography" role="table" aria-label="Typography specimens">
+        <table class="spec-table spec-table-typography" role="table" aria-label="Typography specimens">
           <thead><tr><th scope="col">Role</th><th scope="col">Family / weight</th><th scope="col">Size / line-height</th><th scope="col">Sample</th></tr></thead>
           <tbody>
             <tr><td role="cell">Display</td><td role="cell" data-type-for="#sample-display">-</td><td role="cell" data-size-for="#sample-display">-</td><td role="cell" class="specimen-cell"><span class="sample-display" id="sample-display">Sample display</span></td></tr>
@@ -190,6 +87,13 @@
             <tr><td role="cell">Label</td><td role="cell" data-type-for="#sample-label">-</td><td role="cell" data-size-for="#sample-label">-</td><td role="cell" class="specimen-cell"><span class="sample-label" id="sample-label">Sample label</span></td></tr>
           </tbody>
         </table>
+
+
+        <h3 class="subsection-heading" id="font-comparison" data-catalog-section tabindex="-1">Font comparison</h3>
+        <p class="section-note">Three proposed headline/body pairings with identical Ukrainian specimens. A trial is reversible and is not approval.</p>
+        <div class="font-comparison-grid" id="font-comparison-grid"></div>
+        <p class="trial-status" id="font-trial-status" role="status">Current tokens — no pairing approved</p>
+        <p class="preview-actions"><button class="trial-button" type="button" id="font-trial-clear">Clear trial</button></p>
 
         <h3 class="subsection-heading" id="typography-helpers" data-catalog-section tabindex="-1">Type helpers</h3>
         <p class="section-note">Inline treatments for emphasis, overflow and alignment.</p>
@@ -207,26 +111,52 @@
       <section class="chapter" id="colors" data-catalog-section aria-labelledby="colors-heading">
         <h2 class="section-heading" id="colors-heading" tabindex="-1">Colors</h2>
         <p class="section-note">Values are read from the live sample styles.</p>
-        <table class="spec-table">
-          <thead><tr><th scope="col">Role</th><th scope="col">Swatch</th><th scope="col">Value</th><th scope="col">Used for</th></tr></thead>
+        <table class="spec-table spec-table-colors">
+          <thead><tr><th scope="col">Role</th><th scope="col">Swatch</th><th scope="col">HEX</th><th scope="col">OKLCH</th><th scope="col">Used for</th></tr></thead>
           <tbody>
-            <tr><td>Surface</td><td><span class="swatch" id="swatch-surface"></span></td><td data-color-for="#swatch-surface">-</td><td>Card and page ground</td></tr>
-            <tr><td>Ink</td><td><span class="swatch" id="swatch-ink"></span></td><td data-color-for="#swatch-ink">-</td><td>Primary text</td></tr>
-            <tr><td>Accent</td><td><span class="swatch" id="swatch-accent"></span></td><td data-color-for="#swatch-accent">-</td><td>Action and highlights</td></tr>
+            <tr><td>Surface</td><td><span class="swatch" id="swatch-surface"></span></td><td data-color-for="#swatch-surface">-</td><td data-oklch-for="--sandbox-semantic-color-canvas">-</td><td>Card and page ground</td></tr>
+            <tr><td>Ink</td><td><span class="swatch" id="swatch-ink"></span></td><td data-color-for="#swatch-ink">-</td><td data-oklch-for="--sandbox-semantic-color-text">-</td><td>Primary text</td></tr>
+            <tr><td>Accent</td><td><span class="swatch" id="swatch-accent"></span></td><td data-color-for="#swatch-accent">-</td><td data-oklch-for="--sandbox-semantic-color-action">-</td><td>Action and highlights</td></tr>
           </tbody>
         </table>
+
+        <h3 class="subsection-heading" id="color-inspection" data-catalog-section tabindex="-1">Color inspection</h3>
+        <p class="section-note">Live HEX, OKLCH, ramps and contrast from the current tokens. Status colors are proposed.</p>
+        <div class="color-actions">
+          <label for="ramp-steps">Ramp steps</label>
+          <select id="ramp-steps">
+            <option value="11" selected>11</option>
+            <option value="9">9</option>
+            <option value="5">5</option>
+          </select>
+          <button class="trial-button" type="button" id="color-refresh">Refresh values</button>
+        </div>
+        <div id="color-ramps"></div>
+        <h4 class="subsection-heading">Semantic status (proposed)</h4>
+        <div class="status-grid" id="status-grid"></div>
+        <h4 class="subsection-heading">Contrast (normal text)</h4>
+        <div class="contrast-actions">
+          <label>Foreground <select id="contrast-fg"></select></label>
+          <label>Background <select id="contrast-bg"></select></label>
+        </div>
+        <div class="contrast-result" id="contrast-result" role="status"></div>
+        <div id="color-errors" class="trial-status" role="alert"></div>
       </section>
 
       <section class="chapter" id="spacing" data-catalog-section aria-labelledby="spacing-heading">
         <h2 class="section-heading" id="spacing-heading" tabindex="-1">Spacing</h2>
         <p class="section-note">Bars use the live spacing tokens.</p>
-        <table class="spec-table">
+        <table class="spec-table spec-table-colors">
           <thead><tr><th scope="col">Role</th><th scope="col">Value</th><th scope="col">Example</th></tr></thead>
           <tbody>
-            <tr><td>Space 1</td><td data-space-for="--sandbox-semantic-space-xs">-</td><td><span class="space-bar" id="space-1"></span></td></tr>
-            <tr><td>Space 2</td><td data-space-for="--sandbox-semantic-space-sm">-</td><td><span class="space-bar" id="space-2"></span></td></tr>
-            <tr><td>Space 3</td><td data-space-for="--sandbox-semantic-space-md">-</td><td><span class="space-bar" id="space-3"></span></td></tr>
-            <tr><td>Space 4</td><td data-space-for="--sandbox-semantic-space-lg">-</td><td><span class="space-bar" id="space-4"></span></td></tr>
+            <tr><td>Space 1</td><td data-space-for="--sandbox-semantic-space-xs">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xs"></span></td></tr>
+            <tr><td>Space 2</td><td data-space-for="--sandbox-semantic-space-sm">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-sm"></span></td></tr>
+            <tr><td>Space 3</td><td data-space-for="--sandbox-semantic-space-compact">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-compact"></span></td></tr>
+            <tr><td>Space 4</td><td data-space-for="--sandbox-semantic-space-md">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-md"></span></td></tr>
+            <tr><td>Space 5</td><td data-space-for="--sandbox-semantic-space-lg">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-lg"></span></td></tr>
+            <tr><td>Space 6</td><td data-space-for="--sandbox-semantic-space-xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-xl"></span></td></tr>
+            <tr><td>Space 7</td><td data-space-for="--sandbox-semantic-space-2xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-2xl"></span></td></tr>
+            <tr><td>Space 8</td><td data-space-for="--sandbox-semantic-space-3xl">-</td><td><span class="space-bar" data-space-bar="--sandbox-semantic-space-3xl"></span></td></tr>
           </tbody>
         </table>
       </section>
@@ -234,13 +164,16 @@
       <section class="chapter" id="layout" data-catalog-section aria-labelledby="layout-heading">
         <h2 class="section-heading" id="layout-heading" tabindex="-1">Layout</h2>
         <p class="section-note">Container and grid specimens. Boxes are layout diagrams, not photographs.</p>
-        <div class="layout-demo layout-demo--2">
+        <div class="layout-demo layout-demo-2">
           <div class="layout-box">Two columns</div><div class="layout-box">Two columns</div>
         </div>
-        <div class="layout-demo layout-demo--3">
+
+        <div class="grid-measurements" id="grid-measurements"></div>
+        <p class="grid-equation" id="grid-equation"></p>
+        <div class="layout-demo layout-demo-3">
           <div class="layout-box">Three columns</div><div class="layout-box">Three columns</div><div class="layout-box">Three columns</div>
         </div>
-        <div class="layout-demo layout-demo--4">
+        <div class="layout-demo layout-demo-4">
           <div class="layout-box">Four columns</div><div class="layout-box">Four columns</div><div class="layout-box">Four columns</div><div class="layout-box">Four columns</div>
         </div>
       </section>
@@ -248,9 +181,9 @@
       <section class="chapter" id="imagery" data-catalog-section aria-labelledby="imagery-heading">
         <h2 class="section-heading" id="imagery-heading" tabindex="-1">Imagery</h2>
         <p class="section-note">Crop ratios for photography. Every image needs descriptive alt text.</p>
-        <div class="layout-demo layout-demo--2">
+        <div class="layout-demo layout-demo-2">
           <div class="layout-box ratio-box">4 : 3</div>
-          <div class="layout-box ratio-box ratio-box--wide">16 : 9</div>
+          <div class="layout-box ratio-box ratio-box-wide">16 : 9</div>
         </div>
       </section>
 
@@ -281,168 +214,21 @@
       <section aria-labelledby="preview-heading">
         <h1 class="page-title" id="preview-heading" tabindex="-1">Preview</h1>
         <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open Preview</a></p>
+
+        <div class="preview-controls" role="group" aria-label="Preview viewport">
+          <button type="button" data-preview-mode="fullscreen" aria-pressed="false">Fullscreen</button>
+          <button type="button" data-preview-mode="desktop" aria-pressed="true">Desktop</button>
+          <button type="button" data-preview-mode="tablet" aria-pressed="false">Tablet</button>
+          <button type="button" data-preview-mode="phone" aria-pressed="false">Phone</button>
+          <span id="preview-dimensions" role="status">1440 × 900</span>
+        </div>
+        <div class="preview-stage" id="preview-stage">
         <iframe class="preview-frame" id="preview-frame" title="Sample library preview" src="./preview.html"></iframe>
+        </div>
       </section>
     </div>
   </div>
 </main>
-<script type="module">
-import { renderButton, renderCard, renderCollection } from './components/demo.js';
-renderButton(document.querySelector('#atom-sample'));
-renderCard(document.querySelector('#molecule-sample'));
-renderCollection(document.querySelector('#organism-sample'), 'h3');
-
-const root = document.querySelector('#design-system');
-function rgbToHex(value) {
-  const match = value.match(/rgba?\(([^)]+)\)/);
-  if (!match) return value;
-  const parts = match[1].split(',').map((p) => parseFloat(p));
-  return '#' + parts.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase();
-}
-function refreshReadouts() {
-  for (const cell of document.querySelectorAll('[data-type-for]')) {
-    const style = getComputedStyle(document.querySelector(cell.dataset.typeFor));
-    const family = style.fontFamily.split(',')[0].replaceAll('"', '').replaceAll("'", '').trim();
-    cell.textContent = family + ' ' + style.fontWeight;
-  }
-  for (const cell of document.querySelectorAll('[data-size-for]')) {
-    const style = getComputedStyle(document.querySelector(cell.dataset.sizeFor));
-    cell.textContent = style.fontSize + ' / ' + style.lineHeight;
-  }
-  for (const cell of document.querySelectorAll('[data-space-for]')) {
-    cell.textContent = getComputedStyle(root).getPropertyValue(cell.dataset.spaceFor).trim();
-  }
-  for (const [id, token] of [['space-1','--sandbox-semantic-space-xs'],['space-2','--sandbox-semantic-space-sm'],['space-3','--sandbox-semantic-space-md'],['space-4','--sandbox-semantic-space-lg']]) {
-    document.querySelector('#' + id).style.width = getComputedStyle(root).getPropertyValue(token).trim();
-  }
-  document.querySelector('#swatch-surface').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-canvas').trim();
-  document.querySelector('#swatch-ink').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-text').trim();
-  document.querySelector('#swatch-accent').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-action').trim();
-  for (const cell of document.querySelectorAll('[data-color-for]')) {
-    const style = getComputedStyle(document.querySelector(cell.dataset.colorFor));
-    cell.textContent = rgbToHex(style.backgroundColor);
-  }
-}
-refreshReadouts();
-document.fonts?.ready.then(refreshReadouts);
-let resizeTimer;
-window.addEventListener('resize', () => {
-  window.clearTimeout(resizeTimer);
-  resizeTimer = window.setTimeout(refreshReadouts, 100);
-});
-
-const sidebar = document.querySelector('#sidebar');
-const menuButton = document.querySelector('#menu-button');
-const designNav = document.querySelector('#design-nav');
-const previewNav = document.querySelector('#preview-nav');
-const designPanel = document.querySelector('#design-system');
-const previewPanel = document.querySelector('#preview-panel');
-const modeDesign = document.querySelector('#mode-design');
-const modePreview = document.querySelector('#mode-preview');
-const sections = [...document.querySelectorAll('[data-catalog-section]')].map((section) => section.id);
-const documentSections = sections.filter((id) => id !== 'typography-helpers');
-let lastDesignSection = 'typography';
-let previewMode = false;
-
-function syncMenuState() {
-  const open = sidebar.getAttribute('aria-hidden') !== 'true';
-  menuButton.setAttribute('aria-expanded', String(open && window.innerWidth < 768));
-}
-function setActive(id) {
-  for (const link of document.querySelectorAll('[data-section-link]')) {
-    const active = link.dataset.sectionLink === id;
-    if (active) { link.setAttribute('aria-current', 'location'); link.dataset.active = 'true'; }
-    else { link.removeAttribute('aria-current'); delete link.dataset.active; }
-  }
-  if (documentSections.includes(id)) {
-    lastDesignSection = id;
-    modeDesign.href = '#' + id;
-    modeDesign.textContent = 'Design System';
-  }
-}
-function expandBranch(id) {
-  const link = document.querySelector('[data-section-link="' + id + '"]');
-  const details = link?.closest('details');
-  if (details) details.open = true;
-}
-function showMode(preview, focusId) {
-  previewMode = preview;
-  designNav.hidden = preview;
-  previewNav.hidden = !preview;
-  designPanel.hidden = preview;
-  previewPanel.hidden = !preview;
-  modeDesign.removeAttribute('aria-current');
-  modePreview.removeAttribute('aria-current');
-  (preview ? modePreview : modeDesign).setAttribute('aria-current', 'page');
-  if (!preview) setActive(focusId || lastDesignSection);
-  else setActive('preview');
-}
-function route() {
-  const hash = location.hash.replace('#', '');
-  if (hash === 'preview') { showMode(true); return; }
-  if (sections.includes(hash)) { showMode(false, hash); expandBranch(hash); return; }
-  showMode(false, 'typography');
-}
-window.addEventListener('hashchange', route);
-route();
-
-function syncActiveFromScroll() {
-  if (previewMode) return;
-  const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-  const threshold = document.querySelector('.workbench-header').getBoundingClientRect().height + 32;
-  const limit = atBottom ? Math.max(threshold, window.innerHeight / 2) : threshold;
-  let current = sections[0];
-    for (const id of sections) {
-      const rect = document.querySelector('#' + id).getBoundingClientRect();
-      if (rect.top <= limit) current = id;
-    }
-  setActive(current);
-}
-window.addEventListener('scroll', syncActiveFromScroll, { passive: true });
-window.addEventListener('resize', syncActiveFromScroll);
-
-menuButton.addEventListener('click', () => {
-  if (typeof sidebar.toggle === 'function') sidebar.toggle();
-  syncMenuState();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && window.innerWidth < 768 && sidebar.getAttribute('aria-hidden') !== 'true') {
-    if (typeof sidebar.close === 'function') sidebar.close();
-    syncMenuState();
-    menuButton.focus();
-  }
-});
-sidebar.addEventListener('click', (event) => {
-  const link = event.target.closest('[data-section-link]');
-  if (!link) return;
-  const id = link.dataset.sectionLink;
-  if (window.innerWidth < 768 && typeof sidebar.close === 'function') sidebar.close();
-  syncMenuState();
-  const heading = document.querySelector('#' + id + '-heading') || document.querySelector('#' + id);
-  if (heading instanceof HTMLElement && (id === 'preview' || sections.includes(id))) {
-    window.setTimeout(() => heading.focus({ preventScroll: true }), 0);
-  }
-});
-const breakpoint = window.matchMedia('(min-width: 768px)');
-breakpoint.addEventListener('change', () => {
-  if (typeof sidebar.open === 'function' && typeof sidebar.close === 'function') {
-    if (breakpoint.matches) sidebar.open(); else sidebar.close();
-  }
-  syncMenuState();
-});
-new MutationObserver(syncMenuState).observe(sidebar, { attributes: true, attributeFilter: ['aria-hidden'] });
-window.addEventListener('resize', syncMenuState);
-syncMenuState();
-
-let ready = false;
-document.addEventListener('basecoat:initialized', () => { ready = true; });
-window.addEventListener('load', () => {
-  window.setTimeout(() => {
-    if (!ready && !sidebar.dataset.sidebarInitialized) {
-      document.querySelector('#cdn-warning').classList.add('visible');
-    }
-  }, 3000);
-});
-</script>
+<script type="module" src="./components/workbench.js"></script>
 </body>
 </html>

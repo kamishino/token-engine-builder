@@ -9,7 +9,7 @@
  * skills build (others are published untouched).
  */
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,6 +112,27 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
     }
 
     syncSkillPackages(skillsDir, stageDir, selectedPackages);
+    if (
+      selectedPackages.includes('prototype-workbench') &&
+      plan.scriptEntries.some(
+        (e) => e.skill === 'prototype-workbench' && e.script === 'color-tools',
+      )
+    ) {
+      const stagedHelper = join(stageDir, 'prototype-workbench', 'scripts', 'color-tools.mjs');
+      if (!existsSync(stagedHelper)) {
+        throw new Error('missing staged bundle: prototype-workbench/scripts/color-tools.mjs');
+      }
+      const templateHelper = join(
+        stageDir,
+        'prototype-workbench',
+        'assets',
+        'templates',
+        'components',
+        'color-tools.mjs',
+      );
+      mkdirSync(dirname(templateHelper), { recursive: true });
+      cpSync(stagedHelper, templateHelper);
+    }
     publishSkillPackages(stageDir, outputDir, selectedPackages, { prune: plan.wipe });
     mkdirSync(outputDir, { recursive: true });
 

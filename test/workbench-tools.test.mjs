@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { calculateGrid } from '../src/shared/workbench-grid.ts';
+import {
+  contrastStatus,
+  createRamp,
+  inspectColor,
+} from '../src/skills/prototype-workbench/scripts/color-tools.ts';
+
+test('calculateGrid solves the overall-width equation', () => {
+  assert.deepEqual(calculateGrid(1140, 12, 24), {
+    overallWidth: 1140,
+    columns: 12,
+    columnWidth: 73,
+    gutterWidth: 24,
+  });
+  assert.deepEqual(calculateGrid(960, 8, 16), {
+    overallWidth: 960,
+    columns: 8,
+    columnWidth: 106,
+    gutterWidth: 16,
+  });
+  assert.equal(calculateGrid(100, 3, 10).columnWidth, 80 / 3);
+  assert.equal(calculateGrid(280, 1, 0).columnWidth, 280);
+});
+
+test('calculateGrid rejects unusable geometry', () => {
+  for (const args of [
+    [0, 12, 24],
+    [100, 0, 24],
+    [100, 1.5, 24],
+    [100, 3, -1],
+    [40, 3, 24],
+  ]) {
+    assert.throws(() => calculateGrid(...args), RangeError);
+  }
+});
+
+test('inspectColor round-trips the existing palette anchors', () => {
+  assert.deepEqual(inspectColor('#ffffff'), {
+    hex: '#fff',
+    oklch: 'oklch(100% 0 0deg)',
+    alpha: 1,
+  });
+  assert.equal(inspectColor('#111827').hex.toLowerCase(), '#111827');
+  assert.equal(inspectColor('oklch(70% 0.15 250deg)').hex.length, 7);
+});
+
+test('contrastStatus classifies raw WCAG normal-text ratios', () => {
+  const blackWhite = contrastStatus('#000000', '#ffffff');
+  assert.ok(Math.abs(blackWhite.ratio - 21) < 0.001);
+  assert.equal(blackWhite.aa, true);
+  assert.equal(blackWhite.aaa, true);
+  const identical = contrastStatus('#111827', '#111827');
+  assert.equal(identical.ratio, 1);
+  assert.equal(identical.aa, false);
+  assert.equal(contrastStatus('#777777', '#ffffff').aa, false);
+  assert.equal(contrastStatus('#767676', '#ffffff').aa, true);
+  assert.throws(
+    () => contrastStatus('rgba(17, 24, 39, 0.5)', '#ffffff'),
+    /^RangeError: Contrast requires opaque colors$/,
+  );
+});
+
+test('createRamp preserves engine step labels and legible stop values', () => {
+  const eleven = createRamp('#ffcd70', 11);
+  assert.deepEqual(
+    eleven.map(({ step }) => step),
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+  );
+  assert.equal(eleven[5].hex.toLowerCase(), '#ffcd70');
+  assert.deepEqual(
+    createRamp('#ffcd70', 5).map(({ step }) => step),
+    [100, 300, 500, 700, 900],
+  );
+  assert.deepEqual(
+    createRamp('#ffcd70', 9).map(({ step }) => step),
+    [100, 200, 300, 400, 500, 600, 700, 800, 900],
+  );
+  assert.throws(() => createRamp('#ffcd70', 6), RangeError);
+});

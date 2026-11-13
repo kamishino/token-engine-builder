@@ -35,4 +35,27 @@ export default tseslint.config(
       globals: { console: 'readonly', process: 'readonly' },
     },
   },
+  {
+    files: ['src/skills/prototype-workbench/assets/templates/components/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        console: 'readonly',
+        document: 'readonly',
+        CustomEvent: 'readonly',
+        getComputedStyle: 'readonly',
+        HTMLElement: 'readonly',
+        MutationObserver: 'readonly',
+        Option: 'readonly',
+        fetch: 'readonly',
+        history: 'readonly',
+        location: 'readonly',
+        navigator: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        window: 'readonly',
+      },
+    },
+  },
 );

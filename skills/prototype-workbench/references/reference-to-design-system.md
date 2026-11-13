@@ -7,7 +7,16 @@ Use this guide whenever a visual reference is supplied. It turns the reference i
 - **Design reference:** the user's image, URL or page. It supplies consumer foundations, components and compositions.
 - **Presentation reference:** an example such as a styleguide that supplies how the catalog documents specimens. It supplies presentation grammar, not the consumer's brand, fonts, colors or content.
 
-Inspect the whole supplied resource. For a URL, inspect rendered content and accessible styles. For a raster, distinguish observed structure from estimated values; the raster's stored dimensions are facts, while its displayed size does not establish a viewport. Exact fonts, breakpoint behavior and interactions that cannot be recovered are **estimated** or **unknown**, never presented as extracted.
+Inspect the whole supplied resource. For a URL, inspect rendered content and accessible styles. For a raster, distinguish observed structure from estimated values; the raster's stored dimensions are facts, while its displayed size does not establish a viewport. Exact fonts, breakpoint behavior and interactions that cannot be recovered are **estimated** or **unknown**, never presented as extracted. Current-site font or style evidence is separate from proof of the historical screenshot's face.
+
+### Measurement ledger
+
+Alongside the component inventory, record the concrete geometry behind foundation claims:
+
+| Source region | Property | Source measurement | Confidence / method | Current-site evidence | Rendered measurement | Discrepancy / correction |
+|---|---|---|---|---|---|---|
+
+Measure radius, padding, gutters, section gaps, card/image ratios, typography roles and component anatomy in **source pixels** and normalize rendered coordinates by rendered content width divided by source content width. Inspect corners at native resolution and retain an uncertainty range where antialiasing or background similarity prevents an exact radius. A component count, generic starter radius or computed font name alone does not prove geometry or face fidelity. Use actual computed panel/card boxes and component anatomy for rendered measurements.
 
 ## 2. Build an evidence inventory
 
@@ -40,7 +49,7 @@ Document at least these foundation chapters:
 - **Layout:** content measure, gutters, container widths and one-to-four-column responsive grids.
 - **Imagery:** aspect ratios/crops, required alt text, real local photography and media provenance.
 
-Replace defaults contradicted by the reference in consumer specimens and Preview. A disclosed sans substitute is allowed when an exact face cannot be recovered; retaining a visibly wrong serif is not. All displayed catalog values should be read from computed styles so the documentation cannot drift from the specimen.
+Replace defaults contradicted by the reference in consumer specimens and Preview. A disclosed sans substitute is allowed when an exact face cannot be recovered; retaining a visibly wrong serif is not. Visually present the few evidence-based headline/body pairing proposals, recommend one, and allow a reversible trial before an explicit user selection. A trial or provisional substitution is not approval; after the human names the selected pairing, update the consumer tokens and remove that consumer's trial plumbing. All displayed catalog values should be read from computed styles so the documentation cannot drift from the specimen.
 
 ## 4. Derive components and compose the page
 
@@ -63,3 +72,7 @@ Build isolated live specimens for every inventory type and compose organisms/tem
 A run fails reference fidelity when it presents an untouched or merely recolored starter as the consumer design, retains a wrong typeface family, omits observed page regions, replaces domain components with generic cards, uses absent imagery, or counts instances as components. Serving, clicking and navigation working is necessary but does not override a fidelity failure.
 
 Small slices are allowed only when the user explicitly requests that scope. Label them partial and state the uncovered inventory. Deferring extra variants or experiments is different from deferring required reference coverage.
+
+## 7. Grid selection
+
+Follow [grid-systems.md](grid-systems.md): inspect existing framework, container and breakpoint conventions before proposing a grid. Preserve a suitable framework grid; otherwise propose a measured custom grid. Document content width versus outer margins and compute column width from overall width, column count and gutter. Keep reference geometry distinct from responsive behavior proposed for unseen widths.

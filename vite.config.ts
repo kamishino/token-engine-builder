@@ -30,26 +30,24 @@ const entries =
         ),
       );
 const singleEntry = Object.keys(entries).length === 1;
+const portableHelperEntry = 'prototype-workbench/scripts/color-tools';
+const portableHelperBuild = singleEntry && onlySkill === portableHelperEntry;
 
 export default defineConfig({
   resolve: {
     alias: { '@shared': resolve(rootDir, 'src/shared') },
-    // Node condition: style-dictionary's `./fs` export must resolve to its
-    // node:fs implementation, not the browser memfs shim (`default`).
-    conditions: ['node'],
+    conditions: portableHelperBuild ? [] : ['node'],
   },
-  // SSR (Node) build: bundles CLIs for Node, so bare built-ins (`fs`) are
-  // treated as built-ins instead of browser shims; noExternal inlines all deps.
-  // The `node` export condition is also scoped to the SSR environment
-  // (Vite 8 environment resolution): style-dictionary's `./fs` export must
-  // resolve to its node:fs entry, not the browser memfs default.
-  ssr: { target: 'node', noExternal: true, resolve: { conditions: ['node'] } },
-  environments: { ssr: { resolve: { conditions: ['node'] } } },
+  // Portable browser helper: no SSR transform, no Node target, no shebang.
+  ...(portableHelperBuild
+    ? { ssr: { target: 'node', noExternal: ['colorjs.io'], resolve: { conditions: [] } } }
+    : { ssr: { target: 'node', noExternal: true, resolve: { conditions: ['node'] } } }),
+  environments: portableHelperBuild ? {} : { ssr: { resolve: { conditions: ['node'] } } },
   build: {
     ssr: true,
     outDir: buildDir,
     emptyOutDir: false,
-    target: 'node20',
+    target: portableHelperBuild ? 'es2022' : 'node20',
     // Vite 8 / Rolldown: default minifier is Oxc (replaces 'esbuild').
     sourcemap: false,
     reportCompressedSize: false,
@@ -68,7 +66,7 @@ export default defineConfig({
         format: 'es',
         entryFileNames: '[name].mjs',
         chunkFileNames: '_chunks/[name]-[hash].mjs',
-        banner: '#!/usr/bin/env node',
+        ...(portableHelperBuild ? {} : { banner: '#!/usr/bin/env node' }),
         ...(singleEntry ? { codeSplitting: false } : {}),
       },
     },

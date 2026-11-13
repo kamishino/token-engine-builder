@@ -1,10 +1,14 @@
 .sandbox {
   /* Primitives: the only raw design literals in this file. */
-  --sandbox-primitive-color-white: #ffffff;
+  --sandbox-primitive-color-white: #fff;
   --sandbox-primitive-color-ink: #111827;
   --sandbox-primitive-color-muted: #4b5563;
   --sandbox-primitive-color-border: #e5e7eb;
   --sandbox-primitive-color-accent: #ffcd70;
+  --sandbox-primitive-color-success: oklch(58% 0.18 150deg);
+  --sandbox-primitive-color-warning: oklch(72% 0.2 75deg);
+  --sandbox-primitive-color-error: oklch(52% 0.22 25deg);
+  --sandbox-primitive-color-info: oklch(59% 0.19 230deg);
   --sandbox-primitive-size-1: 1px;
   --sandbox-primitive-size-2: 2px;
   --sandbox-primitive-size-4: 4px;
@@ -20,9 +24,10 @@
   --sandbox-primitive-size-40: 40px;
   --sandbox-primitive-size-44: 44px;
   --sandbox-primitive-size-48: 48px;
+  --sandbox-primitive-size-64: 64px;
   --sandbox-primitive-size-56: 56px;
   --sandbox-primitive-font-body: 'Fira Sans', system-ui, sans-serif;
-  --sandbox-primitive-font-display: 'Playfair Display', Georgia, serif;
+  --sandbox-primitive-font-display: 'Playfair Display', georgia, serif;
   --sandbox-primitive-weight-regular: 400;
   --sandbox-primitive-weight-medium: 500;
   --sandbox-primitive-weight-semibold: 600;
@@ -43,6 +48,10 @@
   --sandbox-semantic-color-muted: var(--sandbox-primitive-color-muted);
   --sandbox-semantic-color-border: var(--sandbox-primitive-color-border);
   --sandbox-semantic-color-action: var(--sandbox-primitive-color-accent);
+  --sandbox-semantic-color-success: var(--sandbox-primitive-color-success);
+  --sandbox-semantic-color-warning: var(--sandbox-primitive-color-warning);
+  --sandbox-semantic-color-error: var(--sandbox-primitive-color-error);
+  --sandbox-semantic-color-info: var(--sandbox-primitive-color-info);
   --sandbox-semantic-font-body: var(--sandbox-primitive-font-body);
   --sandbox-semantic-font-display: var(--sandbox-primitive-font-display);
   --sandbox-semantic-weight-regular: var(--sandbox-primitive-weight-regular);
@@ -82,7 +91,7 @@
   --sandbox-semantic-space-md: var(--sandbox-primitive-size-16);
   --sandbox-semantic-space-lg: var(--sandbox-primitive-size-24);
   --sandbox-semantic-space-xl: var(--sandbox-primitive-size-32);
-  --sandbox-semantic-space-2xl: var(--sandbox-primitive-size-48);
+  --sandbox-semantic-space-3xl: var(--sandbox-primitive-size-64);
   --sandbox-semantic-radius-sm: var(--sandbox-primitive-size-4);
   --sandbox-semantic-radius-md: var(--sandbox-primitive-size-6);
   --sandbox-semantic-radius-lg: var(--sandbox-primitive-size-8);
@@ -92,6 +101,7 @@
   --sandbox-semantic-control-height: var(--sandbox-primitive-size-44);
   --sandbox-semantic-swatch-width: var(--sandbox-primitive-size-48);
   --sandbox-semantic-swatch-height: var(--sandbox-primitive-size-32);
+  --sandbox-semantic-space-64: var(--sandbox-primitive-size-64);
   --sandbox-semantic-bar-height: var(--sandbox-primitive-size-16);
   --sandbox-semantic-measure-body: var(--sandbox-primitive-measure-body);
   --sandbox-semantic-measure-page: var(--sandbox-primitive-measure-page);
@@ -142,20 +152,100 @@
   line-height: var(--sandbox-semantic-leading-body);
 }
 .sandbox * { box-sizing: border-box; }
-.sandbox .sample-title { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-title); line-height: var(--sandbox-semantic-leading-title); margin: 0; }
-.sandbox .sample-heading { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-heading); line-height: var(--sandbox-semantic-leading-heading); margin: 0; }
-.sandbox .sample-body { font-weight: var(--sandbox-semantic-weight-regular); font-size: var(--sandbox-semantic-size-body); line-height: var(--sandbox-semantic-leading-body); margin: 0; }
+
+.sandbox .sample-title {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-title);
+  line-height: var(--sandbox-semantic-leading-title);
+  margin: 0;
+}
+
+.sandbox .sample-heading {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-heading);
+  line-height: var(--sandbox-semantic-leading-heading);
+  margin: 0;
+}
+
+.sandbox .sample-body {
+  font-weight: var(--sandbox-semantic-weight-regular);
+  font-size: var(--sandbox-semantic-size-body);
+  line-height: var(--sandbox-semantic-leading-body);
+  margin: 0;
+}
 .sandbox .sample-emphasis { font-weight: var(--sandbox-semantic-weight-semibold); }
-.sandbox .sample-display { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-display); line-height: var(--sandbox-semantic-leading-display); margin: 0; }
-.sandbox .sample-h1 { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-h1); line-height: var(--sandbox-semantic-leading-h1); margin: 0; }
-.sandbox .sample-h4 { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-h4); line-height: var(--sandbox-semantic-leading-h4); margin: 0; }
-.sandbox .sample-h5 { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-h5); line-height: var(--sandbox-semantic-leading-h5); margin: 0; }
-.sandbox .sample-h6 { font-family: var(--sandbox-semantic-font-display); font-weight: var(--sandbox-semantic-weight-semibold); font-size: var(--sandbox-semantic-size-h6); line-height: var(--sandbox-semantic-leading-h6); margin: 0; }
-.sandbox .sample-lead { font-weight: var(--sandbox-semantic-weight-regular); font-size: var(--sandbox-semantic-size-lead); line-height: var(--sandbox-semantic-leading-lead); margin: 0; }
-.sandbox .sample-small { font-weight: var(--sandbox-semantic-weight-regular); font-size: var(--sandbox-semantic-size-small); line-height: var(--sandbox-semantic-leading-small); margin: 0; }
-.sandbox .sample-label { font-weight: var(--sandbox-semantic-weight-medium); font-size: var(--sandbox-semantic-size-label); line-height: var(--sandbox-semantic-leading-label); margin: 0; }
-.sandbox .sample-caption { color: var(--sandbox-semantic-color-muted); font-size: var(--sandbox-semantic-size-note); line-height: var(--sandbox-semantic-leading-note); margin: 0; }
+
+.sandbox .sample-display {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-display);
+  line-height: var(--sandbox-semantic-leading-display);
+  margin: 0;
+}
+
+.sandbox .sample-h1 {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-h1);
+  line-height: var(--sandbox-semantic-leading-h1);
+  margin: 0;
+}
+
+.sandbox .sample-h4 {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-h4);
+  line-height: var(--sandbox-semantic-leading-h4);
+  margin: 0;
+}
+
+.sandbox .sample-h5 {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-h5);
+  line-height: var(--sandbox-semantic-leading-h5);
+  margin: 0;
+}
+
+.sandbox .sample-h6 {
+  font-family: var(--sandbox-semantic-font-display);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  font-size: var(--sandbox-semantic-size-h6);
+  line-height: var(--sandbox-semantic-leading-h6);
+  margin: 0;
+}
+
+.sandbox .sample-lead {
+  font-weight: var(--sandbox-semantic-weight-regular);
+  font-size: var(--sandbox-semantic-size-lead);
+  line-height: var(--sandbox-semantic-leading-lead);
+  margin: 0;
+}
+
+.sandbox .sample-small {
+  font-weight: var(--sandbox-semantic-weight-regular);
+  font-size: var(--sandbox-semantic-size-small);
+  line-height: var(--sandbox-semantic-leading-small);
+  margin: 0;
+}
+
+.sandbox .sample-label {
+  font-weight: var(--sandbox-semantic-weight-medium);
+  font-size: var(--sandbox-semantic-size-label);
+  line-height: var(--sandbox-semantic-leading-label);
+  margin: 0;
+}
+
+.sandbox .sample-caption {
+  color: var(--sandbox-semantic-color-muted);
+  font-size: var(--sandbox-semantic-size-note);
+  line-height: var(--sandbox-semantic-leading-note);
+  margin: 0;
+}
 .sandbox .sample-measure { max-width: var(--sandbox-semantic-measure-body); }
+
 .sandbox .sample-button {
   font: inherit;
   font-weight: var(--sandbox-component-button-weight);
@@ -169,11 +259,21 @@
   transition: box-shadow var(--sandbox-component-motion-duration) var(--sandbox-component-motion-easing);
 }
 .sandbox .sample-button:hover { box-shadow: inset 0 0 0 var(--sandbox-semantic-border-width) var(--sandbox-semantic-color-text); }
-.sandbox .sample-button:focus-visible { outline: var(--sandbox-component-focus-width) solid var(--sandbox-component-focus-color); outline-offset: var(--sandbox-component-focus-offset); }
-.sandbox .sample-button[aria-pressed="true"] { background: var(--sandbox-component-button-selected-bg); color: var(--sandbox-component-button-selected-text); }
+
+.sandbox .sample-button:focus-visible {
+  outline: var(--sandbox-component-focus-width) solid var(--sandbox-component-focus-color);
+  outline-offset: var(--sandbox-component-focus-offset);
+}
+
+.sandbox .sample-button[aria-pressed="true"] {
+  background: var(--sandbox-component-button-selected-bg);
+  color: var(--sandbox-component-button-selected-text);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sandbox .sample-button { transition: none; }
 }
+
 .sandbox .sample-card {
   display: grid;
   gap: var(--sandbox-component-card-gap);
@@ -182,8 +282,39 @@
   padding: var(--sandbox-component-card-padding);
   border-radius: var(--sandbox-component-card-radius);
 }
-.sandbox .sample-grid { display: grid; gap: var(--sandbox-component-grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sandbox-component-grid-min)), 1fr)); }
-.sandbox .sample-note { color: var(--sandbox-semantic-color-muted); font-size: var(--sandbox-semantic-size-note); line-height: var(--sandbox-semantic-leading-note); margin: 0; }
-.sandbox .swatch { display: inline-block; width: var(--sandbox-component-swatch-width); height: var(--sandbox-component-swatch-height); border: var(--sandbox-semantic-border-width) solid var(--sandbox-component-swatch-border); border-radius: var(--sandbox-component-swatch-radius); vertical-align: middle; margin-right: var(--sandbox-component-swatch-gap); }
-.sandbox .space-bar { display: block; height: var(--sandbox-component-bar-height); background: var(--sandbox-component-bar-bg); margin-bottom: var(--sandbox-component-bar-gap); }
-.sandbox.preview-page { max-width: var(--sandbox-component-preview-max); margin: 0 auto; padding: var(--sandbox-component-preview-top-padding) var(--sandbox-component-preview-inline-padding) var(--sandbox-component-preview-bottom-padding); }
+
+.sandbox .sample-grid {
+  display: grid;
+  gap: var(--sandbox-component-grid-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sandbox-component-grid-min)), 1fr));
+}
+
+.sandbox .sample-note {
+  color: var(--sandbox-semantic-color-muted);
+  font-size: var(--sandbox-semantic-size-note);
+  line-height: var(--sandbox-semantic-leading-note);
+  margin: 0;
+}
+
+.sandbox .swatch {
+  display: inline-block;
+  width: var(--sandbox-component-swatch-width);
+  height: var(--sandbox-component-swatch-height);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-component-swatch-border);
+  border-radius: var(--sandbox-component-swatch-radius);
+  vertical-align: middle;
+  margin-right: var(--sandbox-component-swatch-gap);
+}
+
+.sandbox .space-bar {
+  display: block;
+  height: var(--sandbox-component-bar-height);
+  background: var(--sandbox-component-bar-bg);
+  margin-bottom: var(--sandbox-component-bar-gap);
+}
+
+.sandbox.preview-page {
+  max-width: var(--sandbox-component-preview-max);
+  margin: 0 auto;
+  padding: var(--sandbox-component-preview-top-padding) var(--sandbox-component-preview-inline-padding) var(--sandbox-component-preview-bottom-padding);
+}
