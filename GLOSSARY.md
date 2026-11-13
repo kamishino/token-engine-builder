@@ -50,6 +50,12 @@ _Avoid_: Template, clone source
 **Developer Dashboard**: The developer-facing workspace surface combining a project/actions header, a navigation sidebar, and the selected design-system or component content.
 _Avoid_: Applied view, catalog-only page
 
+**Design Reference**: The visual resource whose foundations, components, and compositions guide the consumer Design System and Preview.
+_Avoid_: Template, presentation example
+
+**Presentation Reference**: The example that guides how the workbench documents a Design System, without supplying the consumer brand.
+_Avoid_: Design Reference, clone source
+
 
 **Design Sandbox**: Independently owned tokens, components, and layouts for trying design ideas without restyling the current application; moving an idea into the application is a separate authorized step.
 _Avoid_: Application source, promotion
