@@ -1,5 +1,0 @@
-interface:
-  display_name: 'Prototype Workbench'
-  short_description: 'Build token-driven component workbenches and applied prototypes'
-policy:
-  allow_implicit_invocation: true
