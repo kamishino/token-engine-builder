@@ -27,48 +27,83 @@
     deliberately no browser Save/Promote button that pretends to write source.
 -->
 <style>
-  /* Workspace layout only. Component chrome belongs to the pinned shell library;
-     project token/identity styling must never be added here. */
+  /* Workspace layout and neutral shell type roles only. Component chrome belongs
+     to the pinned shell library; project token/identity styling must never be
+     added here. */
   :root { color-scheme: light; }
   body { margin: 0; font-family: system-ui, sans-serif; }
-  .wb-layout { display: grid; grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
-  .wb-sidebar { display: grid; gap: 1rem; min-width: 0; }
-  .wb-main { display: grid; gap: 1rem; min-width: 0; }
-  .wb-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; min-width: 0; }
+  .wb-header { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: #fff; border-bottom: 1px solid #e5e7eb; }
+  .wb-header .wb-project { display: inline-flex; align-items: baseline; gap: 0.5rem; min-width: 0; }
+  .wb-project-name { font-size: 1rem; line-height: 1.5rem; font-weight: 600; min-block-size: 44px; display: inline-flex; align-items: center; }
+  .wb-mode { font-size: 0.875rem; line-height: 1.25rem; padding: 0.125rem 0.5rem; border: 1px solid #e5e7eb; border-radius: 999px; }
+  .wb-breadcrumb { font-size: 0.875rem; line-height: 1.25rem; color: #6b7280; overflow-wrap: anywhere; }
+  .wb-actions { display: inline-flex; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; align-items: center; }
+  .wb-actions .btn, .wb-header .btn { min-block-size: 44px; }
+  #sidebar-toggle { display: none; }
+  .wb-selected-title { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; margin: 0; }
+  .wb-panel-title { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; margin: 0; }
+  .wb-section-title { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; margin: 0; }
+  .wb-metadata { font-size: 0.875rem; line-height: 1.25rem; margin: 0; }
+  .wb-shell { display: flex; align-items: stretch; min-height: calc(100vh - 3.5rem); }
+  .wb-sidebar { flex: none; }
+  .wb-sidebar nav { display: flex; flex-direction: column; gap: 0.5rem; padding: 0.75rem; background: #fff; overflow-y: auto; }
+  .wb-sidebar .field { display: grid; gap: 0.25rem; }
+  .wb-sidebar .input { min-block-size: 44px; width: 100%; }
+  .wb-group h3 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+  .wb-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.125rem; }
+  .wb-group .btn { min-block-size: 44px; width: 100%; justify-content: flex-start; }
+  .wb-main { flex: 1; min-width: 0; display: grid; gap: 1rem; padding: 1rem; align-content: start; }
+  .wb-selected-header { display: grid; gap: 0.25rem; min-width: 0; }
+  .wb-toolbar { display: grid; gap: 0.5rem; padding: 0.5rem 0; border: 0; }
+  .wb-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+  .wb-controls .field { min-width: 10rem; display: grid; gap: 0.25rem; }
+  .wb-controls .field[hidden] { display: none; }
+  .wb-controls .select, .wb-controls .input, .wb-controls .textarea { min-block-size: 44px; width: 100%; }
+  .wb-controls .btn { min-block-size: 44px; }
+  .wb-card { border: 1px solid #e5e7eb; border-radius: 0.5rem; padding: 0.75rem; background: #fff; display: grid; gap: 0.5rem; min-width: 0; }
+.wb-compare { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.wb-compare.is-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wb-compare figure { margin: 0; min-width: 0; display: grid; gap: 0.5rem; }
   .wb-frame-viewport { min-width: 0; width: 100%; overflow: hidden; }
   .wb-frame-wrap { overflow: hidden; }
   .wb-frame-wrap iframe { border: 0; transform-origin: top left; display: block; }
-  .wb-controls { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
-  .wb-controls > section, .wb-controls > p { grid-column: 1 / -1; min-width: 0; }
-  .wb-controls .field { min-width: 0; display: grid; gap: 0.25rem; }
-  .wb-controls .field label { display: block; }
-  .wb-controls .select, .wb-controls .input, .wb-controls .textarea { min-block-size: 44px; width: 100%; }
-  .wb-controls .btn { min-block-size: 44px; }
-  .wb-definition-list { display: grid; gap: 0.25rem; }
-  .wb-definition-list .btn { min-block-size: 44px; text-align: left; }
-  #applied-link { min-block-size: 44px; display: inline-flex; align-items: center; gap: 0.375rem; }
+  .wb-definition-sections { display: grid; gap: 0.75rem; }
+  .wb-definition-sections ul, .wb-definition-sections p { margin: 0.125rem 0 0; }
+  .wb-long { overflow-wrap: anywhere; word-break: break-word; }
+  .wb-status { padding: 0.75rem; border: 1px solid currentColor; margin: 0.5rem 1rem; }
+  .wb-status[hidden] { display: none; }
   #retry-library { min-block-size: 44px; }
+  #saved-list { display: grid; gap: 0.25rem; }
   #saved-list .btn { min-block-size: 44px; }
   #export-button { white-space: normal; text-align: left; max-width: 100%; }
-  .wb-status { padding: 0.75rem; border: 1px solid currentColor; }
-  .wb-status[hidden] { display: none; }
-  .wb-doc-table { overflow-x: auto; min-width: 0; }
-  table { border-collapse: collapse; width: 100%; }
-  th, td { padding: 0.5rem; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
-  .wb-long { overflow-wrap: anywhere; word-break: break-word; }
-  fieldset { min-width: 0; }
+  dialog#experiment-dialog { max-width: min(42rem, 92vw); }
   @media (max-width: 48rem) {
-    .wb-layout { grid-template-columns: minmax(0, 1fr); }
-    .wb-compare { grid-template-columns: minmax(0, 1fr); }
-    .wb-controls { grid-template-columns: minmax(0, 1fr); }
+    #sidebar-toggle { display: inline-flex; }
+    .wb-shell { display: block; }
+    .wb-sidebar { position: fixed; inset-block: 3.5rem 0; inset-inline-start: 0; width: min(20rem, 85vw); background: #fff; border-inline-end: 1px solid #e5e7eb; transform: translateX(-105%); transition: transform 0.2s ease; z-index: 40; overflow-y: auto; }
+    .wb-sidebar.open { transform: none; }
+    .wb-main { padding: 0.5rem; gap: 0.5rem; }
+    .wb-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+    .wb-controls .field { min-width: 0; }
+    .wb-actions { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; }
+    .wb-header { padding: 0.5rem; }
+    .wb-actions { margin-left: 0; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>Developer Design System Workbench</h1>
-  <p>Explore real definitions, compare design variants under equal conditions, and open the Applied Prototype. This shell carries no project identity.</p>
+<header class="wb-header">
+  <button id="sidebar-toggle" type="button" class="btn" data-variant="ghost" aria-controls="sidebar"><i data-lucide="menu" aria-hidden="true"></i> Menu</button>
+  <span class="wb-project">
+    <span id="project-name" class="wb-project-name">Prototype Workbench</span>
+    <span id="project-mode" class="wb-mode" hidden>sandbox</span>
+    <span id="breadcrumb" class="wb-breadcrumb">Developer Dashboard</span>
+  </span>
+  <nav class="wb-actions" aria-label="Workbench actions">
+    <a id="applied-link" class="btn" data-variant="outline" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i> Open Applied Design System</a>
+    <button id="compare-toggle" type="button" class="btn" data-variant="secondary" aria-pressed="false"><i data-lucide="git-compare" aria-hidden="true"></i> Compare</button>
+    <button id="experiment-open" type="button" class="btn" data-variant="ghost"><i data-lucide="flask-conical" aria-hidden="true"></i> Experiment</button>
+  </nav>
 </header>
 
 <!-- Retry lives OUTSIDE the disabled controls region so it stays usable on CDN failure. -->
@@ -85,44 +120,29 @@
 <!-- Deployment-authored registry pointer. Relative to this document's URL. -->
 <script type="module" data-workbench-registry="./registry.js"></script>
 
-<div class="wb-layout">
-  <aside class="wb-sidebar" aria-label="Catalog">
-    <div class="field">
-      <label for="search">Search definitions</label>
-      <input id="search" type="search" autocomplete="off" class="input">
-    </div>
+<div class="wb-shell">
+  <aside id="sidebar" class="sidebar wb-sidebar" data-side="left" aria-label="Catalog">
     <nav aria-label="Definitions">
-      <div id="definition-list" class="wb-definition-list"></div>
+      <div class="field">
+        <label for="search">Search definitions</label>
+        <input id="search" type="search" autocomplete="off" class="input">
+      </div>
+      <div id="definition-list"></div>
     </nav>
-    <section aria-label="Saved experiments">
-      <h2>Saved experiments</h2>
-      <p>Fetched from the consumer project store. Browser drafts are never project saves.</p>
-      <ul id="saved-list"></ul>
-    </section>
   </aside>
 
   <main class="wb-main">
-    <fieldset id="workbench-controls">
-      <legend>Comparison controls</legend>
+    <div class="wb-selected-header">
+      <h1 id="doc-title" class="wb-selected-title">Definition</h1>
+      <p id="doc-purpose" class="wb-metadata"></p>
+    </div>
+
+    <fieldset id="workbench-controls" class="wb-toolbar">
       <div class="wb-controls">
-        <div class="field">
+        <div class="field field-specimen">
           <label for="specimen-select">Specimen</label>
           <select id="specimen-select" class="select"></select>
         </div>
-
-        <section aria-label="Definition documentation">
-          <h2 id="doc-title">Definition</h2>
-          <p id="doc-purpose"></p>
-          <div class="wb-doc-table">
-            <table>
-              <thead><tr><th>Field</th><th>Value</th></tr></thead>
-              <tbody id="doc-body"></tbody>
-            </table>
-          </div>
-          <p id="doc-source" class="wb-long"></p>
-          <p id="doc-composition" class="wb-long"></p>
-        </section>
-
         <div class="field">
           <label for="baseline-variant">Baseline variant</label>
           <select id="baseline-variant" class="select"></select>
@@ -131,104 +151,151 @@
           <label for="candidate-variant">Candidate variant</label>
           <select id="candidate-variant" class="select"></select>
         </div>
-
         <div class="field">
           <label for="fixture-select">Fixture</label>
           <select id="fixture-select" class="select"></select>
         </div>
         <div class="field">
-          <label for="state-select">Interaction state</label>
+          <label for="state-select">State</label>
           <select id="state-select" class="select"></select>
         </div>
         <div class="field">
           <label for="theme-select">Token theme</label>
           <select id="theme-select" class="select"></select>
         </div>
-
         <div class="field">
+          <label for="viewport-mode">Viewport</label>
+          <select id="viewport-mode" class="select">
+            <option value="responsive">Responsive</option>
+            <option value="fixed">Fixed</option>
+          </select>
+        </div>
+        <div class="field" id="field-layout-width">
           <label for="layout-width">Layout width (numeric, px)</label>
           <input id="layout-width" type="number" min="1" step="1" value="1440" class="input">
         </div>
-        <div class="field">
+        <div class="field" id="field-layout-height">
           <label for="layout-height">Layout height (numeric, px)</label>
           <input id="layout-height" type="number" min="1" step="1" value="900" class="input">
         </div>
         <div class="field">
-          <button id="fit-button" type="button" class="btn">Fit</button>
+          <button id="fit-button" type="button" class="btn" data-variant="outline">Fit</button>
         </div>
-        <p id="scale-label">Layout: — &middot; Display scale: —</p>
-
-        <p><a id="applied-link" class="btn" target="_blank" rel="noopener"><i data-lucide="external-link" aria-hidden="true"></i> Open Applied Prototype</a></p>
       </div>
+      <p id="compare-reason" class="wb-metadata" role="note" hidden></p>
+      <p id="conditions-summary" class="wb-metadata"></p>
+      <p id="scale-label" class="wb-metadata">Layout: — &middot; Display scale: —</p>
     </fieldset>
 
-    <section aria-label="Comparison" class="wb-compare">
-      <figure>
-        <figcaption id="baseline-caption">Baseline</figcaption>
-        <div class="wb-frame-viewport" id="baseline-viewport"><div class="wb-frame-wrap" id="baseline-wrap"><iframe id="baseline-frame" title="Baseline specimen"></iframe></div></div>
-      </figure>
-      <figure>
-        <figcaption id="candidate-caption">Candidate</figcaption>
-        <div class="wb-frame-viewport" id="candidate-viewport"><div class="wb-frame-wrap" id="candidate-wrap"><iframe id="candidate-frame" title="Candidate specimen"></iframe></div></div>
-      </figure>
+    <section class="wb-card" aria-label="Preview">
+      <h2 class="wb-panel-title">Preview</h2>
+      <div class="wb-compare">
+        <figure id="baseline-figure" hidden>
+          <figcaption id="baseline-caption">Baseline</figcaption>
+          <div class="wb-frame-viewport" id="baseline-viewport"><div class="wb-frame-wrap" id="baseline-wrap"><iframe id="baseline-frame" title="Baseline specimen"></iframe></div></div>
+        </figure>
+        <figure id="candidate-figure">
+          <figcaption id="candidate-caption">Candidate</figcaption>
+          <div class="wb-frame-viewport" id="candidate-viewport"><div class="wb-frame-wrap" id="candidate-wrap"><iframe id="candidate-frame" title="Candidate specimen"></iframe></div></div>
+        </figure>
+      </div>
     </section>
 
-    <section aria-label="Experiment draft">
-      <h2>Experiment draft</h2>
-      <div class="wb-controls">
-        <div class="field">
-          <label for="exp-id">Experiment ID</label>
-          <input id="exp-id" type="text" class="input">
-        </div>
-        <div class="field">
-          <label for="exp-title">Title</label>
-          <input id="exp-title" type="text" class="input">
-        </div>
-        <div class="field">
-          <label for="exp-hypothesis">Hypothesis</label>
-          <textarea id="exp-hypothesis" rows="3" class="textarea"></textarea>
-        </div>
-        <div class="field">
-          <label for="exp-observations">Observations (one per line)</label>
-          <textarea id="exp-observations" rows="3" class="textarea"></textarea>
-        </div>
-        <div class="field">
-          <label for="decision-status">Decision status</label>
-          <select id="decision-status" class="select">
-            <option value="draft">draft</option>
-            <option value="reviewed">reviewed</option>
-            <option value="accepted">accepted</option>
-            <option value="rejected">rejected</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="decision-chosen">Chosen variant (null until a human choice)</label>
-          <select id="decision-chosen" class="select"><option value="">null — no choice made</option></select>
-        </div>
-        <div class="field">
-          <label for="decision-rationale">Rationale</label>
-          <textarea id="decision-rationale" rows="3" class="textarea"></textarea>
-        </div>
-        <div class="field">
-          <label for="source-revision">Source revision (null = uncommitted)</label>
-          <input id="source-revision" type="text" placeholder="null" class="input">
-        </div>
-        <div class="field">
-          <label for="token-source">Token source</label>
-          <input id="token-source" type="text" class="input">
-        </div>
-        <div class="field">
-          <button id="export-button" type="button" class="btn">Export draft JSON (draft transfer, not saved to project)</button>
-        </div>
-        <div class="field">
-          <label for="import-file">Import draft JSON</label>
-          <input id="import-file" type="file" accept="application/json,.json" class="input">
-        </div>
-        <p id="import-error" role="alert" class="wb-long"></p>
+    <section class="wb-card" aria-label="Definition">
+      <h2 class="wb-panel-title">Definition</h2>
+      <div class="wb-definition-sections" id="doc-body">
+        <section aria-label="Properties">
+          <h3 class="wb-section-title">Properties</h3>
+          <ul id="doc-props"></ul>
+        </section>
+        <section aria-label="Slots">
+          <h3 class="wb-section-title">Slots</h3>
+          <ul id="doc-slots"></ul>
+        </section>
+        <section aria-label="States">
+          <h3 class="wb-section-title">States</h3>
+          <ul id="doc-states"></ul>
+        </section>
+        <section aria-label="Token bindings">
+          <h3 class="wb-section-title">Token bindings</h3>
+          <ul id="doc-tokens"></ul>
+        </section>
+        <section aria-label="Source">
+          <h3 class="wb-section-title">Source</h3>
+          <p id="doc-source" class="wb-long wb-metadata"></p>
+        </section>
+        <section aria-label="Composition">
+          <h3 class="wb-section-title">Composition</h3>
+          <p id="doc-composition" class="wb-long wb-metadata"></p>
+        </section>
       </div>
     </section>
   </main>
 </div>
+
+<dialog id="experiment-dialog" aria-label="Experiment">
+  <form method="dialog">
+    <h2 class="wb-panel-title">Experiment</h2>
+    <p class="wb-metadata">Export/Import is draft transfer only, never project persistence. Saved records below are fetched from the consumer project store; browser drafts are never project saves.</p>
+    <div class="wb-controls">
+      <div class="field">
+        <label for="exp-hypothesis">Hypothesis</label>
+        <textarea id="exp-hypothesis" rows="3" class="textarea"></textarea>
+      </div>
+      <div class="field">
+        <label for="exp-observations">Observations (one per line)</label>
+        <textarea id="exp-observations" rows="3" class="textarea"></textarea>
+      </div>
+      <div class="field">
+        <label for="decision-status">Decision status</label>
+        <select id="decision-status" class="select">
+          <option value="draft">draft</option>
+          <option value="reviewed">reviewed</option>
+          <option value="accepted">accepted</option>
+          <option value="rejected">rejected</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="decision-chosen">Chosen variant (null until a human choice)</label>
+        <select id="decision-chosen" class="select"><option value="">null — no choice made</option></select>
+      </div>
+      <div class="field">
+        <label for="decision-rationale">Rationale</label>
+        <textarea id="decision-rationale" rows="3" class="textarea"></textarea>
+      </div>
+      <div class="field">
+        <label for="exp-id">Experiment ID</label>
+        <input id="exp-id" type="text" class="input">
+      </div>
+      <div class="field">
+        <label for="exp-title">Title</label>
+        <input id="exp-title" type="text" class="input">
+      </div>
+      <div class="field">
+        <label for="source-revision">Source revision (null = uncommitted)</label>
+        <input id="source-revision" type="text" placeholder="null" class="input">
+      </div>
+      <div class="field">
+        <label for="token-source">Token source</label>
+        <input id="token-source" type="text" class="input">
+      </div>
+      <div class="field">
+        <button id="export-button" type="button" class="btn">Export draft JSON (draft transfer, not saved to project)</button>
+      </div>
+      <div class="field">
+        <label for="import-file">Import draft JSON</label>
+        <input id="import-file" type="file" accept="application/json,.json" class="input">
+      </div>
+      <p id="import-error" role="alert" class="wb-long"></p>
+      <section aria-label="Saved experiments">
+        <h3 class="wb-section-title">Saved experiments</h3>
+        <p class="wb-metadata">Fetched from the consumer project store. Browser drafts are never project saves.</p>
+        <ul id="saved-list"></ul>
+      </section>
+    </div>
+    <p><button id="experiment-close" type="submit" class="btn" data-variant="outline">Close</button></p>
+  </form>
+</dialog>
 
 <script type="module">
 // =============================================================================
@@ -247,8 +314,11 @@ const DECISION_STATUSES = ["draft", "reviewed", "accepted", "rejected"];
 let registry = null;
 let registryUrl = null;
 let selectedDefinitionId = null;
-let currentSelection = null; // last committed comparison selection
+let currentSelection = null; // last committed selection incl. viewportMode
 let decisionSpecimenId = null; // specimen the explicit decision choice belongs to
+let viewportMode = "responsive"; // transient UI state only; never an experiment field
+let compareActive = false;
+let layoutAspect = { width: 1440, height: 900 }; // responsive aspect; actual dims come from the container
 
 function showStatus(message) {
   $("status-text").textContent = message;
@@ -262,8 +332,65 @@ function showRegistryError(message) {
 function setLibraryFailed(failed) {
   const box = $("library-error");
   box.hidden = !failed;
-  // Dependency-requiring controls are disabled; Retry (outside this fieldset set) stays enabled.
+  // Dependency-requiring controls are disabled; Retry (outside this fieldset/header
+  // set) stays enabled.
   for (const el of controls.querySelectorAll("select, input, textarea, button")) el.disabled = failed;
+  for (const id of ["compare-toggle", "experiment-open", "sidebar-toggle"]) {
+    const b = $(id);
+    if (b) b.disabled = failed;
+  }
+}
+function openExperimentDialog() {
+  const dialog = $("experiment-dialog");
+  if (dialog && !dialog.open) dialog.showModal();
+}
+function setViewportMode(mode, { pinNumbers = false } = {}) {
+  if (mode === "fixed" && pinNumbers) {
+    const current = effectiveViewport();
+    if (current) {
+      $("layout-width").value = current.width;
+      $("layout-height").value = current.height;
+    }
+  }
+  viewportMode = mode;
+  $("viewport-mode").value = mode;
+  const fixed = mode === "fixed";
+  $("field-layout-width").hidden = !fixed;
+  $("field-layout-height").hidden = !fixed;
+  $("fit-button").hidden = !fixed;
+  if (fixed) {
+    layoutAspect = readViewport() || layoutAspect;
+  }
+}
+function setCompareActive(active) {
+  compareActive = active;
+  $("baseline-figure").hidden = !active;
+  document.querySelector(".wb-compare").classList.toggle("is-compare", active);
+  $("compare-toggle").setAttribute("aria-pressed", String(active));
+  $("compare-toggle").dataset.variant = active ? "secondary" : "outline";
+}
+function syncCatalogActive() {
+  const list = $("definition-list");
+  if (!list) return;
+  for (const btn of list.querySelectorAll("button[data-definition-id]")) {
+    const active = btn.dataset.definitionId === selectedDefinitionId;
+    if (active) btn.setAttribute("aria-current", "true");
+    else btn.removeAttribute("aria-current");
+    btn.setAttribute("data-variant", active ? "secondary" : "ghost");
+  }
+}
+function renderConditionsSummary() {
+  const el = $("conditions-summary");
+  if (!el) return;
+  const sel = currentSelection;
+  if (!sel) { el.textContent = ""; return; }
+  const fixture = registry ? registry.fixtures.find((f) => f.id === sel.fixtureId) : null;
+  const theme = registry ? registry.themes.find((t) => t.id === sel.themeId) : null;
+  const fixtureLabel = fixture ? fixture.label + " (" + fixture.id + ")" : (sel.fixtureId || "—");
+  const themeLabel = theme ? theme.label + " (" + theme.id + ")" : (sel.themeId || "—");
+  const v = sel.viewport;
+  el.textContent = "Fixture: " + fixtureLabel + " · State: " + (sel.stateId || "—") + " · Theme: " + themeLabel +
+    " · Viewport: " + (v ? v.width + " × " + v.height + " px" : "—") + " (" + (sel.viewportMode || "fixed") + ")";
 }
 
 // --- CDN loading: dynamic, failure-tracked, idempotent init -----------------
@@ -484,43 +611,63 @@ function renderCatalog(filter) {
   const list = $("definition-list");
   list.textContent = "";
   const q = (filter || "").trim().toLowerCase();
+  const groups = new Map(); // group label -> <ul>
   for (const def of registry.definitions) {
     if (q && !(def.id + " " + def.label + " " + (def.purpose || "")).toLowerCase().includes(q)) continue;
+    const groupName = def.group || def.atomicLevel || "Definitions";
+    let ul = groups.get(groupName);
+    if (!ul) {
+      ul = document.createElement("ul");
+      const wrap = document.createElement("div");
+      wrap.className = "wb-group";
+      const h = document.createElement("h3");
+      h.textContent = groupName;
+      wrap.append(h, ul);
+      groups.set(groupName, ul);
+      list.appendChild(wrap);
+    }
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn";
+    btn.setAttribute("data-variant", "ghost");
+    btn.dataset.definitionId = def.id;
     btn.textContent = def.label + " (" + def.id + ")";
     btn.addEventListener("click", () => {
       const specimen = registry.specimens.find((s) => s.definitionId === def.id);
       if (!specimen) { showStatus("Definition " + def.id + " has no linked specimen in the registry."); return; }
       selectSpecimen(specimen.id);
     });
-    list.appendChild(btn);
+    const li = document.createElement("li");
+    li.appendChild(btn);
+    ul.appendChild(li);
   }
+  syncCatalogActive();
   if (!list.children.length) showStatus("No definitions match the search.");
 }
-function row(body, name, value) {
-  const tr = document.createElement("tr");
-  const th = document.createElement("th"); th.textContent = name;
-  const td = document.createElement("td"); td.textContent = value;
-  tr.append(th, td); body.appendChild(tr);
+function fillList(id, items) {
+  const ul = $(id);
+  ul.textContent = "";
+  const values = items && items.length ? items : ["—"];
+  for (const item of values) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    ul.appendChild(li);
+  }
 }
 function renderDocs(def) {
   $("doc-title").textContent = def.label;
   $("doc-purpose").textContent = def.purpose || "";
-  const body = $("doc-body"); body.textContent = "";
-  row(body, "ID", def.id);
-  row(body, "Atomic level", def.atomicLevel || "—");
-  row(body, "Props / inputs", Array.isArray(def.props) ? def.props.map((p) => typeof p === "string" ? p : p.name + ": " + (p.description || "")).join("; ") || "—" : String(def.props || "—"));
-  row(body, "Slots", Array.isArray(def.slots) ? def.slots.map((s) => typeof s === "string" ? s : s.name).join(", ") || "—" : String(def.slots || "—"));
+  const project = registry && registry.project && typeof registry.project.name === "string" && registry.project.name ? registry.project.name : "Prototype Workbench";
+  $("breadcrumb").textContent = project + " / " + def.label + " (" + def.id + ")";
+  fillList("doc-props", Array.isArray(def.props) ? def.props.map((p) => typeof p === "string" ? p : p.name + (p.description ? ": " + p.description : "")) : [String(def.props || "—")]);
+  fillList("doc-slots", Array.isArray(def.slots) ? def.slots.map((s) => typeof s === "string" ? s : s.name) : [String(def.slots || "—")]);
   // Definition.states holds the definition's state IDs; Specimen.stateIds is the
   // separate specimen-level list. Never alias one to the other.
-  row(body, "States", Array.isArray(def.states) ? def.states.join(", ") || "—" : "—");
-  row(body, "Token bindings", Array.isArray(def.tokenBindings) ? def.tokenBindings.join(", ") || "—" : "—");
-  row(body, "Composes", Array.isArray(def.composes) ? def.composes.join(", ") || "—" : "—");
+  fillList("doc-states", Array.isArray(def.states) ? def.states : []);
+  fillList("doc-tokens", Array.isArray(def.tokenBindings) ? def.tokenBindings : []);
   const src = def.source || {};
-  $("doc-source").textContent = "Source: " + ((src.path || "—") + (src.anchor ? " (" + src.anchor + ")" : ""));
-  $("doc-composition").textContent = "Composition: " + (def.composes && def.composes.length
+  $("doc-source").textContent = ((src.path || "—") + (src.anchor ? " (" + src.anchor + ")" : ""));
+  $("doc-composition").textContent = (def.composes && def.composes.length
     ? def.composes.map((id) => { const d = definitionById(id); return d ? d.label + " (" + id + ")" : id + " (missing definition)"; }).join("; ")
     : "none");
 }
@@ -564,8 +711,15 @@ function refreshControls(specimen, selection) {
   $("fixture-select").value = supports(specimen, "fixture", selection.fixtureId) ? selection.fixtureId : specimen.fixtureIds[0];
   $("state-select").value = supports(specimen, "state", selection.stateId) ? selection.stateId : specimen.stateIds[0];
   $("theme-select").value = supports(specimen, "theme", selection.themeId) ? selection.themeId : specimen.themeIds[0];
-  if (selection.viewport && Number.isFinite(selection.viewport.width) && selection.viewport.width > 0) $("layout-width").value = selection.viewport.width;
-  if (selection.viewport && Number.isFinite(selection.viewport.height) && selection.viewport.height > 0) $("layout-height").value = selection.viewport.height;
+  if (viewportMode === "fixed" && selection.viewport && Number.isFinite(selection.viewport.width) && selection.viewport.width > 0) $("layout-width").value = selection.viewport.width;
+  if (viewportMode === "fixed" && selection.viewport && Number.isFinite(selection.viewport.height) && selection.viewport.height > 0) $("layout-height").value = selection.viewport.height;
+  // Single-value conditions keep their selected value/summary but hide the
+  // field wrapper; multi-option fields remain editable.
+  for (const id of ["fixture-select", "state-select", "theme-select"]) {
+    const sel = $(id);
+    const wrap = sel.closest(".field");
+    if (wrap) wrap.hidden = sel.options.length <= 1;
+  }
   refreshDecisionOptions(specimen, $("baseline-variant").value, $("candidate-variant").value);
 }
 function readViewport() {
@@ -574,8 +728,27 @@ function readViewport() {
   if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(height) || height <= 0) return null;
   return { width, height };
 }
+// Effective viewport: fixed uses the numeric inputs; responsive uses the actual
+// rendered container width at scale 1 (height follows the layout aspect).
+function effectiveViewport() {
+  if (viewportMode === "fixed") return readViewport();
+  const viewport = $("candidate-viewport");
+  const avail = viewport ? viewport.clientWidth : 0;
+  if (!avail || avail <= 0) return null;
+  const aspect = layoutAspect && layoutAspect.height > 0 ? layoutAspect.height / layoutAspect.width : 900 / 1440;
+  return { width: Math.round(avail), height: Math.round(avail * aspect) };
+}
+function syncCompareReason(specimen) {
+  const single = specimen.variants.length < 2;
+  $("compare-toggle").disabled = single;
+  const reason = $("compare-reason");
+  reason.hidden = !single;
+  reason.textContent = single ? "Compare unavailable: this specimen has one variant (" + specimen.variants[0].id + "); no alternative to compare." : "";
+  if (single && compareActive) setCompareActive(false);
+  return single;
+}
 function captureCurrentConditions() {
-  const viewport = readViewport()
+  const viewport = effectiveViewport()
     || (currentSelection && currentSelection.viewport)
     || { width: 1440, height: 900 };
   return {
@@ -584,7 +757,8 @@ function captureCurrentConditions() {
     fixtureId: $("fixture-select").value || null,
     stateId: $("state-select").value || null,
     themeId: $("theme-select").value || null,
-    viewport
+    viewport,
+    viewportMode
   };
 }
 // The one specimen-selection path for catalog buttons and the specimen select:
@@ -603,10 +777,12 @@ function selectSpecimen(specimenId) {
     fixtureId: supports(specimen, "fixture", prev.fixtureId) ? prev.fixtureId : specimen.fixtureIds[0],
     stateId: supports(specimen, "state", prev.stateId) ? prev.stateId : specimen.stateIds[0],
     themeId: supports(specimen, "theme", prev.themeId) ? prev.themeId : specimen.themeIds[0],
-    viewport: prev.viewport
+    viewport: prev.viewport,
+    viewportMode: prev.viewportMode
   };
   $("specimen-select").value = specimen.id;
   refreshControls(specimen, selection);
+  syncCompareReason(specimen);
   const theme = registry.themes.find((t) => t.id === $("theme-select").value);
   if (theme) $("token-source").value = theme.tokenSource || "";
   commitPreviews(specimen, {
@@ -615,18 +791,21 @@ function selectSpecimen(specimenId) {
     fixtureId: $("fixture-select").value,
     stateId: $("state-select").value,
     themeId: $("theme-select").value,
-    viewport: readViewport()
+    viewport: effectiveViewport() || selection.viewport,
+    viewportMode
   });
+  syncCatalogActive();
 }
 function readSelection(specimen) {
-  const viewport = readViewport();
+  const viewport = effectiveViewport();
   const sel = {
     baselineVariantId: $("baseline-variant").value,
     candidateVariantId: $("candidate-variant").value,
     stateId: $("state-select").value,
     themeId: $("theme-select").value,
     fixtureId: $("fixture-select").value,
-    viewport
+    viewport,
+    viewportMode
   };
   if (!viewport) {
     showStatus("Layout viewport must be finite positive numbers; previews were not updated.");
@@ -651,13 +830,16 @@ function commitPreviews(specimen, selection) {
   if (!specimen) { showStatus("Selected specimen does not exist in the registry."); return; }
   if (!selection || !selection.viewport) return;
   currentSelection = selection;
+  renderConditionsSummary();
   try {
-    const baselineSel = { variantId: selection.baselineVariantId, stateId: selection.stateId, themeId: selection.themeId, fixtureId: selection.fixtureId, viewport: selection.viewport };
-    const candidateSel = { variantId: selection.candidateVariantId, stateId: selection.stateId, themeId: selection.themeId, fixtureId: selection.fixtureId, viewport: selection.viewport };
+    // Selection objects passed to the registry carry viewportMode alongside the
+    // numeric viewport; omission means fixed for existing registries.
+    const baselineSel = { variantId: selection.baselineVariantId, stateId: selection.stateId, themeId: selection.themeId, fixtureId: selection.fixtureId, viewport: selection.viewport, viewportMode: selection.viewportMode || "fixed" };
+    const candidateSel = { variantId: selection.candidateVariantId, stateId: selection.stateId, themeId: selection.themeId, fixtureId: selection.fixtureId, viewport: selection.viewport, viewportMode: selection.viewportMode || "fixed" };
     const baselineUrl = specimenUrl(specimen.id, baselineSel);
     const candidateUrl = specimenUrl(specimen.id, candidateSel);
     const applied = registry.resolveAppliedUrl(specimen.id, candidateSel);
-    if (!isSafeUrl(applied)) throw new Error("Applied Prototype URL was rejected as unsafe.");
+    if (!isSafeUrl(applied)) throw new Error("Applied Design System URL was rejected as unsafe.");
     const appliedHref = new URL(applied, registryUrl).href;
     $("baseline-frame").src = baselineUrl;
     $("candidate-frame").src = candidateUrl;
@@ -678,20 +860,43 @@ function updatePreviews() {
   commitPreviews(specimen, selection);
 }
 
-// Fit: scale = min(1, availableWidth / layoutWidth), identical for both sides
-// (computed from the smaller available width of the two independent viewport
-// containers). Only the footprint wrapper/transform change on resize — iframe
-// src/layout size never change, so no reload/shrink. A zero-width (hidden)
-// container defers fitting until visible; it never substitutes a fictitious
-// layout-width measurement.
+// Fit: fixed mode uses scale = min(1, availableWidth / layoutWidth), identical
+// for both sides (computed from the smaller available width of the visible
+// viewport containers; a hidden baseline never forces zero width). Responsive
+// mode renders at the actual container width and 100% display scale.
 function applyFit() {
+  const viewports = compareActive
+    ? [$("baseline-viewport"), $("candidate-viewport")]
+    : [$("candidate-viewport")];
+  const widths = viewports.map((v) => v.clientWidth).filter((w) => w > 0);
+  const available = widths.length ? Math.min(...widths) : 0;
+  if (!available || available <= 0) return;
+  if (viewportMode === "responsive") {
+    const aspect = layoutAspect && layoutAspect.height > 0 ? layoutAspect.height / layoutAspect.width : 900 / 1440;
+    const w = Math.round(available);
+    const h = Math.round(available * aspect);
+    const pairs = compareActive
+      ? [[$("baseline-wrap"), $("baseline-frame")], [$("candidate-wrap"), $("candidate-frame")]]
+      : [[$("candidate-wrap"), $("candidate-frame")]];
+    for (const [wrap, frame] of pairs) {
+      frame.style.width = w + "px";
+      frame.style.height = h + "px";
+      frame.style.transform = "scale(1)";
+      wrap.style.width = w + "px";
+      wrap.style.height = h + "px";
+    }
+    $("scale-label").textContent =
+      "Layout: " + w + " × " + h + " px (actual container width) · Display scale: 100%";
+    return;
+  }
   const layoutWidth = Number($("layout-width").value);
   const layoutHeight = Number($("layout-height").value);
   if (!Number.isFinite(layoutWidth) || layoutWidth <= 0 || !Number.isFinite(layoutHeight) || layoutHeight <= 0) return;
-  const available = Math.min($("baseline-viewport").clientWidth, $("candidate-viewport").clientWidth);
-  if (!available || available <= 0) return;
   const scale = Math.min(1, available / layoutWidth); // Fit = min(1, availableWidth / layoutWidth)
-  for (const [wrap, frame] of [[$("baseline-wrap"), $("baseline-frame")], [$("candidate-wrap"), $("candidate-frame")]]) {
+  const pairs = compareActive
+    ? [[$("baseline-wrap"), $("baseline-frame")], [$("candidate-wrap"), $("candidate-frame")]]
+    : [[$("candidate-wrap"), $("candidate-frame")]];
+  for (const [wrap, frame] of pairs) {
     frame.style.width = layoutWidth + "px";
     frame.style.height = layoutHeight + "px";
     frame.style.transform = "scale(" + scale + ")";
@@ -717,7 +922,9 @@ function buildRecord() {
       fixtureId: $("fixture-select").value,
       themeId: $("theme-select").value,
       stateId: $("state-select").value,
-      viewport: { width: Number($("layout-width").value), height: Number($("layout-height").value) }
+      viewport: effectiveViewport()
+        || (currentSelection && currentSelection.viewport)
+        || { width: 1440, height: 900 }
     },
     sourceRevision: $("source-revision").value.trim() || null,
     tokenSource: $("token-source").value.trim(),
@@ -800,8 +1007,8 @@ function validateRecord(rec) {
   // rejected URL aborts the import with the old comparison intact.
   let urls;
   try {
-    const baselineSel = { variantId: record.baselineVariantId, stateId: record.conditions.stateId, themeId: record.conditions.themeId, fixtureId: record.conditions.fixtureId, viewport: record.conditions.viewport };
-    const candidateSel = { variantId: record.candidateVariantId, stateId: record.conditions.stateId, themeId: record.conditions.themeId, fixtureId: record.conditions.fixtureId, viewport: record.conditions.viewport };
+    const baselineSel = { variantId: record.baselineVariantId, stateId: record.conditions.stateId, themeId: record.conditions.themeId, fixtureId: record.conditions.fixtureId, viewport: record.conditions.viewport, viewportMode: "fixed" };
+    const candidateSel = { variantId: record.candidateVariantId, stateId: record.conditions.stateId, themeId: record.conditions.themeId, fixtureId: record.conditions.fixtureId, viewport: record.conditions.viewport, viewportMode: "fixed" };
     const baseline = specimenUrl(specimen.id, baselineSel);
     const candidate = specimenUrl(specimen.id, candidateSel);
     const appliedRaw = registry.resolveAppliedUrl(specimen.id, candidateSel);
@@ -823,15 +1030,22 @@ function applyRecord(rec) {
   selectedDefinitionId = def ? def.id : null;
   if (def) renderDocs(def);
   $("specimen-select").value = specimen.id;
+  // Saved records always replay in fixed mode with Compare active at their exact
+  // stored numeric viewport.
+  setViewportMode("fixed");
+  setCompareActive(true);
   const selection = {
     baselineVariantId: record.baselineVariantId,
     candidateVariantId: record.candidateVariantId,
     fixtureId: record.conditions.fixtureId,
     stateId: record.conditions.stateId,
     themeId: record.conditions.themeId,
-    viewport: record.conditions.viewport
+    viewport: record.conditions.viewport,
+    viewportMode: "fixed"
   };
   refreshControls(specimen, selection);
+  syncCompareReason(specimen);
+  if (specimen.variants.length < 2) setCompareActive(false);
   $("exp-id").value = record.id;
   $("exp-title").value = record.title;
   $("exp-hypothesis").value = record.hypothesis;
@@ -843,6 +1057,7 @@ function applyRecord(rec) {
   $("token-source").value = record.tokenSource;
   decisionSpecimenId = specimen.id;
   currentSelection = selection;
+  renderConditionsSummary();
   $("baseline-frame").src = prepared.urls.baseline;
   $("candidate-frame").src = prepared.urls.candidate;
   $("baseline-caption").textContent = "Baseline: " + variantLabel(specimen, record.baselineVariantId);
@@ -850,6 +1065,10 @@ function applyRecord(rec) {
   $("applied-link").href = prepared.urls.applied;
   clearStatus();
   applyFit();
+  syncCatalogActive();
+  // Only after successful validation/commit: make the restored decision
+  // inspectable. A rejected record throws above without dialog/record changes.
+  openExperimentDialog();
 }
 $("export-button").addEventListener("click", () => {
   // Draft transfer only: this download is NOT project persistence (agent Save writes the file).
@@ -920,11 +1139,58 @@ for (const id of ["fixture-select", "state-select", "theme-select", "layout-widt
 $("specimen-select").addEventListener("change", () => selectSpecimen($("specimen-select").value));
 $("search").addEventListener("input", (e) => renderCatalog(e.target.value));
 $("fit-button").addEventListener("click", applyFit);
+$("viewport-mode").addEventListener("change", (e) => {
+  if (e.target.value === "responsive" && compareActive) setCompareActive(false);
+  setViewportMode(e.target.value === "fixed" ? "fixed" : "responsive");
+  updatePreviews();
+});
+$("compare-toggle").addEventListener("click", () => {
+  const specimen = specimenById($("specimen-select").value);
+  if (!specimen) { showStatus("Selected specimen does not exist in the registry."); return; }
+  if (specimen.variants.length < 2) { showStatus("Compare unavailable: this specimen has one variant."); return; }
+  if (compareActive) {
+    setCompareActive(false); // pinned fixed values are kept until Responsive is chosen
+    applyFit();
+    return;
+  }
+  // Activating Compare pins the current actual numbers as a fixed viewport
+  // shared identically by both alternatives.
+  setViewportMode("fixed", { pinNumbers: true });
+  setCompareActive(true);
+  updatePreviews();
+  showStatus("Compare active: both previews pinned to fixed viewport " + $("layout-width").value + " × " + $("layout-height").value + " px.");
+});
+$("experiment-open").addEventListener("click", openExperimentDialog);
+$("sidebar-toggle").addEventListener("click", () => {
+  const sb = $("sidebar");
+  if (sb && typeof sb.toggle === "function") { sb.toggle(); return; }
+  if (sb) { // library not yet loaded: minimal fallback so the button stays meaningful
+    sb.classList.toggle("open");
+  }
+});
 let resizeTimer = null;
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(applyFit, 50); });
-// Host/container resizes refit without changing iframe src. The independent
-// viewport containers are observed, never the footprint wrapper.
-const fitObserver = new ResizeObserver(() => applyFit());
+// Host/container resizes refit without changing iframe src in fixed mode.
+// In responsive mode the preview intentionally re-renders at the new actual
+// width (debounced) so its layout viewport is genuinely responsive.
+let responsiveTimer = null;
+function scheduleResponsiveRemount() {
+  if (viewportMode !== "responsive" || compareActive) return;
+  clearTimeout(responsiveTimer);
+  responsiveTimer = setTimeout(() => {
+    const specimen = specimenById($("specimen-select").value);
+    if (!specimen) return;
+    const selection = readSelection(specimen);
+    if (!selection) return;
+    const last = currentSelection && currentSelection.viewport;
+    if (last && last.width === selection.viewport.width && last.height === selection.viewport.height) { applyFit(); return; }
+    commitPreviews(specimen, selection);
+  }, 250);
+}
+const fitObserver = new ResizeObserver(() => {
+  applyFit();
+  scheduleResponsiveRemount();
+});
 fitObserver.observe($("baseline-viewport"));
 fitObserver.observe($("candidate-viewport"));
 
@@ -943,6 +1209,14 @@ fitObserver.observe($("candidate-viewport"));
   renderCatalog("");
   // One-time startup from the validated defaultSelection: select its specimen
   // before filling dependent controls or rendering docs.
+  // Header identity: optional registry.project (existing registries without it
+  // keep the generic workbench name).
+  const project = registry.project && typeof registry.project.name === "string" && registry.project.name ? registry.project.name : "Prototype Workbench";
+  $("project-name").textContent = project;
+  const mode = registry.project && typeof registry.project.mode === "string" && registry.project.mode ? registry.project.mode : "sandbox";
+  $("project-mode").textContent = mode;
+  $("project-mode").hidden = false;
+  $("breadcrumb").textContent = project + " / Developer Dashboard";
   const d = registry.defaultSelection;
   const selection = {
     baselineVariantId: d.baselineVariantId,
@@ -950,16 +1224,21 @@ fitObserver.observe($("candidate-viewport"));
     fixtureId: d.fixtureId,
     stateId: d.stateId,
     themeId: d.themeId,
-    viewport: d.viewport
+    viewport: d.viewport,
+    viewportMode: "responsive"
   };
+  layoutAspect = { width: d.viewport.width, height: d.viewport.height };
   selectedDefinitionId = specimen.definitionId;
   renderDocs(definitionById(specimen.definitionId));
   $("specimen-select").value = specimen.id;
   refreshControls(specimen, selection);
+  syncCompareReason(specimen);
+  setViewportMode("responsive");
   decisionSpecimenId = specimen.id;
   const theme = registry.themes.find((t) => t.id === d.themeId);
   if (theme) $("token-source").value = theme.tokenSource || "";
-  commitPreviews(specimen, selection);
+  commitPreviews(specimen, { ...selection, viewport: effectiveViewport() || selection.viewport });
+  syncCatalogActive();
   await loadSavedExperiments();
 })();
 </script>
