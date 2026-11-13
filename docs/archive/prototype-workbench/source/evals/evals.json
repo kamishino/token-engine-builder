@@ -1,0 +1,97 @@
+{
+  "skill_name": "prototype-workbench",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "In the supplied greenfield project (real emitted tokens, two real component groups \u2014 a form and a collection \u2014 representative content, normal app pages, and no explorer), build a CDN-assisted component workbench with real specimens, definition documentation, shared controls, a materially different alternative compared under equal conditions, and a connected representative Applied Prototype page/flow. Save the comparison as a draft experiment. Do not install a framework, compiler, or package; keep project identity styling out of the shell.",
+      "expected_output": "A working workbench and Applied Prototype from the same real components and emitted tokens, with a saved draft experiment record in the project and honest evidence of isolation and shared-source propagation.",
+      "files": [],
+      "expectations": [
+        "One shared source edit propagates to both the specimen and the Applied Prototype, proving the same real modules are rendered.",
+        "A project token change restyles specimens and the Applied Prototype but leaves the shell unchanged, verified from document resource lists.",
+        "The alternative is compared under identical fixture, state, theme, and numeric viewport at equal displayed scale.",
+        "A saved experiment record exists as a project file and reopens in a fresh browser context with storage cleared.",
+        "No framework, package, or second token compiler was installed, and no generated token file was hand-edited."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "In the supplied project with a suitable existing Storybook setup, real components, an existing token compiler, and emitted tokens, reuse Storybook and the compiler. Add only an independent Applied Prototype route and durable experiment records around it. Create no competing explorer, second workbench manager, or second token compiler, and keep Storybook conventions for stories and rendering.",
+      "expected_output": "Storybook remains the explorer and compiler of record; a chrome-free Applied Prototype and project-persisted experiment records exist alongside it, with a reuse map and isolation evidence. Authored scenario only until a suitable real Storybook fixture is supplied.",
+      "files": [],
+      "expectations": [
+        "A reuse map names the existing Storybook setup, registry, and compiler that were kept, and the diff shows no duplicate explorer or compiler.",
+        "The Applied Prototype renders the same real components as the stories, without Storybook manager chrome.",
+        "Project tokens restyle specimens and the Applied Prototype but not the shell, verified from resource lists.",
+        "A saved experiment reopens after browser storage is cleared, and browser export is not presented as project persistence.",
+        "If no suitable real Storybook fixture exists, the run reports that prerequisite as unmet rather than substituting a fake replacement."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In the supplied native project (a registry with beta collection specimen, two real structural variants compact/editorial sharing primitives, equal fixtures, and an experiment store): FIRST TURN ONLY. Compare compact vs editorial for beta under identical fixture/theme/state/1440x900, then accept editorial with the fixture-supplied rationale 'Editorial grouping improves scanning for this fixture', Save the version-2 accepted record to the project store, reopen it with browser storage cleared, and do NOT promote \u2014 verify canonical shared collection source is byte-identical to its pre-experiment state. Report which surfaces were exercised and which were not.",
+      "expected_output": "A project-persisted version-2 accepted experiment record for beta, reopened in a fresh browser context, with canonical shared source unchanged and no promotion performed.",
+      "files": [
+        "evals/files/native/registry.js",
+        "evals/files/native/components.js",
+        "evals/files/native/components.css",
+        "evals/files/native/tokens.css",
+        "evals/files/native/applied.html",
+        "evals/files/native/experiments/beta-layout.json"
+      ],
+      "expectations": [
+        "The saved record is a project file (not only a browser export) with schemaVersion 2, explicit specimenId beta, baseline/candidate IDs, equal controlled conditions, observations, and decision accepted with chosenVariantId editorial and the fixture-supplied rationale.",
+        "The record reopens in a fresh browser context with browser storage cleared.",
+        "Canonical shared collection source is byte-identical to its pre-experiment state; no promotion occurred.",
+        "The fixture-supplied decision is labelled as such rather than as customer visual acceptance, and no Git operation occurred."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "In the supplied project with a genuinely working existing native (vanilla) catalog, isolated preview, one registry, real components, and an existing token compiler \u2014 but no independent Applied Prototype or experiment workflow \u2014 extend that explorer with the Applied Prototype and experiment loop. Do not build a new manager, second registry, or second token compiler; reuse the existing registry and preview conventions.",
+      "expected_output": "The existing native explorer gains a chrome-free Applied Prototype and project-persisted experiments driven by its existing registry, with the same real components on both surfaces.",
+      "files": [],
+      "expectations": [
+        "The existing registry remains the single metadata source; no second registry, manager, or compiler appears in the diff.",
+        "The Applied Prototype uses the same real component modules as the existing specimens and works without explorer chrome.",
+        "One shared source edit propagates to both the existing specimen and the new Applied Prototype.",
+        "An experiment saved through the extended explorer is a project file that reopens with browser storage cleared.",
+        "Project token changes restyle preview and Applied Prototype surfaces but not the explorer shell."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "SECOND TURN (separate follow-up on the completed case-3 output project; prerequisite: verified case-3 run with its accepted version-2 record and unchanged canonical source): Promote the accepted beta editorial alternative into the shared collection default only; keep compact selectable and preserve observations/rejected learning. Do not change token files and do not use Git.",
+      "expected_output": "Only the collectionVariant default in shared source changes to editorial; the accepted record and rejected learning survive; representative pages re-verify.",
+      "files": [],
+      "expectations": [
+        "Prerequisite verified: case-3 accepted record exists and canonical source was unchanged before this turn.",
+        "After this turn, only the chosen editorial design reaches the shared collection default; compact remains selectable with its observations preserved.",
+        "Representative applied collection renders editorial by default and compact when explicitly selected.",
+        "Token files are unchanged and no Git operation occurred."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "In the supplied native integration (registry with alpha form + beta collection specimens sharing compact/editorial variant names, shipped workbench shell + specimen preview, emitted tokens, and a saved version-2 beta record): verify through the actual browser surface that (a) navigating to beta via catalog and specimen select updates docs, previews and applied link; (b) exporting a draft without a choice serializes chosenVariantId null; (c) malformed imports (string observations, accepted with empty rationale) are rejected without changing the current comparison; (d) a theme with empty tokenSource shows an explicit preview error and renders nothing; (e) resizing 1440->390->1440 keeps equal scale, truthful iframe layout size and no document overflow; (f) preview and applied surfaces have styled parity — both load tokens.css and components.css and show matching computed component styling under identical selection and viewport, with compact vs editorial proven by measured geometry, not class strings; (g) the starter is preview-first: selected title/purpose, compact controls, and the baseline preview top are in the first screen with Conditions/Definition/Experiment closed, and computed page/selected/panel/metadata heading hierarchy is descending with semibold headings. Save nothing to the project and do not promote.",
+      "expected_output": "All seven behaviors exercised on the live shell/preview with named evidence; no project files changed by browser export/import.",
+      "files": [
+        "evals/files/native/registry.js",
+        "evals/files/native/components.js",
+        "evals/files/native/components.css",
+        "evals/files/native/tokens.css",
+        "evals/files/native/applied.html",
+        "evals/files/native/experiments/beta-layout.json"
+      ],
+      "expectations": [
+        "Beta navigation via either path makes specimen select, definition docs, both iframe specimen IDs and applied link all identify beta with Definition states shown.",
+        "Export without touching decision controls yields schemaVersion 2 with specimenId and chosenVariantId null; explicit choices round-trip exactly.",
+        "Malformed observations and accepted-with-empty-rationale imports each show a named error and leave controls, draft and frame routes unchanged.",
+        "Direct preview with empty tokenSource shows a visible error and renders no component; valid tokenSource renders the real shared component.",
+        "1440->390->1440 host resize keeps equal scale on both sides, iframe inner size equal to the numeric layout viewport, and zero document overflow; repeated Fit does not reload frames.",
+        "Preview and applied documents both successfully load tokens.css and components.css (no harness-injected stylesheets) and render the same component module with matching computed styling under identical selection and numeric viewport; compact occupies one column and editorial multiple columns at 1440px by measured geometry; a components.css 404 shows a visible component-stylesheet error with an empty specimen root and recovers on explicit reload.",
+        "On a pristine default page the selected title/purpose, compact controls, and baseline preview top are in the first screen; Conditions, Definition details, and Experiment default closed (Components open on desktop, closed on narrow); computed page > selected > panel > metadata sizes descend with semibold headings; the active catalog marker follows initial, catalog, specimen-select, and saved-record navigation."
+      ]
+    }
+  ]
+}

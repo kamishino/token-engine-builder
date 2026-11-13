@@ -1,0 +1,264 @@
+/* Design System Sandbox component/page styles. Sandbox-owned only: every
+   color, radius, padding and font-size binds an emitted sandbox token var.
+   Dashboard chrome never loads this file. */
+
+.dss-library-page,
+.dss-item-detail,
+.dss-foundations,
+.dss-workspace-layout {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  color: var(--semantic-color-text-primary);
+  background: var(--component-card-bg);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* --- Atoms ------------------------------------------------------------ */
+.dss-button__control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--component-button-padding-y) var(--component-button-padding-x);
+  background: var(--component-button-bg);
+  color: var(--component-button-text);
+  border: 1px solid var(--component-button-bg);
+  border-radius: var(--component-button-radius);
+  font-size: var(--component-button-font-size);
+  cursor: pointer;
+}
+.dss-button__control:hover { background: var(--component-button-bg-hover); }
+.dss-button__control:focus-visible { outline: 2px solid var(--component-button-focus-ring); outline-offset: 2px; }
+.dss-button__control:disabled {
+  background: var(--component-button-disabled-bg);
+  color: var(--component-button-disabled-text);
+  cursor: not-allowed;
+}
+.dss-button__feedback,
+.dss-item-detail__feedback {
+  color: var(--semantic-color-text-secondary);
+  font-size: 0.875rem;
+}
+
+.dss-input { display: grid; gap: 8px; }
+.dss-input__label {
+  color: var(--semantic-color-text-primary);
+  font-weight: 600;
+}
+.dss-input__control {
+  min-height: 44px;
+  padding: var(--component-input-padding-y) var(--component-input-padding-x);
+  background: var(--component-input-bg);
+  color: var(--component-input-text);
+  border: 1px solid var(--component-input-border);
+  border-radius: var(--component-input-radius);
+  font-size: var(--component-input-font-size);
+  width: 100%;
+  box-sizing: border-box;
+}
+.dss-input__control:focus-visible {
+  outline: 2px solid var(--component-input-focus-border);
+  outline-offset: 1px;
+}
+.dss-input__control:disabled {
+  background: var(--component-input-disabled-bg);
+  color: var(--component-input-disabled-text);
+}
+.dss-input__hint { color: var(--semantic-color-text-secondary); font-size: 0.875rem; }
+
+.dss-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--component-badge-padding-y) var(--component-badge-padding-x);
+  background: var(--component-badge-bg);
+  color: var(--component-badge-text);
+  border: 1px solid var(--component-badge-border);
+  border-radius: var(--component-badge-radius);
+  font-size: var(--component-badge-font-size);
+  font-weight: 600;
+}
+
+/* --- Molecules ---------------------------------------------------------- */
+.dss-search-field { display: grid; gap: 8px; }
+.dss-search-field__clear {
+  justify-self: start;
+  padding: var(--component-button-padding-y) var(--component-button-padding-x);
+  background: var(--component-badge-bg);
+  color: var(--component-badge-text);
+  border: 1px solid var(--component-badge-border);
+  border-radius: var(--component-button-radius);
+  font-size: var(--component-button-font-size);
+  cursor: pointer;
+}
+.dss-filter-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.dss-filter-toolbar__option .dss-button__control {
+  background: var(--component-badge-bg);
+  color: var(--component-badge-text);
+  border-color: var(--component-badge-border);
+}
+.dss-filter-toolbar__active.dss-button__control,
+.dss-filter-toolbar__option .dss-filter-toolbar__active {
+  background: var(--component-button-bg);
+  color: var(--component-button-text);
+  border-color: var(--component-button-bg);
+}
+
+/* --- Organisms ---------------------------------------------------------- */
+.dss-page-header { display: grid; gap: 8px; }
+.dss-page-header__eyebrow {
+  color: var(--semantic-color-text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.875rem;
+}
+.dss-page-header__title { font-size: 28px; line-height: 36px; font-weight: 600; margin: 0; }
+.dss-page-header__description { color: var(--semantic-color-text-secondary); margin: 0; }
+.dss-page-header__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.dss-item-collection { display: grid; gap: 16px; }
+.dss-item-collection__title { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+.dss-item-collection__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+/* Grid: 3-column card mosaic. List: single-column full-width rows. */
+.dss-item-collection--grid .dss-item-collection__list {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.dss-item-collection--list .dss-item-collection__list { grid-template-columns: 1fr; }
+.dss-item-collection__card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: var(--component-card-padding);
+  background: var(--component-card-bg);
+  color: var(--component-card-text);
+  border: 1px solid var(--component-card-border);
+  border-radius: var(--component-card-radius);
+}
+.dss-item-collection__card:hover { background: var(--component-card-bg-hover); }
+.dss-item-collection--list .dss-item-collection__card {
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "badge heading open" "badge body open" "badge meta open";
+  column-gap: 16px;
+  align-items: center;
+}
+.dss-item-collection--list .dss-badge { grid-area: badge; }
+.dss-item-collection--list .dss-item-collection__heading { grid-area: heading; margin: 0; }
+.dss-item-collection--list .dss-item-collection__body { grid-area: body; margin: 0; }
+.dss-item-collection--list .dss-item-collection__meta { grid-area: meta; margin: 0; }
+.dss-item-collection--list .dss-item-collection__open { grid-area: open; }
+.dss-item-collection__heading { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+.dss-item-collection__body { color: var(--semantic-color-text-secondary); margin: 0; }
+.dss-item-collection__meta { color: var(--semantic-color-text-secondary); font-size: 0.875rem; margin: 0; }
+.dss-item-collection__open {
+  justify-self: start;
+  padding: var(--component-button-padding-y) var(--component-button-padding-x);
+  background: var(--component-button-bg);
+  color: var(--component-button-text);
+  border: 1px solid var(--component-button-bg);
+  border-radius: var(--component-button-radius);
+  font-size: var(--component-button-font-size);
+  cursor: pointer;
+}
+.dss-item-collection__empty {
+  padding: var(--component-card-padding);
+  color: var(--semantic-color-text-secondary);
+  border: 1px dashed var(--semantic-color-border-strong);
+  border-radius: var(--component-card-radius);
+}
+
+/* --- Template ----------------------------------------------------------- */
+.dss-workspace-layout__main { display: grid; gap: 16px; }
+.dss-workspace-layout--grid { grid-template-columns: 1fr; }
+.dss-workspace-layout__aside {
+  padding: var(--component-card-padding);
+  background: var(--component-card-bg);
+  border: 1px solid var(--component-card-border);
+  border-radius: var(--component-card-radius);
+}
+.dss-workspace-layout__aside-title { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+.dss-workspace-layout__aside-body { color: var(--semantic-color-text-secondary); margin: 0; }
+
+/* --- Pages -------------------------------------------------------------- */
+.dss-library-page__controls { display: grid; gap: 16px; }
+.dss-item-detail__back {
+  justify-self: start;
+  padding: var(--component-button-padding-y) var(--component-button-padding-x);
+  background: var(--component-badge-bg);
+  color: var(--component-badge-text);
+  border: 1px solid var(--component-badge-border);
+  border-radius: var(--component-button-radius);
+  font-size: var(--component-button-font-size);
+  cursor: pointer;
+}
+.dss-item-detail__header { display: grid; gap: 8px; }
+.dss-item-detail__title { font-size: 28px; line-height: 36px; font-weight: 600; margin: 0; }
+.dss-item-detail__body { color: var(--semantic-color-text-secondary); margin: 0; }
+.dss-item-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--component-card-bg);
+  color: var(--component-card-text);
+}
+.dss-item-detail__table th,
+.dss-item-detail__table td {
+  padding: var(--component-card-padding);
+  border: 1px solid var(--semantic-color-border-default);
+  text-align: left;
+  font-size: var(--component-input-font-size);
+}
+.dss-item-detail__table th { color: var(--semantic-color-text-secondary); font-weight: 600; }
+.dss-item-detail__actions { display: flex; gap: 8px; }
+.dss-item-detail__related { display: grid; gap: 8px; }
+.dss-item-detail__related-title { font-size: 18px; font-weight: 600; margin: 0; }
+.dss-item-detail__related-item { color: var(--semantic-color-text-secondary); margin: 0; }
+
+.dss-foundations__title { font-size: 28px; line-height: 36px; font-weight: 600; margin: 0; }
+.dss-foundations__intro { color: var(--semantic-color-text-secondary); margin: 0; }
+.dss-foundations__subtitle { font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+.dss-foundations__swatches { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dss-foundations__swatch {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: var(--component-card-padding);
+  background: var(--component-card-bg);
+  border: 1px solid var(--component-card-border);
+  border-radius: var(--component-card-radius);
+}
+.dss-foundations__chip {
+  width: 32px; height: 32px;
+  border: 1px solid var(--semantic-color-border-strong);
+  border-radius: var(--component-card-radius);
+}
+.dss-foundations__swatch-value,
+.dss-foundations__type-name,
+.dss-foundations__space-name { color: var(--semantic-color-text-secondary); }
+.dss-foundations__type-list,
+.dss-foundations__space-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dss-foundations__type-row,
+.dss-foundations__space-row {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: var(--component-card-padding);
+  background: var(--component-card-bg);
+  border: 1px solid var(--semantic-color-border-default);
+  border-radius: var(--component-card-radius);
+}
+
+.dss-empty-state,
+.dss-error-state {
+  display: grid;
+  gap: 8px;
+  padding: var(--component-card-padding);
+  margin: 24px;
+  background: var(--component-card-bg);
+  color: var(--semantic-color-text-secondary);
+  border: 1px dashed var(--semantic-color-border-strong);
+  border-radius: var(--component-card-radius);
+}
+.dss-error-state { border-style: solid; color: var(--semantic-color-text-primary); }
+
+@media (max-width: 640px) {
+  .dss-library-page, .dss-item-detail, .dss-foundations, .dss-workspace-layout { padding: 16px; gap: 16px; }
+  .dss-item-collection--list .dss-item-collection__card { grid-template-columns: 1fr; grid-template-areas: "badge" "heading" "body" "meta" "open"; }
+}

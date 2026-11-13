@@ -7,3 +7,6 @@ test/fixtures/gold/bootstrap.example.css
 # Generated build artifacts and committed mirror
 dist/
 skills/
+
+# Frozen archive snapshots (byte-preserved, never reformatted)
+docs/archive/prototype-workbench/

@@ -1,0 +1,293 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --animation-duration-fast: 150ms;
+  --animation-duration-base: 250ms;
+  --animation-duration-slow: 400ms;
+  --animation-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --animation-easing-emphasized: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --animation-easing-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --animation-easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --color-white: oklch(100% 0 0deg);
+  --color-black: oklch(0% 0 0deg);
+  --color-cerulean-50: oklch(98% 0.0098 250deg); /** primary — cerulean */
+  --color-cerulean-100: oklch(96% 0.0197 250deg); /** primary — cerulean */
+  --color-cerulean-200: oklch(88% 0.06 250deg); /** primary — cerulean */
+  --color-cerulean-300: oklch(78% 0.0921 250deg); /** primary — cerulean */
+  --color-cerulean-400: oklch(69% 0.1211 250deg); /** primary — cerulean */
+  --color-cerulean-500: oklch(60% 0.15 250deg); /** primary — cerulean */
+  --color-cerulean-600: oklch(52% 0.1243 250deg); /** primary — cerulean */
+  --color-cerulean-700: oklch(44% 0.0986 250deg); /** primary — cerulean */
+  --color-cerulean-800: oklch(36% 0.0729 250deg); /** primary — cerulean */
+  --color-cerulean-900: oklch(28% 0.0471 250deg); /** primary — cerulean */
+  --color-cerulean-950: oklch(20% 0.0214 250deg); /** primary — cerulean */
+  --color-deep-cerulean-50: oklch(97% 0.013 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-100: oklch(91% 0.0297 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-200: oklch(83% 0.052 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-300: oklch(73% 0.0799 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-400: oklch(64% 0.1049 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-500: oklch(55% 0.13 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-600: oklch(47% 0.1077 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-700: oklch(39% 0.0854 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-800: oklch(31% 0.0631 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-900: oklch(23% 0.0409 242deg); /** secondary — deep-cerulean */
+  --color-deep-cerulean-950: oklch(15% 0.0186 242deg); /** secondary — deep-cerulean */
+  --color-sky-50: oklch(98% 0.012 215deg); /** accent — sky */
+  --color-sky-100: oklch(98% 0.0154 215deg); /** accent — sky */
+  --color-sky-200: oklch(90% 0.048 215deg); /** accent — sky */
+  --color-sky-300: oklch(80% 0.0737 215deg); /** accent — sky */
+  --color-sky-400: oklch(71% 0.0969 215deg); /** accent — sky */
+  --color-sky-500: oklch(62% 0.1095 215deg); /** accent — sky */
+  --color-sky-600: oklch(54% 0.0953 215deg); /** accent — sky */
+  --color-sky-700: oklch(46% 0.0789 215deg); /** accent — sky */
+  --color-sky-800: oklch(38% 0.0583 215deg); /** accent — sky */
+  --color-sky-900: oklch(30% 0.0377 215deg); /** accent — sky */
+  --color-sky-950: oklch(22% 0.0171 215deg); /** accent — sky */
+  --color-neutral-50: oklch(98% 0.0012 250deg);
+  --color-neutral-100: oklch(96% 0.0027 250deg);
+  --color-neutral-200: oklch(88% 0.0048 250deg);
+  --color-neutral-300: oklch(78% 0.0074 250deg);
+  --color-neutral-400: oklch(69% 0.0097 250deg);
+  --color-neutral-500: oklch(60% 0.012 250deg);
+  --color-neutral-600: oklch(52% 0.0099 250deg);
+  --color-neutral-700: oklch(44% 0.0079 250deg);
+  --color-neutral-800: oklch(36% 0.0058 250deg);
+  --color-neutral-900: oklch(28% 0.0038 250deg);
+  --color-neutral-950: oklch(20% 0.0017 250deg);
+  --color-feedback-success-50: oklch(98% 0.018 150deg);
+  --color-feedback-success-100: oklch(94% 0.0411 150deg);
+  --color-feedback-success-200: oklch(86% 0.072 150deg);
+  --color-feedback-success-300: oklch(76% 0.1106 150deg);
+  --color-feedback-success-400: oklch(67% 0.1453 150deg);
+  --color-feedback-success-500: oklch(58% 0.1597 150deg);
+  --color-feedback-success-600: oklch(50% 0.1377 150deg);
+  --color-feedback-success-700: oklch(42% 0.1156 150deg);
+  --color-feedback-success-800: oklch(34% 0.0874 150deg);
+  --color-feedback-success-900: oklch(26% 0.0566 150deg);
+  --color-feedback-success-950: oklch(18% 0.0257 150deg);
+  --color-feedback-warning-50: oklch(98% 0.0159 75deg);
+  --color-feedback-warning-100: oklch(98% 0.0159 75deg);
+  --color-feedback-warning-200: oklch(98% 0.0159 75deg);
+  --color-feedback-warning-300: oklch(90% 0.0834 75deg);
+  --color-feedback-warning-400: oklch(81% 0.1614 75deg);
+  --color-feedback-warning-500: oklch(72% 0.1518 75deg);
+  --color-feedback-warning-600: oklch(64% 0.135 75deg);
+  --color-feedback-warning-700: oklch(56% 0.1181 75deg);
+  --color-feedback-warning-800: oklch(48% 0.0971 75deg);
+  --color-feedback-warning-900: oklch(40% 0.0629 75deg);
+  --color-feedback-warning-950: oklch(32% 0.0286 75deg);
+  --color-feedback-danger-50: oklch(94% 0.022 25deg);
+  --color-feedback-danger-100: oklch(88% 0.0503 25deg);
+  --color-feedback-danger-200: oklch(80% 0.088 25deg);
+  --color-feedback-danger-300: oklch(70% 0.1351 25deg);
+  --color-feedback-danger-400: oklch(61% 0.1776 25deg);
+  --color-feedback-danger-500: oklch(52% 0.2108 25deg);
+  --color-feedback-danger-600: oklch(44% 0.1783 25deg);
+  --color-feedback-danger-700: oklch(36% 0.1446 25deg);
+  --color-feedback-danger-800: oklch(28% 0.1069 25deg);
+  --color-feedback-danger-900: oklch(20% 0.0691 25deg);
+  --color-feedback-danger-950: oklch(12% 0.0314 25deg);
+  --color-feedback-info-50: oklch(98% 0.0118 230deg);
+  --color-feedback-info-100: oklch(95% 0.0298 230deg);
+  --color-feedback-info-200: oklch(87% 0.076 230deg);
+  --color-feedback-info-300: oklch(77% 0.1167 230deg);
+  --color-feedback-info-400: oklch(68% 0.1355 230deg);
+  --color-feedback-info-500: oklch(59% 0.1175 230deg);
+  --color-feedback-info-600: oklch(51% 0.1016 230deg);
+  --color-feedback-info-700: oklch(43% 0.0856 230deg);
+  --color-feedback-info-800: oklch(35% 0.0697 230deg);
+  --color-feedback-info-900: oklch(27% 0.0538 230deg);
+  --color-feedback-info-950: oklch(19% 0.0271 230deg);
+  --color-feedback-help-50: oklch(98% 0.01 290deg);
+  --color-feedback-help-100: oklch(92% 0.0412 290deg);
+  --color-feedback-help-200: oklch(84% 0.08 290deg);
+  --color-feedback-help-300: oklch(74% 0.1229 290deg);
+  --color-feedback-help-400: oklch(65% 0.1614 290deg);
+  --color-feedback-help-500: oklch(56% 0.2 290deg);
+  --color-feedback-help-600: oklch(48% 0.1657 290deg);
+  --color-feedback-help-700: oklch(40% 0.1314 290deg);
+  --color-feedback-help-800: oklch(32% 0.0971 290deg);
+  --color-feedback-help-900: oklch(24% 0.0629 290deg);
+  --color-feedback-help-950: oklch(16% 0.0286 290deg);
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --container-sm: 40rem;
+  --container-md: 48rem;
+  --container-lg: 64rem;
+  --container-xl: 80rem;
+  --container-2xl: 96rem;
+  --grid-gutter-sm: 1rem;
+  --grid-gutter-md: 1.5rem;
+  --grid-gutter-lg: 2rem;
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-full: 624.9375rem;
+  --shadow-sm: 0 1px 2px 0 oklch(20% 0 0deg / 8%);
+  --shadow-md: 0 4px 12px -2px oklch(20% 0 0deg / 12%);
+  --shadow-lg: 0 12px 32px -8px oklch(20% 0 0deg / 16%);
+  --shadow-xl: 0 24px 48px -12px oklch(20% 0 0deg / 20%);
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --font-family-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-size-xs: 0.64rem;
+  --font-size-sm: 0.8rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5625rem;
+  --font-size-2xl: 1.9531rem;
+  --font-size-3xl: 2.4414rem;
+  --font-size-4xl: 3.0518rem;
+  --font-size-5xl: 3.8147rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-xs: 1.563;
+  --line-height-sm: 1.25;
+  --line-height-base: 1.25;
+  --line-height-lg: 1.2;
+  --line-height-xl: 1.28;
+  --line-height-2xl: 1.28;
+  --line-height-3xl: 1.229;
+  --line-height-4xl: 1.229;
+  --line-height-5xl: 1.245;
+  --rhythm-1: 1.5rem;
+  --rhythm-2: 3rem;
+  --rhythm-3: 4.5rem;
+  --rhythm-4: 6rem;
+  --rhythm-5: 7.5rem;
+  --rhythm-6: 9rem;
+  --rhythm-half: 0.75rem;
+  --rhythm-baseline: 1.5rem;
+  --z-index-base: 0;
+  --z-index-raised: 10;
+  --z-index-dropdown: 100;
+  --z-index-sticky: 200;
+  --z-index-overlay: 300;
+  --z-index-modal: 400;
+  --z-index-toast: 500;
+  --semantic-color-bg-canvas: oklch(98% 0.0012 250deg);
+  --semantic-color-bg-surface: oklch(96% 0.0027 250deg);
+  --semantic-color-bg-subtle: oklch(88% 0.0048 250deg);
+  --semantic-color-bg-raised: oklch(98% 0.0098 250deg);
+  --semantic-color-text-primary: oklch(28% 0.0038 250deg);
+  --semantic-color-text-secondary: oklch(44% 0.0079 250deg);
+  --semantic-color-text-tertiary: oklch(52% 0.0099 250deg);
+  --semantic-color-text-disabled: oklch(69% 0.0097 250deg);
+  --semantic-color-text-inverse: oklch(98% 0.0012 250deg);
+  --semantic-color-text-link: oklch(36% 0.0729 250deg);
+  --semantic-color-action-primary: oklch(36% 0.0729 250deg);
+  --semantic-color-action-primary-hover: oklch(28% 0.0471 250deg);
+  --semantic-color-action-primary-text: oklch(98% 0.0012 250deg);
+  --semantic-color-border-subtle: oklch(88% 0.0048 250deg);
+  --semantic-color-border-default: oklch(78% 0.0074 250deg);
+  --semantic-color-border-strong: oklch(60% 0.012 250deg);
+  --semantic-color-border-focus: oklch(44% 0.0986 250deg);
+  --semantic-color-feedback-success-bg: oklch(94% 0.0411 150deg);
+  --semantic-color-feedback-success-text: oklch(34% 0.0874 150deg);
+  --semantic-color-feedback-warning-bg: oklch(98% 0.0159 75deg);
+  --semantic-color-feedback-warning-text: oklch(48% 0.0971 75deg);
+  --semantic-color-feedback-danger-bg: oklch(88% 0.0503 25deg);
+  --semantic-color-feedback-danger-text: oklch(28% 0.1069 25deg);
+  --semantic-color-feedback-info-bg: oklch(95% 0.0298 230deg);
+  --semantic-color-feedback-info-text: oklch(35% 0.0697 230deg);
+  --semantic-color-feedback-help-bg: oklch(92% 0.0412 290deg);
+  --semantic-color-feedback-help-text: oklch(32% 0.0971 290deg);
+  --layout-inset-none: 0;
+  --layout-inset-xs: 0.25rem;
+  --layout-inset-sm: 0.5rem;
+  --layout-inset-base: 0.75rem;
+  --layout-inset-md: 1rem;
+  --layout-inset-lg: 1.5rem;
+  --layout-inset-xl: 2rem;
+  --layout-gap-tight: 0.5rem;
+  --layout-gap-related: 0.75rem;
+  --layout-gap-default: 1rem;
+  --layout-gap-loose: 1.5rem;
+  --layout-section: 3rem;
+  --layout-page: 4rem;
+  --component-alert-bg: oklch(88% 0.0048 250deg);
+  --component-alert-text: oklch(28% 0.0038 250deg);
+  --component-alert-border: oklch(78% 0.0074 250deg);
+  --component-alert-icon: oklch(36% 0.0729 250deg);
+  --component-alert-radius: 0.5rem;
+  --component-alert-padding: 1rem;
+  --component-avatar-bg: oklch(88% 0.0048 250deg);
+  --component-avatar-text: oklch(28% 0.0038 250deg);
+  --component-avatar-border: oklch(78% 0.0074 250deg);
+  --component-avatar-radius: 624.9375rem;
+  --component-avatar-size: 2rem;
+  --component-avatar-font-size: 0.8rem;
+  --component-badge-bg: oklch(98% 0.0098 250deg);
+  --component-badge-text: oklch(28% 0.0038 250deg);
+  --component-badge-border: oklch(78% 0.0074 250deg);
+  --component-badge-radius: 624.9375rem;
+  --component-badge-padding-x: 0.5rem;
+  --component-badge-padding-y: 0.25rem;
+  --component-badge-font-size: 0.64rem;
+  --component-button-bg: oklch(36% 0.0729 250deg);
+  --component-button-bg-hover: oklch(28% 0.0471 250deg);
+  --component-button-text: oklch(98% 0.0012 250deg);
+  --component-button-focus-ring: oklch(44% 0.0986 250deg);
+  --component-button-disabled-bg: oklch(88% 0.0048 250deg);
+  --component-button-disabled-text: oklch(69% 0.0097 250deg);
+  --component-button-radius: 0.5rem;
+  --component-button-padding-x: 1rem;
+  --component-button-padding-y: 0.5rem;
+  --component-button-font-size: 1rem;
+  --component-card-bg: oklch(96% 0.0027 250deg);
+  --component-card-bg-hover: oklch(98% 0.0098 250deg);
+  --component-card-text: oklch(28% 0.0038 250deg);
+  --component-card-border: oklch(60% 0.012 250deg);
+  --component-card-radius: 1rem;
+  --component-card-padding: 1.5rem;
+  --component-dialog-bg: oklch(98% 0.0098 250deg);
+  --component-dialog-text: oklch(28% 0.0038 250deg);
+  --component-dialog-overlay-bg: oklch(98% 0.0012 250deg);
+  --component-dialog-border: oklch(60% 0.012 250deg);
+  --component-dialog-radius: 1rem;
+  --component-dialog-padding: 2rem;
+  --component-input-bg: oklch(98% 0.0012 250deg);
+  --component-input-text: oklch(28% 0.0038 250deg);
+  --component-input-border: oklch(60% 0.012 250deg);
+  --component-input-focus-border: oklch(44% 0.0986 250deg);
+  --component-input-error-border: oklch(28% 0.1069 25deg);
+  --component-input-disabled-bg: oklch(88% 0.0048 250deg);
+  --component-input-disabled-text: oklch(69% 0.0097 250deg);
+  --component-input-radius: 0.25rem;
+  --component-input-padding-x: 0.75rem;
+  --component-input-padding-y: 0.5rem;
+  --component-input-font-size: 1rem;
+  --component-table-header-bg: oklch(96% 0.0027 250deg);
+  --component-table-header-text: oklch(44% 0.0079 250deg);
+  --component-table-row-bg: oklch(98% 0.0012 250deg);
+  --component-table-row-hover-bg: oklch(88% 0.0048 250deg);
+  --component-table-row-text: oklch(28% 0.0038 250deg);
+  --component-table-border: oklch(78% 0.0074 250deg);
+  --component-table-padding-x: 1rem;
+  --component-table-padding-y: 0.5rem;
+  --component-table-font-size: 0.8rem;
+  --component-tooltip-bg: oklch(28% 0.0038 250deg);
+  --component-tooltip-text: oklch(98% 0.0012 250deg);
+  --component-tooltip-radius: 0.25rem;
+  --component-tooltip-padding-x: 0.5rem;
+  --component-tooltip-padding-y: 0.25rem;
+  --component-tooltip-font-size: 0.64rem;
+}

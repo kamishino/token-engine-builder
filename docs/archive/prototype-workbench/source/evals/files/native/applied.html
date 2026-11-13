@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Applied Prototype — native fixture</title>
+<!--
+  Chrome-free connected view for the native fixture. Imports the same
+  registry metadata, component module, component styles and token sheet as
+  the specimen previews. No workbench chrome, no shell library.
+  Selection comes from query IDs (specimenId, variantId, fixtureId, stateId,
+  themeId). When variantId is absent the exported collectionVariant default
+  applies; when present it is validated against the specimen.
+-->
+<link rel="stylesheet" href="./tokens.css">
+<link rel="stylesheet" href="./components.css">
+</head>
+<body>
+<main id="applied-root" aria-label="Applied prototype"></main>
+<p id="applied-error" role="alert" hidden></p>
+<script type="module">
+const root = document.getElementById("applied-root");
+const errorBox = document.getElementById("applied-error");
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.hidden = false;
+}
+async function main() {
+  let registry;
+  try {
+    registry = await import("./registry.js");
+  } catch (err) {
+    showError("Applied error: registry failed to load (" + (err && err.message ? err.message : String(err)) + ").");
+    return;
+  }
+  const q = new URLSearchParams(location.search);
+  const specimenId = q.get("specimenId") || "beta";
+  const fixtureId = q.get("fixtureId") || "ordinary";
+  const stateId = q.get("stateId") || "default";
+  const themeId = q.get("themeId") || "light";
+  const specimen = registry.specimens.find((s) => s.id === specimenId);
+  if (!specimen) { showError("Applied error: unknown specimenId \"" + specimenId + "\"."); return; }
+  const fixture = registry.fixtures.find((f) => f.id === fixtureId);
+  if (!fixture) { showError("Applied error: unknown fixtureId \"" + fixtureId + "\"."); return; }
+  if (!specimen.stateIds.includes(stateId)) { showError("Applied error: stateId \"" + stateId + "\" is not supported by specimen " + specimenId + "."); return; }
+  if (!specimen.themeIds.includes(themeId)) { showError("Applied error: themeId \"" + themeId + "\" is not supported by specimen " + specimenId + "."); return; }
+  // Dynamically import the component implementation only in this rendering document.
+  const components = await import("./components.js");
+  let variantId = q.get("variantId");
+  if (variantId === null || variantId === "") {
+    variantId = specimenId === "beta" ? components.collectionVariant : "compact";
+  } else if (!specimen.variants.some((v) => v.id === variantId)) {
+    showError("Applied error: variantId \"" + variantId + "\" is not supported by specimen " + specimenId + ".");
+    return;
+  }
+  const selection = { variantId, stateId, themeId, fixtureId, viewport: { width: 1440, height: 900 } };
+  root.textContent = "";
+  if (stateId === "empty") {
+    const p = document.createElement("p");
+    p.className = "native-empty";
+    p.textContent = "Nothing to show in the empty state.";
+    root.appendChild(p);
+    return;
+  }
+  if (specimenId === "alpha") components.renderForm(root, selection, fixture.content.form);
+  else components.renderCollection(root, selection, fixture.content.collection);
+}
+main().catch((err) => showError("Applied error: " + (err && err.message ? err.message : String(err)) + "."));
+</script>
+</body>
+</html>

@@ -3,6 +3,8 @@ import eslint from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
+  // Frozen archive snapshots stay inert: byte-preserved, never linted as app code.
+  { ignores: ['docs/archive/prototype-workbench/**'] },
   { ignores: ['dist/**', 'node_modules/**', 'smoke/**', 'smoke-*.mjs', 'skills/**'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
