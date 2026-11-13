@@ -34,19 +34,22 @@ Load references on the branch that needs them:
 
 | Branch | Load | When |
 |---|---|---|
+| [Output structure](references/output-structure.md) | `references/output-structure.md` | On every invocation, before selecting output paths or editing a consumer. |
+| [Visual reference](references/visual-reference.md) | `references/visual-reference.md` | Before creating or redesigning a dashboard. |
 | [Discovery and routing](references/discovery-and-routing.md) | `references/discovery-and-routing.md` | Before choosing reuse versus new construction, or when tokens, components, or a renderer may be missing. |
 | [Atomic design](references/atomic-design.md) | `references/atomic-design.md` | When classifying components, writing definition metadata, or scoping coverage by level. |
 | [Isolation and tokens](references/isolation-and-tokens.md) | `references/isolation-and-tokens.md` | When wiring imports, preview documents, token loading, or shell/project messaging. |
-| [Workbench and prototype](references/workbench-and-prototype.md) | `references/workbench-and-prototype.md` | When building the catalog, definition pages, controls, comparison, or applied pages and flows. |
+| [Workbench and prototype](references/workbench-and-prototype.md) | `references/workbench-and-prototype.md` | When building the catalog, definition pages, controls, comparison, or applied pages and flows. Follow its component-first/preview-first hierarchy, neutral shell type roles, and styled-fidelity delivery procedure (document-local component styling in the preview, equivalent to the applied page). |
 | [Experiments and promotion](references/experiments-and-promotion.md) | `references/experiments-and-promotion.md` | When saving, importing, exporting, reviewing, or promoting an experiment. |
 | [Verification](references/verification.md) | `references/verification.md` | Before claiming any surface passes, or when reporting what was actually exercised. |
 | [Astro example](references/astro-example.md) | `references/astro-example.md` | Only when the consumer actually uses Astro, or an Astro adaptation is explicitly requested. |
 
 Starting assets (copy and adapt; never present an unconfigured copy as ready):
 
+- [Design System Sandbox example](examples/design-system/) — the finished, complete aesthetic example and the default sandbox starter; copy it into a writable consumer sandbox. Its token inputs/components/compiled outputs are sandbox-owned.
 - [Workbench shell](assets/workbench-shell.html) — CDN-assisted developer shell; an unconfigured copy shows a missing-registry integration state.
 - [Specimen preview](assets/specimen-preview.html) — minimal isolated preview document that renders one real specimen.
-- [Evaluation catalog](evals/evals.json) — native cases with shipped runnable inputs (cases 3, 5, 6), plus greenfield/Storybook/brownfield cases that require an evaluator-provided consumer and are not runnable from the package alone.
+- [Evaluation catalog](evals/evals.json) — native cases with shipped runnable inputs (cases 3, 5, 6), the Alpha/Beta fixture is a deliberately small contract fixture (not the aesthetic target), plus greenfield/Storybook/brownfield cases that require an evaluator-provided consumer and are not runnable from the package alone.
 
 A consumer project that already owns an equivalent experiment store, registry, or preview convention keeps it; the defaults above describe new native projects, not replacements for working consumer infrastructure.
 
@@ -54,7 +57,7 @@ A consumer project that already owns an equivalent experiment store, registry, o
 
 ### 1. Discover actual evidence
 
-Read the consumer's package files, renderer and routing, components and registries, existing Storybook or workbench setup, emitted token assets, and compiler of record. Record resolved paths and facts; never ask for a fact the repository can answer. Missing emitted tokens, components, or a usable renderer is an explicit blocker, not a license to fabricate defaults.
+Read the consumer's package files, renderer and routing, components and registries, existing Storybook or workbench setup, emitted token assets, and compiler of record. Record resolved paths and facts; never ask for a fact the repository can answer. Load `references/output-structure.md` and state its Context map before selecting output paths; if a visual reference is supplied, inspect it and record the `references/visual-reference.md` visual contract before selecting or copying any starter. Missing emitted tokens, components, or a usable renderer is an explicit blocker for the integration route, not a license to fabricate defaults.
 - Record the token source path, the compiler of record, the registry or Storybook location, and the real component and route paths.
 - If emitted tokens are missing or palette or contrast is undecided, route that work to `design-tokens` when authorized; if the styling toolchain itself is missing, note that `setup-pre-tokens` is hand-invoked by the human. Never invent a fallback palette.
 - Note which surfaces already exist (catalog, previews, applied pages, experiment store) so reuse decisions in step 2 rest on facts.
@@ -73,7 +76,7 @@ Prefer an existing suitable Storybook, workbench, registry, components, and toke
 
 ### 3. Record scoped design intent
 
-State the design question, atomic level, representative fixture content, the states, themes, and viewport that will be controlled, and the alternatives to be compared. Keep variant, state, theme, and revision as independent axes; name the independent variable when conditions differ. Uncertain evidence is recorded as uncertainty, not resolved by invention.
+State the design question, atomic level, representative fixture content, the states, themes, and viewport that will be controlled, and the alternatives to be compared. First identify the current job — explore, compare, inspect, or review — before choosing coverage. Keep variant, state, theme, and revision as independent axes; name the independent variable when conditions differ. Uncertain evidence is recorded as uncertainty, not resolved by invention.
 - Name the representative content fixtures (ordinary, narrow, and long content where those stress the design).
 - State which axis is the independent variable when conditions must differ, and which axes stay controlled.
 - Keep the question small enough that one workbench decision answers it; defer unrelated surface area.
@@ -82,7 +85,7 @@ State the design question, atomic level, representative fixture content, the sta
 
 ### 4. Build one thin real slice
 
-Link one definition to one real shared component, one isolated specimen, and one representative applied page or flow, all fed by the same metadata source and emitted tokens. A fake component, CSS approximation, or unconnected screenshot does not pass this gate.
+Link one definition to one real shared component, one isolated specimen, and one representative applied page or flow, all fed by the same metadata source and emitted tokens. A fake component, CSS approximation, or unconnected screenshot does not pass this gate. The slice is styled, not just module-reused: the specimen preview and the applied page must both load the equivalent token and component styling (see `references/workbench-and-prototype.md`), and styling must be evidenced by actual resource loads and computed styles, not mere module/DOM reuse.
 - The specimen renders in its own isolated preview document; the applied page uses normal local navigation with fixture-only behavior labelled.
 - The definition page shows purpose, props, slots, states, token bindings, composition, and actual source path and anchor, all derived from the one metadata source.
 - Give the specimen and the applied page independent links so each surface is reachable directly.
@@ -91,7 +94,7 @@ Link one definition to one real shared component, one isolated specimen, and one
 
 ### 5. Expand only justified coverage
 
-Add atoms through templates and pages, plus connected flows, only as needed by the requested decisions. Every control corresponds to a supported input; unsupported controls are absent or disabled with a reason. Omit any optional inspector unless real instance identity and diagnostic support exist. Reuse shared source for structural alternatives; never duplicate a whole application per variant.
+Add atoms through templates and pages, plus connected flows, only as needed by the requested decisions. Every control corresponds to a supported input; unsupported controls are absent or disabled with a reason. Omit any optional inspector unless real instance identity and diagnostic support exist. Reuse shared source for structural alternatives; never duplicate a whole application per variant. Apply the remove-test: remove or disclose (behind a named disclosure) any secondary detail unrelated to the identified job, so the first screen stays preview-first; never render dormant Foundations/History/Advanced/inspector tabs.
 - Extend coverage level by level only as the design question requires; foundations and tokens stay documented separately from UI levels.
 - Flows connect pages but are not a sixth atomic level; do not rename project folders to force a taxonomy.
 - Every declared control maps to a supported input; controls for unsupported conditions are absent or disabled with a reason.
@@ -127,7 +130,7 @@ Promote only after a human decision and a separate scoped promotion instruction.
 
 ### 9. Verify and report actual surfaces
 
-Reopen saved experiments with browser storage cleared, exercise the promoted result on representative pages, and check resource ownership, isolation, and geometry on the real surfaces. Report exercised checks and name every unverified surface explicitly. Build success alone is not a surface pass, and a requested surface that was not exercised is reported as unverified, never as passed.
+Reopen saved experiments with browser storage cleared, exercise the promoted result on representative pages, and check resource ownership, isolation, and geometry on the real surfaces. Report exercised checks and name every unverified surface explicitly. Build success alone is not a surface pass, and a requested surface that was not exercised is reported as unverified, never as passed. Name which fidelity and hierarchy checks were actually exercised (styled preview/applied parity, heading hierarchy, preview-first disclosure order, active navigation) in the report. Close with the `references/output-structure.md` handoff: Open (Dashboard and Applied Design System URLs, entry paths, launch command, running state), Structure (actual tree or changed paths), Edit (sources of truth), Verified / Unverified, and Source impact (promotion status, no implicit Git/deploy).
 - Check that each document's resource list matches its zone ownership and that identity changes do not leak across zones.
 - Exercise long content, narrow widths, keyboard focus, and coarse-pointer targets where the design depends on them.
 - Where a check cannot be exercised, name that exact surface as unverified in the report.

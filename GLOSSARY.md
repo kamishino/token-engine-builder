@@ -39,3 +39,15 @@ _Avoid_: Definition
 
 **Shell / Preview / Applied zone**: The three styling-ownership zones: developer chrome, a single isolated specimen, and representative pages or flows. Project tokens belong to the latter two zones, not automatically to the shell.
 _Avoid_: Global styles
+
+**Reference Site**: The supplied rendered example a consumer points to as a visual model; its composition and legibility guide the workbench without its assets becoming the workbench.
+_Avoid_: Template, clone source
+
+**Developer Dashboard**: The developer-facing workspace surface combining a project/actions header, a navigation sidebar, and the selected design-system or component content.
+_Avoid_: Applied view, catalog-only page
+
+**Applied Design System view**: The live representative UI assembled from the same shared components and tokens explored in the dashboard, presented without developer controls.
+_Avoid_: Widget dump, theme preview
+
+**Design Sandbox**: Independently owned tokens, components, and layouts for trying design ideas without restyling the current application; moving an idea into the application is a separate authorized step.
+_Avoid_: Application source, promotion
