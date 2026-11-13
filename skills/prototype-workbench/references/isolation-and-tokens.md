@@ -13,7 +13,7 @@ Load this when structuring documents, imports, or shell/preview/postMessage comm
 Rules:
 
 - Render specimens in separate preview documents (e.g. iframes) so shell and project global CSS never share one cascade. Foundations/token swatches that depend on project tokens render in an isolated document or receive token values as data — never load brand CSS globally just to draw a swatch.
-- The shell uses the library's documented cascade; write only workspace layout CSS. No extra framework reset, Tailwind Play CDN, icon font, or second theme. Keep checkbox/range glyph geometry separate from ≥44px hit areas (enlarge labels/rows, not glyphs).
+- The shell uses the library's documented cascade; write only workspace layout CSS plus neutral shell layout/type roles (scoped heading hierarchy and 4px-derived rhythm — see workbench-and-prototype.md). No extra framework reset, Tailwind Play CDN, icon font, or second theme. Keep checkbox/range glyph geometry separate from ≥44px hit areas (enlarge labels/rows, not glyphs). Neutral shell roles never carry project identity: library chrome/focus treatment and project tokens/fonts/brand ownership stay unchanged, and no project palette or second focus ring is introduced in the shell.
 - Verify isolation from each document's actual resource list, not package names: a consumer may independently use a shell library for its own UI, so do not impose a blanket package ban.
 - Shared components must not depend on workbench-only context, props, scripts, or storage.
 - Every surface keeps an explicit failure state for missing components, assets, tokens, or libraries. Missing resources are never silently replaced with plausible defaults.

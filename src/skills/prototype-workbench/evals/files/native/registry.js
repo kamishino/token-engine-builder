@@ -162,12 +162,38 @@ export function resolveAppliedUrl(specimenId, selection) {
   requireSpecimen(specimenId);
   return "applied.html?" + selectionQuery({ ...selection, specimenId });
 }
+// Document-local component stylesheet: each preview document gets its own
+// components.css link, loaded lazily only on the mount path below — never
+// eagerly when the shell imports this registry for metadata alone.
+const componentStyleLoads = new WeakMap();
+function ensureComponentStyles(ownerDocument) {
+  const existing = componentStyleLoads.get(ownerDocument);
+  if (existing) return existing;
+  const href = new URL("./components.css", import.meta.url).href;
+  const link = ownerDocument.createElement("link");
+  link.rel = "stylesheet";
+  link.dataset.nativeComponentsCss = "true";
+  link.href = href;
+  const load = new Promise((resolve, reject) => {
+    link.addEventListener("load", resolve, { once: true });
+    link.addEventListener("error", () => reject(new Error("component stylesheet failed to load: " + href)), { once: true });
+    ownerDocument.head.appendChild(link);
+  });
+  const tracked = load.catch((err) => {
+    link.remove();
+    if (componentStyleLoads.get(ownerDocument) === tracked) componentStyleLoads.delete(ownerDocument);
+    throw err;
+  });
+  componentStyleLoads.set(ownerDocument, tracked);
+  return tracked;
+}
+
 
 export async function mountSpecimen(container, specimenId, selection) {
   const specimen = requireSpecimen(specimenId);
   const fixture = fixtures.find((f) => f.id === selection.fixtureId);
   if (!fixture) throw new Error("Unknown fixtureId: " + selection.fixtureId);
-  // Real shared implementation only, dynamically imported by the renderer.
+  await ensureComponentStyles(container.ownerDocument);
   const components = await import("./components.js");
   container.textContent = "";
   if (selection.stateId === "empty") {
