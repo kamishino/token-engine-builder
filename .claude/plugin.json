@@ -25,7 +25,7 @@
     {
       "name": "prototype-workbench",
       "path": "skills/prototype-workbench",
-      "description": "Build token-driven component workbenches and applied prototypes."
+      "description": "Build a design sandbox for exploring components in a real page."
     }
   ]
 }

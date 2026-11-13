@@ -10,7 +10,7 @@ Builds and packages self-contained AI agent skills and a unified CLI for 3-tier 
 | -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [design-tokens](src/skills/design-tokens/SKILL.md)       | **Flagship Skill** | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                |
 | [setup-pre-tokens](src/skills/setup-pre-tokens/SKILL.md) | Setup Skill        | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before design-tokens |
-| [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill | Scriptless, model-invoked: builds a token-driven component workbench + applied prototype from emitted tokens and real components; compares variants, saves experiments, promotes only human-accepted designs |
+| [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill | Scriptless, model-invoked SKILL.md only: agent guides an independent design sandbox (header, navigation, preview, applied UI from shared components); expand on feedback. Prior full implementation archived at docs/archive/prototype-workbench/ |
 
 All deterministic pipeline operations (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) are driven by the unified `token-engine` CLI bundled directly inside `design-tokens` (`<skill-root>/scripts/token-engine.mjs`). Inside a checkout of this repo, `npx token-engine` resolves the repo-local `bin`; installed skills bundle the same CLI, and agents must invoke `<skill-root>/scripts/token-engine.mjs` — never `npx`.
 
@@ -27,9 +27,9 @@ Agent tools read skills from different folders. Common locations (check your age
 
 ## Why this exists
 
-Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one recorded spec through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships it as two portable skills with their dependencies inlined at build time.
+Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one recorded spec through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships it as portable skills with their dependencies inlined at build time.
 
-`prototype-workbench` consumes emitted tokens from `design-tokens` or any compatible token owner; it never compiles tokens itself. New workbenches default to vanilla HTML/CSS/JS with a pinned CDN shell, reusing an existing Storybook/workbench when one exists.
+`prototype-workbench` is an instruction-only skill: the agent builds a consumer-owned design sandbox with the project's own conventions, reusing existing tokens/components and expanding only on feedback. See docs/archive/prototype-workbench/SNAPSHOT.md for the archived full implementation.
 
 Built with TypeScript, Vite (SSR/Node lib mode), `colorjs.io/fn` partial imports (only `sRGB` + `OKLCH` registered), and Style Dictionary v5 driven programmatically.
 

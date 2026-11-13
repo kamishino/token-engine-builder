@@ -14,7 +14,7 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 - [ADR-0003: Configurable baseline and audit matrix](adr/0003-configurable-baseline-and-full-audit-matrix.md) — baseline, expanded roles, pair count, and contrast floors.
 - [ADR-0004: Durable remediation and verified gate](adr/0004-durable-remediation-and-verified-gate.md) — spec overrides, audit stamps, cluster bounds, and DESIGN.md ingestion.
 - [Architecture audit](security/architecture-audit.md) — dated findings with source-reviewed remediation limits.
-- [Prototype Workbench Skill Brief](prototype-workbench-skill-brief.md) — authoring brief for a proposed `prototype-workbench` skill (proposed functionality, not shipped).
+- [Prototype Workbench Skill Brief](prototype-workbench-skill-brief.md) — authoring brief for the archived full `prototype-workbench` implementation (historical; superseded by the current single-file skill, snapshot at `docs/archive/prototype-workbench/`).
 
 ## Dated reusable research
 
@@ -29,9 +29,10 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 
 ## Current feedback
 
-- [Prototype Workbench skill review](feedback/2026-11-13-prototype-workbench-review.md) — evidence-backed improvement feedback, including targeted starter-asset reproductions and verification limits.
-- [PT Tools workbench vs. prototype-workbench skill](feedback/2026-11-13-pt-tools-vs-skill-workbench-comparison.md) — built dashboard and skill-native workflow comparison, with diagram-design organization translated into transferable workbench requirements.
+- [Prototype Workbench skill review](feedback/2026-11-13-prototype-workbench-review.md) — evidence-backed review of the archived implementation, including targeted starter-asset reproductions and verification limits.
+- [PT Tools workbench vs. prototype-workbench skill](feedback/2026-11-13-pt-tools-vs-skill-workbench-comparison.md) — comparison against the archived implementation, with diagram-design organization translated into workbench requirements.
 
+- [Prototype Workbench archived snapshot](archive/prototype-workbench/SNAPSHOT.md) — frozen source, built package, and dedicated smoke harness from before the single-file simplification.
 ## Historical archive
 
 ### Evaluations

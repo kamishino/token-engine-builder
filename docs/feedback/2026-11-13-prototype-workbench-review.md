@@ -35,7 +35,7 @@ Priority key: **P1** = fix before treating the starter as a reliable integration
 
 **Category:** reproduced defect — review-decision integrity.
 
-**Sources:** [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), lines 157–158, 369–373, 487–488; [experiment reference](../../src/skills/prototype-workbench/references/experiments-and-promotion.md), line 41.
+**Sources:** [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), lines 157–158, 369–373, 487–488; [experiment reference](../../archive/prototype-workbench/source/references/experiments-and-promotion.md), line 41.
 
 **Expected contract:** `chosenVariantId` remains null until an actual choice. The initial HTML even contains a null option.
 
@@ -59,7 +59,7 @@ Priority key: **P1** = fix before treating the starter as a reliable integration
 
 **Category:** reproduced defect — catalog navigation.
 
-**Sources:** [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), `refreshControls` lines 367–381 and `applyDefaultConditions` lines 433–447; [registry contract](../../src/skills/prototype-workbench/references/workbench-and-prototype.md), lines 21–34.
+**Sources:** [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), `refreshControls` lines 367–381 and `applyDefaultConditions` lines 433–447; [registry contract](../../archive/prototype-workbench/source/references/workbench-and-prototype.md), lines 21–34.
 
 **Observed:** with two valid specimens (`alpha`, `beta`) and `defaultSelection.specimenId = 'alpha'`, selecting `beta` immediately left `#specimen-select` at `alpha`. The documentation still showed alpha and the candidate iframe URL rendered alpha. `refreshControls()` calls `applyDefaultConditions()`, which writes the default specimen into the select again.
 
@@ -73,7 +73,7 @@ Priority key: **P1** = fix before treating the starter as a reliable integration
 
 **Category:** reproduced defect — validation/transaction ordering.
 
-**Sources:** [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), `validateRecord` lines 494–516 and `applyRecord` lines 518–537; [workbench reference](../../src/skills/prototype-workbench/references/workbench-and-prototype.md), Session notes.
+**Sources:** [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), `validateRecord` lines 494–516 and `applyRecord` lines 518–537; [workbench reference](../../archive/prototype-workbench/source/references/workbench-and-prototype.md), Session notes.
 
 **Observed:** reopening a record with `observations: "invalid-string"` passed validation, changed the comparison candidate to `compact`, and changed the draft title. It then failed at `(rec.observations || []).join(...)`, reporting that the saved experiment could not be loaded. Rejection left a partially applied record rather than the previous valid UI.
 
@@ -89,7 +89,7 @@ Separately, importing `decision.status = 'accepted'`, `chosenVariantId = 'editor
 
 **Category:** reproduced defect — failure honesty.
 
-**Sources:** [preview](../../src/skills/prototype-workbench/assets/specimen-preview.html), lines 110–124 and 127–135; [isolation reference](../../src/skills/prototype-workbench/references/isolation-and-tokens.md), explicit failure-state rule.
+**Sources:** [preview](../../archive/prototype-workbench/source/assets/specimen-preview.html), lines 110–124 and 127–135; [isolation reference](../../archive/prototype-workbench/source/references/isolation-and-tokens.md), explicit failure-state rule.
 
 **Observed:** a supported theme with `tokenSource: ''` rendered `alpha / compact / default`, loaded no external stylesheet and left `#preview-error` hidden. The component was mounted successfully with no token resource at all.
 
@@ -103,7 +103,7 @@ Separately, importing `decision.status = 'accepted'`, `chosenVariantId = 'editor
 
 **Category:** reproduced defect — responsive layout.
 
-**Sources:** [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), layout rules lines 34–48 and `applyFit` lines 451–465; [verification reference](../../src/skills/prototype-workbench/references/verification.md), Geometry checks.
+**Sources:** [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), layout rules lines 34–48 and `applyFit` lines 451–465; [verification reference](../../archive/prototype-workbench/source/references/verification.md), Geometry checks.
 
 **Observed:** resizing the shell from 1440px to 390px retained a 528px preview wrapper and 37% display scale. The document overflow was **154px**; the comparison figure was also 528px wide. Returning to 1440px returned document overflow to zero. Screenshots were inspected, including the clipped narrow comparison.
 
@@ -117,7 +117,7 @@ Separately, importing `decision.status = 'accepted'`, `chosenVariantId = 'editor
 
 **Category:** reproduced mismatch plus static contract ambiguity.
 
-**Sources:** [workbench reference](../../src/skills/prototype-workbench/references/workbench-and-prototype.md), lines 29–34; [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), lines 351 and 433–447.
+**Sources:** [workbench reference](../../archive/prototype-workbench/source/references/workbench-and-prototype.md), lines 29–34; [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), lines 351 and 433–447.
 
 **Observed:** a definition following the documented `states: ['default', 'empty']` shape produced `States —` in the definition table. `renderDocs()` reads `def.stateIds`, although that name belongs to specimen metadata in the reference.
 
@@ -131,7 +131,7 @@ The reference also describes defaultSelection by pointing to the experiment reco
 
 **Category:** static contract gap, with first-match runtime behavior observed.
 
-**Sources:** [experiment reference](../../src/skills/prototype-workbench/references/experiments-and-promotion.md), schema example lines 13–38; [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), lines 491 and 499–500.
+**Sources:** [experiment reference](../../archive/prototype-workbench/source/references/experiments-and-promotion.md), schema example lines 13–38; [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), lines 491 and 499–500.
 
 **Evidence:** shell exports add `_specimenId`, but the published record does not include it. Without it, import finds the first specimen supporting both variant IDs. With alpha and beta both using `compact`/`editorial`, reopening the documented-shape record selected alpha. The record itself contains no authoritative specimen field from which beta could be recovered; a title saying beta is not sufficient identity.
 
@@ -145,7 +145,7 @@ The reference also describes defaultSelection by pointing to the experiment reco
 
 **Category:** reproduced measurements and static markup mismatch.
 
-**Sources:** [shell](../../src/skills/prototype-workbench/assets/workbench-shell.html), markup lines 58–171; [workbench reference](../../src/skills/prototype-workbench/references/workbench-and-prototype.md), Workbench shell; [isolation reference](../../src/skills/prototype-workbench/references/isolation-and-tokens.md), library-owned cascade rule.
+**Sources:** [shell](../../archive/prototype-workbench/source/assets/workbench-shell.html), markup lines 58–171; [workbench reference](../../archive/prototype-workbench/source/references/workbench-and-prototype.md), Workbench shell; [isolation reference](../../archive/prototype-workbench/source/references/isolation-and-tokens.md), library-owned cascade rule.
 
 **Evidence:** the shell loaded its library successfully (`library-error` hidden) but the starter markup uses bare buttons/selects/inputs rather than the documented `.btn`, `.select`, `.input` and `.field` recipes. The inspected desktop screenshot remains largely undifferentiated text and unstyled controls. At a 390px viewport the Fit button measured 24px high and specimen select 23px high. Merely giving their separate labels a 44px height does not make every actual control meet the reference's interaction goals. Coarse-pointer behavior was not separately emulated here.
 
@@ -157,7 +157,7 @@ The reference also describes defaultSelection by pointing to the experiment reco
 
 **Category:** static evaluation/maintainability feedback.
 
-**Sources:** [eval catalog](../../src/skills/prototype-workbench/evals/evals.json), lines 8, 20–21, 32–34 and 47; [entry skill](../../src/skills/prototype-workbench/SKILL.md), lines 25/27, 22/28 and promotion step; [experiment reference](../../src/skills/prototype-workbench/references/experiments-and-promotion.md), line 51.
+**Sources:** [eval catalog](../../archive/prototype-workbench/source/evals/evals.json), lines 8, 20–21, 32–34 and 47; [entry skill](../../archive/prototype-workbench/source/SKILL.md), lines 25/27, 22/28 and promotion step; [experiment reference](../../archive/prototype-workbench/source/references/experiments-and-promotion.md), line 51.
 
 - All four cases describe supplied projects but attach no files. Empty file arrays are valid catalog syntax; they do not make the cases runnable without external fixtures. Keep the authored-only status explicit and supply one small real native integration before claiming execution coverage.
 - Case 3 says “do NOT promote,” then asks for promotion “on the same explicit instruction.” Split the exercise into two actual user turns: record acceptance and verify unchanged canonical source, then issue separate scoped promotion authorization. This tests the intended gate rather than an ambiguous approximation.
@@ -220,7 +220,7 @@ The original review above is retained as evidence of the earlier version, not as
 
 **Category:** reproduced integration defect; newly observable in the shipped runnable fixture.
 
-**Sources:** [native registry](../../src/skills/prototype-workbench/evals/files/native/registry.js), `mountSpecimen` lines 166–187; [shared component module](../../src/skills/prototype-workbench/evals/files/native/components.js), `renderForm` / `renderCollection`; [component stylesheet](../../src/skills/prototype-workbench/evals/files/native/components.css); [applied page](../../src/skills/prototype-workbench/evals/files/native/applied.html), stylesheet links; [preview asset](../../src/skills/prototype-workbench/assets/specimen-preview.html), stylesheet loading and mounting.
+**Sources:** [native registry](../../archive/prototype-workbench/source/evals/files/native/registry.js), `mountSpecimen` lines 166–187; [shared component module](../../archive/prototype-workbench/source/evals/files/native/components.js), `renderForm` / `renderCollection`; [component stylesheet](../../archive/prototype-workbench/source/evals/files/native/components.css); [applied page](../../archive/prototype-workbench/source/evals/files/native/applied.html), stylesheet links; [preview asset](../../archive/prototype-workbench/source/assets/specimen-preview.html), stylesheet loading and mounting.
 
 **Input:** assemble the shipped native contents plus the unmodified shell/preview as instructed in the updated verification reference. Open beta/editorial under ordinary/default/light at the same numeric 1440×900 viewport, once as a specimen and once through its applied URL.
 

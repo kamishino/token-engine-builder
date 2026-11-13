@@ -270,7 +270,7 @@ A dark theme, a loading state, and a compact product card are not interchangeabl
 Default new consumer storage is the consumer project's `prototype-workbench/experiments/<experiment-id>.json`. It is **not** this skill repository's `docs/` and not the installed skill folder. Reuse an existing equivalent store when one already exists. Keep candidate source changes beside existing source conventions and reuse common components; do not duplicate an entire application per variant.
 
 The following is a proposed workbench record, not a Token Engine schema:
-> **Current contract:** the shipped skill uses `schemaVersion: 2` with an explicit, required `specimenId` (this brief's version-1 example below is historical and is not read by the current shell). The authoritative record and migration-only policy live in `src/skills/prototype-workbench/references/experiments-and-promotion.md`.
+> **Archived contract (2026-11-13, historical):** the archived skill used `schemaVersion: 2` with an explicit, required `specimenId` (this brief's version-1 example below is historical and is not read by the archived shell). The archived record and migration-only policy live in `docs/archive/prototype-workbench/source/references/experiments-and-promotion.md`.
 
 ```json
 {
