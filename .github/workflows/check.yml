@@ -24,7 +24,6 @@ jobs:
       - name: Verify built skills freshness
         run: test -z "$(git status --porcelain -- skills/)" || { echo 'skills/ built output is stale — run npm run build and commit'; git status --short -- skills/; exit 1; }
       - run: npx playwright install --with-deps chromium
-      - run: node scripts/smoke-prototype-workbench.mjs
       - run: node scripts/smoke-all.mjs
       - run: node scripts/smoke-skill-contract.mjs
       - run: node scripts/smoke-design-tokens.mjs

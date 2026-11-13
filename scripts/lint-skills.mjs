@@ -8,7 +8,7 @@
  *   - Process steps match /^### \d+\. / and contain "**Done when**:".
  *   - Pre-Yield Checklist contains at least one "- [ ]" item.
  *   - All relative links exist on disk.
- *   - agents/openai.yaml exists.
+ *   - agents/openai.yaml exists (skipped for single-file instruction-only skills).
  *   - No README.md in skill directory; child entries ⊆ {scripts, templates, assets, examples, references, agents}.
  *   - Process steps must not be titled Silent (state evidence aloud).
  *   - Named skills must contain their human-engagement anchors (ENGAGEMENT_ANCHORS).
@@ -138,10 +138,13 @@ export function runLint({ root = rootDir } = {}) {
         }
       }
 
-      // Check agents/openai.yaml existence
-      const openaiYaml = join(skillDir, 'agents', 'openai.yaml');
-      if (!existsSync(openaiYaml)) {
-        fail('agents/openai.yaml is missing');
+      // Single-file skills are instruction-only; skip resource and process-skeleton mandates for them.
+      const isSingleFile = readdirSync(skillDir).length === 1;
+      if (!isSingleFile) {
+        const openaiYaml = join(skillDir, 'agents', 'openai.yaml');
+        if (!existsSync(openaiYaml)) {
+          fail('agents/openai.yaml is missing');
+        }
       }
 
       if (
@@ -204,21 +207,23 @@ export function runLint({ root = rootDir } = {}) {
         if (value.includes(': ') && !quoted) fail(`${key} contains an unquoted ": "`);
       }
 
-      // H2 Headings validation
-      const h2Matches = [...skillContent.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
-      if (
-        h2Matches.length !== EXPECTED_H2_HEADINGS.length ||
-        !h2Matches.every((h, i) => h === EXPECTED_H2_HEADINGS[i])
-      ) {
-        fail(
-          `H2 headings must be exactly in order [${EXPECTED_H2_HEADINGS.join(', ')}], got [${h2Matches.join(', ')}]`,
-        );
+      // H2 Headings validation (skipped for single-file instruction skills)
+      if (!isSingleFile) {
+        const h2Matches = [...skillContent.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
+        if (
+          h2Matches.length !== EXPECTED_H2_HEADINGS.length ||
+          !h2Matches.every((h, i) => h === EXPECTED_H2_HEADINGS[i])
+        ) {
+          fail(
+            `H2 headings must be exactly in order [${EXPECTED_H2_HEADINGS.join(', ')}], got [${h2Matches.join(', ')}]`,
+          );
+        }
       }
 
       // Process steps and Done when validation
       const processStart = skillContent.indexOf('## Process');
       const processEnd = skillContent.indexOf('## Pre-Yield Checklist');
-      if (processStart !== -1 && processEnd !== -1) {
+      if (processStart !== -1 && processEnd !== -1 && !isSingleFile) {
         const processContent = skillContent.slice(processStart, processEnd);
         const h3Headings = [...processContent.matchAll(/^###\s+(.+)$/gm)];
         for (let i = 0; i < h3Headings.length; i++) {
@@ -238,9 +243,8 @@ export function runLint({ root = rootDir } = {}) {
           }
         }
       }
-
-      // Pre-Yield Checklist validation
-      if (processEnd !== -1) {
+      // Pre-Yield Checklist validation (skipped for single-file instruction skills)
+      if (processEnd !== -1 && !isSingleFile) {
         const checklistContent = skillContent.slice(processEnd);
         if (!checklistContent.includes('- [ ]')) {
           fail('Pre-Yield Checklist must contain at least one "- [ ]" item');

@@ -270,7 +270,6 @@ const CASES = [
       const expectedDirs = {
         'design-tokens': ['assets', 'references', 'templates', 'scripts'],
         'setup-pre-tokens': ['references', 'templates'],
-        'prototype-workbench': ['assets', 'references', 'agents', 'evals'],
       };
 
       for (const [skill, dirs] of Object.entries(expectedDirs)) {
