@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css">
+<link rel="stylesheet" href="./styles/sandbox.css">
+<style>
+  :root {
+    --shell-bg: #ffffff;
+    --shell-ink: #111827;
+    --shell-muted: #4b5563;
+    --shell-border: #e5e7eb;
+    --shell-accent: #ffcd70;
+    --shell-header-height: 64px;
+    --shell-font-body: 'Fira Sans', system-ui, sans-serif;
+    --shell-font-display: 'Playfair Display', Georgia, serif;
+    --shell-space-1: 4px;
+    --shell-space-2: 8px;
+    --shell-space-3: 12px;
+    --shell-space-4: 16px;
+    --shell-space-5: 24px;
+    --shell-space-6: 32px;
+    --shell-space-7: 48px;
+    --shell-radius-sm: 6px;
+    --shell-radius-md: 8px;
+    --shell-radius-lg: 12px;
+    --sidebar-width: 16rem;
+    --sidebar-mobile-width: 18rem;
+  }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; font-family: var(--shell-font-body); color: var(--shell-ink); background: var(--shell-bg); }
+  .skip-link { position: fixed; top: var(--shell-space-2); left: var(--shell-space-2); z-index: 100; padding: var(--shell-space-2) var(--shell-space-3); background: var(--shell-accent); color: var(--shell-ink); transform: translateY(-200%); }
+  .skip-link:focus-visible { transform: none; }
+  .workbench-header {
+    position: sticky; top: 0; z-index: 60; height: var(--shell-header-height);
+    display: flex; align-items: center; gap: var(--shell-space-4); padding: 0 var(--shell-space-5);
+    background: var(--shell-bg); border-bottom: 1px solid var(--shell-border); box-sizing: border-box;
+  }
+  .brand { font-family: var(--shell-font-display); font-weight: 600; font-size: 20px; line-height: 28px; text-decoration: none; color: var(--shell-ink); min-height: 44px; display: inline-flex; align-items: center; flex: none; }
+  .brand img { height: 32px; width: auto; display: block; }
+  .mode-nav { display: flex; gap: var(--shell-space-2); margin-left: auto; align-items: center; }
+  .mode-nav a { font: inherit; font-weight: 500; color: var(--shell-ink); background: transparent; border: 1px solid transparent; border-radius: var(--shell-radius-sm); padding: var(--shell-space-2) var(--shell-space-3); min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+  .mode-nav a[aria-current="page"] { background: var(--shell-accent); border-color: var(--shell-ink); }
+  .menu-button { display: none; font: inherit; font-weight: 500; color: var(--shell-ink); background: var(--shell-bg); border: 1px solid var(--shell-border); border-radius: var(--shell-radius-sm); padding: var(--shell-space-2) var(--shell-space-3); min-height: 44px; }
+  .workbench-header a:focus-visible, .workbench-header button:focus-visible, #sidebar a:focus-visible, #sidebar summary:focus-visible { outline: 2px solid var(--shell-ink); outline-offset: 2px; }
+  #sidebar { margin: 0; padding: 0; border: 0; }
+  #sidebar > nav { top: var(--shell-header-height); bottom: 0; height: auto; padding: var(--shell-space-4); box-sizing: border-box; font-family: var(--shell-font-body); color: var(--shell-ink); background: var(--shell-bg); }
+  #sidebar section { display: flex; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; gap: var(--shell-space-2); }
+  #sidebar [role="group"] { display: flex; flex-direction: column; gap: var(--shell-space-2); }
+  #sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--shell-space-1); }
+  #sidebar ul ul { margin-left: var(--shell-space-4); }
+  #sidebar li > a, #sidebar summary, #sidebar li > details > summary { min-height: 44px; display: flex; align-items: center; text-decoration: none; color: var(--shell-ink); }
+  #sidebar ul ul li > a { margin-left: var(--shell-space-4); }
+  #sidebar a[data-active="true"] { font-weight: 600; }
+  #design-nav[hidden], #preview-nav[hidden] { display: none; }
+  #main { padding: var(--shell-space-5); padding-bottom: var(--shell-space-7); box-sizing: border-box; }
+  #main .content-column { width: 100%; max-width: 72rem; min-width: 0; margin: 0 auto; }
+  .page-title { font-family: var(--shell-font-display); font-weight: 600; font-size: 32px; line-height: 40px; margin: 0 0 var(--shell-space-2); }
+  .page-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--shell-muted); }
+  #design-system { margin-top: var(--shell-space-6); }
+  #design-system section { scroll-margin-top: calc(var(--shell-header-height) + 16px); margin: 0 0 var(--shell-space-6); }
+  #design-system section:last-child { margin-bottom: 0; }
+  .section-heading { font-family: var(--shell-font-display); font-weight: 600; font-size: 24px; line-height: 32px; margin: 0 0 var(--shell-space-2); }
+  .section-note { margin: 0 0 var(--shell-space-4); font-size: 14px; line-height: 20px; color: var(--shell-muted); }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 24px; }
+  .spec-table th, .spec-table td { text-align: left; padding: var(--shell-space-3); border-bottom: 1px solid var(--shell-border); vertical-align: middle; }
+  .spec-table th { font-weight: 600; }
+  .sample-card-wrap { max-width: 42rem; }
+  .unavailable { display: none; margin: 0 0 var(--shell-space-5); padding: var(--shell-space-4); border: 1px solid var(--shell-ink); background: var(--shell-accent); color: var(--shell-ink); border-radius: var(--shell-radius-md); }
+  .unavailable.visible { display: block; }
+  .preview-frame { width: 100%; min-height: 36rem; border: 1px solid var(--shell-border); border-radius: var(--shell-radius-md); background: var(--shell-bg); }
+  .preview-actions { margin: 0 0 var(--shell-space-4); }
+  .preview-actions a { font-weight: 500; color: var(--shell-ink); min-height: 44px; display: inline-flex; align-items: center; }
+  #preview-panel section { scroll-margin-top: calc(var(--shell-header-height) + 16px); }
+  @media (max-width: 767px) {
+    :root { --shell-header-height: 96px; }
+    .workbench-header { padding: var(--shell-space-1) var(--shell-space-4); flex-wrap: wrap; align-content: center; }
+    .menu-button { display: inline-flex; align-items: center; }
+    .brand { order: 1; }
+    .mode-nav { order: 3; margin-left: 0; width: 100%; }
+    .mode-nav a { flex: 1; justify-content: center; }
+    #sidebar { top: var(--shell-header-height); right: 0; bottom: 0; left: 0; height: auto; width: auto; }
+    #main { padding: var(--shell-space-4); padding-bottom: var(--shell-space-7); }
+    #design-system { margin-top: var(--shell-space-5); }
+    .spec-table th, .spec-table td { padding: var(--shell-space-2); }
+    .spec-table--typography thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .spec-table--typography tbody, .spec-table--typography tr, .spec-table--typography td { display: grid; grid-template-columns: 1fr; }
+    .spec-table--typography tbody { gap: var(--shell-space-4); }
+    .spec-table--typography tr { border-bottom: 1px solid var(--shell-border); padding-bottom: var(--shell-space-3); }
+    .spec-table--typography td { border: 0; padding: 0; }
+    .spec-table--typography td:first-child { font-weight: 600; margin-bottom: var(--shell-space-1); }
+    .spec-table--typography td:last-child { margin-top: var(--shell-space-2); }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/basecoat.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/sidebar.min.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="workbench-header">
+  <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+  <a class="brand" href="#typography" id="brand"><span id="brand-word">Workbench</span></a>
+  <nav class="mode-nav" aria-label="Workbench mode">
+    <a href="#typography" id="mode-design" aria-current="page">Design System</a>
+    <a href="#preview" id="mode-preview">Preview</a>
+  </nav>
+</header>
+<aside id="sidebar" class="sidebar" data-breakpoint="768" aria-label="Workbench navigation">
+  <nav id="sidebar-panel" aria-label="Workbench navigation panel">
+    <section>
+      <div id="design-nav" role="group" aria-label="Design System sections">
+        <ul>
+          <li>
+            <details open>
+              <summary>Foundations</summary>
+              <ul>
+                <li><a href="#typography" data-section-link="typography">Typography</a></li>
+                <li><a href="#colors" data-section-link="colors">Colors</a></li>
+                <li><a href="#spacing" data-section-link="spacing">Spacing</a></li>
+              </ul>
+            </details>
+          </li>
+          <li>
+            <details open>
+              <summary>Components</summary>
+              <ul>
+                <li><a href="#buttons" data-section-link="buttons">Button</a></li>
+                <li><a href="#cards" data-section-link="cards">Card</a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </div>
+      <div id="preview-nav" role="group" aria-label="Preview pages" hidden>
+        <ul>
+          <li>
+            <details open>
+              <summary>Pages</summary>
+              <ul>
+                <li><a href="#preview" data-section-link="preview">Sample library</a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </nav>
+</aside>
+<main id="main" tabindex="-1">
+  <div class="content-column">
+    <p class="unavailable" id="cdn-warning" role="alert">Scaffold UI library unavailable. Visual and mobile sidebar readiness was not verified.</p>
+    <div class="sandbox" id="design-system">
+      <h1 class="page-title">Design System</h1>
+      <p class="page-note">Template samples. Replace these defaults with your reference.</p>
+      <section id="typography" aria-labelledby="typography-heading">
+        <h2 class="section-heading" id="typography-heading" tabindex="-1">Typography</h2>
+        <table class="spec-table spec-table--typography" role="table" aria-label="Typography specimens">
+          <thead><tr><th scope="col">Role</th><th scope="col">Family / weight</th><th scope="col">Size / line-height</th><th scope="col">Sample</th></tr></thead>
+          <tbody>
+            <tr><td role="cell">Title</td><td role="cell" data-type-for="#sample-title">-</td><td role="cell" data-size-for="#sample-title">-</td><td role="cell"><span class="sample-title" id="sample-title">Sample title</span></td></tr>
+            <tr><td role="cell">Section heading</td><td role="cell" data-type-for="#sample-heading">-</td><td role="cell" data-size-for="#sample-heading">-</td><td role="cell"><span class="sample-heading" id="sample-heading">Sample heading</span></td></tr>
+            <tr><td role="cell">Body</td><td role="cell" data-type-for="#sample-body">-</td><td role="cell" data-size-for="#sample-body">-</td><td role="cell"><span class="sample-body" id="sample-body">Sample body text.</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="colors" aria-labelledby="colors-heading">
+        <h2 class="section-heading" id="colors-heading" tabindex="-1">Colors</h2>
+        <p class="section-note">Values are read from the live sample styles.</p>
+        <table class="spec-table">
+          <thead><tr><th scope="col">Role</th><th scope="col">Swatch</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            <tr><td>Surface</td><td><span class="swatch" id="swatch-surface"></span></td><td data-color-for="#swatch-surface">-</td></tr>
+            <tr><td>Ink</td><td><span class="swatch" id="swatch-ink"></span></td><td data-color-for="#swatch-ink">-</td></tr>
+            <tr><td>Accent</td><td><span class="swatch" id="swatch-accent"></span></td><td data-color-for="#swatch-accent">-</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="spacing" aria-labelledby="spacing-heading">
+        <h2 class="section-heading" id="spacing-heading" tabindex="-1">Spacing</h2>
+        <p class="section-note">Bars use the live spacing tokens.</p>
+        <table class="spec-table">
+          <thead><tr><th scope="col">Role</th><th scope="col">Value</th><th scope="col">Example</th></tr></thead>
+          <tbody>
+            <tr><td>Space 1</td><td data-space-for="--sandbox-semantic-space-xs">-</td><td><span class="space-bar" id="space-1"></span></td></tr>
+            <tr><td>Space 2</td><td data-space-for="--sandbox-semantic-space-sm">-</td><td><span class="space-bar" id="space-2"></span></td></tr>
+            <tr><td>Space 3</td><td data-space-for="--sandbox-semantic-space-md">-</td><td><span class="space-bar" id="space-3"></span></td></tr>
+            <tr><td>Space 4</td><td data-space-for="--sandbox-semantic-space-lg">-</td><td><span class="space-bar" id="space-4"></span></td></tr>
+          </tbody>
+        </table>
+      </section>
+      <section id="buttons" aria-labelledby="buttons-heading">
+        <h2 class="section-heading" id="buttons-heading" tabindex="-1">Button</h2>
+        <p class="section-note">This is a local demo, not a backend save.</p>
+        <div id="button-sample"></div>
+      </section>
+      <section id="cards" aria-labelledby="cards-heading">
+        <h2 class="section-heading" id="cards-heading" tabindex="-1">Card</h2>
+        <div id="card-sample" class="sample-card-wrap"></div>
+      </section>
+    </div>
+    <div id="preview-panel" hidden>
+      <section aria-labelledby="preview-heading">
+        <h1 class="page-title" id="preview-heading" tabindex="-1">Preview</h1>
+        <p class="preview-actions"><a href="./preview.html" target="_blank" rel="noreferrer">Open Preview</a></p>
+        <iframe class="preview-frame" id="preview-frame" title="Sample library preview" src="./preview.html"></iframe>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module">
+import { renderButton, renderCard } from './components/demo.js';
+renderButton(document.querySelector('#button-sample'));
+renderCard(document.querySelector('#card-sample'));
+
+const root = document.querySelector('#design-system');
+function rgbToHex(value) {
+  const match = value.match(/rgba?\(([^)]+)\)/);
+  if (!match) return value;
+  const parts = match[1].split(',').map((p) => parseFloat(p));
+  return '#' + parts.slice(0, 3).map((n) => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+for (const cell of document.querySelectorAll('[data-type-for]')) {
+  const style = getComputedStyle(document.querySelector(cell.dataset.typeFor));
+  const family = style.fontFamily.split(',')[0].replaceAll('"', '').replaceAll("'", '').trim();
+  cell.textContent = family + ' ' + style.fontWeight;
+}
+for (const cell of document.querySelectorAll('[data-size-for]')) {
+  const style = getComputedStyle(document.querySelector(cell.dataset.sizeFor));
+  cell.textContent = style.fontSize + ' / ' + style.lineHeight;
+}
+for (const cell of document.querySelectorAll('[data-space-for]')) {
+  cell.textContent = getComputedStyle(root).getPropertyValue(cell.dataset.spaceFor).trim();
+}
+for (const [id, token] of [['space-1','--sandbox-semantic-space-xs'],['space-2','--sandbox-semantic-space-sm'],['space-3','--sandbox-semantic-space-md'],['space-4','--sandbox-semantic-space-lg']]) {
+  document.querySelector('#' + id).style.width = getComputedStyle(root).getPropertyValue(token).trim();
+}
+document.querySelector('#swatch-surface').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-canvas').trim();
+document.querySelector('#swatch-ink').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-text').trim();
+document.querySelector('#swatch-accent').style.background = getComputedStyle(root).getPropertyValue('--sandbox-semantic-color-action').trim();
+for (const cell of document.querySelectorAll('[data-color-for]')) {
+  const style = getComputedStyle(document.querySelector(cell.dataset.colorFor));
+  cell.textContent = rgbToHex(style.backgroundColor);
+}
+
+const sidebar = document.querySelector('#sidebar');
+const menuButton = document.querySelector('#menu-button');
+const designNav = document.querySelector('#design-nav');
+const previewNav = document.querySelector('#preview-nav');
+const designPanel = document.querySelector('#design-system');
+const previewPanel = document.querySelector('#preview-panel');
+const modeDesign = document.querySelector('#mode-design');
+const modePreview = document.querySelector('#mode-preview');
+const sections = ['typography','colors','spacing','buttons','cards'];
+let lastDesignSection = 'typography';
+let previewMode = false;
+
+function syncMenuState() {
+  const open = sidebar.getAttribute('aria-hidden') !== 'true';
+  menuButton.setAttribute('aria-expanded', String(open && window.innerWidth < 768));
+}
+function setActive(id) {
+  for (const link of document.querySelectorAll('[data-section-link]')) {
+    const active = link.dataset.sectionLink === id;
+    if (active) { link.setAttribute('aria-current', 'location'); link.dataset.active = 'true'; }
+    else { link.removeAttribute('aria-current'); delete link.dataset.active; }
+  }
+  if (sections.includes(id)) {
+    lastDesignSection = id;
+    modeDesign.href = '#' + id;
+    modeDesign.textContent = 'Design System';
+  }
+}
+function expandBranch(id) {
+  const link = document.querySelector('[data-section-link="' + id + '"]');
+  const details = link?.closest('details');
+  if (details) details.open = true;
+}
+function showMode(preview, focusId) {
+  previewMode = preview;
+  designNav.hidden = preview;
+  previewNav.hidden = !preview;
+  designPanel.hidden = preview;
+  previewPanel.hidden = !preview;
+  modeDesign.removeAttribute('aria-current');
+  modePreview.removeAttribute('aria-current');
+  (preview ? modePreview : modeDesign).setAttribute('aria-current', 'page');
+  if (!preview) setActive(focusId || lastDesignSection);
+  else setActive('preview');
+}
+function route() {
+  const hash = location.hash.replace('#', '');
+  if (hash === 'preview') { showMode(true); return; }
+  if (sections.includes(hash)) { showMode(false, hash); expandBranch(hash); return; }
+  showMode(false, 'typography');
+}
+window.addEventListener('hashchange', route);
+route();
+
+function syncActiveFromScroll() {
+  if (previewMode) return;
+  const threshold = document.querySelector('.workbench-header').getBoundingClientRect().height + 32;
+  let current = sections[0];
+  for (const id of sections) {
+    const rect = document.querySelector('#' + id).getBoundingClientRect();
+    if (rect.top <= threshold) current = id;
+  }
+  setActive(current);
+}
+window.addEventListener('scroll', syncActiveFromScroll, { passive: true });
+window.addEventListener('resize', syncActiveFromScroll);
+
+menuButton.addEventListener('click', () => {
+  if (typeof sidebar.toggle === 'function') sidebar.toggle();
+  syncMenuState();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && window.innerWidth < 768 && sidebar.getAttribute('aria-hidden') !== 'true') {
+    if (typeof sidebar.close === 'function') sidebar.close();
+    syncMenuState();
+    menuButton.focus();
+  }
+});
+sidebar.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-section-link]');
+  if (!link) return;
+  const id = link.dataset.sectionLink;
+  if (window.innerWidth < 768 && typeof sidebar.close === 'function') sidebar.close();
+  syncMenuState();
+  const heading = document.querySelector('#' + id + '-heading, #preview-heading');
+  if (heading && (id === 'preview' || sections.includes(id))) {
+    window.setTimeout(() => heading.focus({ preventScroll: true }), 0);
+  }
+});
+const breakpoint = window.matchMedia('(min-width: 768px)');
+breakpoint.addEventListener('change', () => {
+  if (typeof sidebar.open === 'function' && typeof sidebar.close === 'function') {
+    if (breakpoint.matches) sidebar.open(); else sidebar.close();
+  }
+  syncMenuState();
+});
+new MutationObserver(syncMenuState).observe(sidebar, { attributes: true, attributeFilter: ['aria-hidden'] });
+window.addEventListener('resize', syncMenuState);
+syncMenuState();
+
+let ready = false;
+document.addEventListener('basecoat:initialized', () => { ready = true; });
+window.addEventListener('load', () => {
+  window.setTimeout(() => {
+    if (!ready && !sidebar.dataset.sidebarInitialized) {
+      document.querySelector('#cdn-warning').classList.add('visible');
+    }
+  }, 3000);
+});
+</script>
+</body>
+</html>
