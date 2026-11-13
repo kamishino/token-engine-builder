@@ -16,9 +16,15 @@ Load this before claiming any workbench, prototype, experiment, or promotion is 
 - From each document's actual resource list: the shell has no project token/style/font imports; preview and Applied Prototype have no shell/manager assets (unless the consumer independently owns them). Change token inputs through the compiler and confirm project surfaces restyle while the shell does not; change shell styling and confirm project surfaces are unchanged.
 - Block each required CDN asset and exercise the real Retry of the same pinned profile, confirming the explicit unavailable state. Confirm a raw unconfigured asset copy shows the missing-registry integration error, not fake "ready" specimens.
 
+## Runnable native fixture and repository smoke seam
+
+`evals/files/native/` ships one small runnable native integration (registry, real form/collection modules, component CSS, static token CSS, a chrome-free applied page, and a saved version-2 record). To exercise it as a temporary consumer: copy that fixture's contents into a writable consumer root, copy `assets/workbench-shell.html` and `assets/specimen-preview.html` next to `registry.js` without editing the installed skill, and serve the root over loopback HTTP (an existing consumer server or the repository harness). Never depend on external project paths.
+
+In this repository, `npm run smoke:prototype-workbench` runs the public-browser regressions against the built package (default mode is dependency-stubbed — it proves template logic, not library styling; `--cdn` proves the real pinned library, focus, touch, and Retry). `npm run build -- prototype-workbench` followed by `npm run smoke:prototype-workbench` exercises the shipped copy bit-for-bit as installed. A missing browser is an explicit prerequisite error, not a pass; real-CDN failure is reported separately with the failing URL.
+
 ## Geometry checks
 
-Inspect both surfaces at desktop and mobile widths (e.g. 1440×900, 1024×768, 768×1024, 390×844), with sidebar open and closed after transitions settle:
+Inspect both surfaces at desktop and mobile widths (e.g. 1440×900, 1024×768, 768×1024, 390×844). If the workbench has a collapsible sidebar, exercise open and closed after transitions settle; a starter with no collapsible sidebar advertises no such state.
 
 - **Macro:** grouping, gutters, content-aware columns, preview/docs proportions, no document-level horizontal overflow, no cumulative shrink on resize.
 - **Micro:** box model, label/control alignment, table cell insets, single visible focus ring in correct focus order, glyph size separate from hit area.

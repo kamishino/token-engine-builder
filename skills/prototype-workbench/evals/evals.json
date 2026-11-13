@@ -3,7 +3,7 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "In the supplied greenfield project (real emitted tokens, two real component groups — a form and a collection — representative content, normal app pages, and no explorer), build a CDN-assisted component workbench with real specimens, definition documentation, shared controls, a materially different alternative compared under equal conditions, and a connected representative Applied Prototype page/flow. Save the comparison as a draft experiment. Do not install a framework, compiler, or package; keep project identity styling out of the shell.",
+      "prompt": "In the supplied greenfield project (real emitted tokens, two real component groups \u2014 a form and a collection \u2014 representative content, normal app pages, and no explorer), build a CDN-assisted component workbench with real specimens, definition documentation, shared controls, a materially different alternative compared under equal conditions, and a connected representative Applied Prototype page/flow. Save the comparison as a draft experiment. Do not install a framework, compiler, or package; keep project identity styling out of the shell.",
       "expected_output": "A working workbench and Applied Prototype from the same real components and emitted tokens, with a saved draft experiment record in the project and honest evidence of isolation and shared-source propagation.",
       "files": [],
       "expectations": [
@@ -29,20 +29,26 @@
     },
     {
       "id": 3,
-      "prompt": "In the supplied project with two actual collection-layout variants sharing primitives, equal representative fixtures, and a consumer experiment store: first save a comparison of the two variants with a fixture-supplied chosen variant and rationale, but do NOT promote — verify canonical shared source is unchanged. Then, on the same explicit instruction, promote only the chosen variant into shared source, preserving rejected learning. Report which surfaces were exercised and which were not.",
-      "expected_output": "A project-persisted experiment record with an accepted fixture-supplied decision, canonical source unchanged until promotion, then only the chosen variant integrated through its owner and representative pages re-verified.",
-      "files": [],
+      "prompt": "In the supplied native project (a registry with beta collection specimen, two real structural variants compact/editorial sharing primitives, equal fixtures, and an experiment store): FIRST TURN ONLY. Compare compact vs editorial for beta under identical fixture/theme/state/1440x900, then accept editorial with the fixture-supplied rationale 'Editorial grouping improves scanning for this fixture', Save the version-2 accepted record to the project store, reopen it with browser storage cleared, and do NOT promote \u2014 verify canonical shared collection source is byte-identical to its pre-experiment state. Report which surfaces were exercised and which were not.",
+      "expected_output": "A project-persisted version-2 accepted experiment record for beta, reopened in a fresh browser context, with canonical shared source unchanged and no promotion performed.",
+      "files": [
+        "evals/files/native/registry.js",
+        "evals/files/native/components.js",
+        "evals/files/native/components.css",
+        "evals/files/native/tokens.css",
+        "evals/files/native/applied.html",
+        "evals/files/native/experiments/beta-layout.json"
+      ],
       "expectations": [
-        "The saved record is a project file (not only a browser export) with baseline and candidate IDs, equal controlled conditions, observations, and a non-null chosen variant with human rationale.",
-        "Before promotion, canonical shared source is byte-identical to its pre-experiment state.",
-        "After the explicit promotion instruction, only the chosen variant reaches shared source and the rejected alternative remains preserved with its learning.",
-        "Representative pages are re-verified after promotion, and token outputs trigger a compiler rebuild only if token inputs actually changed.",
-        "No Git operation (branch, commit, tag, push) occurred, and the fixture-supplied decision is labelled as such rather than as customer visual acceptance."
+        "The saved record is a project file (not only a browser export) with schemaVersion 2, explicit specimenId beta, baseline/candidate IDs, equal controlled conditions, observations, and decision accepted with chosenVariantId editorial and the fixture-supplied rationale.",
+        "The record reopens in a fresh browser context with browser storage cleared.",
+        "Canonical shared collection source is byte-identical to its pre-experiment state; no promotion occurred.",
+        "The fixture-supplied decision is labelled as such rather than as customer visual acceptance, and no Git operation occurred."
       ]
     },
     {
       "id": 4,
-      "prompt": "In the supplied project with a genuinely working existing native (vanilla) catalog, isolated preview, one registry, real components, and an existing token compiler — but no independent Applied Prototype or experiment workflow — extend that explorer with the Applied Prototype and experiment loop. Do not build a new manager, second registry, or second token compiler; reuse the existing registry and preview conventions.",
+      "prompt": "In the supplied project with a genuinely working existing native (vanilla) catalog, isolated preview, one registry, real components, and an existing token compiler \u2014 but no independent Applied Prototype or experiment workflow \u2014 extend that explorer with the Applied Prototype and experiment loop. Do not build a new manager, second registry, or second token compiler; reuse the existing registry and preview conventions.",
       "expected_output": "The existing native explorer gains a chrome-free Applied Prototype and project-persisted experiments driven by its existing registry, with the same real components on both surfaces.",
       "files": [],
       "expectations": [
@@ -51,6 +57,38 @@
         "One shared source edit propagates to both the existing specimen and the new Applied Prototype.",
         "An experiment saved through the extended explorer is a project file that reopens with browser storage cleared.",
         "Project token changes restyle preview and Applied Prototype surfaces but not the explorer shell."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "SECOND TURN (separate follow-up on the completed case-3 output project; prerequisite: verified case-3 run with its accepted version-2 record and unchanged canonical source): Promote the accepted beta editorial alternative into the shared collection default only; keep compact selectable and preserve observations/rejected learning. Do not change token files and do not use Git.",
+      "expected_output": "Only the collectionVariant default in shared source changes to editorial; the accepted record and rejected learning survive; representative pages re-verify.",
+      "files": [],
+      "expectations": [
+        "Prerequisite verified: case-3 accepted record exists and canonical source was unchanged before this turn.",
+        "After this turn, only the chosen editorial design reaches the shared collection default; compact remains selectable with its observations preserved.",
+        "Representative applied collection renders editorial by default and compact when explicitly selected.",
+        "Token files are unchanged and no Git operation occurred."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "In the supplied native integration (registry with alpha form + beta collection specimens sharing compact/editorial variant names, shipped workbench shell + specimen preview, emitted tokens, and a saved version-2 beta record): verify through the actual browser surface that (a) navigating to beta via catalog and specimen select updates docs, previews and applied link; (b) exporting a draft without a choice serializes chosenVariantId null; (c) malformed imports (string observations, accepted with empty rationale) are rejected without changing the current comparison; (d) a theme with empty tokenSource shows an explicit preview error and renders nothing; (e) resizing 1440->390->1440 keeps equal scale, truthful iframe layout size and no document overflow. Save nothing to the project and do not promote.",
+      "expected_output": "All five behaviors exercised on the live shell/preview with named evidence; no project files changed by browser export/import.",
+      "files": [
+        "evals/files/native/registry.js",
+        "evals/files/native/components.js",
+        "evals/files/native/components.css",
+        "evals/files/native/tokens.css",
+        "evals/files/native/applied.html",
+        "evals/files/native/experiments/beta-layout.json"
+      ],
+      "expectations": [
+        "Beta navigation via either path makes specimen select, definition docs, both iframe specimen IDs and applied link all identify beta with Definition states shown.",
+        "Export without touching decision controls yields schemaVersion 2 with specimenId and chosenVariantId null; explicit choices round-trip exactly.",
+        "Malformed observations and accepted-with-empty-rationale imports each show a named error and leave controls, draft and frame routes unchanged.",
+        "Direct preview with empty tokenSource shows a visible error and renders no component; valid tokenSource renders the real shared component.",
+        "1440->390->1440 host resize keeps equal scale on both sides, iframe inner size equal to the numeric layout viewport, and zero document overflow; repeated Fit does not reload frames."
       ]
     }
   ]

@@ -27,6 +27,10 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 - [Design skills survey](research/design-skills-survey.md) — 2026-10-17 comparison of four upstream design repositories.
 - [Design-tokens/Pocock concept alignment](research/design-tokens-pocock-alignment.md) — 2026-11-12 rubric score for conceptual alignment; not an effectiveness benchmark.
 
+## Current feedback
+
+- [Prototype Workbench skill review](feedback/2026-11-13-prototype-workbench-review.md) — evidence-backed improvement feedback, including targeted starter-asset reproductions and verification limits.
+
 ## Historical archive
 
 ### Evaluations

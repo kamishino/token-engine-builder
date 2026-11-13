@@ -70,6 +70,74 @@ function parseSelection() {
   };
 }
 
+// --- Registry shape guards ----------------------------------------------------
+function isRecordObject(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+function reqNonEmptyArray(name, arr) {
+  if (!Array.isArray(arr) || !arr.length) throw new Error("registry " + name + " must be a non-empty array.");
+  return arr;
+}
+function reqStringId(owner, entry) {
+  if (!isRecordObject(entry)) throw new Error("registry " + owner + " entries must be non-null objects.");
+  if (typeof entry.id !== "string" || !entry.id) throw new Error("registry " + owner + " entry is missing a string id.");
+  return entry.id;
+}
+function reqStringField(owner, entry, field) {
+  if (typeof entry[field] !== "string") throw new Error("registry " + owner + " " + field + " must be a string.");
+  return entry[field];
+}
+function reqStringArray(owner, arr, field) {
+  if (!Array.isArray(arr)) throw new Error("registry " + owner + " " + field + " must be an array of string IDs.");
+  for (const item of arr) {
+    if (typeof item !== "string" || !item) throw new Error("registry " + owner + " " + field + " must contain only non-empty string IDs.");
+  }
+  return arr;
+}
+function validatePreviewRegistry(reg) {
+  if (reg === null || typeof reg !== "object") throw new Error("registry must be an object.");
+  for (const key of ["specimens", "themes", "fixtures", "mountSpecimen"]) {
+    if (!(key in reg)) throw new Error("registry is missing required export: " + key);
+  }
+  const themes = reqNonEmptyArray("themes", reg.themes);
+  const themeIds = new Set();
+  for (const theme of themes) {
+    themeIds.add(reqStringId("themes", theme));
+    reqStringField("themes", theme, "label");
+    if (typeof theme.tokenSource !== "string") throw new Error("registry themes tokenSource must be a string.");
+  }
+  const fixtures = reqNonEmptyArray("fixtures", reg.fixtures);
+  const fixtureIds = new Set();
+  for (const fixture of fixtures) {
+    fixtureIds.add(reqStringId("fixtures", fixture));
+    reqStringField("fixtures", fixture, "label");
+  }
+  const specimens = reqNonEmptyArray("specimens", reg.specimens);
+  const specimenIds = new Set();
+  for (const specimen of specimens) {
+    const id = reqStringId("specimens", specimen);
+    if (specimenIds.has(id)) throw new Error("registry specimens contains duplicate specimenId: " + id);
+    specimenIds.add(id);
+    if (!Array.isArray(specimen.variants) || !specimen.variants.length) {
+      throw new Error("registry specimens variants must be a non-empty array (specimen " + id + ").");
+    }
+    for (const variant of specimen.variants) {
+      if (!isRecordObject(variant) || typeof variant.id !== "string" || !variant.id ||
+          typeof variant.label !== "string") {
+        throw new Error("registry specimens variants entries must be {id, label} objects with string id and label (specimen " + id + ").");
+      }
+    }
+    reqStringArray("specimens", specimen.stateIds, "stateIds");
+    reqStringArray("specimens", specimen.themeIds, "themeIds");
+    reqStringArray("specimens", specimen.fixtureIds, "fixtureIds");
+    for (const themeId of specimen.themeIds) {
+      if (!themeIds.has(themeId)) throw new Error("registry specimens themeIds references unknown themeId: " + themeId + " (specimen " + id + ").");
+    }
+    for (const fixtureId of specimen.fixtureIds) {
+      if (!fixtureIds.has(fixtureId)) throw new Error("registry specimens fixtureIds references unknown fixtureId: " + fixtureId + " (specimen " + id + ").");
+    }
+  }
+  if (typeof reg.mountSpecimen !== "function") throw new Error("registry mountSpecimen must be a function.");
+}
+
 async function main() {
   const path = registryPath();
   if (!path) {
@@ -80,12 +148,10 @@ async function main() {
   let registry;
   try {
     registry = await import(registryUrl);
+    validatePreviewRegistry(registry);
   } catch (err) {
-    showError("Preview integration error: registry failed to load (" + (err && err.message ? err.message : String(err)) + "). Nothing was rendered.");
+    showError("Preview integration error: registry failed to load or validate (" + (err && err.message ? err.message : String(err)) + "). Nothing was rendered.");
     return;
-  }
-  for (const key of ["specimens", "themes", "fixtures", "mountSpecimen"]) {
-    if (!(key in registry)) { showError("Preview integration error: registry is missing required export: " + key + ". Nothing was rendered."); return; }
   }
   const sel = parseSelection();
   if (!sel.specimenId) { showError("Preview error: missing specimenId in the URL. Nothing was rendered."); return; }
@@ -104,23 +170,40 @@ async function main() {
     return;
   }
 
-  // Load ONLY the selected theme's emitted token stylesheet, declared in
-  // registry metadata and resolved against the trusted registry module URL.
-  // No shell library, no workbench CSS, no query-supplied URLs.
-  if (theme.tokenSource) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = new URL(theme.tokenSource, registryUrl).href;
-    try {
-      await new Promise((resolve, reject) => {
-        link.addEventListener("load", resolve, { once: true });
-        link.addEventListener("error", () => reject(new Error("token stylesheet failed to load: " + link.href)), { once: true });
-        document.head.appendChild(link);
-      });
-    } catch (err) {
-      showError("Preview error: " + err.message + ". Specimen not rendered.");
+  // The selected theme MUST declare a real token stylesheet. Resolve it
+  // relative to the trusted registry module URL; HTTP(S) assets only.
+  // There is no implicit no-token mode in this starter.
+  if (typeof theme.tokenSource !== "string" || !theme.tokenSource.trim()) {
+    showError("Preview error: theme " + theme.id + " requires a non-empty tokenSource. Nothing was rendered.");
+    return;
+  }
+  let tokenHref;
+  try {
+    const u = new URL(theme.tokenSource, registryUrl);
+    if (u.protocol !== "http:" && u.protocol !== "https:") {
+      showError("Preview error: theme " + theme.id + " tokenSource URL is unsafe (" + u.protocol + "). Nothing was rendered.");
       return;
     }
+    tokenHref = u.href;
+  } catch {
+    showError("Preview error: theme " + theme.id + " tokenSource URL is unsafe (could not be resolved against the registry URL). Nothing was rendered.");
+    return;
+  }
+
+  // Always await the valid stylesheet load; a failed request shows the load
+  // failure and no mount.
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = tokenHref;
+  try {
+    await new Promise((resolve, reject) => {
+      link.addEventListener("load", resolve, { once: true });
+      link.addEventListener("error", () => reject(new Error("token stylesheet failed to load: " + link.href)), { once: true });
+      document.head.appendChild(link);
+    });
+  } catch (err) {
+    showError("Preview error: " + err.message + ". Specimen not rendered.");
+    return;
   }
 
   root.textContent = "";
@@ -132,10 +215,14 @@ async function main() {
     });
     clearError();
   } catch (err) {
+    root.textContent = ""; // clear any partially mounted specimen content
     showError("Preview error: mountSpecimen failed for specimen " + specimen.id + " (" + (err && err.message ? err.message : String(err)) + ").");
   }
 }
-main();
+main().catch((err) => {
+  root.textContent = "";
+  showError("Preview error: " + (err && err.message ? err.message : String(err)) + ". Nothing was rendered.");
+});
 </script>
 </body>
 </html>

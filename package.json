@@ -27,7 +27,8 @@
     "check": "npm run typecheck && npm run lint && npm run lint:skills && npm run test && npm run build && npm run lint:css",
     "smoke:contract": "node scripts/smoke-skill-contract.mjs",
     "smoke:install": "node scripts/smoke-install.mjs",
-    "smoke": "npm run build && node scripts/smoke-all.mjs && node scripts/smoke-skill-contract.mjs && node scripts/smoke-design-tokens.mjs && node scripts/smoke-install.mjs"
+    "smoke:prototype-workbench": "node scripts/smoke-prototype-workbench.mjs",
+    "smoke": "npm run build && node scripts/smoke-all.mjs && node scripts/smoke-skill-contract.mjs && node scripts/smoke-design-tokens.mjs && node scripts/smoke-install.mjs && node scripts/smoke-prototype-workbench.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",

@@ -30,8 +30,23 @@ Include a complete small integration, not a toy lookalike: one real shared form/
 - Specimen: `{ id, label, definitionId, variants: [{ id, label }], stateIds, themeIds, fixtureIds }` plus its actual render/applied routes resolved via the two resolver functions.
 - Theme: `{ id, label, tokenSource }` — declared token sources, never arbitrary URLs from imported experiment records.
 - Fixture: `{ id, label, content }` — JSON-serializable representative content.
-- `defaultSelection` — names the specimen, baseline/candidate IDs, and controlled conditions (per the experiment record in experiments-and-promotion.md).
+- `defaultSelection` — flat object, applied **once** at startup before dependent controls/docs render; it is not re-applied on navigation or import:
+
+```js
+{
+  specimenId: "alpha",
+  baselineVariantId: "compact",
+  candidateVariantId: "editorial",
+  fixtureId: "ordinary",
+  stateId: "default",
+  themeId: "light",
+  viewport: { width: 1440, height: 900 }
+}
+```
+
 - `experimentUrls` — `{ id, url }[]` entries the shell fetches saved JSON from over HTTP.
+
+Navigation semantics: catalog/specimen-select navigation retains previously supported fixture/state/theme and alternative conditions where possible, otherwise initializes from that specimen's first declared fixture/state/theme and first two variants (one variant may fill both roles), preserving numeric viewport. Imported saved records use their explicit conditions instead. `Definition.states` and `Specimen.stateIds` are distinct fields — read each from its owner; never alias one to the other.
 
 **Equal-condition comparison:** both sides render from real routes under the same fixture/state/theme/numeric layout viewport at equal displayed scale. "Fit" scales from the current container's available width and the immutable numeric layout width as `min(1, availableWidth / layoutWidth)`; comparison uses the smaller available width for both sides. Label layout dimensions and display scale separately; keep iframe layout width/height fixed and adjust only the wrapper footprint/transform, so sidebar/resize transitions never progressively shrink or reload frame sources. If the experiment's independent variable is state/theme/content/viewport rather than variant, adapt the record to preserve per-side conditions and name the independent variable explicitly — never relabel states/themes as variants.
 
