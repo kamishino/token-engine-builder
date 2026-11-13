@@ -6,3 +6,4 @@ release/
 *.log
 .release-key.json
 .DS_Store
+/.prototype-workbench
