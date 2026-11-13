@@ -16,11 +16,14 @@
     fixtureId, width, height). Every ID is validated against registry metadata
     before any load/render effect; unknown or unsupported IDs show an error, never
     a silent fallback.
-  - The only stylesheet this document loads is the selected theme's tokenSource,
-    resolved against the registry module URL from registry metadata. It loads no
-    shell library and no workbench chrome. The real component module is loaded by
-    the registry's mountSpecimen(container, specimenId, selection), which the
-    registry implements with a dynamic import of the actual shared component.
+  - Stylesheets in this document: this preview's token loader loads the
+    selected theme's tokenSource, resolved against the registry module URL
+    from registry metadata; the registered renderer is also responsible for
+    its document-local component styles (components.css) in this preview
+    document. Neither loads shell-library or workbench-chrome styles. The
+    real component module is loaded by the registry's
+    mountSpecimen(container, specimenId, selection), which the registry
+    implements with a dynamic import of the actual shared component.
   - Serve over HTTP alongside the registry and the consumer's real component
     modules / emitted token CSS (never file://).
 -->
@@ -60,13 +63,18 @@ function parseSelection() {
     const n = Number(raw);
     return Number.isFinite(n) && n > 0 ? n : NaN;
   };
+  // Omission means fixed (existing consumers keep the numeric behavior).
+  const viewportMode = q.get("viewportMode") || "fixed";
   return {
     specimenId: q.get("specimenId"),
     variantId: q.get("variantId"),
     stateId: q.get("stateId"),
     themeId: q.get("themeId"),
     fixtureId: q.get("fixtureId"),
-    viewport: { width: num("width", 1440), height: num("height", 900) }
+    viewportMode,
+    viewport: viewportMode === "responsive"
+      ? { width: window.innerWidth, height: window.innerHeight }
+      : { width: num("width", 1440), height: num("height", 900) }
   };
 }
 
@@ -165,6 +173,10 @@ async function main() {
   if (!specimen.stateIds.includes(sel.stateId)) { showError("Preview error: stateId \"" + sel.stateId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
   if (!specimen.themeIds.includes(sel.themeId)) { showError("Preview error: themeId \"" + sel.themeId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
   if (!specimen.fixtureIds.includes(sel.fixtureId)) { showError("Preview error: fixtureId \"" + sel.fixtureId + "\" is not supported by specimen " + specimen.id + ". Nothing was rendered."); return; }
+  if (sel.viewportMode !== "responsive" && sel.viewportMode !== "fixed") {
+    showError("Preview error: viewportMode must be responsive or fixed (omission means fixed). Nothing was rendered.");
+    return;
+  }
   if (!Number.isFinite(sel.viewport.width) || !Number.isFinite(sel.viewport.height)) {
     showError("Preview error: width/height must be finite positive numbers. Nothing was rendered.");
     return;
@@ -206,17 +218,38 @@ async function main() {
     return;
   }
 
-  root.textContent = "";
-  try {
-    // Real shared implementation only; the registry dynamically imports it.
-    await registry.mountSpecimen(root, specimen.id, {
-      variantId: sel.variantId, stateId: sel.stateId, themeId: sel.themeId,
-      fixtureId: sel.fixtureId, viewport: sel.viewport
+  async function render(currentViewport) {
+    root.textContent = "";
+    try {
+      // Real shared implementation only; the registry dynamically imports it.
+      await registry.mountSpecimen(root, specimen.id, {
+        variantId: sel.variantId, stateId: sel.stateId, themeId: sel.themeId,
+        fixtureId: sel.fixtureId, viewport: currentViewport, viewportMode: sel.viewportMode
+      });
+      clearError();
+    } catch (err) {
+      root.textContent = ""; // clear any partially mounted specimen content
+      showError("Preview error: mountSpecimen failed for specimen " + specimen.id + " (" + (err && err.message ? err.message : String(err)) + ").");
+    }
+  }
+  await render(sel.viewport);
+  if (sel.viewportMode === "responsive") {
+    // Responsive: re-mount through public mountSpecimen with the actual window
+    // dimensions, coalescing resize bursts (no overlapping mounts).
+    let timer = null;
+    let rendering = false;
+    let pending = null;
+    window.addEventListener("resize", () => {
+      pending = { width: window.innerWidth, height: window.innerHeight };
+      if (rendering || timer) return;
+      timer = setTimeout(async () => {
+        timer = null;
+        if (!pending) return;
+        const next = pending; pending = null;
+        rendering = true;
+        try { await render(next); } finally { rendering = false; }
+      }, 200);
     });
-    clearError();
-  } catch (err) {
-    root.textContent = ""; // clear any partially mounted specimen content
-    showError("Preview error: mountSpecimen failed for specimen " + specimen.id + " (" + (err && err.message ? err.message : String(err)) + ").");
   }
 }
 main().catch((err) => {

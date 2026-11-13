@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "specimenId": "library-page",
+  "id": "library-layout",
+  "title": "Compare grid and list library collection layouts",
+  "hypothesis": "The grid card arrangement improves scanning of study headings at 1440px without hiding summaries; the list arrangement keeps the same studies readable in a single column.",
+  "baselineVariantId": "grid",
+  "candidateVariantId": "list",
+  "conditions": {
+    "fixtureId": "ordinary",
+    "themeId": "light",
+    "stateId": "default",
+    "viewport": { "width": 1440, "height": 900 }
+  },
+  "sourceRevision": null,
+  "tokenSource": "build/tokens.css",
+  "observations": [],
+  "decision": {
+    "status": "draft",
+    "chosenVariantId": null,
+    "rationale": ""
+  }
+}
