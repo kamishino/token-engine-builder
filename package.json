@@ -24,7 +24,8 @@
     "lint:skills": "node --experimental-strip-types scripts/lint-skills.mjs",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
-    "check": "npm run typecheck && npm run lint && npm run lint:skills && npm run test && npm run build && npm run lint:css",
+    "format:skills": "prettier --check \"src/skills/**/*.md\"",
+    "check": "npm run typecheck && npm run lint && npm run lint:skills && npm run format:skills && npm run test && npm run build && npm run lint:css",
     "smoke:contract": "node scripts/smoke-skill-contract.mjs",
     "smoke:install": "node scripts/smoke-install.mjs",
     "smoke": "npm run build && node scripts/smoke-all.mjs && node scripts/smoke-skill-contract.mjs && node scripts/smoke-design-tokens.mjs && node scripts/smoke-install.mjs"

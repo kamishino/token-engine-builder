@@ -23,7 +23,7 @@ styles/
 ### Folder Roles & Invariants
 
 | Directory | Emits CSS? | Purpose & Rules |
-| :--- | :--- | :--- |
+| :-- | :-- | :-- |
 | **`abstracts/`** | **NO** | Contains Sass mixins (`_mixins.scss`) and generated token variables (`_variables.scss`). Zero raw color or dimension literals allowed. |
 | **`vendors/`** | **YES** | Holds third-party imports and overrides. Stylelint BEM rules are relaxed here. |
 | **`base/`** | **YES** | Global resets (`_reset.scss`) and typography defaults (`_typography.scss`). |
@@ -75,9 +75,12 @@ All component stylesheets enforce Block-Element-Modifier syntax:
 - **State Classes**: Dynamic state hooks prefixed with `is-` or `has-` (`.is-active`, `.has-error`)
 
 ### Stylelint Regex Pattern
+
 Enforced in `stylelint.config.mjs` via `selector-class-pattern`:
+
 ```regex
 ^(?:[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?|(?:is|has)-[a-z0-9]+(?:-[a-z0-9]+)*)$
 ```
+
 - Passes: `.button`, `.button__icon`, `.button--primary`, `.card__header--compact`, `.is-active`, `.has-dropdown`
 - Fails: `.btn`, `.btn_icon`, `.primaryButton`, `.button_primary`, `.Active`

@@ -8,7 +8,7 @@ Instructions for substituting Biome in place of Prettier.
 
 Biome is a single-binary Rust-based linter and formatter that provides instant execution speeds without Node runtime overhead.
 
-*Note*: Because Biome does not parse complex SCSS ASTs or enforce CSS-specific token rules, **Stylelint is retained alongside Biome** to guard token discipline (`color-no-hex`) and BEM selectors.
+_Note_: Because Biome does not parse complex SCSS ASTs or enforce CSS-specific token rules, **Stylelint is retained alongside Biome** to guard token discipline (`color-no-hex`) and BEM selectors.
 
 ---
 
@@ -68,6 +68,7 @@ Replace `__STYLES_ROOT__` with the resolved styles directory (e.g. `src/styles` 
 ## 4. Script Updates (`package.json`)
 
 Wire Biome into npm scripts:
+
 - `"format"`: `"biome check --write ."`
 - `"format:check"`: `"biome check ."`
 
@@ -76,8 +77,10 @@ Wire Biome into npm scripts:
 ## 5. Verification
 
 Format and verify Biome runs cleanly:
+
 ```bash
 npm run format
 npm run format:check
 ```
+
 Expected output: all files formatted and linted with zero errors.

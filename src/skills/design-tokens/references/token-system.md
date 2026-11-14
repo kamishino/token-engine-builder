@@ -15,6 +15,7 @@ The design system decouples styling into three strictly separated tiers:
 ```
 
 ### Tier 1: Primitive Tokens (`tokens/primitive/`)
+
 - **Rule**: Contains raw literal values only (`oklch()`, `px`, font family strings).
 - **Prohibition**: Zero `{alias}` references to other tiers; the one named exception is intra-primitive aliasing (`grid.gutter.*` → `{spacing.*}`) so gutters breathe with density.
 - **Example**:
@@ -30,9 +31,10 @@ The design system decouples styling into three strictly separated tiers:
     }
   }
   ```
-  *(Note: CSS string values like `"oklch(55% 0.18 250deg)"` are loader-compatible; DTCG objects are generator canon).*
+  _(Note: CSS string values like `"oklch(55% 0.18 250deg)"` are loader-compatible; DTCG objects are generator canon)._
 
 ### Tier 2: Semantic Tokens (`tokens/semantic/`)
+
 - **Rule**: Maps functional intent to primitive tokens via `{alias}` references. Defined per theme (`light.tokens.json`, `dark.tokens.json`, `high-contrast.tokens.json`) with identical path schemas.
 - **Prohibition**: Zero raw color literals allowed.
 - **Example**:
@@ -49,6 +51,7 @@ The design system decouples styling into three strictly separated tiers:
   ```
 
 ### Tier 3: Component Tokens (`tokens/component/`)
+
 - **Rule**: Maps individual component slots to semantic tokens via `{alias}` references.
 - **Prohibition**: Zero direct references to primitive colors allowed (spacing and radius may alias primitives by convention).
 - **Example**:
@@ -82,7 +85,7 @@ The minimal, portable style contract used to generate 3-tier token structures (f
 }
 ```
 
-*(Optional contract fields: `neutralHue`, `neutralChroma`, `density`, `rampSteps`, `harmony`, `themes`, `overrides` — see `src/shared/spec.ts` for full schema definition).*
+_(Optional contract fields: `neutralHue`, `neutralChroma`, `density`, `rampSteps`, `harmony`, `themes`, `overrides` — see `src/shared/spec.ts` for full schema definition)._
 
 ## Scales, rhythm, and layout roles
 
@@ -92,15 +95,15 @@ Read when configuring `tokens.config.json` or explaining generated values. Only 
 
 Components bind **layout roles**, never raw spacing steps. Layout tokens are generated into every semantic theme file:
 
-| Token                                       | Relationship                                                | Aliases               |
-| ------------------------------------------- | ----------------------------------------------------------- | --------------------- |
+| Token | Relationship | Aliases |
+| --- | --- | --- |
 | `layout.inset.*` (none/xs/sm/base/md/lg/xl) | inside a component (padding), subcomponent → organism scale | spacing 0/1/2/3/4/6/8 |
-| `layout.gap.tight`                          | subcomponent ↔ subcomponent                                 | spacing 2             |
-| `layout.gap.related`                        | subcomponent ↔ component                                    | spacing 3             |
-| `layout.gap.default`                        | component ↔ component                                       | spacing 4             |
-| `layout.gap.loose`                          | organism internal separation                                | spacing 6             |
-| `layout.section`                            | template section separation                                 | rhythm 2              |
-| `layout.page`                               | page-level separation                                       | spacing 16            |
+| `layout.gap.tight` | subcomponent ↔ subcomponent | spacing 2 |
+| `layout.gap.related` | subcomponent ↔ component | spacing 3 |
+| `layout.gap.default` | component ↔ component | spacing 4 |
+| `layout.gap.loose` | organism internal separation | spacing 6 |
+| `layout.section` | template section separation | rhythm 2 |
+| `layout.page` | page-level separation | spacing 16 |
 
 ### Vertical rhythm
 
@@ -130,7 +133,7 @@ The engine computes ramps deterministically (`token-engine generate` / `token-en
 Every color scale spans 11 perceptually uniform steps (50 to 950). Lightness values are computed relative to the anchor ($L_{\text{anchor}}$ at step 500) via offset table `RAMP_SETS[11]`, clamped to $[0.05, 0.98]$: $L = \min(0.98, \max(0.05, L_{\text{anchor}} + \text{offset}))$. Chroma tapers toward both ends: $C = \text{anchor.c} \times \max(0.1, 1 - (|\text{offset}| / 0.42) \times 0.9)$ (step 500 keeps exact anchor chroma):
 
 | Step | $\Delta L$ Offset from Anchor | Chroma ($C$) Taper | Functional Role |
-| :--- | :--- | :--- | :--- |
+| :-- | :-- | :-- | :-- |
 | **50** | `+0.42` | $\approx 0.10 \times \text{Anchor } C$ | Canvas background (Light mode) |
 | **100** | `+0.36` | $\approx 0.23 \times \text{Anchor } C$ | Surface background / Subtle borders |
 | **200** | `+0.28` | $\approx 0.40 \times \text{Anchor } C$ | Raised cards / Muted badges |
@@ -142,7 +145,9 @@ Every color scale spans 11 perceptually uniform steps (50 to 950). Lightness val
 | **800** | `-0.24` | $\approx 0.49 \times \text{Anchor } C$ | Raised surfaces (Dark mode) |
 | **900** | `-0.32` | $\approx 0.31 \times \text{Anchor } C$ | Surface background (Dark mode) |
 | **950** | `-0.40` | $\approx 0.14 \times \text{Anchor } C$ | Canvas background (Dark mode) |
+
 #### Chroma scaling & gamut clamping
+
 - **Peak Chroma Zone**: Concentrate maximum chroma at steps 500 and 600 where the sRGB gamut volume is widest for midtones.
 - **Tapering Curve**: Smoothly taper chroma toward zero at step 50 ($L=0.98$) and step 950 ($L=0.08$) to avoid sRGB gamut clipping and prevent unnatural neon pastel artifacts.
 

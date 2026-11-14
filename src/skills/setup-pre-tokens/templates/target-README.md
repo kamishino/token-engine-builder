@@ -63,7 +63,8 @@ Always edit source token definitions in `tokens/**`, then rebuild.
 ---
 
 ## 4. Scripts & Commands
-*(npm shown; substitute `pnpm` / `yarn` / `bun`)*
+
+_(npm shown; substitute `pnpm` / `yarn` / `bun`)_
 
 - **Build tokens**: `npm run tokens:build` (compiles CSS custom properties and SCSS aliases)
 - **Lint styles**: `npm run lint:styles` (validates Sass and enforces token discipline)
@@ -76,11 +77,13 @@ Always edit source token definitions in `tokens/**`, then rebuild.
 Import generated stylesheets in your root application entry (e.g. `main.tsx` or `index.html`), adjusting relative paths to your entry file's location.
 
 Root-relative import order:
+
 1. `build/tokens.css`
 2. `build/tokens.dark.css`
 3. `<stylesRoot>/main.scss`
 
 Worked example from `src/main.tsx` (with styles under `src/styles/`):
+
 ```ts
 import '../build/tokens.css';
 import '../build/tokens.dark.css';

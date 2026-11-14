@@ -12,7 +12,7 @@ The bundled engine is required. During Step 1 (Inspect and route), verify that `
 
 If the bundled CLI is absent, stop and report that the skill installation is incomplete (rebuild or reinstall the skill package) — do not attempt to hand-author mathematical tokens.
 
-*Why `npx token-engine` is never used*: `token-engine-builder` is an unpublished private repository (`"private": true` in `package.json`). The CLI binary is distributed bundled directly inside the skill at `<skill-root>/scripts/token-engine.mjs`.
+_Why `npx token-engine` is never used_: `token-engine-builder` is an unpublished private repository (`"private": true` in `package.json`). The CLI binary is distributed bundled directly inside the skill at `<skill-root>/scripts/token-engine.mjs`.
 
 ---
 
@@ -25,6 +25,7 @@ node <skill-root>/scripts/token-engine.mjs sync --spec tokens.config.json --forc
 ```
 
 ### Flag Rationale & Adoption Semantics
+
 - `--spec tokens.config.json`: Points to the tokens.config.json brand contract formulated in Step 2.
 - `--force`: Overwrites existing managed token/output files and rewrites provenance. Before passing it, name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec. Without it, existing outputs halt with `exit 3` (`EXIT.REFUSAL`); extra user files survive regardless.
 - `--out build/engine`: Staging directory for engine-specific artifacts (`tokens.js`, `tokens.d.ts`, `theme.css`, `components.md`, `DESIGN.md`). Isolating engine outputs prevents collisions with the target project's `build/tokens.css` and ensures target Style Dictionary builds are not overwritten.
@@ -40,14 +41,12 @@ In projects initialized by `setup-pre-tokens`, the **target project's Style Dict
    - `build/tokens.css`: Emitted with `:root` scope and `outputReferences: true`.
    - `build/tokens.dark.css`: Emitted with `[data-theme="dark"]` scope and `outputReferences: true`.
    - `<stylesRoot>/abstracts/_variables.scss`: Emitted with `$semantic-color-*` and `$component-*` aliases.
-2. **Post-Sync Rebuild**:
-   After `token-engine sync` finishes generating the complete token tree, the agent must immediately execute the target project's build script:
+2. **Post-Sync Rebuild**: After `token-engine sync` finishes generating the complete token tree, the agent must immediately execute the target project's build script:
    ```bash
    npm run tokens:build
    ```
-   *(or equivalent `pnpm run tokens:build` / `bun run tokens:build`)*.
-3. **Why `token-engine build` Does Not Own Production CSS**:
-   The engine's built-in compiler does not output Sass `$variables` and formats dark tokens differently. Delegating stylesheet production to `tokens:build` guarantees that Sass partials (`@use 'abstracts'`) stay synchronized with the latest token math.
+   _(or equivalent `pnpm run tokens:build` / `bun run tokens:build`)_.
+3. **Why `token-engine build` Does Not Own Production CSS**: The engine's built-in compiler does not output Sass `$variables` and formats dark tokens differently. Delegating stylesheet production to `tokens:build` guarantees that Sass partials (`@use 'abstracts'`) stay synchronized with the latest token math.
 
 ---
 
@@ -65,7 +64,7 @@ The `token-engine audit` gate evaluates 42 canonical contrast pairs, including f
 
 - **Canonical starter seeds pass immediately**: running `token-engine audit --tokens <seed-dir> --theme both` on the canonical starter seeds exits 0 (`audit PASS` across all 42 pairs). No generation step is needed before the audit passes.
 - Pair coverage certifies the canonical pair matrix, not the whole application surface. Always inspect actual component usage and the visualizer for complete assurance.
-- **Engine Lane Sequencing**: `token-engine sync` runs `generate` *before* `audit` in the same pass, so the gate evaluates the full generated tree either way.
+- **Engine Lane Sequencing**: `token-engine sync` runs `generate` _before_ `audit` in the same pass, so the gate evaluates the full generated tree either way.
 - Regeneration requires explicit consent: `--force` overwrites existing managed outputs; name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec before passing it.
 
 ---
@@ -108,7 +107,7 @@ Migrate foreground literals in the requested scope to semantic tokens, keep resi
 The unified CLI provides 10 deterministic subcommands. When granular inspection, targeted builds, or external bridges are required, invoke subcommands directly:
 
 | Subcommand | Purpose | Key Flags | Exit Codes | When to Prefer Over `sync` |
-| :--- | :--- | :--- | :--- | :--- |
+| :-- | :-- | :-- | :-- | :-- |
 | `sync` | Full end-to-end pipeline in one pass (extract → math → audit → build) | `--root <dir>`, `--spec <file>`, `--tokens <dir>`, `--out <dir>`, `--theme <name\|all>`, `--selector <sel>`, `--package [name]`, `--baseline <file>`, `--force`, `--dry-run`, `--allow-unaudited`, `--json`, `--quiet` | 0 ok, 2 usage, 3 refusal, 4 audit, 5 validation | Standard fast path for greenfield or brownfield token generation and compilation |
 | `init` | Detect codebase maturity/context and bootstrap `tokens.config.json` | `--spec <file>`, `--root <dir>`, `--force`, `--dry-run`, `--json` | 0 ok, 2 usage, 5 validation | Initial project onboarding when no spec file exists yet |
 | `audit` | WCAG 2.1 AA & APCA contrast gatekeeper across 42 canonical pairs | `--tokens <dir>`, `--theme <light\|dark\|both>`, `--min-ratio <num>`, `--min-apca <num>`, `--spec <file>`, `--baseline <file>`, `--json` | 0 pass, 2 usage, 4 audit fail | Re-verifying contrast after manual override edits or inspecting delta scorecard |
@@ -127,7 +126,7 @@ The unified CLI provides 10 deterministic subcommands. When granular inspection,
 When targeting a specific UI component library, pass `--profile <id>` to `token-engine build`. The compiler translates library-neutral semantic roles to the framework's documented variable or theme structure:
 
 | Profile | Target format |
-| :--- | :--- |
+| :-- | :-- |
 | `shadcn` | CSS variables, `:root` + `.dark` in one file |
 | `bootstrap` | CSS variables (`--bs-*`), `:root` + `[data-bs-theme="dark"]` |
 | `primevue` | CSS variables (`--p-*`), `:root` + `.p-dark` |

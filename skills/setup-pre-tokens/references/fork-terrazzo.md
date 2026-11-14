@@ -8,7 +8,7 @@ Instructions for substituting Terrazzo in place of Style Dictionary v5.
 
 [Terrazzo](https://terrazzo.app/) (formerly Cobalt UI) is built natively around W3C DTCG 2025 specifications with high-performance Rust parsing and TypeScript configurations.
 
-*Tradeoff Note*: The rest of the `token-engine-builder` toolchain and `design-tokens` flagship are optimized around Style Dictionary v5 output formats. Choosing Terrazzo produces DTCG-native CSS and SCSS, but diverges from the repository's programmatic compiler pipeline (`src/shared/compiler.ts`).
+_Tradeoff Note_: The rest of the `token-engine-builder` toolchain and `design-tokens` flagship are optimized around Style Dictionary v5 output formats. Choosing Terrazzo produces DTCG-native CSS and SCSS, but diverges from the repository's programmatic compiler pipeline (`src/shared/compiler.ts`).
 
 ---
 
@@ -45,6 +45,7 @@ If dark theme tokens exist (`tokens/semantic/dark.tokens.json`), also copy `temp
 ## 4. Script Updates & Sass Variable Aliasing
 
 In `package.json`, set the token build script:
+
 ```json
 "scripts": {
   "tokens:build": "tz build && tz build --config terrazzo.dark.config.mjs && node scripts/tz-vars.mjs"
@@ -52,6 +53,7 @@ In `package.json`, set the token build script:
 ```
 
 ### Sass Variables Limitation & Integration
+
 Terrazzo's `@terrazzo/plugin-sass` emits a `$__token-values` map with a `@function token($name)` helper rather than flat `$kebab-case` SCSS variables. To maintain uniform Sass syntax (`$semantic-color-action-primary`, `$spacing-4`) across both compilers without coupling partials to Terrazzo's `token(...)` function, create `scripts/tz-vars.mjs` to extract variables from `build/tokens.css` into `<stylesRoot>/abstracts/_variables.scss`:
 
 ```js
@@ -80,7 +82,9 @@ writeFileSync('<stylesRoot>/abstracts/_variables.scss', lines.join('\n'));
 ## 5. Verification
 
 Run the Terrazzo build:
+
 ```bash
 npm run tokens:build
 ```
+
 Expected output: `build/tokens.css`, `build/tokens.dark.css`, and `build/index.scss` generated successfully.

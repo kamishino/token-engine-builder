@@ -144,7 +144,6 @@ When `state.spec.status === 'missing'` **and** no styles, tokens, or brand docum
 
 When `state.spec.status === 'missing'` but styles or brand evidence exist, report that existing system with evidence-backed findings instead; do not present the request as greenfield.
 
-
 ## Presenting the report
 
 Rendering the HTML is not done. Present the Top Recommendation in chat (one hole, one command), give the report path, and offer exactly two continuations: fix now or stop at the report. No mutation follows from a review-only request without the user's fix-now instruction.

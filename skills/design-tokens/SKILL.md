@@ -1,9 +1,9 @@
 ---
 name: design-tokens
-description: "Design, audit, and refactor W3C design tokens. Use when creating palettes, fixing contrast, migrating to OKLCH, setting up dark mode, refactoring raw hexes, or piercing Shadow DOM Web Components."
+description: 'Design, audit, and refactor W3C design tokens. Use when creating palettes, fixing contrast, migrating to OKLCH, setting up dark mode, refactoring raw hexes, or piercing Shadow DOM Web Components.'
 license: MIT
-compatibility: ">=node-22.12"
-allowed-tools: "Bash Read Write Edit Glob Grep"
+compatibility: '>=node-22.12'
+allowed-tools: 'Bash Read Write Edit Glob Grep'
 ---
 
 # Design Tokens

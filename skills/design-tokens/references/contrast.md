@@ -6,14 +6,14 @@ Read during Step 3 (Apply the selected change) when interpreting contrast audit 
 
 Text pairs gate at `--min-ratio` (default 4.5) AND `--min-apca` (default Lc 60). Meaningful borders gate at fixed non-text floors WCAG 3.0 / Lc 30 (printed with a `(border)` suffix). Decorative hairlines are measured and printed with a `(border, decorative)` suffix but never gated — WCAG 1.4.11 contrast requirements cover boundaries needed to identify components, not decorative separators.
 
-| Role                              | Pairs audited                                                                    | Floors              |
-| --------------------------------- | -------------------------------------------------------------------------------- | ------------------- |
-| Body/secondary/tertiary/link text | text roles on `bg.canvas`/`surface`/`raised`                                     | 4.5:1 + Lc 60       |
-| Action                            | `action.primary-text` on `action.primary` and `action.primary-hover`             | 4.5:1 + Lc 60       |
-| Feedback                          | `feedback.<role>.text` on `feedback.<role>.bg` (×5)                              | 4.5:1 + Lc 60       |
-| Components (text)                 | `button/card/input.text` on their bg                                             | 4.5:1 + Lc 60       |
-| Meaningful borders                | `border.strong`, `border.focus`, `card.border`, `input.border` on their surfaces | 3.0:1 + Lc 30       |
-| Decorative borders                | `border.default`, `border.subtle` on canvas/surface                              | measured, not gated |
+| Role | Pairs audited | Floors |
+| --- | --- | --- |
+| Body/secondary/tertiary/link text | text roles on `bg.canvas`/`surface`/`raised` | 4.5:1 + Lc 60 |
+| Action | `action.primary-text` on `action.primary` and `action.primary-hover` | 4.5:1 + Lc 60 |
+| Feedback | `feedback.<role>.text` on `feedback.<role>.bg` (×5) | 4.5:1 + Lc 60 |
+| Components (text) | `button/card/input.text` on their bg | 4.5:1 + Lc 60 |
+| Meaningful borders | `border.strong`, `border.focus`, `card.border`, `input.border` on their surfaces | 3.0:1 + Lc 30 |
+| Decorative borders | `border.default`, `border.subtle` on canvas/surface | measured, not gated |
 
 `text.disabled` is recorded in the semantic set but exempt from pairing (WCAG disability exemption). Component disabled states (`button/input.disabled-bg`, `disabled-text`) are likewise tokenized and documented in the generated component specs, exempt from gating; hover, focus, and error state pairs ARE gated (text pairs at text floors, focus/error borders at border floors).
 
@@ -30,4 +30,3 @@ Light-cluster systems (anchor lightness ≥ 0.65) land action pairs near ≈4.5:
 ## Quick ΔL check (unreliable heuristic)
 
 Delta lightness can be a rough sanity signal, but it is **not** a guarantee: OKLCH $L$ is perceptual while WCAG/APCA measure relative luminance. A $\Delta L$ of 0.45 on a dark canvas (for example foreground $L=0.50$, background $L=0.05$) measures about 3.49:1 / APCA 24 — below both WCAG 4.5:1 and APCA 60 floors. Do not use $\Delta L$ thresholds as pass criteria; `token-engine audit` is the only authoritative gate.
-

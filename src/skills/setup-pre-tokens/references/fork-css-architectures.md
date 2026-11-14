@@ -9,7 +9,9 @@ Scaffolding and configuration guides for alternative styling architectures: ITCS
 ITCSS organizes stylesheets into inverted-triangle layers based on specificity, from generic resets to explicit utilities. Because modern browsers support native CSS `@layer`, ITCSS runs cleanly with **zero Sass dependencies**.
 
 ### Layer Folders
+
 Scaffold under `<stylesRoot>/`:
+
 ```text
 styles/
 ├── 1-settings/     # Token imports, font definitions
@@ -23,6 +25,7 @@ styles/
 ```
 
 ### Root Stylesheet (`main.css`)
+
 ```css
 @layer settings, tools, generic, elements, objects, components, utilities;
 
@@ -36,6 +39,7 @@ styles/
 ```
 
 ### Tooling Changes
+
 - **No `sass` package installed.**
 - Stylelint uses `templates/configs/stylelint.css.config.mjs` (extends `stylelint-config-standard@^40`, no `customSyntax`).
 - `sd.config.mjs`: drop the `scssAliases` platform; components consume CSS variables (`var(--semantic-color-...)`) directly.
@@ -48,15 +52,16 @@ styles/
 Tailwind v4 is an engine-level utility-first framework that compiles directly from `@theme` CSS custom properties.
 
 ### Packages & Bundler Integration
+
 Install Tailwind v4 with the matching bundler plugin:
-- Vite: `npm install -D tailwindcss@^4 @tailwindcss/vite@^4`
-  Add `@tailwindcss/vite` to `vite.config.ts`.
-- PostCSS: `npm install -D tailwindcss@^4 @tailwindcss/postcss@^4`
-  Add `@tailwindcss/postcss` to `postcss.config.mjs`.
+
+- Vite: `npm install -D tailwindcss@^4 @tailwindcss/vite@^4` Add `@tailwindcss/vite` to `vite.config.ts`.
+- PostCSS: `npm install -D tailwindcss@^4 @tailwindcss/postcss@^4` Add `@tailwindcss/postcss` to `postcss.config.mjs`.
 
 ### Root Stylesheet (`main.css`)
+
 ```css
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme inline {
   --color-canvas: var(--semantic-color-bg-canvas);
@@ -68,6 +73,7 @@ Install Tailwind v4 with the matching bundler plugin:
 ```
 
 ### Tooling Changes
+
 - Zero 7-1 directories; single `main.css` entry.
 - Stylelint config adds `rules: { "at-rule-no-unknown": [true, { "ignoreAtRules": ["theme", "utility", "custom-variant"] }] }`.
 
@@ -78,6 +84,7 @@ Install Tailwind v4 with the matching bundler plugin:
 SMACSS organizes styles into five categories: Base, Layout, Module, State, and Theme.
 
 ### Folder Mapping vs. 7-1
+
 ```text
 styles/
 ├── base/           # Defaults, resets, elemental styling

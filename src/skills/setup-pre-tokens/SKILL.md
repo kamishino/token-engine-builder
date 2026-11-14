@@ -2,8 +2,8 @@
 name: setup-pre-tokens
 description: "Set up a project's token/CSS prerequisites: formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM, and 3-tier token seeds. Hand-invoked only; run before design-tokens."
 license: MIT
-compatibility: ">=node-22.12"
-allowed-tools: "Bash Read Write Edit Glob Grep"
+compatibility: '>=node-22.12'
+allowed-tools: 'Bash Read Write Edit Glob Grep'
 disable-model-invocation: true
 ---
 
@@ -14,12 +14,14 @@ Prepare a frontend project with self-sufficient token and CSS prerequisites so `
 ## Architecture: Seams and Decoupling
 
 Treat the prerequisite foundation as a zero-decision, not zero-visibility mechanical substrate:
+
 - **Interface & Implementation**: The `tokens:build` and `lint:styles` scripts, entry outputs (`build/tokens.css`, `build/tokens.dark.css`, `<stylesRoot>/main.scss`), pinned devDependencies, and Sass 7-1 module architecture (`@use`).
 - **Seam**: This skill authors no brand decisions; it scaffolds the canonical default 3-tier token system, and `design-tokens` rebrands its values from `tokens.config.json`.
 - **Locality & Leverage**: Centralize token compilation inside the target project, making it self-contained without external toolchain assumptions.
 - **Human presence**: The human is a present participant, never a per-action approver. **Checkpoint** — at a named seam, show evidence or an artifact, state your recommendation and reason, invite a reaction, and pause where the step says so. **Gate** — hard pause; proceeding without the human is unsafe. **Narration** — during deterministic stretches, state findings and results in one batched update per step; never seek confirmation for individual commands or file writes. Never ask the human for a fact you can read; always show the human a judgment you inferred from facts. An instruction to proceed autonomously ("just do it", "don't ask") is an **autonomous opt-out**: state it once, checkpoints become narrated stated-defaults, Gates still pause. A session that cannot receive replies counts as autonomous opt-out; list skipped checkpoints at yield. This skill's single Gate is the Step 2 plan confirmation; every other presence element is Narration or a conditional prompt marked in its step.
 
 Consult sibling references on demand:
+
 - [`references/detection-and-defaults.md`](references/detection-and-defaults.md): Triage detection matrix, installed evidence signatures, and pinned default packages.
 - [`references/sass-7-1-bem.md`](references/sass-7-1-bem.md): Sass 7-1 folder roles, modern `@use` composition rules, and BEM selector conventions.
 - [`references/fowler-tier-mapping.md`](references/fowler-tier-mapping.md): Mapping Martin Fowler's Option/Decision/Component model to repository DTCG canon.
@@ -33,7 +35,9 @@ Consult sibling references on demand:
 ## Process
 
 ### 1. Detection Triage
+
 Inspect the project root (`process.cwd()`) before proposing changes:
+
 - **Narration**: state in one line what will be inspected (project root, toolchain slots per [`references/detection-and-defaults.md`](references/detection-and-defaults.md) §1) before inspecting.
 - Verify `package.json` exists. If missing, stop and tell the user: "No package.json found — initialize the project first (e.g. `npm init` or your framework's create command), then re-invoke setup-pre-tokens."
 - Detect the package manager and audit every toolchain slot per [`references/detection-and-defaults.md`](references/detection-and-defaults.md) (§1 slot matrix, §2 lockfile precedence). If `.pnp.cjs` exists, stop and report Yarn PnP as unsupported. State the recovery in the same message: switch the project to a node-modules linker and re-invoke.
@@ -43,7 +47,9 @@ Inspect the project root (`process.cwd()`) before proposing changes:
 - **Done when**: Every toolchain slot is classified present or missing with exact evidence paths identified, ready to state per-slot in the Step 2 plan.
 
 ### 2. Consolidated Plan + Confirmation
+
 Present ONE consolidated execution plan and await user confirmation — this is the skill's single **Gate (plan confirmation)**: dependency installs never proceed without it, including under autonomous opt-out:
+
 - Present each toolchain slot as one formatted line — `slot — keep|default (evidence path, or "missing") — switch: `keyword`` — plus, for fork slots, a one-line trade-off using these disclosures:
   - `biome`: "single fast Rust binary replaces Prettier; format scripts move to Biome" ([`references/fork-biome.md`](references/fork-biome.md))
   - `terrazzo`: "DTCG-native compiler, but diverges from the Style Dictionary pipeline — `design-tokens` then treats engine output, not `tokens:build`, as compiler of record" ([`references/fork-terrazzo.md`](references/fork-terrazzo.md))
@@ -51,8 +57,7 @@ Present ONE consolidated execution plan and await user confirmation — this is 
   - `postcss`: "plugin ecosystem (autoprefixer etc.); extra config to maintain" ([`references/fork-css-transformers.md`](references/fork-css-transformers.md))
   - `itcss`: "native CSS `@layer`, zero Sass dependency; components consume CSS variables directly" ([`references/fork-css-architectures.md`](references/fork-css-architectures.md))
   - `tailwind`: "utility-first single `main.css` via `@theme`; no Sass 7-1/BEM tree" ([`references/fork-css-architectures.md`](references/fork-css-architectures.md))
-  - `smacss`: "five-category folders (base/layout/modules/states/theme) instead of 7-1" ([`references/fork-css-architectures.md`](references/fork-css-architectures.md))
-  Defaults remain: Formatter: Prettier + Stylelint (reply `biome` to switch), Token Compiler: Style Dictionary (reply `terrazzo`), CSS Transformer: none (reply `lightning` or `postcss`), CSS Architecture: Sass 7-1 + BEM (reply `itcss`, `tailwind`, or `smacss`).
+  - `smacss`: "five-category folders (base/layout/modules/states/theme) instead of 7-1" ([`references/fork-css-architectures.md`](references/fork-css-architectures.md)) Defaults remain: Formatter: Prettier + Stylelint (reply `biome` to switch), Token Compiler: Style Dictionary (reply `terrazzo`), CSS Transformer: none (reply `lightning` or `postcss`), CSS Architecture: Sass 7-1 + BEM (reply `itcss`, `tailwind`, or `smacss`).
 - Surface the heuristic decisions as correctable plan lines, each with its evidence and "reply to override": package manager (lockfile found), workspace install target/flag, styles root (resolution rule that fired). A different styles-root path in the confirmation reply replaces `__STYLES_ROOT__` everywhere in Steps 4–5.
 - List exact packages to install with pinned majors (`style-dictionary@^5`, `prettier@^3`, `stylelint@^17`, `sass@^1`, `stylelint-config-standard-scss@^17`, `postcss-scss@^4`).
 - List every file to be created or modified (including `package.json` scripts and the git-dirtiness note from step 1 when the tree is dirty).
@@ -61,14 +66,18 @@ Present ONE consolidated execution plan and await user confirmation — this is 
 - **Done when**: User responds with confirmation; any overrides in the reply (slot keywords, styles root) are incorporated and restated in one line before Step 3.
 
 ### 3. Install Dependencies
+
 Execute package installation using the detected package manager:
+
 - State the exact install command (package manager, workspace flag, package list) before running it.
 - Run the detected package manager's install command from [`references/detection-and-defaults.md`](references/detection-and-defaults.md) §2 (workspace flag when step 1 found a workspace root) — one invocation covering all confirmed packages.
 - On installation failure, halt immediately: display the command output verbatim, do not modify files, and do not retry with `--force` or `--legacy-peer-deps`. Offer exactly two continuations and stop: fix the cause and re-invoke, or revise the plan (switch/drop a slot). Never retry on your own.
 - **Done when**: All confirmed packages appear in `package.json` `devDependencies` and the lockfile is updated.
 
 ### 4. Write Configs & Scripts
+
 Scaffold missing tooling configurations and wire npm scripts:
+
 - Copy config templates from `templates/configs/` relative to the skill directory, replacing `__STYLES_ROOT__` with the resolved styles directory (styles root resolved per [`references/detection-and-defaults.md`](references/detection-and-defaults.md) §3):
   - `.prettierrc.json` (if missing) and append missing entries to `.prettierignore` (`build/`, `__STYLES_ROOT__/abstracts/_variables.scss`).
   - `stylelint.config.mjs` (if missing).
@@ -83,7 +92,9 @@ Scaffold missing tooling configurations and wire npm scripts:
 - **Done when**: All required configs exist on disk and `package.json` contains valid scripts.
 
 ### 5. Scaffold Tokens & Styles
+
 Populate initial 3-tier token seeds and Sass 7-1 architecture:
+
 - **Tokens**: If `tokens/` is absent or contains no `*.tokens.json` files, copy `templates/tokens/**` to `tokens/` (full canonical defaults: primitive ramps incl. feedback, semantic `light`/`dark`/`high-contrast`, 9 component files). If tokens already exist, leave them untouched.
 - **Sass 7-1**: Scaffold `<stylesRoot>/` directories (`abstracts/`, `base/`, `components/`, `layout/`, `pages/`, `themes/`, `vendors/`). Each folder receives an `_index.scss`. Seed partials: `base/_reset.scss`, `base/_typography.scss`, `components/_button.scss`, `abstracts/_mixins.scss`, and the root entry `<stylesRoot>/main.scss`. For ITCSS, Tailwind, or SMACSS, scaffold the folder/entry structure from [`references/fork-css-architectures.md`](references/fork-css-architectures.md) instead of `templates/styles/`.
 - Copy `templates/target-README.md` to `<stylesRoot>/README.md` if missing.
@@ -91,18 +102,23 @@ Populate initial 3-tier token seeds and Sass 7-1 architecture:
 - **Done when**: Token and stylesheet directories contain the complete structure without overwriting pre-existing user files.
 
 ### 6. Build and Verify
+
 Execute verification pipeline using the detected package manager (`<pm> run <script>`):
+
 1. **Token Compilation**: Run `tokens:build`. Verify exit 0 and check generated artifacts: `build/tokens.css`, `build/tokens.dark.css` (if dark semantic tokens present), and `<stylesRoot>/abstracts/_variables.scss`.
 2. **Style Linting**: Run `lint:styles`. Verify exit 0 and absence of stylelint errors.
 3. **Sass Compilation**: Run `<pm-exec> sass --no-source-map <stylesRoot>/main.scss build/.main.verify.css`. Verify exit 0, then delete `build/.main.verify.css`.
 4. **Formatting Check**: `<pm-exec> prettier --check` (or `biome check` on the Biome fork) against created files. Verify all created files comply.
 5. **Tier Invariant Audit**: grep `tokens/semantic/` and `tokens/component/` for `oklch\(|#[0-9a-fA-F]{3,8}|[0-9](px|rem)` outside `"{…}"` alias strings — expect zero hits.
+
 - If verification fails on newly created files, correct them. If pre-existing files fail, report findings without modifying them.
 - **Narration**: state checks 1–5 as a pass/fail list even when all pass.
 - **Done when**: Checks 1–5 execute and pass with zero errors, or the failure is reported with output.
 
 ### 7. Report & Handoff
+
 Present summary of completed setup:
+
 - List installed / kept / created / skipped with reasons.
 - Give the entry imports as root-relative paths in order — `build/tokens.css`, `build/tokens.dark.css`, `<stylesRoot>/main.scss` — plus one worked example computed from the detected entry file's location (entry at `src/main.*` with styles root `src/styles`: `import '../build/tokens.css'; import '../build/tokens.dark.css'; import './styles/main.scss';`). Compute every specifier relative to the actual entry file; create the entry files only, never edit framework entry files.
 - Document dark mode activation via `document.documentElement.dataset.theme = 'dark'`.
@@ -116,6 +132,7 @@ Present summary of completed setup:
 ## Pre-Yield Checklist
 
 Verify these observable states before completing work:
+
 - [ ] Required devDependencies are installed in `package.json` with pinned major ranges.
 - [ ] No pre-existing user configuration files were overwritten.
 - [ ] `tokens:build` compiles `build/tokens.css` (+ `build/tokens.dark.css` when dark tokens exist) and generates `<stylesRoot>/abstracts/_variables.scss`.

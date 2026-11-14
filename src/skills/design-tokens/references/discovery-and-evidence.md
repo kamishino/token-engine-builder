@@ -8,13 +8,13 @@ Bounded, **read-only** scan: record each finding as one evidence line (`"<path>:
 
 ### Read groups
 
-| Group                  | What to read                                                                                                                         | Feeds                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Toolchain              | `package.json`, lockfiles, `tsconfig*`, framework configs (`vite.config.*`, `next.config.*`, `svelte.config.*`, `tailwind.config.*`) | Whether emitted CSS/Tailwind v4 output will be consumed as-is                        |
-| Existing design system | `tokens*.json`, `*.tokens.*`, `theme*`, `styles/**`, `:root` custom-property blocks                                                  | Candidate anchor (existing brand color → OKLCH); reuse-vs-replace call, stated aloud |
-| Components             | Top-level component dirs, `*.stories.*`, route/page dirs                                                                             | Density hint (data-dense tables → `compact`)                                         |
-| Brand                  | `public/**` logos/favicons, `fonts/**`, brand guidelines                                                                             | Font stack default; anchor candidate from logo color                                 |
-| Locales                | `locales/`, `i18n*`, `messages/**`                                                                                                   | Type-scale headroom (long-string languages argue against expressive ratios)          |
+| Group | What to read | Feeds |
+| --- | --- | --- |
+| Toolchain | `package.json`, lockfiles, `tsconfig*`, framework configs (`vite.config.*`, `next.config.*`, `svelte.config.*`, `tailwind.config.*`) | Whether emitted CSS/Tailwind v4 output will be consumed as-is |
+| Existing design system | `tokens*.json`, `*.tokens.*`, `theme*`, `styles/**`, `:root` custom-property blocks | Candidate anchor (existing brand color → OKLCH); reuse-vs-replace call, stated aloud |
+| Components | Top-level component dirs, `*.stories.*`, route/page dirs | Density hint (data-dense tables → `compact`) |
+| Brand | `public/**` logos/favicons, `fonts/**`, brand guidelines | Font stack default; anchor candidate from logo color |
+| Locales | `locales/`, `i18n*`, `messages/**` | Type-scale headroom (long-string languages argue against expressive ratios) |
 
 A missing group is still a finding ("no token files found"). Never guess a fact you can read; never ask the human for one you can read either.
 
@@ -63,12 +63,14 @@ The winner becomes the candidate anchor. Backgrounds and text colors are common 
 ## State → next action
 
 The engine's state evaluation command reads project state and prints recommended next actions; it does not execute those commands. Combine its observations with the project evidence in the Step 1 context brief. Apply a recommendation only within the route and scope established in Steps 1–2; review remains read-only. `route --root . --json` (without `--scaffold`) reports state without modifying files:
+
 ```bash
 node <skill-root>/scripts/token-engine.mjs route --root . --json
 ```
+
 State observations feed a brief, not direct execution; example interpretations include a missing spec suggesting extraction or palette discovery for an authorized create/improve route, or an invalid spec suggesting a scoped repair. Neither authorizes review writes.
 
 | State | Detected Condition | Next Action | Rationale |
-| :--- | :--- | :--- | :--- |
+| :-- | :-- | :-- | :-- |
 | **No specification** | `tokens.config.json` missing | `extract` or Socratic interview | Extract candidate anchors if code colors exist; otherwise run the Socratic interview per [`palette.md`](palette.md). |
 | **Invalid specification** | `tokens.config.json` fails validation | Socratic review | Review printed schema validation errors and correct required fields in `tokens.config.json`. |

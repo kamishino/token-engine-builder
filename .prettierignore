@@ -6,7 +6,15 @@ test/fixtures/gold/bootstrap.example.css
 
 # Generated build artifacts and committed mirror
 dist/
-skills/
+/skills/
+# Skill sources keep their own prose policy; only their markdown is formatted.
+src/skills/**/*.js
+src/skills/**/*.ts
+src/skills/**/*.mjs
+src/skills/**/*.cjs
+src/skills/**/*.json
+src/skills/**/*.css
+src/skills/**/*.html
 
 # Frozen archive snapshots (byte-preserved, never reformatted)
 docs/archive/prototype-workbench/
