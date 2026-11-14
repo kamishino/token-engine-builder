@@ -9,9 +9,9 @@ var e = Object.defineProperty, t = (t, n) => {
 }, n = { namespaces: {
 	sandbox: {
 		sources: [
-			"tokens/sandbox/primitive.tokens.json",
-			"tokens/sandbox/semantic.tokens.json",
-			"tokens/sandbox/component.tokens.json"
+			"src/tokens/sandbox/primitive.tokens.json",
+			"src/tokens/sandbox/semantic.tokens.json",
+			"src/tokens/sandbox/component.tokens.json"
 		],
 		entries: [
 			{
@@ -20,7 +20,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.action}",
 				cssValue: "var(--sandbox-semantic-color-action)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.bar.gap",
@@ -28,7 +28,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.2}",
 				cssValue: "var(--sandbox-semantic-spacing-2)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.bar.height",
@@ -36,7 +36,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.bar.height}",
 				cssValue: "var(--sandbox-semantic-bar-height)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.bg",
@@ -44,7 +44,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.action}",
 				cssValue: "var(--sandbox-semantic-color-action)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.border",
@@ -52,7 +52,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.text}",
 				cssValue: "var(--sandbox-semantic-color-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.disabled.bg",
@@ -60,7 +60,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.bg}",
 				cssValue: "var(--sandbox-semantic-color-disabled-bg)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.disabled.border",
@@ -68,7 +68,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.border}",
 				cssValue: "var(--sandbox-semantic-color-disabled-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.disabled.text",
@@ -76,7 +76,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.text}",
 				cssValue: "var(--sandbox-semantic-color-disabled-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.height",
@@ -84,7 +84,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.control.height}",
 				cssValue: "var(--sandbox-semantic-control-height)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.icon.gap",
@@ -92,7 +92,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.icon.gap}",
 				cssValue: "var(--sandbox-semantic-micro-icon-gap)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.inverted.bg",
@@ -100,7 +100,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.text}",
 				cssValue: "var(--sandbox-semantic-color-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.inverted.text",
@@ -108,7 +108,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.surface}",
 				cssValue: "var(--sandbox-semantic-color-surface)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.outlined.bg",
@@ -116,7 +116,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.canvas}",
 				cssValue: "var(--sandbox-semantic-color-canvas)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.outlined.text",
@@ -124,7 +124,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.text}",
 				cssValue: "var(--sandbox-semantic-color-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.padding.block",
@@ -132,7 +132,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.control.inset.block}",
 				cssValue: "var(--sandbox-semantic-micro-control-inset-block)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.padding.inline",
@@ -140,7 +140,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.control.inset.inline}",
 				cssValue: "var(--sandbox-semantic-micro-control-inset-inline)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.radius",
@@ -148,7 +148,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.radius.md}",
 				cssValue: "var(--sandbox-semantic-radius-md)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.secondary.bg",
@@ -156,7 +156,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.surface}",
 				cssValue: "var(--sandbox-semantic-color-surface)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.secondary.text",
@@ -164,7 +164,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.text}",
 				cssValue: "var(--sandbox-semantic-color-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.selected.bg",
@@ -172,7 +172,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.selected}",
 				cssValue: "var(--sandbox-semantic-color-selected)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.selected.text",
@@ -180,7 +180,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.on.selected}",
 				cssValue: "var(--sandbox-semantic-color-on-selected)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.text",
@@ -188,7 +188,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.on.action}",
 				cssValue: "var(--sandbox-semantic-color-on-action)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.button.weight",
@@ -196,7 +196,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{semantic.weight.medium}",
 				cssValue: "var(--sandbox-semantic-weight-medium)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.card.bg",
@@ -204,7 +204,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.surface}",
 				cssValue: "var(--sandbox-semantic-color-surface)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.card.border",
@@ -212,7 +212,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.border}",
 				cssValue: "var(--sandbox-semantic-color-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.card.gap",
@@ -220,7 +220,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.card.gap}",
 				cssValue: "var(--sandbox-semantic-micro-card-gap)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.card.padding",
@@ -228,7 +228,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.6}",
 				cssValue: "var(--sandbox-semantic-spacing-6)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.card.radius",
@@ -236,7 +236,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.radius.lg}",
 				cssValue: "var(--sandbox-semantic-radius-lg)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.catalog.padding",
@@ -244,7 +244,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.6}",
 				cssValue: "var(--sandbox-semantic-spacing-6)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.code.font",
@@ -252,7 +252,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{semantic.font.mono}",
 				cssValue: "var(--sandbox-semantic-font-mono)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.bg",
@@ -260,7 +260,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.surface}",
 				cssValue: "var(--sandbox-semantic-color-surface)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.border",
@@ -268,7 +268,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.field.border}",
 				cssValue: "var(--sandbox-semantic-color-field-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.disabled.bg",
@@ -276,7 +276,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.bg}",
 				cssValue: "var(--sandbox-semantic-color-disabled-bg)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.disabled.border",
@@ -284,7 +284,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.border}",
 				cssValue: "var(--sandbox-semantic-color-disabled-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.disabled.text",
@@ -292,7 +292,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.disabled.text}",
 				cssValue: "var(--sandbox-semantic-color-disabled-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.error.text",
@@ -300,7 +300,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.feedback.error.text}",
 				cssValue: "var(--sandbox-semantic-color-feedback-error-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.gap",
@@ -308,7 +308,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.field.gap}",
 				cssValue: "var(--sandbox-semantic-micro-field-gap)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.height",
@@ -316,7 +316,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.control.height}",
 				cssValue: "var(--sandbox-semantic-control-height)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.help.text",
@@ -324,7 +324,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.help.text}",
 				cssValue: "var(--sandbox-semantic-color-help-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.padding.block",
@@ -332,7 +332,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.control.inset.block}",
 				cssValue: "var(--sandbox-semantic-micro-control-inset-block)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.padding.inline",
@@ -340,7 +340,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.micro.control.inset.inline}",
 				cssValue: "var(--sandbox-semantic-micro-control-inset-inline)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.radius",
@@ -348,7 +348,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.radius.md}",
 				cssValue: "var(--sandbox-semantic-radius-md)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.readonly.bg",
@@ -356,7 +356,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.readonly.bg}",
 				cssValue: "var(--sandbox-semantic-color-readonly-bg)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.readonly.border",
@@ -364,7 +364,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.readonly.border}",
 				cssValue: "var(--sandbox-semantic-color-readonly-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.readonly.text",
@@ -372,7 +372,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.readonly.text}",
 				cssValue: "var(--sandbox-semantic-color-readonly-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.success.text",
@@ -380,7 +380,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.feedback.success.text}",
 				cssValue: "var(--sandbox-semantic-color-feedback-success-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.field.text",
@@ -388,7 +388,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.text}",
 				cssValue: "var(--sandbox-semantic-color-text)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.focus.color",
@@ -396,7 +396,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.focus}",
 				cssValue: "var(--sandbox-semantic-color-focus)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.focus.offset",
@@ -404,7 +404,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.focus.offset}",
 				cssValue: "var(--sandbox-semantic-focus-offset)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.focus.width",
@@ -412,7 +412,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.focus.width}",
 				cssValue: "var(--sandbox-semantic-focus-width)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.grid.gap",
@@ -420,7 +420,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.4}",
 				cssValue: "var(--sandbox-semantic-spacing-4)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.grid.min",
@@ -428,7 +428,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.measure.grid}",
 				cssValue: "var(--sandbox-semantic-measure-grid)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.motion.duration",
@@ -436,7 +436,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "duration",
 				$value: "{semantic.duration.fast}",
 				cssValue: "var(--sandbox-semantic-duration-fast)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.motion.easing",
@@ -444,7 +444,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "{semantic.easing}",
 				cssValue: "var(--sandbox-semantic-easing)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.columns",
@@ -452,7 +452,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: "{semantic.page.grid.columns}",
 				cssValue: "var(--sandbox-semantic-page-grid-columns)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.gap",
@@ -460,7 +460,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.gap}",
 				cssValue: "var(--sandbox-semantic-page-grid-gap)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.max.lg",
@@ -468,7 +468,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.max.lg}",
 				cssValue: "var(--sandbox-semantic-page-grid-max-lg)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.max.md",
@@ -476,7 +476,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.max.md}",
 				cssValue: "var(--sandbox-semantic-page-grid-max-md)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.max.sm",
@@ -484,7 +484,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.max.sm}",
 				cssValue: "var(--sandbox-semantic-page-grid-max-sm)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.max.xl",
@@ -492,7 +492,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.max.xl}",
 				cssValue: "var(--sandbox-semantic-page-grid-max-xl)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.max.xxl",
@@ -500,7 +500,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.max.xxl}",
 				cssValue: "var(--sandbox-semantic-page-grid-max-xxl)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.page.grid.padding",
@@ -508,7 +508,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.page.grid.padding}",
 				cssValue: "var(--sandbox-semantic-page-grid-padding)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.preview.bottom.padding",
@@ -516,7 +516,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.12}",
 				cssValue: "var(--sandbox-semantic-spacing-12)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.preview.inline.padding",
@@ -524,7 +524,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.6}",
 				cssValue: "var(--sandbox-semantic-spacing-6)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.preview.max",
@@ -532,7 +532,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.measure.page}",
 				cssValue: "var(--sandbox-semantic-measure-page)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.preview.top.padding",
@@ -540,7 +540,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.8}",
 				cssValue: "var(--sandbox-semantic-spacing-8)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.swatch.border",
@@ -548,7 +548,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{semantic.color.border}",
 				cssValue: "var(--sandbox-semantic-color-border)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.swatch.gap",
@@ -556,7 +556,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.2}",
 				cssValue: "var(--sandbox-semantic-spacing-2)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.swatch.height",
@@ -564,7 +564,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.swatch.height}",
 				cssValue: "var(--sandbox-semantic-swatch-height)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.swatch.radius",
@@ -572,7 +572,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.radius.sm}",
 				cssValue: "var(--sandbox-semantic-radius-sm)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "component.swatch.width",
@@ -580,7 +580,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.swatch.width}",
 				cssValue: "var(--sandbox-semantic-swatch-width)",
-				source: "tokens/sandbox/component.tokens.json"
+				source: "src/tokens/sandbox/component.tokens.json"
 			},
 			{
 				path: "primitive.color.border",
@@ -595,7 +595,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(92.758% 0.00581 264.53deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.100",
@@ -610,7 +610,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.104% 0.01869 83.064deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.200",
@@ -625,7 +625,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.104% 0.01869 83.064deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.300",
@@ -640,7 +640,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.104% 0.01869 83.064deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.400",
@@ -655,7 +655,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.317% 0.03379 80.312deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.50",
@@ -670,7 +670,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.053% 0.01304 82.402deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.500",
@@ -685,7 +685,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.379% 0.12465 81.431deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.600",
@@ -700,7 +700,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(79.316% 0.1026 81.437deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.700",
@@ -715,7 +715,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(71.444% 0.08233 81.57deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.800",
@@ -730,7 +730,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(63.382% 0.06044 81.51deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.900",
@@ -745,7 +745,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(55.405% 0.03887 82.734deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.brand.950",
@@ -760,7 +760,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(47.374% 0.01748 80.635deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.control.border",
@@ -775,7 +775,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(55.102% 0.02336 264.36deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.control.disabled.ink",
@@ -790,7 +790,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(52.474% 0.02327 257.51deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.control.disabled.tint",
@@ -805,7 +805,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.696% 0.00287 264.54deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.control.readonly.ink",
@@ -820,7 +820,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(37.293% 0.03062 259.73deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.control.tint",
@@ -835,7 +835,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.463% 0.00171 247.85deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.100",
@@ -850,7 +850,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.9% 0.0504 24.232deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.200",
@@ -865,7 +865,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(79.976% 0.08747 25.297deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.300",
@@ -880,7 +880,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(69.951% 0.13485 24.957deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.400",
@@ -895,7 +895,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(60.986% 0.17746 25.135deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.50",
@@ -910,7 +910,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(94.042% 0.02211 24.442deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.500",
@@ -925,7 +925,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(52% 0.22 25deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.600",
@@ -940,7 +940,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.054% 0.17856 24.907deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.700",
@@ -955,7 +955,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(35.974% 0.14426 25.099deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.800",
@@ -970,7 +970,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(28.111% 0.10729 24.965deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.900",
@@ -985,7 +985,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(20.004% 0.07041 24.815deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.error.950",
@@ -1000,7 +1000,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(11.814% 0.03195 23.337deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.100",
@@ -1015,7 +1015,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(95.024% 0.03001 229.2deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.200",
@@ -1030,7 +1030,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(86.929% 0.07612 230.37deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.300",
@@ -1045,7 +1045,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(77.041% 0.11657 229.72deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.400",
@@ -1060,7 +1060,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(67.915% 0.13548 230.09deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.50",
@@ -1075,7 +1075,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.981% 0.01166 231.65deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.500",
@@ -1090,7 +1090,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(59% 0.19 230deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.600",
@@ -1105,7 +1105,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(51.053% 0.10176 230.02deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.700",
@@ -1120,7 +1120,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(43.062% 0.08504 229.18deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.800",
@@ -1135,7 +1135,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(35.134% 0.06985 229.79deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.900",
@@ -1150,7 +1150,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(27.026% 0.05318 228.84deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.info.950",
@@ -1165,7 +1165,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(19.029% 0.02752 231.6deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.muted",
@@ -1180,7 +1180,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.611% 0.02631 256.8deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.100",
@@ -1195,7 +1195,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(56.918% 0.00802 268.5deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.200",
@@ -1210,7 +1210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(48.919% 0.01329 269.41deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.300",
@@ -1225,7 +1225,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(39.006% 0.0198 266.04deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.400",
@@ -1240,7 +1240,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(30.021% 0.02563 262.7deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.50",
@@ -1255,7 +1255,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(62.988% 0.0032 264.53deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.500",
@@ -1270,7 +1270,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(21.008% 0.03176 264.66deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.600",
@@ -1285,7 +1285,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(13.118% 0.02635 267.01deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.700",
@@ -1300,7 +1300,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(3.8273% 0.02652 264.05deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.800",
@@ -1315,7 +1315,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(3.8273% 0.02652 264.05deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.900",
@@ -1330,7 +1330,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(3.0379% 0.02105 264.05deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.neutral.950",
@@ -1345,7 +1345,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(3.0379% 0.02105 264.05deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.100",
@@ -1360,7 +1360,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(93.921% 0.04007 149.8deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.200",
@@ -1375,7 +1375,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(86.008% 0.07256 149.71deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.300",
@@ -1390,7 +1390,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(76.007% 0.11078 149.68deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.400",
@@ -1405,7 +1405,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(66.88% 0.14466 149.97deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.50",
@@ -1420,7 +1420,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.94% 0.01822 150.56deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.500",
@@ -1435,7 +1435,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(58% 0.18 150deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.600",
@@ -1450,7 +1450,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(50.054% 0.13775 150.03deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.700",
@@ -1465,7 +1465,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(42.122% 0.11591 150.03deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.800",
@@ -1480,7 +1480,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(34.032% 0.08718 150.2deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.900",
@@ -1495,7 +1495,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(25.848% 0.05559 150.83deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.success.950",
@@ -1510,7 +1510,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(18.062% 0.02679 148.59deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.100",
@@ -1525,7 +1525,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.962% 0.01577 73.683deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.200",
@@ -1540,7 +1540,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.962% 0.01577 73.683deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.300",
@@ -1555,7 +1555,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(90.044% 0.08344 75.22deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.400",
@@ -1570,7 +1570,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(81.117% 0.16148 75.153deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.50",
@@ -1585,7 +1585,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.962% 0.01577 73.683deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.500",
@@ -1600,7 +1600,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(72% 0.2 75deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.600",
@@ -1615,7 +1615,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(63.971% 0.13494 75.02deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.700",
@@ -1630,7 +1630,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(56.067% 0.11801 75.509deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.800",
@@ -1645,7 +1645,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(47.918% 0.0969 74.682deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.900",
@@ -1660,7 +1660,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(39.833% 0.0628 74.912deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.warning.950",
@@ -1675,7 +1675,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(32.077% 0.02954 75.012deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.color.white",
@@ -1690,7 +1690,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(100% 0 0deg)",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.duration.fast",
@@ -1701,7 +1701,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 120
 				},
 				cssValue: "120ms",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.easing",
@@ -1709,7 +1709,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "ease-out",
 				cssValue: "ease-out",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.body",
@@ -1721,7 +1721,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"sans-serif"
 				],
 				cssValue: "\"Fira Sans\", system-ui, sans-serif",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.display",
@@ -1733,7 +1733,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"serif"
 				],
 				cssValue: "\"Playfair Display\", georgia, serif",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.mono",
@@ -1745,7 +1745,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"monospace"
 				],
 				cssValue: "\"Fira Code\", ui-monospace, monospace",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.body",
@@ -1756,7 +1756,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 42
 				},
 				cssValue: "42rem",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.grid",
@@ -1767,7 +1767,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16rem",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.page",
@@ -1778,7 +1778,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 72
 				},
 				cssValue: "72rem",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.columns",
@@ -1786,7 +1786,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: 12,
 				cssValue: "12",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.gap",
@@ -1797,7 +1797,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1.5
 				},
 				cssValue: "1.5rem",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.max.lg",
@@ -1808,7 +1808,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 960
 				},
 				cssValue: "960px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.max.md",
@@ -1819,7 +1819,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 720
 				},
 				cssValue: "720px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.max.sm",
@@ -1830,7 +1830,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 540
 				},
 				cssValue: "540px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.max.xl",
@@ -1841,7 +1841,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1140
 				},
 				cssValue: "1140px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.max.xxl",
@@ -1852,7 +1852,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1320
 				},
 				cssValue: "1320px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.padding",
@@ -1863,7 +1863,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: .75
 				},
 				cssValue: "0.75rem",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.reference",
@@ -1871,7 +1871,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "Bootstrap 5.3-compatible",
 				cssValue: "Bootstrap 5.3-compatible",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.page.grid.system",
@@ -1879,7 +1879,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "Custom Grid System",
 				cssValue: "Custom Grid System",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.1",
@@ -1890,7 +1890,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1
 				},
 				cssValue: "1px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.12",
@@ -1901,7 +1901,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.14",
@@ -1912,7 +1912,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 14
 				},
 				cssValue: "14px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.16",
@@ -1923,7 +1923,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.18",
@@ -1934,7 +1934,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 18
 				},
 				cssValue: "18px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.2",
@@ -1945,7 +1945,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 2
 				},
 				cssValue: "2px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.20",
@@ -1956,7 +1956,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.24",
@@ -1967,7 +1967,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.32",
@@ -1978,7 +1978,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.4",
@@ -1989,7 +1989,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 4
 				},
 				cssValue: "4px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.40",
@@ -2000,7 +2000,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 40
 				},
 				cssValue: "40px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.44",
@@ -2011,7 +2011,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 44
 				},
 				cssValue: "44px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.48",
@@ -2022,7 +2022,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 48
 				},
 				cssValue: "48px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.56",
@@ -2033,7 +2033,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 56
 				},
 				cssValue: "56px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.6",
@@ -2044,7 +2044,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 6
 				},
 				cssValue: "6px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.64",
@@ -2055,7 +2055,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 64
 				},
 				cssValue: "64px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.size.8",
@@ -2066,7 +2066,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 8
 				},
 				cssValue: "8px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.1",
@@ -2077,7 +2077,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 4
 				},
 				cssValue: "4px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.10",
@@ -2088,7 +2088,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 40
 				},
 				cssValue: "40px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.11",
@@ -2099,7 +2099,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 44
 				},
 				cssValue: "44px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.12",
@@ -2110,7 +2110,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 48
 				},
 				cssValue: "48px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.13",
@@ -2121,7 +2121,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 52
 				},
 				cssValue: "52px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.14",
@@ -2132,7 +2132,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 56
 				},
 				cssValue: "56px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.15",
@@ -2143,7 +2143,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 60
 				},
 				cssValue: "60px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.16",
@@ -2154,7 +2154,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 64
 				},
 				cssValue: "64px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.17",
@@ -2165,7 +2165,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 68
 				},
 				cssValue: "68px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.18",
@@ -2176,7 +2176,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 72
 				},
 				cssValue: "72px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.19",
@@ -2187,7 +2187,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 76
 				},
 				cssValue: "76px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.2",
@@ -2198,7 +2198,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 8
 				},
 				cssValue: "8px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.20",
@@ -2209,7 +2209,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 80
 				},
 				cssValue: "80px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.21",
@@ -2220,7 +2220,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 84
 				},
 				cssValue: "84px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.22",
@@ -2231,7 +2231,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 88
 				},
 				cssValue: "88px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.23",
@@ -2242,7 +2242,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 92
 				},
 				cssValue: "92px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.24",
@@ -2253,7 +2253,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 96
 				},
 				cssValue: "96px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.25",
@@ -2264,7 +2264,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 100
 				},
 				cssValue: "100px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.26",
@@ -2275,7 +2275,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 104
 				},
 				cssValue: "104px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.27",
@@ -2286,7 +2286,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 108
 				},
 				cssValue: "108px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.28",
@@ -2297,7 +2297,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 112
 				},
 				cssValue: "112px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.29",
@@ -2308,7 +2308,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 116
 				},
 				cssValue: "116px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.3",
@@ -2319,7 +2319,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.30",
@@ -2330,7 +2330,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 120
 				},
 				cssValue: "120px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.31",
@@ -2341,7 +2341,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 124
 				},
 				cssValue: "124px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.32",
@@ -2352,7 +2352,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 128
 				},
 				cssValue: "128px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.33",
@@ -2363,7 +2363,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 132
 				},
 				cssValue: "132px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.34",
@@ -2374,7 +2374,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 136
 				},
 				cssValue: "136px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.35",
@@ -2385,7 +2385,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 140
 				},
 				cssValue: "140px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.36",
@@ -2396,7 +2396,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 144
 				},
 				cssValue: "144px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.37",
@@ -2407,7 +2407,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 148
 				},
 				cssValue: "148px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.38",
@@ -2418,7 +2418,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 152
 				},
 				cssValue: "152px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.39",
@@ -2429,7 +2429,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 156
 				},
 				cssValue: "156px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.4",
@@ -2440,7 +2440,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.40",
@@ -2451,7 +2451,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 160
 				},
 				cssValue: "160px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.41",
@@ -2462,7 +2462,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 164
 				},
 				cssValue: "164px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.42",
@@ -2473,7 +2473,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 168
 				},
 				cssValue: "168px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.43",
@@ -2484,7 +2484,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 172
 				},
 				cssValue: "172px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.44",
@@ -2495,7 +2495,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 176
 				},
 				cssValue: "176px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.45",
@@ -2506,7 +2506,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 180
 				},
 				cssValue: "180px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.46",
@@ -2517,7 +2517,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 184
 				},
 				cssValue: "184px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.47",
@@ -2528,7 +2528,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 188
 				},
 				cssValue: "188px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.48",
@@ -2539,7 +2539,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 192
 				},
 				cssValue: "192px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.49",
@@ -2550,7 +2550,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 196
 				},
 				cssValue: "196px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.5",
@@ -2561,7 +2561,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.50",
@@ -2572,7 +2572,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 200
 				},
 				cssValue: "200px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.51",
@@ -2583,7 +2583,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 204
 				},
 				cssValue: "204px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.52",
@@ -2594,7 +2594,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 208
 				},
 				cssValue: "208px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.53",
@@ -2605,7 +2605,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 212
 				},
 				cssValue: "212px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.54",
@@ -2616,7 +2616,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 216
 				},
 				cssValue: "216px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.55",
@@ -2627,7 +2627,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 220
 				},
 				cssValue: "220px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.56",
@@ -2638,7 +2638,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 224
 				},
 				cssValue: "224px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.57",
@@ -2649,7 +2649,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 228
 				},
 				cssValue: "228px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.58",
@@ -2660,7 +2660,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 232
 				},
 				cssValue: "232px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.59",
@@ -2671,7 +2671,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 236
 				},
 				cssValue: "236px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.6",
@@ -2682,7 +2682,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.60",
@@ -2693,7 +2693,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 240
 				},
 				cssValue: "240px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.61",
@@ -2704,7 +2704,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 244
 				},
 				cssValue: "244px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.62",
@@ -2715,7 +2715,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 248
 				},
 				cssValue: "248px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.63",
@@ -2726,7 +2726,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 252
 				},
 				cssValue: "252px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.64",
@@ -2737,7 +2737,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 256
 				},
 				cssValue: "256px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.7",
@@ -2748,7 +2748,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 28
 				},
 				cssValue: "28px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.8",
@@ -2759,7 +2759,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.spacing.9",
@@ -2770,7 +2770,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 36
 				},
 				cssValue: "36px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.font.body",
@@ -2782,7 +2782,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"sans-serif"
 				],
 				cssValue: "\"Fira Sans\", system-ui, sans-serif",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.font.display",
@@ -2794,7 +2794,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"serif"
 				],
 				cssValue: "\"Playfair Display\", georgia, serif",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.body",
@@ -2805,7 +2805,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.body-lg",
@@ -2816,7 +2816,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.body-sm",
@@ -2827,7 +2827,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.display",
@@ -2838,7 +2838,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 56
 				},
 				cssValue: "56px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h1",
@@ -2849,7 +2849,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 48
 				},
 				cssValue: "48px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h2",
@@ -2860,7 +2860,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 40
 				},
 				cssValue: "40px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h3",
@@ -2871,7 +2871,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h4",
@@ -2882,7 +2882,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h5",
@@ -2893,7 +2893,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.h6",
@@ -2904,7 +2904,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.label",
@@ -2915,7 +2915,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.leading.note",
@@ -2926,7 +2926,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.body",
@@ -2937,7 +2937,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.body-lg",
@@ -2948,7 +2948,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.body-sm",
@@ -2959,7 +2959,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 14
 				},
 				cssValue: "14px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.display",
@@ -2970,7 +2970,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 48
 				},
 				cssValue: "48px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h1",
@@ -2981,7 +2981,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 40
 				},
 				cssValue: "40px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h2",
@@ -2992,7 +2992,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h3",
@@ -3003,7 +3003,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h4",
@@ -3014,7 +3014,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h5",
@@ -3025,7 +3025,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 18
 				},
 				cssValue: "18px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.h6",
@@ -3036,7 +3036,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.label",
@@ -3047,7 +3047,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 14
 				},
 				cssValue: "14px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.size.note",
@@ -3058,7 +3058,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 14
 				},
 				cssValue: "14px",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.type.weight.semibold",
@@ -3066,7 +3066,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 600,
 				cssValue: "600",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.medium",
@@ -3074,7 +3074,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 500,
 				cssValue: "500",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.regular",
@@ -3082,7 +3082,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 400,
 				cssValue: "400",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.semibold",
@@ -3090,7 +3090,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 600,
 				cssValue: "600",
-				source: "tokens/sandbox/primitive.tokens.json"
+				source: "src/tokens/sandbox/primitive.tokens.json"
 			},
 			{
 				path: "semantic.bar.height",
@@ -3098,7 +3098,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.16}",
 				cssValue: "var(--sandbox-primitive-size-16)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.border.width",
@@ -3106,7 +3106,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.1}",
 				cssValue: "var(--sandbox-primitive-size-1)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.action",
@@ -3114,7 +3114,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.brand.500}",
 				cssValue: "var(--sandbox-primitive-color-brand-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.border",
@@ -3122,7 +3122,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.border}",
 				cssValue: "var(--sandbox-primitive-color-border)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.canvas",
@@ -3130,7 +3130,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.white}",
 				cssValue: "var(--sandbox-primitive-color-white)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.disabled.bg",
@@ -3138,7 +3138,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.disabled.tint}",
 				cssValue: "var(--sandbox-primitive-color-control-disabled-tint)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.disabled.border",
@@ -3146,7 +3146,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.border}",
 				cssValue: "var(--sandbox-primitive-color-control-border)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.disabled.text",
@@ -3154,7 +3154,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.disabled.ink}",
 				cssValue: "var(--sandbox-primitive-color-control-disabled-ink)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.error",
@@ -3162,7 +3162,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.error.500}",
 				cssValue: "var(--sandbox-primitive-color-error-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.feedback.error.text",
@@ -3170,7 +3170,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.error.600}",
 				cssValue: "var(--sandbox-primitive-color-error-600)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.feedback.info.text",
@@ -3178,7 +3178,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.info.600}",
 				cssValue: "var(--sandbox-primitive-color-info-600)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.feedback.success.text",
@@ -3186,7 +3186,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.success.600}",
 				cssValue: "var(--sandbox-primitive-color-success-600)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.field.border",
@@ -3194,7 +3194,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.border}",
 				cssValue: "var(--sandbox-primitive-color-control-border)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.focus",
@@ -3202,7 +3202,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.neutral.500}",
 				cssValue: "var(--sandbox-primitive-color-neutral-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.help.text",
@@ -3210,7 +3210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.muted}",
 				cssValue: "var(--sandbox-primitive-color-muted)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.info",
@@ -3218,7 +3218,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.info.500}",
 				cssValue: "var(--sandbox-primitive-color-info-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.muted",
@@ -3226,7 +3226,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.muted}",
 				cssValue: "var(--sandbox-primitive-color-muted)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.on.action",
@@ -3234,7 +3234,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.neutral.500}",
 				cssValue: "var(--sandbox-primitive-color-neutral-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.on.selected",
@@ -3242,7 +3242,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.white}",
 				cssValue: "var(--sandbox-primitive-color-white)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.readonly.bg",
@@ -3250,7 +3250,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.tint}",
 				cssValue: "var(--sandbox-primitive-color-control-tint)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.readonly.border",
@@ -3258,7 +3258,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.border}",
 				cssValue: "var(--sandbox-primitive-color-control-border)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.readonly.text",
@@ -3266,7 +3266,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.control.readonly.ink}",
 				cssValue: "var(--sandbox-primitive-color-control-readonly-ink)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.selected",
@@ -3274,7 +3274,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.neutral.500}",
 				cssValue: "var(--sandbox-primitive-color-neutral-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.success",
@@ -3282,7 +3282,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.success.500}",
 				cssValue: "var(--sandbox-primitive-color-success-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.surface",
@@ -3290,7 +3290,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.white}",
 				cssValue: "var(--sandbox-primitive-color-white)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.text",
@@ -3298,7 +3298,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.neutral.500}",
 				cssValue: "var(--sandbox-primitive-color-neutral-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.color.warning",
@@ -3306,7 +3306,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.color.warning.500}",
 				cssValue: "var(--sandbox-primitive-color-warning-500)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.control.height",
@@ -3314,7 +3314,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.44}",
 				cssValue: "var(--sandbox-primitive-size-44)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.duration.fast",
@@ -3322,7 +3322,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "duration",
 				$value: "{primitive.duration.fast}",
 				cssValue: "var(--sandbox-primitive-duration-fast)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.easing",
@@ -3330,7 +3330,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "{primitive.easing}",
 				cssValue: "var(--sandbox-primitive-easing)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.focus.offset",
@@ -3338,7 +3338,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.2}",
 				cssValue: "var(--sandbox-primitive-size-2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.focus.width",
@@ -3346,7 +3346,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.2}",
 				cssValue: "var(--sandbox-primitive-size-2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.body",
@@ -3354,7 +3354,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.type.font.body}",
 				cssValue: "var(--sandbox-primitive-type-font-body)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.display",
@@ -3362,7 +3362,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.type.font.display}",
 				cssValue: "var(--sandbox-primitive-type-font-display)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.mono",
@@ -3370,7 +3370,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.font.mono}",
 				cssValue: "var(--sandbox-primitive-font-mono)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.body",
@@ -3378,7 +3378,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.body}",
 				cssValue: "var(--sandbox-primitive-type-leading-body)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.body-lg",
@@ -3386,7 +3386,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.body-lg}",
 				cssValue: "var(--sandbox-primitive-type-leading-body-lg)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.body-sm",
@@ -3394,7 +3394,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.body-sm}",
 				cssValue: "var(--sandbox-primitive-type-leading-body-sm)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.display",
@@ -3402,7 +3402,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.display}",
 				cssValue: "var(--sandbox-primitive-type-leading-display)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h1",
@@ -3410,7 +3410,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h1}",
 				cssValue: "var(--sandbox-primitive-type-leading-h1)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h2",
@@ -3418,7 +3418,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h2}",
 				cssValue: "var(--sandbox-primitive-type-leading-h2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h3",
@@ -3426,7 +3426,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h3}",
 				cssValue: "var(--sandbox-primitive-type-leading-h3)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h4",
@@ -3434,7 +3434,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h4}",
 				cssValue: "var(--sandbox-primitive-type-leading-h4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h5",
@@ -3442,7 +3442,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h5}",
 				cssValue: "var(--sandbox-primitive-type-leading-h5)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.h6",
@@ -3450,7 +3450,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.h6}",
 				cssValue: "var(--sandbox-primitive-type-leading-h6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.label",
@@ -3458,7 +3458,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.label}",
 				cssValue: "var(--sandbox-primitive-type-leading-label)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.note",
@@ -3466,7 +3466,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.leading.note}",
 				cssValue: "var(--sandbox-primitive-type-leading-note)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.macro.container.gutter",
@@ -3474,7 +3474,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.6}",
 				cssValue: "var(--sandbox-semantic-spacing-6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.macro.footer.gap",
@@ -3482,7 +3482,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.12}",
 				cssValue: "var(--sandbox-semantic-spacing-12)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.macro.section.gap",
@@ -3490,7 +3490,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.8}",
 				cssValue: "var(--sandbox-semantic-spacing-8)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.body",
@@ -3498,7 +3498,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.body}",
 				cssValue: "var(--sandbox-primitive-measure-body)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.grid",
@@ -3506,7 +3506,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.grid}",
 				cssValue: "var(--sandbox-primitive-measure-grid)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.page",
@@ -3514,7 +3514,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.page}",
 				cssValue: "var(--sandbox-primitive-measure-page)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.card.gap",
@@ -3522,7 +3522,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.4}",
 				cssValue: "var(--sandbox-semantic-spacing-4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.control.inset.block",
@@ -3530,7 +3530,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.2}",
 				cssValue: "var(--sandbox-semantic-spacing-2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.control.inset.inline",
@@ -3538,7 +3538,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.4}",
 				cssValue: "var(--sandbox-semantic-spacing-4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.field.gap",
@@ -3546,7 +3546,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.1}",
 				cssValue: "var(--sandbox-semantic-spacing-1)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.icon.gap",
@@ -3554,7 +3554,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.2}",
 				cssValue: "var(--sandbox-semantic-spacing-2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.columns",
@@ -3562,7 +3562,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: "{primitive.page.grid.columns}",
 				cssValue: "var(--sandbox-primitive-page-grid-columns)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.gap",
@@ -3570,7 +3570,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.6}",
 				cssValue: "var(--sandbox-semantic-spacing-6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.max.lg",
@@ -3578,7 +3578,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.page.grid.max.lg}",
 				cssValue: "var(--sandbox-primitive-page-grid-max-lg)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.max.md",
@@ -3586,7 +3586,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.page.grid.max.md}",
 				cssValue: "var(--sandbox-primitive-page-grid-max-md)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.max.sm",
@@ -3594,7 +3594,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.page.grid.max.sm}",
 				cssValue: "var(--sandbox-primitive-page-grid-max-sm)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.max.xl",
@@ -3602,7 +3602,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.page.grid.max.xl}",
 				cssValue: "var(--sandbox-primitive-page-grid-max-xl)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.max.xxl",
@@ -3610,7 +3610,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.page.grid.max.xxl}",
 				cssValue: "var(--sandbox-primitive-page-grid-max-xxl)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.padding",
@@ -3618,7 +3618,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.spacing.3}",
 				cssValue: "var(--sandbox-semantic-spacing-3)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.reference",
@@ -3626,7 +3626,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "{primitive.page.grid.reference}",
 				cssValue: "var(--sandbox-primitive-page-grid-reference)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.page.grid.system",
@@ -3634,7 +3634,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "{primitive.page.grid.system}",
 				cssValue: "var(--sandbox-primitive-page-grid-system)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.lg",
@@ -3642,7 +3642,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.8}",
 				cssValue: "var(--sandbox-primitive-size-8)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.md",
@@ -3650,7 +3650,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.6}",
 				cssValue: "var(--sandbox-primitive-size-6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.sm",
@@ -3658,7 +3658,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.4}",
 				cssValue: "var(--sandbox-primitive-size-4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.body",
@@ -3666,7 +3666,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.body}",
 				cssValue: "var(--sandbox-primitive-type-size-body)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.body-lg",
@@ -3674,7 +3674,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.body-lg}",
 				cssValue: "var(--sandbox-primitive-type-size-body-lg)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.body-sm",
@@ -3682,7 +3682,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.body-sm}",
 				cssValue: "var(--sandbox-primitive-type-size-body-sm)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.display",
@@ -3690,7 +3690,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.display}",
 				cssValue: "var(--sandbox-primitive-type-size-display)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h1",
@@ -3698,7 +3698,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h1}",
 				cssValue: "var(--sandbox-primitive-type-size-h1)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h2",
@@ -3706,7 +3706,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h2}",
 				cssValue: "var(--sandbox-primitive-type-size-h2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h3",
@@ -3714,7 +3714,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h3}",
 				cssValue: "var(--sandbox-primitive-type-size-h3)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h4",
@@ -3722,7 +3722,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h4}",
 				cssValue: "var(--sandbox-primitive-type-size-h4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h5",
@@ -3730,7 +3730,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h5}",
 				cssValue: "var(--sandbox-primitive-type-size-h5)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.h6",
@@ -3738,7 +3738,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.h6}",
 				cssValue: "var(--sandbox-primitive-type-size-h6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.label",
@@ -3746,7 +3746,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.label}",
 				cssValue: "var(--sandbox-primitive-type-size-label)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.size.note",
@@ -3754,7 +3754,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.type.size.note}",
 				cssValue: "var(--sandbox-primitive-type-size-note)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.1",
@@ -3762,7 +3762,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.1}",
 				cssValue: "var(--sandbox-primitive-spacing-1)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.10",
@@ -3770,7 +3770,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.10}",
 				cssValue: "var(--sandbox-primitive-spacing-10)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.11",
@@ -3778,7 +3778,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.11}",
 				cssValue: "var(--sandbox-primitive-spacing-11)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.12",
@@ -3786,7 +3786,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.12}",
 				cssValue: "var(--sandbox-primitive-spacing-12)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.13",
@@ -3794,7 +3794,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.13}",
 				cssValue: "var(--sandbox-primitive-spacing-13)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.14",
@@ -3802,7 +3802,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.14}",
 				cssValue: "var(--sandbox-primitive-spacing-14)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.15",
@@ -3810,7 +3810,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.15}",
 				cssValue: "var(--sandbox-primitive-spacing-15)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.16",
@@ -3818,7 +3818,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.16}",
 				cssValue: "var(--sandbox-primitive-spacing-16)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.17",
@@ -3826,7 +3826,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.17}",
 				cssValue: "var(--sandbox-primitive-spacing-17)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.18",
@@ -3834,7 +3834,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.18}",
 				cssValue: "var(--sandbox-primitive-spacing-18)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.19",
@@ -3842,7 +3842,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.19}",
 				cssValue: "var(--sandbox-primitive-spacing-19)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.2",
@@ -3850,7 +3850,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.2}",
 				cssValue: "var(--sandbox-primitive-spacing-2)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.20",
@@ -3858,7 +3858,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.20}",
 				cssValue: "var(--sandbox-primitive-spacing-20)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.21",
@@ -3866,7 +3866,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.21}",
 				cssValue: "var(--sandbox-primitive-spacing-21)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.22",
@@ -3874,7 +3874,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.22}",
 				cssValue: "var(--sandbox-primitive-spacing-22)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.23",
@@ -3882,7 +3882,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.23}",
 				cssValue: "var(--sandbox-primitive-spacing-23)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.24",
@@ -3890,7 +3890,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.24}",
 				cssValue: "var(--sandbox-primitive-spacing-24)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.25",
@@ -3898,7 +3898,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.25}",
 				cssValue: "var(--sandbox-primitive-spacing-25)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.26",
@@ -3906,7 +3906,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.26}",
 				cssValue: "var(--sandbox-primitive-spacing-26)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.27",
@@ -3914,7 +3914,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.27}",
 				cssValue: "var(--sandbox-primitive-spacing-27)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.28",
@@ -3922,7 +3922,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.28}",
 				cssValue: "var(--sandbox-primitive-spacing-28)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.29",
@@ -3930,7 +3930,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.29}",
 				cssValue: "var(--sandbox-primitive-spacing-29)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.3",
@@ -3938,7 +3938,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.3}",
 				cssValue: "var(--sandbox-primitive-spacing-3)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.30",
@@ -3946,7 +3946,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.30}",
 				cssValue: "var(--sandbox-primitive-spacing-30)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.31",
@@ -3954,7 +3954,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.31}",
 				cssValue: "var(--sandbox-primitive-spacing-31)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.32",
@@ -3962,7 +3962,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.32}",
 				cssValue: "var(--sandbox-primitive-spacing-32)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.33",
@@ -3970,7 +3970,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.33}",
 				cssValue: "var(--sandbox-primitive-spacing-33)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.34",
@@ -3978,7 +3978,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.34}",
 				cssValue: "var(--sandbox-primitive-spacing-34)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.35",
@@ -3986,7 +3986,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.35}",
 				cssValue: "var(--sandbox-primitive-spacing-35)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.36",
@@ -3994,7 +3994,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.36}",
 				cssValue: "var(--sandbox-primitive-spacing-36)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.37",
@@ -4002,7 +4002,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.37}",
 				cssValue: "var(--sandbox-primitive-spacing-37)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.38",
@@ -4010,7 +4010,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.38}",
 				cssValue: "var(--sandbox-primitive-spacing-38)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.39",
@@ -4018,7 +4018,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.39}",
 				cssValue: "var(--sandbox-primitive-spacing-39)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.4",
@@ -4026,7 +4026,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.4}",
 				cssValue: "var(--sandbox-primitive-spacing-4)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.40",
@@ -4034,7 +4034,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.40}",
 				cssValue: "var(--sandbox-primitive-spacing-40)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.41",
@@ -4042,7 +4042,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.41}",
 				cssValue: "var(--sandbox-primitive-spacing-41)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.42",
@@ -4050,7 +4050,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.42}",
 				cssValue: "var(--sandbox-primitive-spacing-42)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.43",
@@ -4058,7 +4058,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.43}",
 				cssValue: "var(--sandbox-primitive-spacing-43)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.44",
@@ -4066,7 +4066,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.44}",
 				cssValue: "var(--sandbox-primitive-spacing-44)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.45",
@@ -4074,7 +4074,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.45}",
 				cssValue: "var(--sandbox-primitive-spacing-45)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.46",
@@ -4082,7 +4082,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.46}",
 				cssValue: "var(--sandbox-primitive-spacing-46)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.47",
@@ -4090,7 +4090,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.47}",
 				cssValue: "var(--sandbox-primitive-spacing-47)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.48",
@@ -4098,7 +4098,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.48}",
 				cssValue: "var(--sandbox-primitive-spacing-48)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.49",
@@ -4106,7 +4106,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.49}",
 				cssValue: "var(--sandbox-primitive-spacing-49)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.5",
@@ -4114,7 +4114,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.5}",
 				cssValue: "var(--sandbox-primitive-spacing-5)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.50",
@@ -4122,7 +4122,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.50}",
 				cssValue: "var(--sandbox-primitive-spacing-50)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.51",
@@ -4130,7 +4130,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.51}",
 				cssValue: "var(--sandbox-primitive-spacing-51)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.52",
@@ -4138,7 +4138,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.52}",
 				cssValue: "var(--sandbox-primitive-spacing-52)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.53",
@@ -4146,7 +4146,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.53}",
 				cssValue: "var(--sandbox-primitive-spacing-53)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.54",
@@ -4154,7 +4154,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.54}",
 				cssValue: "var(--sandbox-primitive-spacing-54)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.55",
@@ -4162,7 +4162,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.55}",
 				cssValue: "var(--sandbox-primitive-spacing-55)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.56",
@@ -4170,7 +4170,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.56}",
 				cssValue: "var(--sandbox-primitive-spacing-56)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.57",
@@ -4178,7 +4178,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.57}",
 				cssValue: "var(--sandbox-primitive-spacing-57)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.58",
@@ -4186,7 +4186,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.58}",
 				cssValue: "var(--sandbox-primitive-spacing-58)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.59",
@@ -4194,7 +4194,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.59}",
 				cssValue: "var(--sandbox-primitive-spacing-59)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.6",
@@ -4202,7 +4202,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.6}",
 				cssValue: "var(--sandbox-primitive-spacing-6)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.60",
@@ -4210,7 +4210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.60}",
 				cssValue: "var(--sandbox-primitive-spacing-60)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.61",
@@ -4218,7 +4218,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.61}",
 				cssValue: "var(--sandbox-primitive-spacing-61)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.62",
@@ -4226,7 +4226,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.62}",
 				cssValue: "var(--sandbox-primitive-spacing-62)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.63",
@@ -4234,7 +4234,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.63}",
 				cssValue: "var(--sandbox-primitive-spacing-63)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.64",
@@ -4242,7 +4242,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.64}",
 				cssValue: "var(--sandbox-primitive-spacing-64)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.7",
@@ -4250,7 +4250,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.7}",
 				cssValue: "var(--sandbox-primitive-spacing-7)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.8",
@@ -4258,7 +4258,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.8}",
 				cssValue: "var(--sandbox-primitive-spacing-8)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.spacing.9",
@@ -4266,7 +4266,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.spacing.9}",
 				cssValue: "var(--sandbox-primitive-spacing-9)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.swatch.height",
@@ -4274,7 +4274,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.32}",
 				cssValue: "var(--sandbox-primitive-size-32)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.swatch.width",
@@ -4282,7 +4282,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.size.48}",
 				cssValue: "var(--sandbox-primitive-size-48)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.medium",
@@ -4290,7 +4290,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.medium}",
 				cssValue: "var(--sandbox-primitive-weight-medium)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.regular",
@@ -4298,7 +4298,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.regular}",
 				cssValue: "var(--sandbox-primitive-weight-regular)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.semibold",
@@ -4306,7 +4306,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.type.weight.semibold}",
 				cssValue: "var(--sandbox-primitive-type-weight-semibold)",
-				source: "tokens/sandbox/semantic.tokens.json"
+				source: "src/tokens/sandbox/semantic.tokens.json"
 			}
 		],
 		overrides: [{
@@ -4315,14 +4315,14 @@ var e = Object.defineProperty, t = (t, n) => {
 			$type: "dimension",
 			$value: "{semantic.spacing.4}",
 			cssValue: "var(--sandbox-semantic-spacing-4)",
-			source: "tokens/sandbox/overrides/mobile.tokens.json"
+			source: "src/tokens/sandbox/overrides/mobile.tokens.json"
 		}]
 	},
 	shell: {
 		sources: [
-			"tokens/shell/primitive.tokens.json",
-			"tokens/shell/semantic.tokens.json",
-			"tokens/shell/component.tokens.json"
+			"src/tokens/shell/primitive.tokens.json",
+			"src/tokens/shell/semantic.tokens.json",
+			"src/tokens/shell/component.tokens.json"
 		],
 		entries: [
 			{
@@ -4331,7 +4331,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.content.max}",
 				cssValue: "var(--shell-content-max)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.control.height",
@@ -4339,7 +4339,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.measure.36}",
 				cssValue: "var(--shell-measure-36)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.header.height",
@@ -4347,7 +4347,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.header.height}",
 				cssValue: "var(--shell-header-height)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.overview.inset",
@@ -4355,7 +4355,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.space.5}",
 				cssValue: "var(--shell-space-5)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.overview.mobile.inset",
@@ -4363,7 +4363,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.space.4}",
 				cssValue: "var(--shell-space-4)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.sidebar.external.mobile.width",
@@ -4371,7 +4371,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.sidebar.mobile.width}",
 				cssValue: "var(--shell-sidebar-mobile-width)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.sidebar.external.width",
@@ -4379,7 +4379,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.sidebar.width}",
 				cssValue: "var(--shell-sidebar-width)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.sidebar.width",
@@ -4387,7 +4387,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.sidebar.width}",
 				cssValue: "var(--shell-sidebar-width)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.table.inset",
@@ -4395,7 +4395,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.space.3}",
 				cssValue: "var(--shell-space-3)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "component.table.mobile.inset",
@@ -4403,7 +4403,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{semantic.space.2}",
 				cssValue: "var(--shell-space-2)",
-				source: "tokens/shell/component.tokens.json"
+				source: "src/tokens/shell/component.tokens.json"
 			},
 			{
 				path: "primitive.accent",
@@ -4418,7 +4418,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.379% 0.12465 81.431deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.amber.border",
@@ -4433,7 +4433,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.897% 0.15342 91.605deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.amber.ink",
@@ -4448,7 +4448,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(47.319% 0.1247 46.201deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.amber.surface",
@@ -4463,7 +4463,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.688% 0.0214 95.278deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.blue.border",
@@ -4478,7 +4478,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(80.907% 0.0956 251.81deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.blue.ink",
@@ -4493,7 +4493,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(42.444% 0.18087 265.64deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.blue.surface",
@@ -4508,7 +4508,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(97.048% 0.01418 254.6deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.inset.block",
@@ -4519,7 +4519,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 2
 				},
 				cssValue: "2px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.inset.inline",
@@ -4530,7 +4530,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 6
 				},
 				cssValue: "6px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.leading",
@@ -4541,7 +4541,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.neutral.border",
@@ -4556,7 +4556,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.168% 0.00934 258.34deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.neutral.ink",
@@ -4571,7 +4571,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(37.293% 0.03062 259.73deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.neutral.surface",
@@ -4586,7 +4586,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.696% 0.00287 264.54deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.radius",
@@ -4597,7 +4597,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 4
 				},
 				cssValue: "4px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.size",
@@ -4608,7 +4608,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 11
 				},
 				cssValue: "11px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.teal.border",
@@ -4623,7 +4623,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(85.488% 0.12508 181.07deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.teal.ink",
@@ -4638,7 +4638,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(43.697% 0.07052 188.22deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.teal.surface",
@@ -4653,7 +4653,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.358% 0.0142 180.72deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.violet.border",
@@ -4668,7 +4668,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(81.116% 0.10129 293.57deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.violet.ink",
@@ -4683,7 +4683,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(43.199% 0.21059 292.76deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.atomic.violet.surface",
@@ -4698,7 +4698,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.914% 0.01606 293.76deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.bg",
@@ -4713,7 +4713,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(100% 0 0deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.border",
@@ -4728,7 +4728,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(92.758% 0.00581 264.53deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.border-width",
@@ -4739,7 +4739,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1
 				},
 				cssValue: "1px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.content.max",
@@ -4750,7 +4750,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1600
 				},
 				cssValue: "1600px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.body",
@@ -4762,7 +4762,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"sans-serif"
 				],
 				cssValue: "\"Fira Sans\", system-ui, sans-serif",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.display",
@@ -4774,7 +4774,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"serif"
 				],
 				cssValue: "\"Playfair Display\", georgia, serif",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.font.mono",
@@ -4786,7 +4786,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					"monospace"
 				],
 				cssValue: "\"Fira Code\", ui-monospace, monospace",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.header.height",
@@ -4797,7 +4797,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 64
 				},
 				cssValue: "64px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.header.mobile",
@@ -4808,7 +4808,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 96
 				},
 				cssValue: "96px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.icon.size",
@@ -4819,7 +4819,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.ink",
@@ -4834,7 +4834,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(21.008% 0.03176 264.66deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.leading.1.1",
@@ -4842,7 +4842,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: 1.1,
 				cssValue: "1.1",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.leading.1.25",
@@ -4850,7 +4850,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: 1.25,
 				cssValue: "1.25",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.34",
@@ -4861,7 +4861,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.35",
@@ -4872,7 +4872,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 28
 				},
 				cssValue: "28px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.36",
@@ -4883,7 +4883,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 44
 				},
 				cssValue: "44px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.38",
@@ -4894,7 +4894,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 40
 				},
 				cssValue: "40px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.39",
@@ -4905,7 +4905,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 14
 				},
 				cssValue: "14px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.40",
@@ -4916,7 +4916,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 36
 				},
 				cssValue: "36px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.41",
@@ -4924,7 +4924,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "62ch",
 				cssValue: "62ch",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.42",
@@ -4935,7 +4935,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 1080
 				},
 				cssValue: "1080px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.43",
@@ -4946,7 +4946,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 42
 				},
 				cssValue: "42rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.44",
@@ -4957,7 +4957,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 36
 				},
 				cssValue: "36rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.46",
@@ -4968,7 +4968,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 5.5
 				},
 				cssValue: "5.5rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.47",
@@ -4979,7 +4979,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.48",
@@ -4990,7 +4990,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 44
 				},
 				cssValue: "44rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.51",
@@ -5001,7 +5001,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 18
 				},
 				cssValue: "18px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.measure.52",
@@ -5012,7 +5012,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 26
 				},
 				cssValue: "26px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.muted",
@@ -5027,7 +5027,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.611% 0.02631 256.8deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.radius.lg",
@@ -5038,7 +5038,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.radius.md",
@@ -5049,7 +5049,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 8
 				},
 				cssValue: "8px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.radius.sm",
@@ -5060,7 +5060,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 6
 				},
 				cssValue: "6px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.fail.border",
@@ -5075,7 +5075,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(80.769% 0.10349 19.571deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.fail.ink",
@@ -5090,7 +5090,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.369% 0.16132 26.899deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.fail.surface",
@@ -5105,7 +5105,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(93.564% 0.0309 17.717deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.icon.size",
@@ -5116,7 +5116,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.inset.block",
@@ -5127,7 +5127,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 2
 				},
 				cssValue: "2px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.inset.inline",
@@ -5138,7 +5138,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 8
 				},
 				cssValue: "8px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.pass.border",
@@ -5153,7 +5153,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(87.116% 0.13627 154.45deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.pass.ink",
@@ -5168,7 +5168,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.792% 0.10832 151.33deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.pass.surface",
@@ -5183,7 +5183,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.241% 0.04338 156.74deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.unavailable.border",
@@ -5198,7 +5198,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(86.898% 0.01985 252.89deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.unavailable.ink",
@@ -5213,7 +5213,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(44.553% 0.03745 257.28deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.result.unavailable.surface",
@@ -5228,7 +5228,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(96.826% 0.00685 247.9deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.sidebar.mobile.width",
@@ -5239,7 +5239,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 18
 				},
 				cssValue: "18rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.sidebar.width",
@@ -5250,7 +5250,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20rem",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.1",
@@ -5261,7 +5261,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 4
 				},
 				cssValue: "4px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.2",
@@ -5272,7 +5272,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 8
 				},
 				cssValue: "8px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.3",
@@ -5283,7 +5283,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.4",
@@ -5294,7 +5294,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 16
 				},
 				cssValue: "16px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.5",
@@ -5305,7 +5305,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 24
 				},
 				cssValue: "24px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.6",
@@ -5316,7 +5316,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 32
 				},
 				cssValue: "32px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.7",
@@ -5327,7 +5327,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 48
 				},
 				cssValue: "48px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.space.8",
@@ -5338,7 +5338,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 64
 				},
 				cssValue: "64px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.surface",
@@ -5353,7 +5353,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					]
 				},
 				cssValue: "oklch(98.415% 0.00341 247.86deg)",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.technical.inset.block",
@@ -5364,7 +5364,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 2
 				},
 				cssValue: "2px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.technical.inset.inline",
@@ -5375,7 +5375,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 6
 				},
 				cssValue: "6px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.technical.leading",
@@ -5386,7 +5386,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 20
 				},
 				cssValue: "20px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.technical.radius",
@@ -5397,7 +5397,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 4
 				},
 				cssValue: "4px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.technical.size",
@@ -5408,7 +5408,7 @@ var e = Object.defineProperty, t = (t, n) => {
 					value: 12
 				},
 				cssValue: "12px",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.400",
@@ -5416,7 +5416,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 400,
 				cssValue: "400",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.500",
@@ -5424,7 +5424,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 500,
 				cssValue: "500",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.600",
@@ -5432,7 +5432,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 600,
 				cssValue: "600",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "primitive.weight.700",
@@ -5440,7 +5440,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: 700,
 				cssValue: "700",
-				source: "tokens/shell/primitive.tokens.json"
+				source: "src/tokens/shell/primitive.tokens.json"
 			},
 			{
 				path: "semantic.accent",
@@ -5448,7 +5448,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.accent}",
 				cssValue: "var(--shell-primitive-accent)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.amber.border",
@@ -5456,7 +5456,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.amber.border}",
 				cssValue: "var(--shell-primitive-atomic-amber-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.amber.ink",
@@ -5464,7 +5464,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.amber.ink}",
 				cssValue: "var(--shell-primitive-atomic-amber-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.amber.surface",
@@ -5472,7 +5472,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.amber.surface}",
 				cssValue: "var(--shell-primitive-atomic-amber-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.blue.border",
@@ -5480,7 +5480,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.blue.border}",
 				cssValue: "var(--shell-primitive-atomic-blue-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.blue.ink",
@@ -5488,7 +5488,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.blue.ink}",
 				cssValue: "var(--shell-primitive-atomic-blue-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.blue.surface",
@@ -5496,7 +5496,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.blue.surface}",
 				cssValue: "var(--shell-primitive-atomic-blue-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.inset.block",
@@ -5504,7 +5504,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.atomic.inset.block}",
 				cssValue: "var(--shell-primitive-atomic-inset-block)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.inset.inline",
@@ -5512,7 +5512,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.atomic.inset.inline}",
 				cssValue: "var(--shell-primitive-atomic-inset-inline)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.leading",
@@ -5520,7 +5520,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.atomic.leading}",
 				cssValue: "var(--shell-primitive-atomic-leading)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.neutral.border",
@@ -5528,7 +5528,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.neutral.border}",
 				cssValue: "var(--shell-primitive-atomic-neutral-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.neutral.ink",
@@ -5536,7 +5536,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.neutral.ink}",
 				cssValue: "var(--shell-primitive-atomic-neutral-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.neutral.surface",
@@ -5544,7 +5544,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.neutral.surface}",
 				cssValue: "var(--shell-primitive-atomic-neutral-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.radius",
@@ -5552,7 +5552,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.atomic.radius}",
 				cssValue: "var(--shell-primitive-atomic-radius)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.size",
@@ -5560,7 +5560,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.atomic.size}",
 				cssValue: "var(--shell-primitive-atomic-size)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.teal.border",
@@ -5568,7 +5568,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.teal.border}",
 				cssValue: "var(--shell-primitive-atomic-teal-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.teal.ink",
@@ -5576,7 +5576,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.teal.ink}",
 				cssValue: "var(--shell-primitive-atomic-teal-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.teal.surface",
@@ -5584,7 +5584,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.teal.surface}",
 				cssValue: "var(--shell-primitive-atomic-teal-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.violet.border",
@@ -5592,7 +5592,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.violet.border}",
 				cssValue: "var(--shell-primitive-atomic-violet-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.violet.ink",
@@ -5600,7 +5600,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.violet.ink}",
 				cssValue: "var(--shell-primitive-atomic-violet-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.atomic.violet.surface",
@@ -5608,7 +5608,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.atomic.violet.surface}",
 				cssValue: "var(--shell-primitive-atomic-violet-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.bg",
@@ -5616,7 +5616,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.bg}",
 				cssValue: "var(--shell-primitive-bg)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.border",
@@ -5624,7 +5624,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.border}",
 				cssValue: "var(--shell-primitive-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.border-width",
@@ -5632,7 +5632,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.border-width}",
 				cssValue: "var(--shell-primitive-border-width)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.content.max",
@@ -5640,7 +5640,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.content.max}",
 				cssValue: "var(--shell-primitive-content-max)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.focus",
@@ -5648,7 +5648,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.ink}",
 				cssValue: "var(--shell-primitive-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.body",
@@ -5656,7 +5656,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.font.body}",
 				cssValue: "var(--shell-primitive-font-body)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.display",
@@ -5664,7 +5664,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.font.display}",
 				cssValue: "var(--shell-primitive-font-display)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.font.mono",
@@ -5672,7 +5672,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontFamily",
 				$value: "{primitive.font.mono}",
 				cssValue: "var(--shell-primitive-font-mono)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.header.height",
@@ -5680,7 +5680,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.header.height}",
 				cssValue: "var(--shell-primitive-header-height)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.icon.size",
@@ -5688,7 +5688,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.icon.size}",
 				cssValue: "var(--shell-primitive-icon-size)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.ink",
@@ -5696,7 +5696,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.ink}",
 				cssValue: "var(--shell-primitive-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.1.1",
@@ -5704,7 +5704,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: "{primitive.leading.1.1}",
 				cssValue: "var(--shell-primitive-leading-1-1)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.leading.1.25",
@@ -5712,7 +5712,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "number",
 				$value: "{primitive.leading.1.25}",
 				cssValue: "var(--shell-primitive-leading-1-25)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.34",
@@ -5720,7 +5720,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.34}",
 				cssValue: "var(--shell-primitive-measure-34)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.35",
@@ -5728,7 +5728,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.35}",
 				cssValue: "var(--shell-primitive-measure-35)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.36",
@@ -5736,7 +5736,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.36}",
 				cssValue: "var(--shell-primitive-measure-36)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.38",
@@ -5744,7 +5744,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.38}",
 				cssValue: "var(--shell-primitive-measure-38)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.39",
@@ -5752,7 +5752,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.39}",
 				cssValue: "var(--shell-primitive-measure-39)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.40",
@@ -5760,7 +5760,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.40}",
 				cssValue: "var(--shell-primitive-measure-40)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.41",
@@ -5768,7 +5768,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "string",
 				$value: "{primitive.measure.41}",
 				cssValue: "var(--shell-primitive-measure-41)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.42",
@@ -5776,7 +5776,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.42}",
 				cssValue: "var(--shell-primitive-measure-42)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.43",
@@ -5784,7 +5784,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.43}",
 				cssValue: "var(--shell-primitive-measure-43)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.44",
@@ -5792,7 +5792,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.44}",
 				cssValue: "var(--shell-primitive-measure-44)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.46",
@@ -5800,7 +5800,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.46}",
 				cssValue: "var(--shell-primitive-measure-46)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.47",
@@ -5808,7 +5808,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.47}",
 				cssValue: "var(--shell-primitive-measure-47)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.48",
@@ -5816,7 +5816,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.48}",
 				cssValue: "var(--shell-primitive-measure-48)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.51",
@@ -5824,7 +5824,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.51}",
 				cssValue: "var(--shell-primitive-measure-51)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.measure.52",
@@ -5832,7 +5832,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.52}",
 				cssValue: "var(--shell-primitive-measure-52)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.muted",
@@ -5840,7 +5840,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.muted}",
 				cssValue: "var(--shell-primitive-muted)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.lg",
@@ -5848,7 +5848,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.radius.lg}",
 				cssValue: "var(--shell-primitive-radius-lg)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.md",
@@ -5856,7 +5856,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.radius.md}",
 				cssValue: "var(--shell-primitive-radius-md)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.radius.sm",
@@ -5864,7 +5864,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.radius.sm}",
 				cssValue: "var(--shell-primitive-radius-sm)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.fail.border",
@@ -5872,7 +5872,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.fail.border}",
 				cssValue: "var(--shell-primitive-result-fail-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.fail.ink",
@@ -5880,7 +5880,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.fail.ink}",
 				cssValue: "var(--shell-primitive-result-fail-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.fail.surface",
@@ -5888,7 +5888,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.fail.surface}",
 				cssValue: "var(--shell-primitive-result-fail-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.icon.size",
@@ -5896,7 +5896,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.result.icon.size}",
 				cssValue: "var(--shell-primitive-result-icon-size)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.inset.block",
@@ -5904,7 +5904,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.result.inset.block}",
 				cssValue: "var(--shell-primitive-result-inset-block)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.inset.inline",
@@ -5912,7 +5912,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.result.inset.inline}",
 				cssValue: "var(--shell-primitive-result-inset-inline)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.pass.border",
@@ -5920,7 +5920,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.pass.border}",
 				cssValue: "var(--shell-primitive-result-pass-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.pass.ink",
@@ -5928,7 +5928,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.pass.ink}",
 				cssValue: "var(--shell-primitive-result-pass-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.pass.surface",
@@ -5936,7 +5936,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.pass.surface}",
 				cssValue: "var(--shell-primitive-result-pass-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.unavailable.border",
@@ -5944,7 +5944,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.unavailable.border}",
 				cssValue: "var(--shell-primitive-result-unavailable-border)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.unavailable.ink",
@@ -5952,7 +5952,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.unavailable.ink}",
 				cssValue: "var(--shell-primitive-result-unavailable-ink)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.result.unavailable.surface",
@@ -5960,7 +5960,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.result.unavailable.surface}",
 				cssValue: "var(--shell-primitive-result-unavailable-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.chapter",
@@ -5968,7 +5968,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.8}",
 				cssValue: "var(--shell-primitive-space-8)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.content",
@@ -5976,7 +5976,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.4}",
 				cssValue: "var(--shell-primitive-space-4)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.related",
@@ -5984,7 +5984,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.2}",
 				cssValue: "var(--shell-primitive-space-2)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.subsection",
@@ -5992,7 +5992,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.6}",
 				cssValue: "var(--shell-primitive-space-6)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.sidebar.mobile.width",
@@ -6000,7 +6000,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.sidebar.mobile.width}",
 				cssValue: "var(--shell-primitive-sidebar-mobile-width)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.sidebar.width",
@@ -6008,7 +6008,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.sidebar.width}",
 				cssValue: "var(--shell-primitive-sidebar-width)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.1",
@@ -6016,7 +6016,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.1}",
 				cssValue: "var(--shell-primitive-space-1)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.2",
@@ -6024,7 +6024,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.2}",
 				cssValue: "var(--shell-primitive-space-2)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.3",
@@ -6032,7 +6032,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.3}",
 				cssValue: "var(--shell-primitive-space-3)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.4",
@@ -6040,7 +6040,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.4}",
 				cssValue: "var(--shell-primitive-space-4)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.5",
@@ -6048,7 +6048,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.5}",
 				cssValue: "var(--shell-primitive-space-5)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.6",
@@ -6056,7 +6056,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.6}",
 				cssValue: "var(--shell-primitive-space-6)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.7",
@@ -6064,7 +6064,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.7}",
 				cssValue: "var(--shell-primitive-space-7)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.space.8",
@@ -6072,7 +6072,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.8}",
 				cssValue: "var(--shell-primitive-space-8)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.surface",
@@ -6080,7 +6080,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "color",
 				$value: "{primitive.surface}",
 				cssValue: "var(--shell-primitive-surface)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.technical.inset.block",
@@ -6088,7 +6088,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.technical.inset.block}",
 				cssValue: "var(--shell-primitive-technical-inset-block)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.technical.inset.inline",
@@ -6096,7 +6096,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.technical.inset.inline}",
 				cssValue: "var(--shell-primitive-technical-inset-inline)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.technical.leading",
@@ -6104,7 +6104,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.technical.leading}",
 				cssValue: "var(--shell-primitive-technical-leading)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.technical.radius",
@@ -6112,7 +6112,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.technical.radius}",
 				cssValue: "var(--shell-primitive-technical-radius)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.technical.size",
@@ -6120,7 +6120,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.technical.size}",
 				cssValue: "var(--shell-primitive-technical-size)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.400",
@@ -6128,7 +6128,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.400}",
 				cssValue: "var(--shell-primitive-weight-400)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.500",
@@ -6136,7 +6136,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.500}",
 				cssValue: "var(--shell-primitive-weight-500)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.600",
@@ -6144,7 +6144,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.600}",
 				cssValue: "var(--shell-primitive-weight-600)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			},
 			{
 				path: "semantic.weight.700",
@@ -6152,7 +6152,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "fontWeight",
 				$value: "{primitive.weight.700}",
 				cssValue: "var(--shell-primitive-weight-700)",
-				source: "tokens/shell/semantic.tokens.json"
+				source: "src/tokens/shell/semantic.tokens.json"
 			}
 		],
 		overrides: [
@@ -6162,7 +6162,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.header.mobile}",
 				cssValue: "var(--shell-primitive-header-mobile)",
-				source: "tokens/shell/overrides/mobile.tokens.json"
+				source: "src/tokens/shell/overrides/mobile.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.chapter",
@@ -6170,7 +6170,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.measure.38}",
 				cssValue: "var(--shell-primitive-measure-38)",
-				source: "tokens/shell/overrides/mobile.tokens.json"
+				source: "src/tokens/shell/overrides/mobile.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.content",
@@ -6178,7 +6178,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.3}",
 				cssValue: "var(--shell-primitive-space-3)",
-				source: "tokens/shell/overrides/mobile.tokens.json"
+				source: "src/tokens/shell/overrides/mobile.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.related",
@@ -6186,7 +6186,7 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.2}",
 				cssValue: "var(--shell-primitive-space-2)",
-				source: "tokens/shell/overrides/mobile.tokens.json"
+				source: "src/tokens/shell/overrides/mobile.tokens.json"
 			},
 			{
 				path: "semantic.rhythm.subsection",
@@ -6194,13 +6194,13 @@ var e = Object.defineProperty, t = (t, n) => {
 				$type: "dimension",
 				$value: "{primitive.space.5}",
 				cssValue: "var(--shell-primitive-space-5)",
-				source: "tokens/shell/overrides/mobile.tokens.json"
+				source: "src/tokens/shell/overrides/mobile.tokens.json"
 			}
 		]
 	}
 } };
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/token-model.js
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/token-model.js
 function r(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
@@ -6282,8 +6282,388 @@ function a(e, { matches: t = () => !1, query: n = null } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/trial-session.js
-function o({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/icons.js
+var o = {
+	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
+	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
+	"panel-left-close": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18m7-6l-3-3l3-3\"/></g>",
+	"panel-left-open": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18m5-12l3 3l-3 3\"/></g>",
+	home: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></g>",
+	search: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m21 21l-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></g>",
+	user: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></g>",
+	moon: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
+	sun: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></g>",
+	tag: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/></g>",
+	"trash-2": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+	pencil: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4\"/>",
+	"arrow-right": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-7-7l7 7l-7 7\"/>",
+	check: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 6L9 17l-5-5\"/>",
+	x: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>",
+	"grid-3x3": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18m6-18v18\"/></g>",
+	maximize: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3\"/>",
+	minimize: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3\"/>",
+	monitor: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8m-4-4v4\"/></g>",
+	tablet: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/></g>",
+	smartphone: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/></g>",
+	copy: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></g>"
+};
+function s(e, { label: t } = {}) {
+	if (!Object.hasOwn(o, e)) throw Error(`Unknown local Lucide icon: ${e}`);
+	let n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = o[e], n;
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/foundations.js
+function c(e, t, n) {
+	let r = document.createElement(e);
+	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
+}
+var l = 0, u = (e) => `workbench-${e}-${++l}`, d = [
+	"primary",
+	"secondary",
+	"inverted",
+	"outlined"
+];
+function f(e, t = "primary") {
+	if (!d.includes(t)) throw Error(`Unknown button variant: ${t}`);
+	let n = c("button", `sample-button sample-button-${t}`, "Save");
+	n.type = "button", n.setAttribute("aria-pressed", "false"), n.addEventListener("click", () => {
+		let e = n.getAttribute("aria-pressed") !== "true";
+		n.setAttribute("aria-pressed", String(e)), n.textContent = e ? "Saved" : "Save";
+	}), e.replaceChildren(n);
+}
+function p({ id: e, label: t, type: n = "text", help: r = "", required: i = !1, disabled: a = !1, readOnly: o = !1, options: s = [] }) {
+	if (![
+		"text",
+		"email",
+		"password",
+		"textarea",
+		"select",
+		"checkbox",
+		"radio"
+	].includes(n)) throw Error(`Unsupported form control type: ${n}`);
+	if (!e || !t) throw Error("Form controls require a caller-supplied id and visible label");
+	let l = n === "radio", u = c(l ? "fieldset" : "div", `sample-field sample-field-${n}`), d = c(l ? "legend" : "label", "sample-field-label", `${t}${i ? " (required)" : ""}`);
+	l || (d.htmlFor = e);
+	let f = `${r ? `${e}-help ` : ""}${e}-error`;
+	u.append(d);
+	let p = (e) => (e.className = "sample-control", e.required = i, e.disabled = a, e.setAttribute("aria-describedby", f), [
+		"text",
+		"email",
+		"password",
+		"textarea"
+	].includes(n) && (e.readOnly = o), e);
+	if (l) u.id = e, u.disabled = a, s.forEach((t, n) => {
+		let r = typeof t == "string" ? t : t.value, i = typeof t == "string" ? t : t.label, a = c("div", "sample-choice"), o = p(c("input"));
+		o.type = "radio", o.id = `${e}-${n}`, o.name = e, o.value = r;
+		let s = c("label", "", i);
+		s.htmlFor = o.id, a.append(o, s), u.append(a);
+	});
+	else {
+		let t = p(c(n === "textarea" || n === "select" ? n : "input"));
+		if (t.id = e, t.name = e, t.tagName === "INPUT" && (t.type = n), n === "select") for (let e of s) {
+			let n = c("option", "", typeof e == "string" ? e : e.label);
+			n.value = typeof e == "string" ? e : e.value, t.append(n);
+		}
+		u.append(t);
+	}
+	if (r) {
+		let t = c("p", "sample-field-help", r);
+		t.id = `${e}-help`, u.append(t);
+	}
+	let m = c("p", "sample-field-error");
+	return m.id = `${e}-error`, m.hidden = !0, m.setAttribute("aria-live", "polite"), u.append(m), u;
+}
+function m(e) {
+	let t = u("overview"), n = (e) => {
+		let t = c("section", "overview-tile overview-control-specimen");
+		return t.append(c("h3", "sample-label", e)), t;
+	}, r = n("Button variants"), i = c("div", "sample-button-variants");
+	for (let e of d) {
+		let t = c("div", "sample-button-variant");
+		t.append(c("span", "sample-caption", e));
+		let n = c("div");
+		f(n, e), t.append(n), i.append(t);
+	}
+	let a = c("button", "sample-button", "Disabled");
+	a.type = "button", a.disabled = !0, i.append(a), r.append(i);
+	let o = n("Local Lucide icons"), l = p({
+		id: `${t}-search`,
+		label: "Search icons",
+		help: "Filters the local icon names below."
+	}), m = l.querySelector("input");
+	m.type = "search";
+	let h = c("div", "sample-icon-gallery"), g = c("p", "sample-field-help");
+	g.setAttribute("role", "status");
+	let _ = [
+		"menu",
+		"panel-left-close",
+		"panel-left-open",
+		"home",
+		"search",
+		"user",
+		"moon",
+		"sun",
+		"tag",
+		"trash-2",
+		"pencil",
+		"arrow-right",
+		"check",
+		"x",
+		"grid-3x3"
+	], v = _.map((e) => {
+		let t = c("span", "sample-icon-specimen");
+		return t.append(s(e), c("span", "", e)), h.append(t), t;
+	});
+	m.addEventListener("input", () => {
+		let e = m.value.trim().toLowerCase(), t = 0;
+		v.forEach((n, r) => {
+			n.hidden = !_[r].includes(e), n.hidden || t++;
+		}), g.textContent = t ? `${t} icons shown` : "No matching icons. Clear search to show all icons.";
+	}), o.append(l, h, g);
+	let y = n("Example navigation"), b = c("div", "sample-icon-navigation");
+	b.setAttribute("role", "group"), b.setAttribute("aria-label", "Select an example item");
+	let x = c("p", "sample-field-help", "Home selected · local example only");
+	x.setAttribute("role", "status");
+	for (let [e, t] of [
+		["home", "Home"],
+		["user", "Profile"],
+		["grid-3x3", "Collection"]
+	]) {
+		let n = c("button", "sample-button sample-button-outlined");
+		n.type = "button", n.setAttribute("aria-label", `Select ${t}`), n.setAttribute("aria-pressed", String(e === "home")), n.append(s(e)), n.addEventListener("click", () => {
+			b.querySelectorAll("button").forEach((e) => e.setAttribute("aria-pressed", String(e === n))), x.textContent = `${t} selected · local example only`;
+		}), b.append(n);
+	}
+	y.append(b, x);
+	let S = n("Micro-spacing · icon + label"), C = c("button", "sample-button sample-button-secondary sample-icon-label");
+	C.type = "button", C.setAttribute("aria-pressed", "false"), C.append(s("tag"), c("span", "", "Save label")), C.addEventListener("click", () => {
+		let e = C.getAttribute("aria-pressed") !== "true";
+		C.setAttribute("aria-pressed", String(e)), C.querySelector("span").textContent = e ? "Label saved" : "Save label";
+	}), S.append(C, p({
+		id: `${t}-note`,
+		label: "Label and help rhythm",
+		help: "Shared field spacing aliases."
+	})), e.replaceChildren(r, o, y, S);
+}
+function h(e) {
+	if (!e) throw Error("mountFoundations requires a document");
+	let t = e.querySelector("#overview-controls");
+	if (!t) throw Error("mountFoundations: missing required root #overview-controls");
+	let n = e.querySelector("#spacing-micro");
+	if (!n) throw Error("mountFoundations: missing required root #spacing-micro");
+	let r = t.querySelector(".overview-type");
+	m(t), r && t.prepend(r);
+	let i = [...t.children].filter((e) => e !== r), a = c("button", "sample-button sample-button-secondary", "Save");
+	a.type = "button";
+	let o = p({
+		id: "spacing-field",
+		label: "Field group",
+		help: "Label and help share micro-spacing."
+	});
+	return n.append(a, o), { destroy() {
+		for (let e of i) e.remove();
+		a.remove(), o.remove();
+	} };
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/navigation.js
+function g({ document: e } = {}) {
+	if (!e) throw Error("mountNavigation requires a document");
+	let t = e.querySelector("#sidebar"), n = e.querySelector("#menu-button"), r = e.querySelector("#design-nav"), i = e.querySelector("#preview-nav"), a = e.querySelector("#design-system"), o = e.querySelector("#preview-panel"), c = e.querySelector("#mode-design"), l = e.querySelector("#mode-preview");
+	if (!t || !n || !r || !i || !a || !o || !c || !l) throw Error("mountNavigation: missing required navigation roots");
+	let u = e.querySelector("#project-catalog"), d = e.querySelector("#project-nav");
+	if (u) {
+		if (!d) throw Error("mountNavigation: missing required root #project-nav for #project-catalog");
+		let t = /* @__PURE__ */ new Map();
+		for (let n of e.querySelectorAll("[id]")) t.set(n.id, (t.get(n.id) ?? 0) + 1);
+		let n = [...u.children].filter((e) => e.tagName?.toLowerCase() === "section" && e.hasAttribute("data-catalog-section"));
+		for (let r of n) {
+			let n = r.id;
+			if (!n) throw Error("mountNavigation: project section in #project-catalog is missing an id");
+			if (t.get(n) > 1) throw Error(`mountNavigation: project section #${n} reuses a duplicate id`);
+			let i = r.getAttribute("aria-labelledby");
+			if (!i) throw Error(`mountNavigation: project section #${n} is missing aria-labelledby heading`);
+			let a = e.getElementById(i);
+			if (!a || !r.contains(a)) throw Error(`mountNavigation: project section #${n} heading #${i} is missing inside its section`);
+			if (t.get(i) > 1) throw Error(`mountNavigation: project section #${n} heading #${i} reuses a duplicate id`);
+			let o = a.cloneNode(!0);
+			for (let e of o.querySelectorAll(".atomic-chip")) e.remove();
+			let s = o.textContent.trim();
+			if (!s) throw Error(`mountNavigation: project section #${n} heading #${i} has no text`);
+			let c = e.createElement("li"), l = e.createElement("a");
+			l.href = `#${n}`, l.dataset.sectionLink = n, l.append(e.createTextNode(s));
+			for (let e of a.querySelectorAll(".atomic-chip")) l.append(e.cloneNode(!0));
+			c.append(l), d.append(c);
+		}
+	}
+	let f = [...e.querySelectorAll("[data-catalog-section]")].map((e) => e.id), p = f.filter((e) => e !== "typography-helpers"), m = "typography", h = !1, g = !0, _ = [], v = (e, t, n, r) => {
+		e?.addEventListener(t, n, r), _.push(() => e?.removeEventListener(t, n, r));
+	};
+	function y(e) {
+		typeof t.open == "function" && typeof t.close == "function" && (e ? t.open() : t.close()), b();
+	}
+	function b() {
+		let r = t.getAttribute("aria-hidden") !== "true";
+		n.setAttribute("aria-expanded", String(r)), n.setAttribute("aria-label", r ? "Collapse sidebar" : "Expand sidebar"), n.querySelector("[data-sidebar-label]").textContent = r ? "Collapse sidebar" : "Expand sidebar", e.body.dataset.sidebarExpanded = String(r);
+		let i = n.querySelector("[data-sidebar-icon]");
+		i && i.dataset.open !== String(r) && (i.replaceChildren(s(r ? "panel-left-close" : "panel-left-open")), i.dataset.open = String(r));
+	}
+	function x(t) {
+		for (let n of e.querySelectorAll("[data-section-link]")) n.dataset.sectionLink === t ? (n.setAttribute("aria-current", "location"), n.dataset.active = "true") : (n.removeAttribute("aria-current"), delete n.dataset.active);
+		p.includes(t) && (m = t, c.href = "#" + t, c.textContent = "Design System");
+	}
+	function S(t) {
+		let n = e.querySelector("[data-section-link=\"" + t + "\"]")?.closest("details");
+		n && (n.open = !0);
+	}
+	function C(t, n) {
+		t !== h && y(!t && e.defaultView.innerWidth >= 768 && g), h = t, r.hidden = t, i.hidden = !t, a.hidden = t, o.hidden = !t, c.removeAttribute("aria-current"), l.removeAttribute("aria-current"), (t ? l : c).setAttribute("aria-current", "page"), x(t ? "preview" : n || m);
+	}
+	function w() {
+		let t = e.location.hash.replace("#", "");
+		t === "preview" ? C(!0) : f.includes(t) ? (C(!1, t), S(t)) : C(!1, "typography");
+	}
+	function T() {
+		if (h) return;
+		let t = e.querySelector(".workbench-header").getBoundingClientRect().height + 32, n = e.defaultView.scrollY + e.defaultView.innerHeight >= e.documentElement.scrollHeight - 4 ? Math.max(t, e.defaultView.innerHeight / 2) : t, r = f[0];
+		for (let t of f) e.querySelector("#" + t).getBoundingClientRect().top <= n && (r = t);
+		x(r);
+	}
+	v(e.defaultView, "hashchange", w), w(), v(e.defaultView, "scroll", T, { passive: !0 }), v(e.defaultView, "resize", T), v(n, "click", () => {
+		let n = t.getAttribute("aria-hidden") !== "true";
+		!h && e.defaultView.innerWidth >= 768 && (g = !n), y(!n), b();
+	}), v(e, "keydown", (r) => {
+		r.key === "Escape" && !e.fullscreenElement && t.getAttribute("aria-hidden") !== "true" && (typeof t.close == "function" && t.close(), b(), n.focus());
+	}), v(t, "click", (n) => {
+		let r = n.target.closest("[data-section-link]");
+		if (!r) return;
+		let i = r.dataset.sectionLink;
+		e.defaultView.innerWidth < 768 && typeof t.close == "function" && t.close(), b();
+		let a = e.getElementById(i), o = null, s = a?.getAttribute("aria-labelledby");
+		a && s && (o = a.querySelector(`[id="${s}"]`) ?? e.getElementById(s)), o ||= e.querySelector("#" + i + "-heading") || a, o instanceof e.defaultView.HTMLElement && (i === "preview" || f.includes(i)) && (o.tabIndex = -1, e.defaultView.setTimeout(() => o.focus({ preventScroll: !0 }), 0));
+	});
+	let E = e.defaultView.matchMedia("(min-width: 768px)");
+	v(E, "change", () => {
+		y(E.matches && !h && g), b();
+	});
+	let D = new MutationObserver(b);
+	D.observe(t, {
+		attributes: !0,
+		attributeFilter: ["aria-hidden"]
+	}), _.push(() => D.disconnect()), v(e.defaultView, "resize", b), b();
+	let ee = !1;
+	v(e, "basecoat:initialized", () => {
+		ee = !0, y(e.defaultView.innerWidth >= 768 && !h && g);
+	}), (t.dataset.sidebarInitialized || e.readyState === "complete") && (ee = !0, y(e.defaultView.innerWidth >= 768 && !h && g));
+	let O = null;
+	return v(e.defaultView, "load", () => {
+		y(e.defaultView.innerWidth >= 768 && !h && g), O = e.defaultView.setTimeout(() => {
+			!ee && !t.dataset.sidebarInitialized && e.querySelector("#cdn-warning")?.classList.add("visible");
+		}, 3e3);
+	}), _.push(() => {
+		O && e.defaultView.clearTimeout(O);
+	}), { destroy() {
+		for (let e of _.splice(0)) e();
+	} };
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/preview-controls.js
+var _ = {
+	desktop: [1440, 900],
+	tablet: [768, 1024],
+	phone: [390, 844]
+};
+function v({ frame: e, model: t, session: n } = {}) {
+	if (!e) throw Error("mountPreviewControls requires a preview frame element");
+	if (!t) throw Error("mountPreviewControls requires a token model");
+	if (!n) throw Error("mountPreviewControls requires a trial session");
+	let r = e.ownerDocument ?? document, i = !1, a = !1, o = [], c = (e, t, n, r) => {
+		e?.addEventListener(t, n, r), o.push(() => e?.removeEventListener(t, n, r));
+	};
+	function l() {
+		let e = (e) => String(e ?? "").trim().replace(/^['"]|['"]$/g, ""), n = t.token("--sandbox-semantic-page-grid-system"), r = t.token("--sandbox-semantic-page-grid-reference"), i = e(n?.cssValue), a = e(r?.cssValue);
+		return i ? `${i}${a ? ` · ${a}` : ""}` : "Grid system unspecified";
+	}
+	function u(e) {
+		let t = Number.isInteger(e);
+		return `${t ? "" : "≈ "}${t ? String(e) : e.toFixed(2)}px`;
+	}
+	function d(e) {
+		if (!i) return l();
+		if (e?.available === !1) return `Page grid unavailable${e.reason ? ": " + e.reason : ""}`;
+		let t = e?.geometry;
+		return t ? `${l()} · ${t.tracks.length} columns · ${u(t.gutter)} gutter · ${u(t.width)} content` : `${l()} · ${e?.grids ?? 0} regions`;
+	}
+	function f() {
+		let t = r.querySelector("#preview-grid-status");
+		try {
+			if (typeof e.contentWindow?.setWorkbenchGridGuides != "function") throw Error("Page grid unavailable");
+			let n = e.contentWindow.setWorkbenchGridGuides(i);
+			t && (t.textContent = i && n?.available === !1 && !n.reason ? "Page grid unavailable" : d(n));
+		} catch {
+			t && (t.textContent = "Page grid unavailable");
+		}
+	}
+	function p() {
+		let t = r.fullscreenElement === e, n = r.querySelector("[data-preview-mode=\"fullscreen\"]");
+		if (!n) return;
+		n.setAttribute("aria-pressed", String(t));
+		let i = t ? "Exit fullscreen" : "Enter fullscreen";
+		n.setAttribute("aria-label", i), n.title = i, n.replaceChildren(s(t ? "minimize" : "maximize"));
+		let o = r.querySelector("#preview-dimensions");
+		o && (o.textContent = t ? "Fullscreen" : `${e.width} × ${e.height}`), a && !t && n.focus(), a = t, e.contentWindow?.setWorkbenchGridGuides && f();
+	}
+	function m() {
+		let e = r.querySelector("#preview-grid-toggle");
+		if (!e) return;
+		e.setAttribute("aria-pressed", String(i));
+		let t = i ? "Hide page grid" : "Show page grid";
+		e.setAttribute("aria-label", t), e.title = t, e.replaceChildren(s("grid-3x3"));
+	}
+	function h() {
+		r.querySelector("[data-preview-mode=\"desktop\"]")?.replaceChildren(s("monitor")), r.querySelector("[data-preview-mode=\"tablet\"]")?.replaceChildren(s("tablet")), r.querySelector("[data-preview-mode=\"phone\"]")?.replaceChildren(s("smartphone")), p(), m();
+	}
+	function g(t) {
+		let i = _[t];
+		if (!i) throw Error(`Unknown preview preset: ${t}`);
+		let [a, o] = i;
+		e.width = String(a), e.height = String(o), e.style.width = `${a}px`, e.style.height = `${o}px`;
+		let s = r.querySelector("#preview-dimensions");
+		s && (s.textContent = `${a} × ${o}`);
+		for (let e of r.querySelectorAll("[data-preview-mode]")) e.setAttribute("aria-pressed", String(e.dataset.previewMode === t));
+		n.syncPreview(), f();
+	}
+	c(e, "workbench:gridchange", (e) => {
+		let t = r.querySelector("#preview-grid-status");
+		t && (t.textContent = d(e.detail));
+	}), c(r.querySelector("#preview-grid-toggle"), "click", () => {
+		i = !i, m(), f();
+	}), c(e, "load", () => {
+		n.syncPreview(), f();
+	});
+	for (let t of r.querySelectorAll("[data-preview-mode]")) c(t, "click", async () => {
+		let n = t.dataset.previewMode;
+		if (n === "fullscreen") {
+			if (r.fullscreenElement === e) {
+				await r.exitFullscreen();
+				return;
+			}
+			try {
+				await e.requestFullscreen();
+			} catch {
+				let e = r.querySelector("#preview-dimensions");
+				e && (e.textContent = "Fullscreen unavailable — use direct Preview");
+			}
+		} else r.fullscreenElement && await r.exitFullscreen(), g(n);
+	});
+	return c(r, "fullscreenchange", p), h(), g("desktop"), { destroy() {
+		for (let e of o.splice(0)) e();
+	} };
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/trial-session.js
+function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
 	let i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new WeakMap(), o = null, s = /* @__PURE__ */ new Map();
@@ -6400,66 +6780,66 @@ function o({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) 
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/color-tools.mjs
-function s(e, t) {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/color-tools.mjs
+function b(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
-function c(e, t, n = [
+function x(e, t, n = [
 	0,
 	0,
 	0
 ]) {
-	let r = s(e, t[0]), i = s(e, t[1]), a = s(e, t[2]);
+	let r = b(e, t[0]), i = b(e, t[1]), a = b(e, t[2]);
 	return n[0] = r, n[1] = i, n[2] = a, n;
 }
-function l(e) {
-	return u(e) === "string";
+function S(e) {
+	return C(e) === "string";
 }
-function u(e) {
+function C(e) {
 	return (Object.prototype.toString.call(e).match(/^\[object\s+(.*?)\]$/)[1] || "").toLowerCase();
 }
-function d(e, { precision: t = 16, unit: n }) {
-	return f(e) ? "none" : (e = +p(e, t), e + (n ?? ""));
+function w(e, { precision: t = 16, unit: n }) {
+	return T(e) ? "none" : (e = +E(e, t), e + (n ?? ""));
 }
-function f(e) {
+function T(e) {
 	return e === null;
 }
-function p(e, t) {
+function E(e, t) {
 	if (e === 0) return 0;
 	let n = ~~e, r = 0;
 	n && t && (r = ~~Math.log10(Math.abs(n)) + 1);
 	let i = 10 ** (t - r);
 	return Math.floor(e * i + .5) / i;
 }
-function m(e, t, n) {
-	return f(e) || isNaN(e) ? t : f(t) || isNaN(t) ? e : e + (t - e) * n;
+function D(e, t, n) {
+	return T(e) || isNaN(e) ? t : T(t) || isNaN(t) ? e : e + (t - e) * n;
 }
-function h(e, t, n) {
+function ee(e, t, n) {
 	return (n - e) / (t - e);
 }
-function g(e, t, n) {
-	return !e || !t || e === t || e[0] === t[0] && e[1] === t[1] || isNaN(n) || n === null ? n : m(t[0], t[1], h(e[0], e[1], n));
+function O(e, t, n) {
+	return !e || !t || e === t || e[0] === t[0] && e[1] === t[1] || isNaN(n) || n === null ? n : D(t[0], t[1], ee(e[0], e[1], n));
 }
-function _(e, t, n) {
+function k(e, t, n) {
 	return Math.max(Math.min(n, t), e);
 }
-function v(e, t) {
+function A(e, t) {
 	return Math.sign(e) === Math.sign(t) ? e : -e;
 }
-function y(e, t) {
-	return v(Math.abs(e) ** t, e);
+function j(e, t) {
+	return A(Math.abs(e) ** t, e);
 }
-function b(e, t) {
+function te(e, t) {
 	return t === 0 ? 0 : e / t;
 }
-function x(e, t, n = 0, r = e.length) {
+function ne(e, t, n = 0, r = e.length) {
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
 }
-function S(e, t) {
+function M(e, t) {
 	if (e instanceof t) return !0;
 	let n = t.name;
 	for (; e;) {
@@ -6470,7 +6850,7 @@ function S(e, t) {
 	}
 	return !1;
 }
-var C = class {
+var N = class {
 	type;
 	coordMeta;
 	coordRange;
@@ -6493,11 +6873,11 @@ var C = class {
 	resolve(e) {
 		if (this.type === "<angle>") return e;
 		let t = this.computedRange, n = this.coordRange;
-		return this.type === "<percentage>" && (n ??= this.percentageRange()), g(t, n, e);
+		return this.type === "<percentage>" && (n ??= this.percentageRange()), O(t, n, e);
 	}
 	serialize(e, t) {
 		let n = this.type === "<percentage>" ? this.percentageRange(100) : this.computedRange, r = this.unit;
-		return e = g(this.coordRange, n, e), d(e, {
+		return e = O(this.coordRange, n, e), w(e, {
 			unit: r,
 			precision: t
 		});
@@ -6515,9 +6895,9 @@ var C = class {
 		return t = this.coordMeta && this.coordMeta.range || this.coordRange && this.coordRange[0] >= 0 ? [0, 1] : [-1, 1], [t[0] * e, t[1] * e];
 	}
 	static get(e, t) {
-		return S(e, this) ? e : new this(e, t);
+		return M(e, this) ? e : new this(e, t);
 	}
-}, w = Symbol("instance"), T = class e {
+}, P = Symbol("instance"), re = class e {
 	type;
 	name;
 	spaceCoords;
@@ -6525,21 +6905,21 @@ var C = class {
 	id;
 	alpha;
 	constructor(e, t = e.space) {
-		e[w] = this, this.type = "function", this.name = "color", Object.assign(this, e), this.space = t, this.type !== "custom" && (this.spaceCoords = Object.values(t.coords), this.coords ||= this.spaceCoords.map((e) => {
+		e[P] = this, this.type = "function", this.name = "color", Object.assign(this, e), this.space = t, this.type !== "custom" && (this.spaceCoords = Object.values(t.coords), this.coords ||= this.spaceCoords.map((e) => {
 			let t = ["<number>", "<percentage>"];
 			return e.type === "angle" && t.push("<angle>"), t;
 		}), this.coords = this.coords.map((e, t) => {
 			let n = this.spaceCoords[t];
-			return typeof e == "string" && (e = e.trim().split(/\s*\|\s*/)), e.map((e) => C.get(e, n));
+			return typeof e == "string" && (e = e.trim().split(/\s*\|\s*/)), e.map((e) => N.get(e, n));
 		}));
 	}
 	serializeCoords(e, t, n) {
-		return n = e.map((e, t) => C.get(n?.[t] ?? this.coords[t][0], this.spaceCoords[t])), e.map((e, r) => n[r].serialize(e, t));
+		return n = e.map((e, t) => N.get(n?.[t] ?? this.coords[t][0], this.spaceCoords[t])), e.map((e, r) => n[r].serialize(e, t));
 	}
 	coerceCoords(e, t) {
 		return Object.entries(this.space.coords).map(([n, r], i) => {
 			let a = e[i];
-			if (f(a) || isNaN(a)) return a;
+			if (T(a) || isNaN(a)) return a;
 			let o = t[i], s = this.coords[i].find((e) => e.type == o);
 			if (!s) {
 				let e = r.name || n;
@@ -6555,9 +6935,9 @@ var C = class {
 		return null;
 	}
 	static get(t, ...n) {
-		return !t || S(t, this) ? t : t[w] ? t[w] : new e(t, ...n);
+		return !t || M(t, this) ? t : t[P] ? t[P] : new e(t, ...n);
 	}
-}, E = new class {
+}, ie = new class {
 	add(e, t, n) {
 		if (typeof arguments[0] != "string") for (var e in arguments[0]) this.add(e, arguments[0][e], arguments[1]);
 		else (Array.isArray(e) ? e : [e]).forEach(function(e) {
@@ -6569,7 +6949,7 @@ var C = class {
 			e.call(t && t.context ? t.context : t, t);
 		});
 	}
-}(), D = {
+}(), F = {
 	D50: [
 		.3457 / .3585,
 		1,
@@ -6581,11 +6961,11 @@ var C = class {
 		.3583 / .329
 	]
 };
-function O(e) {
-	return Array.isArray(e) ? e : D[e];
+function ae(e) {
+	return Array.isArray(e) ? e : F[e];
 }
-function k(e, t, n, r = {}) {
-	if (e = O(e), t = O(t), !e || !t) throw TypeError(`Missing white point to convert ${e ? "" : "from"}${!e && !t ? "/" : ""}${t ? "" : "to"}`);
+function oe(e, t, n, r = {}) {
+	if (e = ae(e), t = ae(t), !e || !t) throw TypeError(`Missing white point to convert ${e ? "" : "from"}${!e && !t ? "/" : ""}${t ? "" : "to"}`);
 	if (e === t) return n;
 	let i = {
 		W1: e,
@@ -6593,7 +6973,7 @@ function k(e, t, n, r = {}) {
 		XYZ: n,
 		options: r
 	};
-	if (E.run("chromatic-adaptation-start", i), i.M || (i.W1 === D.D65 && i.W2 === D.D50 ? i.M = [
+	if (ie.run("chromatic-adaptation-start", i), i.M || (i.W1 === F.D65 && i.W2 === F.D50 ? i.M = [
 		[
 			1.0479297925449969,
 			.022946870601609652,
@@ -6609,7 +6989,7 @@ function k(e, t, n, r = {}) {
 			.015055191490298152,
 			.7518742814281371
 		]
-	] : i.W1 === D.D50 && i.W2 === D.D65 && (i.M = [
+	] : i.W1 === F.D50 && i.W2 === F.D65 && (i.M = [
 		[
 			.955473421488075,
 			-.02309845494876471,
@@ -6625,10 +7005,10 @@ function k(e, t, n, r = {}) {
 			-.020507649298898964,
 			1.330365926242124
 		]
-	])), E.run("chromatic-adaptation-end", i), i.M) return c(i.XYZ, i.M);
+	])), ie.run("chromatic-adaptation-end", i), i.M) return x(i.XYZ, i.M);
 	throw TypeError("Only Bradford CAT with white points D50 and D65 supported for now.");
 }
-var A = {
+var se = {
 	gamut_mapping: "css",
 	precision: 5,
 	deltaE: "76",
@@ -6637,13 +7017,13 @@ var A = {
 		this.verbose && globalThis?.console?.warn?.(e);
 	}
 };
-function ee(e, t) {
+function ce(e, t) {
 	let n = {
 		str: String(e)?.trim(),
 		options: t
 	};
-	if (E.run("parse-start", n), n.color) return n.color;
-	n.parsed = ne(n.str);
+	if (ie.run("parse-start", n), n.color) return n.color;
+	n.parsed = fe(n.str);
 	let r, i = n.options ? n.options.parseMeta ?? n.options.meta : null;
 	if (n.parsed) {
 		let t = n.parsed.name, a, o, s = n.parsed.args, c = s.map((e, t) => n.parsed.argMeta[t]?.type);
@@ -6651,20 +7031,20 @@ function ee(e, t) {
 			let r = s.shift();
 			c.shift();
 			let i = r.startsWith("--") ? r.substring(2) : `--${r}`, l = [r, i];
-			if (a = F.findFormat({
+			if (a = L.findFormat({
 				name: t,
 				id: l,
 				type: "function"
 			}), !a) {
-				let t, a = r in F.registry ? r : i;
-				if (a in F.registry) {
-					let n = F.registry[a].formats?.color?.id;
+				let t, a = r in L.registry ? r : i;
+				if (a in L.registry) {
+					let n = L.registry[a].formats?.color?.id;
 					n && (t = `Did you mean ${e.replace("color(" + r, "color(" + n)}?`);
 				}
 				throw TypeError(`Cannot parse ${n.str}. ` + (t ?? "Missing a plugin?"));
 			}
-			o = a.space, a.id.startsWith("--") && !r.startsWith("--") && A.warn(`${o.name} is a non-standard space and not currently supported in the CSS spec. Use prefixed color(${a.id}) instead of color(${r}).`), r.startsWith("--") && !a.id.startsWith("--") && A.warn(`${o.name} is a standard space and supported in the CSS spec. Use color(${a.id}) instead of prefixed color(${r}).`);
-		} else a = F.findFormat({
+			o = a.space, a.id.startsWith("--") && !r.startsWith("--") && se.warn(`${o.name} is a non-standard space and not currently supported in the CSS spec. Use prefixed color(${a.id}) instead of color(${r}).`), r.startsWith("--") && !a.id.startsWith("--") && se.warn(`${o.name} is a standard space and supported in the CSS spec. Use color(${a.id}) instead of prefixed color(${r}).`);
+		} else a = L.findFormat({
 			name: t,
 			type: "function"
 		}), o = a.space;
@@ -6683,7 +7063,7 @@ function ee(e, t) {
 			coords: s,
 			alpha: l
 		};
-	} else spaceloop: for (let e of F.all) for (let t in e.formats) {
+	} else spaceloop: for (let e of L.all) for (let t in e.formats) {
 		let a = e.formats[t];
 		if (a.type !== "custom" || a.test && !a.test(n.str)) continue;
 		let o = e.getFormat(a), s = o.parse(n.str);
@@ -6696,34 +7076,34 @@ function ee(e, t) {
 		}
 	}
 	if (!r) throw TypeError(`Could not parse ${e} as a color. Missing a plugin?`);
-	return r.alpha = f(r.alpha) ? r.alpha : r.alpha === void 0 ? 1 : _(0, r.alpha, 1), r;
+	return r.alpha = T(r.alpha) ? r.alpha : r.alpha === void 0 ? 1 : k(0, r.alpha, 1), r;
 }
-var j = {
+var le = {
 	"%": .01,
 	deg: 1,
 	grad: .9,
 	rad: 180 / Math.PI,
 	turn: 360
-}, M = {
+}, ue = {
 	function: /^([a-z]+)\(((?:calc\(NaN\)|.)+?)\)$/i,
 	number: /^([-+]?(?:[0-9]*\.)?[0-9]+(e[-+]?[0-9]+)?)$/i,
-	unitValue: RegExp(`(${Object.keys(j).join("|")})$`),
+	unitValue: RegExp(`(${Object.keys(le).join("|")})$`),
 	singleArgument: /\/?\s*(none|NaN|calc\(NaN\)|[-+\w.]+(?:%|deg|g?rad|turn)?)/g
 };
-function te(e) {
-	let t = {}, n = e.match(M.unitValue)?.[0], r = t.raw = e;
-	return n ? (t.type = n === "%" ? "<percentage>" : "<angle>", t.unit = n, t.unitless = Number(r.slice(0, -n.length)), r = t.unitless * j[n]) : M.number.test(r) ? (r = Number(r), t.type = "<number>") : r === "none" ? r = null : r === "NaN" || r === "calc(NaN)" ? (r = NaN, t.type = "<number>") : t.type = "<ident>", {
+function de(e) {
+	let t = {}, n = e.match(ue.unitValue)?.[0], r = t.raw = e;
+	return n ? (t.type = n === "%" ? "<percentage>" : "<angle>", t.unit = n, t.unitless = Number(r.slice(0, -n.length)), r = t.unitless * le[n]) : ue.number.test(r) ? (r = Number(r), t.type = "<number>") : r === "none" ? r = null : r === "NaN" || r === "calc(NaN)" ? (r = NaN, t.type = "<number>") : t.type = "<ident>", {
 		value: r,
 		meta: t
 	};
 }
-function ne(e) {
+function fe(e) {
 	if (!e) return;
 	e = e.trim();
-	let t = e.match(M.function);
+	let t = e.match(ue.function);
 	if (t) {
-		let e = [], n = [], r = !1, i = t[1].toLowerCase(), a = t[2].replace(M.singleArgument, (t, a) => {
-			let { value: o, meta: s } = te(a);
+		let e = [], n = [], r = !1, i = t[1].toLowerCase(), a = t[2].replace(ue.singleArgument, (t, a) => {
+			let { value: o, meta: s } = de(a);
 			return (t.startsWith("/") || i !== "color" && e.length === 3) && (r = !0), e.push(o), n.push(s), "";
 		});
 		return {
@@ -6737,14 +7117,14 @@ function ne(e) {
 		};
 	}
 }
-function N(e, t) {
-	if (Array.isArray(e)) return e.map((e) => N(e, t));
+function I(e, t) {
+	if (Array.isArray(e)) return e.map((e) => I(e, t));
 	if (!e) throw TypeError("Empty color reference");
-	l(e) && (e = ee(e, t));
+	S(e) && (e = ce(e, t));
 	let n = e.space || e.spaceId;
-	return typeof n == "string" && (e.space = F.get(n)), e.alpha === void 0 && (e.alpha = 1), e;
+	return typeof n == "string" && (e.space = L.get(n)), e.alpha === void 0 && (e.alpha = 1), e;
 }
-var P = 75e-6, F = class e {
+var pe = 75e-6, L = class e {
 	constructor(t) {
 		this.id = t.id, this.name = t.name, this.base = t.base ? e.get(t.base) : null, this.aliases = t.aliases, this.displaySpaces = t.displaySpaces?.map((t) => e.get(t)), this.bases = [];
 		for (let e = this.base; e; e = e.base) this.bases.push(e);
@@ -6753,7 +7133,7 @@ var P = 75e-6, F = class e {
 		for (let e in n) "name" in n[e] || (n[e].name = e);
 		this.coords = n;
 		let r = t.white ?? this.base.white ?? "D65";
-		this.white = O(r), this.formats = t.formats ?? {};
+		this.white = ae(r), this.formats = t.formats ?? {};
 		for (let e in this.formats) {
 			let t = this.formats[e];
 			t.type ||= "function", t.name ||= e;
@@ -6762,19 +7142,19 @@ var P = 75e-6, F = class e {
 			...this.formats.color ?? {},
 			id: t.cssId || this.id
 		}), this.gamutSpace = t.gamutSpace ? t.gamutSpace === "self" ? this : e.get(t.gamutSpace) : this.isPolar ? this.base : this, this.gamutSpace.isUnbounded && (this.inGamut = (e, t) => !0), this.M = t.M ?? {}, this.referred = t.referred, Object.defineProperty(this, "path", {
-			value: re(this).reverse(),
+			value: me(this).reverse(),
 			writable: !1,
 			enumerable: !0,
 			configurable: !0
-		}), E.run("colorspace-init-end", this);
+		}), ie.run("colorspace-init-end", this);
 	}
-	inGamut(e, { epsilon: t = P } = {}) {
+	inGamut(e, { epsilon: t = pe } = {}) {
 		if (!this.equals(this.gamutSpace)) return e = this.to(this.gamutSpace, e), this.gamutSpace.inGamut(e, { epsilon: t });
 		let n = Object.values(this.coords);
 		return e.every((e, r) => {
 			let i = n[r];
 			if (i.type !== "angle" && i.range) {
-				if (f(e)) return !0;
+				if (T(e)) return !0;
 				let [n, r] = i.range;
 				return (n === void 0 || e >= n - t) && (r === void 0 || e <= r + t);
 			}
@@ -6800,7 +7180,7 @@ var P = 75e-6, F = class e {
 	getFormat(e) {
 		if (!e) return null;
 		e === "default" ? e = Object.values(this.formats)[0] : typeof e == "string" && (e = this.formats[e]);
-		let t = T.get(e, this);
+		let t = re.get(e, this);
 		return t !== e && e.name in this.formats && (this.formats[e.name] = t), t;
 	}
 	equals(e) {
@@ -6808,11 +7188,11 @@ var P = 75e-6, F = class e {
 	}
 	to(t, n) {
 		if (arguments.length === 1) {
-			let e = N(t);
+			let e = I(t);
 			[t, n] = [e.space, e.coords];
 		}
 		if (t = e.get(t), this.equals(t)) return n;
-		n = n.map((e) => f(e) ? 0 : e);
+		n = n.map((e) => T(e) ? 0 : e);
 		let r = this.path, i = t.path, a, o;
 		for (let e = 0; e < r.length && r[e].equals(i[e]); e++) a = r[e], o = e;
 		if (!a) throw Error(`Cannot convert between color spaces ${this} and ${t}: no connection space was found`);
@@ -6822,7 +7202,7 @@ var P = 75e-6, F = class e {
 	}
 	from(t, n) {
 		if (arguments.length === 1) {
-			let e = N(t);
+			let e = I(t);
 			[t, n] = [e.space, e.coords];
 		}
 		return t = e.get(t), t.to(this, n);
@@ -6848,8 +7228,8 @@ var P = 75e-6, F = class e {
 		return t;
 	}
 	static get(t, ...n) {
-		if (!t || S(t, this)) return t;
-		if (u(t) === "string") {
+		if (!t || M(t, this)) return t;
+		if (C(t) === "string") {
 			let n = e.registry[t.toLowerCase()];
 			if (!n) throw TypeError(`No color space found with id = "${t}"`);
 			return n;
@@ -6868,16 +7248,16 @@ var P = 75e-6, F = class e {
 				i &&= n.some((t) => e.includes(t));
 			}
 			if (i) {
-				let t = T.get(r, e);
+				let t = re.get(r, e);
 				return t !== r && (e.formats[r.name] = t), t;
 			}
 		}
 		return null;
 	}
 	static resolveCoord(t, n) {
-		let r = u(t), i, a;
+		let r = C(t), i, a;
 		if (r === "string" ? t.includes(".") ? [i, a] = t.split(".") : [i, a] = [, t] : Array.isArray(t) ? [i, a] = t : (i = t.space, a = t.coordId), i = e.get(i), i ||= n, !i) throw TypeError(`Cannot resolve coordinate reference ${t}: No color space specified and relative references are not allowed here`);
-		if (r = u(a), r === "number" || r === "string" && a >= 0) {
+		if (r = C(a), r === "number" || r === "string" && a >= 0) {
 			let e = Object.entries(i.coords)[a];
 			if (e) return {
 				space: i,
@@ -6905,12 +7285,12 @@ var P = 75e-6, F = class e {
 		name: "color"
 	};
 };
-function re(e) {
+function me(e) {
 	let t = [e];
 	for (let n = e; n = n.base;) t.push(n);
 	return t;
 }
-var I = new F({
+var R = new L({
 	id: "xyz-d65",
 	name: "XYZ D65",
 	coords: {
@@ -6930,7 +7310,7 @@ var I = new F({
 	white: "D65",
 	formats: { color: { ids: ["xyz-d65", "xyz"] } },
 	aliases: ["xyz"]
-}), ie = class extends F {
+}), he = class extends L {
 	constructor(e) {
 		e.coords ||= {
 			r: {
@@ -6945,25 +7325,25 @@ var I = new F({
 				range: [0, 1],
 				name: "Blue"
 			}
-		}, e.base ||= I;
+		}, e.base ||= R;
 		let t = e.toXYZ_M ?? e.M?.toXYZ, n = e.fromXYZ_M ?? e.M?.fromXYZ;
 		e.referred ??= "display", super(e), t && n && (this.M.toXYZ = t, this.M.fromXYZ = n);
 	}
 	toBase(e) {
-		let t = c(e, this.M.toXYZ);
-		return this.white !== this.base.white && (t = k(this.white, this.base.white, t)), t;
+		let t = x(e, this.M.toXYZ);
+		return this.white !== this.base.white && (t = oe(this.white, this.base.white, t)), t;
 	}
 	fromBase(e) {
-		return e = k(this.base.white, this.white, e), c(e, this.M.fromXYZ);
+		return e = oe(this.base.white, this.white, e), x(e, this.M.fromXYZ);
 	}
-}, ae = new F({
+}, ge = new L({
 	id: "xyz-d50",
 	name: "XYZ D50",
 	white: "D50",
-	base: I,
-	fromBase: (e) => k(I.white, "D50", e),
-	toBase: (e) => k("D50", I.white, e)
-}), oe = 216 / 24389, se = 24 / 116, ce = 24389 / 27, le = D.D50, L = new F({
+	base: R,
+	fromBase: (e) => oe(R.white, "D50", e),
+	toBase: (e) => oe("D50", R.white, e)
+}), _e = 216 / 24389, ve = 24 / 116, ye = 24389 / 27, be = F.D50, z = new L({
 	id: "lab",
 	name: "Lab",
 	coords: {
@@ -6974,10 +7354,10 @@ var I = new F({
 		a: { refRange: [-125, 125] },
 		b: { refRange: [-125, 125] }
 	},
-	white: le,
-	base: ae,
+	white: be,
+	base: ge,
 	fromBase(e) {
-		let t = e.map((e, t) => e / le[t]).map((e) => e > oe ? Math.cbrt(e) : (ce * e + 16) / 116);
+		let t = e.map((e, t) => e / be[t]).map((e) => e > _e ? Math.cbrt(e) : (ye * e + 16) / 116);
 		return [
 			116 * t[1] - 16,
 			500 * (t[0] - t[1]),
@@ -6987,10 +7367,10 @@ var I = new F({
 	toBase(e) {
 		let [t, n, r] = e, i = [];
 		return i[1] = (t + 16) / 116, i[0] = n / 500 + i[1], i[2] = i[1] - r / 200, [
-			i[0] > se ? i[0] ** 3 : (116 * i[0] - 16) / ce,
-			e[0] > 8 ? ((e[0] + 16) / 116) ** 3 : e[0] / ce,
-			i[2] > se ? i[2] ** 3 : (116 * i[2] - 16) / ce
-		].map((e, t) => e * le[t]);
+			i[0] > ve ? i[0] ** 3 : (116 * i[0] - 16) / ye,
+			e[0] > 8 ? ((e[0] + 16) / 116) ** 3 : e[0] / ye,
+			i[2] > ve ? i[2] ** 3 : (116 * i[2] - 16) / ye
+		].map((e, t) => e * be[t]);
 	},
 	formats: { lab: { coords: [
 		"<percentage> | <number>",
@@ -6998,10 +7378,10 @@ var I = new F({
 		"<number> | <percentage>"
 	] } }
 });
-function R(e) {
+function B(e) {
 	return typeof e == "number" ? (e % 360 + 360) % 360 : e;
 }
-var z = new F({
+var V = new L({
 	id: "lch",
 	name: "LCH",
 	coords: {
@@ -7019,13 +7399,13 @@ var z = new F({
 			name: "Hue"
 		}
 	},
-	base: L,
+	base: z,
 	fromBase(e) {
 		if (this.ε === void 0) {
 			let e = Object.values(this.base.coords)[1].refRange, t = e[1] - e[0];
 			this.ε = t / 1e5;
 		}
-		let [t, n, r] = e, i = Math.abs(n) < this.ε && Math.abs(r) < this.ε, a = i ? null : R(Math.atan2(r, n) * 180 / Math.PI);
+		let [t, n, r] = e, i = Math.abs(n) < this.ε && Math.abs(r) < this.ε, a = i ? null : B(Math.atan2(r, n) * 180 / Math.PI);
 		return [
 			t,
 			i ? 0 : Math.sqrt(n ** 2 + r ** 2),
@@ -7034,7 +7414,7 @@ var z = new F({
 	},
 	toBase(e) {
 		let [t, n, r] = e, i = null, a = null;
-		return f(r) || (n = n < 0 ? 0 : n, i = n * Math.cos(r * Math.PI / 180), a = n * Math.sin(r * Math.PI / 180)), [
+		return T(r) || (n = n < 0 ? 0 : n, i = n * Math.cos(r * Math.PI / 180), a = n * Math.sin(r * Math.PI / 180)), [
 			t,
 			i,
 			a
@@ -7045,35 +7425,35 @@ var z = new F({
 		"<number> | <percentage>",
 		"<number> | <angle>"
 	] } }
-}), ue = 25 ** 7, de = Math.PI, fe = 180 / de, pe = de / 180;
-function me(e) {
+}), xe = 25 ** 7, Se = Math.PI, Ce = 180 / Se, H = Se / 180;
+function we(e) {
 	let t = e * e;
 	return t * t * t * e;
 }
-function he(e, t, { kL: n = 1, kC: r = 1, kH: i = 1 } = {}) {
-	[e, t] = N([e, t]);
-	let [a, o, s] = L.from(e), c = z.from(L, [
+function Te(e, t, { kL: n = 1, kC: r = 1, kH: i = 1 } = {}) {
+	[e, t] = I([e, t]);
+	let [a, o, s] = z.from(e), c = V.from(z, [
 		a,
 		o,
 		s
-	])[1], [l, u, d] = L.from(t), f = z.from(L, [
+	])[1], [l, u, d] = z.from(t), f = V.from(z, [
 		l,
 		u,
 		d
 	])[1];
 	c < 0 && (c = 0), f < 0 && (f = 0);
-	let p = me((c + f) / 2), m = .5 * (1 - Math.sqrt(p / (p + ue))), h = (1 + m) * o, g = (1 + m) * u, _ = Math.sqrt(h ** 2 + s ** 2), v = Math.sqrt(g ** 2 + d ** 2), y = h === 0 && s === 0 ? 0 : Math.atan2(s, h), b = g === 0 && d === 0 ? 0 : Math.atan2(d, g);
-	y < 0 && (y += 2 * de), b < 0 && (b += 2 * de), y *= fe, b *= fe;
+	let p = we((c + f) / 2), m = .5 * (1 - Math.sqrt(p / (p + xe))), h = (1 + m) * o, g = (1 + m) * u, _ = Math.sqrt(h ** 2 + s ** 2), v = Math.sqrt(g ** 2 + d ** 2), y = h === 0 && s === 0 ? 0 : Math.atan2(s, h), b = g === 0 && d === 0 ? 0 : Math.atan2(d, g);
+	y < 0 && (y += 2 * Se), b < 0 && (b += 2 * Se), y *= Ce, b *= Ce;
 	let x = l - a, S = v - _, C = b - y, w = y + b, T = Math.abs(C), E;
-	_ * v === 0 ? E = 0 : T <= 180 ? E = C : C > 180 ? E = C - 360 : C < -180 ? E = C + 360 : A.warn("the unthinkable has happened");
-	let D = 2 * Math.sqrt(v * _) * Math.sin(E * pe / 2), O = (a + l) / 2, k = (_ + v) / 2, ee = me(k), j;
-	j = _ * v === 0 ? w : T <= 180 ? w / 2 : w < 360 ? (w + 360) / 2 : (w - 360) / 2;
-	let M = (O - 50) ** 2, te = 1 + .015 * M / Math.sqrt(20 + M), ne = 1 + .045 * k, P = 1;
-	P -= .17 * Math.cos((j - 30) * pe), P += .24 * Math.cos(2 * j * pe), P += .32 * Math.cos((3 * j + 6) * pe), P -= .2 * Math.cos((4 * j - 63) * pe);
-	let F = 1 + .015 * k * P, re = 30 * Math.exp(-1 * ((j - 275) / 25) ** 2), I = 2 * Math.sqrt(ee / (ee + ue)), ie = -1 * Math.sin(2 * re * pe) * I, ae = (x / (n * te)) ** 2;
-	return ae += (S / (r * ne)) ** 2, ae += (D / (i * F)) ** 2, ae += ie * (S / (r * ne)) * (D / (i * F)), Math.sqrt(ae);
+	_ * v === 0 ? E = 0 : T <= 180 ? E = C : C > 180 ? E = C - 360 : C < -180 ? E = C + 360 : se.warn("the unthinkable has happened");
+	let D = 2 * Math.sqrt(v * _) * Math.sin(E * H / 2), ee = (a + l) / 2, O = (_ + v) / 2, k = we(O), A;
+	A = _ * v === 0 ? w : T <= 180 ? w / 2 : w < 360 ? (w + 360) / 2 : (w - 360) / 2;
+	let j = (ee - 50) ** 2, te = 1 + .015 * j / Math.sqrt(20 + j), ne = 1 + .045 * O, M = 1;
+	M -= .17 * Math.cos((A - 30) * H), M += .24 * Math.cos(2 * A * H), M += .32 * Math.cos((3 * A + 6) * H), M -= .2 * Math.cos((4 * A - 63) * H);
+	let N = 1 + .015 * O * M, P = 30 * Math.exp(-1 * ((A - 275) / 25) ** 2), re = 2 * Math.sqrt(k / (k + xe)), ie = -1 * Math.sin(2 * P * H) * re, F = (x / (n * te)) ** 2;
+	return F += (S / (r * ne)) ** 2, F += (D / (i * N)) ** 2, F += ie * (S / (r * ne)) * (D / (i * N)), Math.sqrt(F);
 }
-var ge = {
+var Ee = {
 	XYZtoLMS: [
 		[
 			.819022437996703,
@@ -7142,7 +7522,7 @@ var ge = {
 			-1.2914855480194092
 		]
 	]
-}, B = new F({
+}, U = new L({
 	id: "oklab",
 	name: "Oklab",
 	coords: {
@@ -7154,15 +7534,15 @@ var ge = {
 		b: { refRange: [-.4, .4] }
 	},
 	white: "D65",
-	base: I,
-	M: ge,
+	base: R,
+	M: Ee,
 	fromBase(e) {
-		let t = c(e, ge.XYZtoLMS);
-		return t[0] = Math.cbrt(t[0]), t[1] = Math.cbrt(t[1]), t[2] = Math.cbrt(t[2]), c(t, ge.LMStoLab, t);
+		let t = x(e, Ee.XYZtoLMS);
+		return t[0] = Math.cbrt(t[0]), t[1] = Math.cbrt(t[1]), t[2] = Math.cbrt(t[2]), x(t, Ee.LMStoLab, t);
 	},
 	toBase(e) {
-		let t = c(e, ge.LabtoLMS);
-		return t[0] **= 3, t[1] **= 3, t[2] **= 3, c(t, ge.LMStoXYZ, t);
+		let t = x(e, Ee.LabtoLMS);
+		return t[0] **= 3, t[1] **= 3, t[2] **= 3, x(t, Ee.LMStoXYZ, t);
 	},
 	formats: { oklab: { coords: [
 		"<percentage> | <number>",
@@ -7170,38 +7550,38 @@ var ge = {
 		"<number> | <percentage>"
 	] } }
 });
-function _e(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = B.from(e), [a, o, s] = B.from(t), c = n - a, l = r - o, u = i - s;
+function De(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = U.from(e), [a, o, s] = U.from(t), c = n - a, l = r - o, u = i - s;
 	return Math.sqrt(c ** 2 + l ** 2 + u ** 2);
 }
-var ve = 75e-6;
-function V(e, t, { epsilon: n = ve } = {}) {
-	e = N(e), t ||= e.space, t = F.get(t);
+var Oe = 75e-6;
+function W(e, t, { epsilon: n = Oe } = {}) {
+	e = I(e), t ||= e.space, t = L.get(t);
 	let r = e.coords;
 	return t !== e.space && (r = t.from(e)), t.inGamut(r, { epsilon: n });
 }
-function H(e, t, { inGamut: n } = {}) {
-	e = N(e), t = F.get(t);
+function G(e, t, { inGamut: n } = {}) {
+	e = I(e), t = L.get(t);
 	let r = t.from(e), i = {
 		space: t,
 		coords: r,
 		alpha: e.alpha
 	};
-	return n && (i = or(i, n === !0 ? void 0 : n)), i;
+	return n && (i = _r(i, n === !0 ? void 0 : n)), i;
 }
-H.returns = "color";
-function ye(e, t) {
-	e = N(e);
-	let n = F.get(t, t?.space), r = t?.precision, i;
-	return i = !n || e.space.equals(n) ? e.coords.slice() : n.from(e), r === void 0 ? i : i.map((e) => p(e, r));
+G.returns = "color";
+function ke(e, t) {
+	e = I(e);
+	let n = L.get(t, t?.space), r = t?.precision, i;
+	return i = !n || e.space.equals(n) ? e.coords.slice() : n.from(e), r === void 0 ? i : i.map((e) => E(e, r));
 }
-function be(e, t) {
-	if (e = N(e), t === "alpha") return e.alpha ?? 1;
-	let { space: n, index: r } = F.resolveCoord(t, e.space);
-	return ye(e, n)[r];
+function Ae(e, t) {
+	if (e = I(e), t === "alpha") return e.alpha ?? 1;
+	let { space: n, index: r } = L.resolveCoord(t, e.space);
+	return ke(e, n)[r];
 }
-var U = new F({
+var K = new L({
 	id: "oklch",
 	name: "OkLCh",
 	coords: {
@@ -7220,74 +7600,74 @@ var U = new F({
 		}
 	},
 	white: "D65",
-	base: B,
-	fromBase: z.fromBase,
-	toBase: z.toBase,
+	base: U,
+	fromBase: V.fromBase,
+	toBase: V.toBase,
 	formats: { oklch: { coords: [
 		"<percentage> | <number>",
 		"<number> | <percentage>",
 		"<number> | <angle>"
 	] } }
 });
-function xe(e, t, n, r) {
-	return e = N(e), Array.isArray(t) && ([t, n, r] = [
+function je(e, t, n, r) {
+	return e = I(e), Array.isArray(t) && ([t, n, r] = [
 		e.space,
 		t,
 		n
-	]), t = F.get(t), e.coords = t === e.space ? n.slice() : t.to(e.space, n), r !== void 0 && (e.alpha = r), e;
+	]), t = L.get(t), e.coords = t === e.space ? n.slice() : t.to(e.space, n), r !== void 0 && (e.alpha = r), e;
 }
-xe.returns = "color";
-function Se(e, t, n) {
-	if (e = N(e), arguments.length === 2 && u(arguments[1]) === "object") {
+je.returns = "color";
+function Me(e, t, n) {
+	if (e = I(e), arguments.length === 2 && C(arguments[1]) === "object") {
 		let t = arguments[1];
-		for (let n in t) Se(e, n, t[n]);
-	} else if (typeof n == "function" && (n = n(be(e, t))), t === "alpha") e.alpha = n;
+		for (let n in t) Me(e, n, t[n]);
+	} else if (typeof n == "function" && (n = n(Ae(e, t))), t === "alpha") e.alpha = n;
 	else {
-		let { space: r, index: i } = F.resolveCoord(t, e.space), a = ye(e, r);
-		a[i] = n, xe(e, r, a);
+		let { space: r, index: i } = L.resolveCoord(t, e.space), a = ke(e, r);
+		a[i] = n, je(e, r, a);
 	}
 	return e;
 }
-Se.returns = "color";
-function Ce(e) {
+Me.returns = "color";
+function Ne(e) {
 	return {
 		space: e.space,
 		coords: e.coords.slice(),
 		alpha: e.alpha
 	};
 }
-function we(e, t, n = "lab") {
-	n = F.get(n);
+function Pe(e, t, n = "lab") {
+	n = L.get(n);
 	let r = n.from(e), i = n.from(t);
 	return Math.sqrt(r.reduce((e, t, n) => {
 		let r = i[n];
-		return f(t) || f(r) ? e : e + (r - t) ** 2;
+		return T(t) || T(r) ? e : e + (r - t) ** 2;
 	}, 0));
 }
-function Te(e, t) {
-	return we(e, t, "lab");
+function Fe(e, t) {
+	return Pe(e, t, "lab");
 }
-var Ee = Math.PI / 180;
-function De(e, t, { l: n = 2, c: r = 1 } = {}) {
-	[e, t] = N([e, t]);
-	let [i, a, o] = L.from(e), [, s, c] = z.from(L, [
+var Ie = Math.PI / 180;
+function Le(e, t, { l: n = 2, c: r = 1 } = {}) {
+	[e, t] = I([e, t]);
+	let [i, a, o] = z.from(e), [, s, c] = V.from(z, [
 		i,
 		a,
 		o
-	]), [l, u, d] = L.from(t), p = z.from(L, [
+	]), [l, u, d] = z.from(t), f = V.from(z, [
 		l,
 		u,
 		d
 	])[1];
-	s < 0 && (s = 0), p < 0 && (p = 0);
-	let m = i - l, h = s - p, g = a - u, _ = o - d, v = g ** 2 + _ ** 2 - h ** 2, y = .511;
-	i >= 16 && (y = .040975 * i / (1 + .01765 * i));
-	let b = .0638 * s / (1 + .0131 * s) + .638, x;
-	f(c) && (c = 0), x = c >= 164 && c <= 345 ? .56 + Math.abs(.2 * Math.cos((c + 168) * Ee)) : .36 + Math.abs(.4 * Math.cos((c + 35) * Ee));
-	let S = s ** 4, C = Math.sqrt(S / (S + 1900)), w = b * (C * x + 1 - C), T = (m / (n * y)) ** 2;
-	return T += (h / (r * b)) ** 2, T += v / w ** 2, Math.sqrt(T);
+	s < 0 && (s = 0), f < 0 && (f = 0);
+	let p = i - l, m = s - f, h = a - u, g = o - d, _ = h ** 2 + g ** 2 - m ** 2, v = .511;
+	i >= 16 && (v = .040975 * i / (1 + .01765 * i));
+	let y = .0638 * s / (1 + .0131 * s) + .638, b;
+	T(c) && (c = 0), b = c >= 164 && c <= 345 ? .56 + Math.abs(.2 * Math.cos((c + 168) * Ie)) : .36 + Math.abs(.4 * Math.cos((c + 35) * Ie));
+	let x = s ** 4, S = Math.sqrt(x / (x + 1900)), C = y * (S * b + 1 - S), w = (p / (n * v)) ** 2;
+	return w += (m / (r * y)) ** 2, w += _ / C ** 2, Math.sqrt(w);
 }
-var Oe = 203, ke = new F({
+var Re = 203, ze = new L({
 	id: "xyz-abs-d65",
 	cssId: "--xyz-abs-d65",
 	name: "Absolute XYZ D65",
@@ -7305,14 +7685,14 @@ var Oe = 203, ke = new F({
 			name: "Za"
 		}
 	},
-	base: I,
+	base: R,
 	fromBase(e) {
-		return e.map((e) => e * Oe);
+		return e.map((e) => e * Re);
 	},
 	toBase(e) {
-		return e.map((e) => e / Oe);
+		return e.map((e) => e / Re);
 	}
-}), Ae = 1.15, je = .66, Me = 2610 / 2 ** 14, Ne = 2 ** 14 / 2610, Pe = 3424 / 4096, Fe = 2413 / 128, Ie = 2392 / 128, Le = 1.7 * 2523 / 32, Re = 32 / (1.7 * 2523), ze = -.56, Be = 16295499532821565e-27, Ve = {
+}), Be = 1.15, Ve = .66, He = 2610 / 2 ** 14, Ue = 2 ** 14 / 2610, We = 3424 / 4096, Ge = 2413 / 128, Ke = 2392 / 128, qe = 1.7 * 2523 / 32, Je = 32 / (1.7 * 2523), Ye = -.56, Xe = 16295499532821565e-27, Ze = {
 	XYZtoCone: [
 		[
 			.41478972,
@@ -7381,7 +7761,7 @@ var Oe = 203, ke = new F({
 			-.811891896056039
 		]
 	]
-}, He = new F({
+}, Qe = new L({
 	id: "jzczhz",
 	name: "JzCzHz",
 	coords: {
@@ -7399,7 +7779,7 @@ var Oe = 203, ke = new F({
 			name: "Hue"
 		}
 	},
-	base: new F({
+	base: new L({
 		id: "jzazbz",
 		name: "Jzazbz",
 		coords: {
@@ -7410,33 +7790,33 @@ var Oe = 203, ke = new F({
 			az: { refRange: [-.21, .21] },
 			bz: { refRange: [-.21, .21] }
 		},
-		base: ke,
-		M: Ve,
+		base: ze,
+		M: Ze,
 		fromBase(e) {
-			let [t, n, r] = e, [i, a, o] = c(c([
-				Ae * t - .1499999999999999 * r,
-				je * n - -.33999999999999997 * t,
+			let [t, n, r] = e, [i, a, o] = x(x([
+				Be * t - .1499999999999999 * r,
+				Ve * n - -.33999999999999997 * t,
 				r
-			], Ve.XYZtoCone).map(function(e) {
-				return y((Pe + Fe * y(e / 1e4, Me)) / (1 + Ie * y(e / 1e4, Me)), Le);
-			}), Ve.ConetoIab);
+			], Ze.XYZtoCone).map(function(e) {
+				return j((We + Ge * j(e / 1e4, He)) / (1 + Ke * j(e / 1e4, He)), qe);
+			}), Ze.ConetoIab);
 			return [
-				.43999999999999995 * i / (1 + ze * i) - Be,
+				.43999999999999995 * i / (1 + Ye * i) - Xe,
 				a,
 				o
 			];
 		},
 		toBase(e) {
-			let [t, n, r] = e, [i, a, o] = c(c([
-				(t + Be) / (.43999999999999995 - ze * (t + Be)),
+			let [t, n, r] = e, [i, a, o] = x(x([
+				(t + Xe) / (.43999999999999995 - Ye * (t + Xe)),
 				n,
 				r
-			], Ve.IabtoCone).map(function(e) {
-				return 1e4 * y((Pe - y(e, Re)) / (Ie * y(e, Re) - Fe), Ne);
-			}), Ve.ConetoXYZ), s = (i + .1499999999999999 * o) / Ae;
+			], Ze.IabtoCone).map(function(e) {
+				return 1e4 * j((We - j(e, Je)) / (Ke * j(e, Je) - Ge), Ue);
+			}), Ze.ConetoXYZ), s = (i + .1499999999999999 * o) / Be;
 			return [
 				s,
-				(a + -.33999999999999997 * s) / je,
+				(a + -.33999999999999997 * s) / Ve,
 				o
 			];
 		},
@@ -7446,22 +7826,22 @@ var Oe = 203, ke = new F({
 			"<number> | <percentage>"
 		] } }
 	}),
-	fromBase: z.fromBase,
-	toBase: z.toBase,
+	fromBase: V.fromBase,
+	toBase: V.toBase,
 	formats: { jzczhz: { coords: [
 		"<percentage> | <number>",
 		"<number> | <percentage>",
 		"<number> | <angle>"
 	] } }
 });
-function Ue(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = He.from(e), [a, o, s] = He.from(t), c = n - a, l = r - o;
-	f(i) && f(s) ? (i = 0, s = 0) : f(i) ? i = s : f(s) && (s = i);
+function $e(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = Qe.from(e), [a, o, s] = Qe.from(t), c = n - a, l = r - o;
+	T(i) && T(s) ? (i = 0, s = 0) : T(i) ? i = s : T(s) && (s = i);
 	let u = i - s, d = 2 * Math.sqrt(r * o) * Math.sin(u / 2 * (Math.PI / 180));
 	return Math.sqrt(c ** 2 + l ** 2 + d ** 2);
 }
-var We = 3424 / 4096, Ge = 2413 / 128, Ke = 2392 / 128, qe = 2610 / 16384, Je = 2523 / 32, Ye = 16384 / 2610, Xe = 32 / 2523, Ze = {
+var et = 3424 / 4096, tt = 2413 / 128, nt = 2392 / 128, rt = 2610 / 16384, it = 2523 / 32, at = 16384 / 2610, ot = 32 / 2523, st = {
 	XYZtoLMS: [
 		[
 			.3592832590121217,
@@ -7530,7 +7910,7 @@ var We = 3424 / 4096, Ge = 2413 / 128, Ke = 2392 / 128, qe = 2610 / 16384, Je = 
 			1.1880659249923042
 		]
 	]
-}, Qe = new F({
+}, ct = new L({
 	id: "ictcp",
 	name: "ICTCP",
 	coords: {
@@ -7547,13 +7927,13 @@ var We = 3424 / 4096, Ge = 2413 / 128, Ke = 2392 / 128, qe = 2610 / 16384, Je = 
 			name: "CP"
 		}
 	},
-	base: ke,
-	M: Ze,
+	base: ze,
+	M: st,
 	fromBase(e) {
-		return $e(c(e, Ze.XYZtoLMS));
+		return lt(x(e, st.XYZtoLMS));
 	},
 	toBase(e) {
-		return c(et(e), Ze.LMStoXYZ);
+		return x(ut(e), st.LMStoXYZ);
 	},
 	formats: { ictcp: { coords: [
 		"<percentage> | <number>",
@@ -7561,27 +7941,27 @@ var We = 3424 / 4096, Ge = 2413 / 128, Ke = 2392 / 128, qe = 2610 / 16384, Je = 
 		"<number> | <percentage>"
 	] } }
 });
-function $e(e) {
-	return c(e.map(function(e) {
-		return ((We + Ge * (e / 1e4) ** qe) / (1 + Ke * (e / 1e4) ** qe)) ** Je;
-	}), Ze.LMStoIPT);
+function lt(e) {
+	return x(e.map(function(e) {
+		return ((et + tt * (e / 1e4) ** rt) / (1 + nt * (e / 1e4) ** rt)) ** it;
+	}), st.LMStoIPT);
 }
-function et(e) {
-	return c(e, Ze.IPTtoLMS).map(function(e) {
-		return 1e4 * (Math.max(e ** Xe - We, 0) / (Ge - Ke * e ** Xe)) ** Ye;
+function ut(e) {
+	return x(e, st.IPTtoLMS).map(function(e) {
+		return 1e4 * (Math.max(e ** ot - et, 0) / (tt - nt * e ** ot)) ** at;
 	});
 }
-function tt(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = Qe.from(e), [a, o, s] = Qe.from(t);
+function dt(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = ct.from(e), [a, o, s] = ct.from(t);
 	return 720 * Math.sqrt((n - a) ** 2 + .25 * (r - o) ** 2 + (i - s) ** 2);
 }
-function nt(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = B.from(e), [a, o, s] = B.from(t), c = n - a, l = 2 * (r - o), u = 2 * (i - s);
+function ft(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = U.from(e), [a, o, s] = U.from(t), c = n - a, l = 2 * (r - o), u = 2 * (i - s);
 	return Math.sqrt(c ** 2 + l ** 2 + u ** 2);
 }
-var rt = D.D65, it = .42, at = 1 / it, ot = 2 * Math.PI, st = {
+var pt = F.D65, mt = .42, ht = 1 / mt, gt = 2 * Math.PI, _t = {
 	cat16: [
 		[
 			.401288,
@@ -7633,7 +8013,7 @@ var rt = D.D65, it = .42, at = 1 / it, ot = 2 * Math.PI, st = {
 			-6300
 		]
 	]
-}, ct = {
+}, vt = {
 	dark: [
 		.8,
 		.525,
@@ -7649,7 +8029,7 @@ var rt = D.D65, it = .42, at = 1 / it, ot = 2 * Math.PI, st = {
 		.69,
 		1
 	]
-}, W = {
+}, q = {
 	h: [
 		20.14,
 		90,
@@ -7671,48 +8051,48 @@ var rt = D.D65, it = .42, at = 1 / it, ot = 2 * Math.PI, st = {
 		300,
 		400
 	]
-}, lt = 180 / Math.PI, ut = Math.PI / 180;
-function dt(e, t) {
+}, yt = 180 / Math.PI, bt = Math.PI / 180;
+function xt(e, t) {
 	return e.map((e) => {
-		let n = y(t * Math.abs(e) * .01, it);
-		return 400 * v(n, e) / (n + 27.13);
+		let n = j(t * Math.abs(e) * .01, mt);
+		return 400 * A(n, e) / (n + 27.13);
 	});
 }
-function ft(e, t) {
-	let n = 100 / t * 27.13 ** at;
+function St(e, t) {
+	let n = 100 / t * 27.13 ** ht;
 	return e.map((e) => {
 		let t = Math.abs(e);
-		return v(n * y(t / (400 - t), at), e);
+		return A(n * j(t / (400 - t), ht), e);
 	});
 }
-function pt(e) {
-	let t = R(e);
-	t <= W.h[0] && (t += 360);
-	let n = x(W.h, t) - 1, [r, i] = W.h.slice(n, n + 2), [a, o] = W.e.slice(n, n + 2), s = W.H[n], c = (t - r) / a;
+function Ct(e) {
+	let t = B(e);
+	t <= q.h[0] && (t += 360);
+	let n = ne(q.h, t) - 1, [r, i] = q.h.slice(n, n + 2), [a, o] = q.e.slice(n, n + 2), s = q.H[n], c = (t - r) / a;
 	return s + 100 * c / (c + (i - t) / o);
 }
-function mt(e) {
+function wt(e) {
 	let t = (e % 400 + 400) % 400, n = Math.floor(.01 * t);
 	t %= 100;
-	let [r, i] = W.h.slice(n, n + 2), [a, o] = W.e.slice(n, n + 2);
-	return R((t * (o * r - a * i) - 100 * r * o) / (t * (o - a) - 100 * o));
+	let [r, i] = q.h.slice(n, n + 2), [a, o] = q.e.slice(n, n + 2);
+	return B((t * (o * r - a * i) - 100 * r * o) / (t * (o - a) - 100 * o));
 }
-function ht(e, t, n, r, i) {
+function Tt(e, t, n, r, i) {
 	let a = {};
 	a.discounting = i, a.refWhite = e, a.surround = r;
 	let o = e.map((e) => e * 100);
 	a.la = t, a.yb = n;
-	let s = o[1], l = c(o, st.cat16), u = ct[a.surround], d = u[0];
-	a.c = u[1], a.nc = u[2];
-	let f = (1 / (5 * a.la + 1)) ** 4;
-	a.fl = f * a.la + .1 * (1 - f) * (1 - f) * Math.cbrt(5 * a.la), a.flRoot = a.fl ** .25, a.n = a.yb / s, a.z = 1.48 + Math.sqrt(a.n), a.nbb = .725 * a.n ** -.2, a.ncb = a.nbb;
-	let p = i ? 1 : Math.max(Math.min(d * (1 - 1 / 3.6 * Math.exp((-a.la - 42) / 92)), 1), 0);
-	a.dRgb = l.map((e) => m(1, s / e, p)), a.dRgbInv = a.dRgb.map((e) => 1 / e);
-	let h = dt(l.map((e, t) => e * a.dRgb[t]), a.fl);
-	return a.aW = a.nbb * (2 * h[0] + h[1] + .05 * h[2]), a;
+	let s = o[1], c = x(o, _t.cat16), l = vt[a.surround], u = l[0];
+	a.c = l[1], a.nc = l[2];
+	let d = (1 / (5 * a.la + 1)) ** 4;
+	a.fl = d * a.la + .1 * (1 - d) * (1 - d) * Math.cbrt(5 * a.la), a.flRoot = a.fl ** .25, a.n = a.yb / s, a.z = 1.48 + Math.sqrt(a.n), a.nbb = .725 * a.n ** -.2, a.ncb = a.nbb;
+	let f = i ? 1 : Math.max(Math.min(u * (1 - 1 / 3.6 * Math.exp((-a.la - 42) / 92)), 1), 0);
+	a.dRgb = c.map((e) => D(1, s / e, f)), a.dRgbInv = a.dRgb.map((e) => 1 / e);
+	let p = xt(c.map((e, t) => e * a.dRgb[t]), a.fl);
+	return a.aW = a.nbb * (2 * p[0] + p[1] + .05 * p[2]), a;
 }
-var gt = ht(rt, 64 / Math.PI * .2, 20, "average", !1);
-function _t(e, t) {
+var Et = Tt(pt, 64 / Math.PI * .2, 20, "average", !1);
+function Dt(e, t) {
 	if (!(e.J !== void 0 ^ e.Q !== void 0)) throw Error("Conversion requires one and only one: 'J' or 'Q'");
 	if (!(e.C !== void 0 ^ e.M !== void 0 ^ e.s !== void 0)) throw Error("Conversion requires one and only one: 'C', 'M' or 's'");
 	if (!(e.h !== void 0 ^ e.H !== void 0)) throw Error("Conversion requires one and only one: 'h' or 'H'");
@@ -7722,31 +8102,31 @@ function _t(e, t) {
 		0
 	];
 	let n = 0;
-	n = e.h === void 0 ? mt(e.H) * ut : R(e.h) * ut;
+	n = e.h === void 0 ? wt(e.H) * bt : B(e.h) * bt;
 	let r = Math.cos(n), i = Math.sin(n), a = 0;
-	e.J === void 0 ? e.Q !== void 0 && (a = .25 * t.c * e.Q / ((t.aW + 4) * t.flRoot)) : a = y(e.J, 1 / 2) * .1;
+	e.J === void 0 ? e.Q !== void 0 && (a = .25 * t.c * e.Q / ((t.aW + 4) * t.flRoot)) : a = j(e.J, 1 / 2) * .1;
 	let o = 0;
 	e.C === void 0 ? e.M === void 0 ? e.s !== void 0 && (o = 4e-4 * e.s ** 2 * (t.aW + 4) / t.c) : o = e.M / t.flRoot / a : o = e.C / a;
-	let s = y(o * (1.64 - .29 ** t.n) ** -.73, 10 / 9), l = .25 * (Math.cos(n + 2) + 3.8), u = t.aW * y(a, 2 / t.c / t.z), d = 5e4 / 13 * t.nc * t.ncb * l, f = u / t.nbb, p = 23 * (f + .305) * b(s, 23 * d + s * (11 * r + 108 * i));
-	return c(ft(c([
-		f,
-		p * r,
-		p * i
-	], st.m1).map((e) => e * 1 / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), st.cat16Inv).map((e) => e / 100);
+	let s = j(o * (1.64 - .29 ** t.n) ** -.73, 10 / 9), c = .25 * (Math.cos(n + 2) + 3.8), l = t.aW * j(a, 2 / t.c / t.z), u = 5e4 / 13 * t.nc * t.ncb * c, d = l / t.nbb, f = 23 * (d + .305) * te(s, 23 * u + s * (11 * r + 108 * i));
+	return x(St(x([
+		d,
+		f * r,
+		f * i
+	], _t.m1).map((e) => e * 1 / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), _t.cat16Inv).map((e) => e / 100);
 }
-function vt(e, t) {
-	let n = dt(c(e.map((e) => e * 100), st.cat16).map((e, n) => e * t.dRgb[n]), t.fl), r = n[0] + (-12 * n[1] + n[2]) / 11, i = (n[0] + n[1] - 2 * n[2]) / 9, a = (Math.atan2(i, r) % ot + ot) % ot, o = .25 * (Math.cos(a + 2) + 3.8), s = y(5e4 / 13 * t.nc * t.ncb * b(o * Math.sqrt(r ** 2 + i ** 2), n[0] + n[1] + 1.05 * n[2] + .305), .9) * (1.64 - .29 ** t.n) ** .73, l = y(t.nbb * (2 * n[0] + n[1] + .05 * n[2]) / t.aW, .5 * t.c * t.z), u = 100 * y(l, 2), d = 4 / t.c * l * (t.aW + 4) * t.flRoot, f = s * l, p = f * t.flRoot, m = R(a * lt), h = pt(m);
+function Ot(e, t) {
+	let n = xt(x(e.map((e) => e * 100), _t.cat16).map((e, n) => e * t.dRgb[n]), t.fl), r = n[0] + (-12 * n[1] + n[2]) / 11, i = (n[0] + n[1] - 2 * n[2]) / 9, a = (Math.atan2(i, r) % gt + gt) % gt, o = .25 * (Math.cos(a + 2) + 3.8), s = j(5e4 / 13 * t.nc * t.ncb * te(o * Math.sqrt(r ** 2 + i ** 2), n[0] + n[1] + 1.05 * n[2] + .305), .9) * (1.64 - .29 ** t.n) ** .73, c = j(t.nbb * (2 * n[0] + n[1] + .05 * n[2]) / t.aW, .5 * t.c * t.z), l = 100 * j(c, 2), u = 4 / t.c * c * (t.aW + 4) * t.flRoot, d = s * c, f = d * t.flRoot, p = B(a * yt), m = Ct(p);
 	return {
-		J: u,
-		C: f,
-		h: m,
-		s: 50 * y(t.c * s / (t.aW + 4), 1 / 2),
-		Q: d,
-		M: p,
-		H: h
+		J: l,
+		C: d,
+		h: p,
+		s: 50 * j(t.c * s / (t.aW + 4), 1 / 2),
+		Q: u,
+		M: f,
+		H: m
 	};
 }
-new F({
+new L({
 	id: "cam16-jmh",
 	cssId: "--cam16-jmh",
 	name: "CAM16-JMh",
@@ -7765,11 +8145,11 @@ new F({
 			name: "Hue"
 		}
 	},
-	base: I,
-	M: st,
+	base: R,
+	M: _t,
 	fromBase(e) {
 		this.ε === void 0 && (this.ε = Object.values(this.coords)[1].refRange[1] / 1e5);
-		let t = vt(e, gt), n = Math.abs(t.M) < this.ε;
+		let t = Ot(e, Et), n = Math.abs(t.M) < this.ε;
 		return [
 			t.J,
 			n ? 0 : t.M,
@@ -7777,28 +8157,28 @@ new F({
 		];
 	},
 	toBase(e) {
-		return _t({
+		return Dt({
 			J: e[0],
 			M: e[1],
 			h: e[2]
-		}, gt);
+		}, Et);
 	}
 });
-var yt = D.D65, bt = 216 / 24389, xt = 24389 / 27;
-function St(e) {
-	return 116 * (e > bt ? Math.cbrt(e) : (xt * e + 16) / 116) - 16;
+var kt = F.D65, At = 216 / 24389, jt = 24389 / 27;
+function Mt(e) {
+	return 116 * (e > At ? Math.cbrt(e) : (jt * e + 16) / 116) - 16;
 }
-function Ct(e) {
-	return e > 8 ? ((e + 16) / 116) ** 3 : e / xt;
+function Nt(e) {
+	return e > 8 ? ((e + 16) / 116) ** 3 : e / jt;
 }
-function wt(e, t) {
+function Pt(e, t) {
 	let [n, r, i] = e, a = [], o = 0;
 	if (i === 0) return [
 		0,
 		0,
 		0
 	];
-	let s = Ct(i);
+	let s = Nt(i);
 	o = i > 0 ? .00379058511492914 * i ** 2 + .608983189401032 * i + .9155088574762233 : 9514440756550361e-21 * i ** 2 + .08693057439788597 * i - 21.928975842194614;
 	let c = 0, l = Infinity, u = [
 		0,
@@ -7806,7 +8186,7 @@ function wt(e, t) {
 		0
 	];
 	for (; c <= 15;) {
-		a = _t({
+		a = Dt({
 			J: o,
 			C: r,
 			h: n
@@ -7820,21 +8200,21 @@ function wt(e, t) {
 	}
 	return u;
 }
-function Tt(e, t) {
-	let n = St(e[1]);
+function Ft(e, t) {
+	let n = Mt(e[1]);
 	if (n === 0) return [
 		0,
 		0,
 		0
 	];
-	let r = vt(e, Et);
+	let r = Ot(e, It);
 	return [
-		R(r.h),
+		B(r.h),
 		r.C,
 		n
 	];
 }
-var Et = ht(yt, 200 / Math.PI * Ct(50), Ct(50) * 100, "average", !1), Dt = new F({
+var It = Tt(kt, 200 / Math.PI * Nt(50), Nt(50) * 100, "average", !1), Lt = new L({
 	id: "hct",
 	name: "HCT",
 	coords: {
@@ -7852,14 +8232,14 @@ var Et = ht(yt, 200 / Math.PI * Ct(50), Ct(50) * 100, "average", !1), Dt = new F
 			name: "Tone"
 		}
 	},
-	base: I,
+	base: R,
 	fromBase(e) {
 		this.ε === void 0 && (this.ε = Object.values(this.coords)[1].refRange[1] / 1e5);
-		let t = Tt(e, Et);
+		let t = Ft(e, It);
 		return t[1] < this.ε && (t[1] = 0, t[0] = null), t;
 	},
 	toBase(e) {
-		return wt(e, Et);
+		return Pt(e, It);
 	},
 	formats: { color: {
 		id: "--hct",
@@ -7869,26 +8249,26 @@ var Et = ht(yt, 200 / Math.PI * Ct(50), Ct(50) * 100, "average", !1), Dt = new F
 			"<percentage> | <number>"
 		]
 	} }
-}), Ot = Math.PI / 180, kt = [
+}), Rt = Math.PI / 180, zt = [
 	1,
 	.007,
 	.0228
 ];
-function At(e) {
-	e[1] < 0 && (e = Dt.fromBase(Dt.toBase(e)));
-	let t = Math.log(Math.max(1 + kt[2] * e[1] * Et.flRoot, 1)) / kt[2], n = e[0] * Ot, r = t * Math.cos(n), i = t * Math.sin(n);
+function Bt(e) {
+	e[1] < 0 && (e = Lt.fromBase(Lt.toBase(e)));
+	let t = Math.log(Math.max(1 + zt[2] * e[1] * It.flRoot, 1)) / zt[2], n = e[0] * Rt, r = t * Math.cos(n), i = t * Math.sin(n);
 	return [
 		e[2],
 		r,
 		i
 	];
 }
-function jt(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = At(Dt.from(e)), [a, o, s] = At(Dt.from(t));
+function Vt(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = Bt(Lt.from(e)), [a, o, s] = Bt(Lt.from(t));
 	return Math.sqrt((n - a) ** 2 + (r - o) ** 2 + (i - s) ** 2);
 }
-var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = Math, It = [
+var { cos: J, sin: Y, sqrt: Ht, atan2: X, exp: Ut, abs: Wt, pow: Gt, PI: Kt } = Math, qt = [
 	[
 		1.000042977349746,
 		20718877053183e-18,
@@ -7904,7 +8284,7 @@ var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = M
 		12875204405137254e-21,
 		.9997859822609763
 	]
-], Lt = [
+], Jt = [
 	[
 		.9999570254019492,
 		-2071874272730964e-20,
@@ -7920,7 +8300,7 @@ var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = M
 		-1287824596735154e-20,
 		1.000214063706999
 	]
-], Rt = [
+], Yt = [
 	[
 		.7212986433113499,
 		.45344826541531813,
@@ -7936,7 +8316,7 @@ var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = M
 		.45765588659459255,
 		1.2922045513917677
 	]
-], zt = [
+], Xt = [
 	[
 		1.065107295808859,
 		-.3150044075301121,
@@ -7952,19 +8332,19 @@ var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = M
 		-.1736709363194979,
 		.7719790382558294
 	]
-], Bt = [
+], Zt = [
 	.47229813098762524,
 	.5149184096354483,
 	.5113233386366979
-], Vt = [
+], Qt = [
 	2.1173067060606283,
 	1.9420552485353544,
 	1.9557096741686448
-], Y = {
-	CAT_TO_HELM: It,
-	CAT_FROM_HELM: Lt,
-	M1: Rt,
-	M1_INV: zt,
+], Z = {
+	CAT_TO_HELM: qt,
+	CAT_FROM_HELM: Jt,
+	M1: Yt,
+	M1_INV: Xt,
 	M2: [
 		[
 			-.26355622180094096,
@@ -7999,111 +8379,111 @@ var { cos: G, sin: K, sqrt: q, atan2: J, exp: Mt, abs: Nt, pow: Pt, PI: Ft } = M
 			.012506037355220951
 		]
 	]
-}, Ht = -.02833024015436984, Ut = -.21131429516166544, Wt = .2189784817615645, Gt = -.06871898981942523, Kt = .005506053349515315, qt = -.0641329861299175, Jt = -.053592461436994296, Yt = -.00954137464208059, Xt = .2676231133101982, Zt = .8934892185255707, Qt = .7173169828841472, $t = .6915224124600773, en = .48647127559605596, tn = .9853124591201782, nn = .5385456675962418, rn = .12508858146241716, an = .6768950256217603, on = -.4963251525324449, sn = -.09564696283240552, cn = -.029053748937210654, ln = 1.3346761652952872, un = -.1698908144723919, dn = -.195370576218515, fn = .5330819227283227, pn = .08863325582067766, mn = .9365540137751136, hn = .13789738139719568, gn = .061650260197979936, _n = .0641970862504494, vn = -.027401052793571013, yn = -.09900209889026965, bn = .059635520647228726, xn = -.013586499967803128, Sn = .2253393118474472, Cn = -1.5239477450767043, wn = -1.751157310240011, Tn = -.43576378069144767, En = 1.060094063845983, Dn = .47931193034584496, On = -.2622579649434462, kn = .13610794232685908, An = .1168702235362288, jn = -.01617739641422492, Mn = .038145638815030566, Nn = -28.2 * Ft / 180, Pn = G(Nn), Fn = K(Nn);
-function In(e) {
-	return Ht * G(e) + Ut * K(e) + Wt * G(2 * e) + Gt * K(2 * e) + Kt * G(3 * e) + qt * K(3 * e) + Jt * G(4 * e) + Yt * K(4 * e);
+}, $t = -.02833024015436984, en = -.21131429516166544, tn = .2189784817615645, nn = -.06871898981942523, rn = .005506053349515315, an = -.0641329861299175, on = -.053592461436994296, sn = -.00954137464208059, cn = .2676231133101982, ln = .8934892185255707, un = .7173169828841472, dn = .6915224124600773, fn = .48647127559605596, pn = .9853124591201782, mn = .5385456675962418, hn = .12508858146241716, gn = .6768950256217603, _n = -.4963251525324449, vn = -.09564696283240552, yn = -.029053748937210654, bn = 1.3346761652952872, xn = -.1698908144723919, Sn = -.195370576218515, Cn = .5330819227283227, wn = .08863325582067766, Tn = .9365540137751136, En = .13789738139719568, Dn = .061650260197979936, On = .0641970862504494, kn = -.027401052793571013, An = -.09900209889026965, jn = .059635520647228726, Mn = -.013586499967803128, Nn = .2253393118474472, Pn = -1.5239477450767043, Fn = -1.751157310240011, In = -.43576378069144767, Ln = 1.060094063845983, Rn = .47931193034584496, zn = -.2622579649434462, Bn = .13610794232685908, Vn = .1168702235362288, Hn = -.01617739641422492, Un = .038145638815030566, Wn = -28.2 * Kt / 180, Gn = J(Wn), Kn = Y(Wn);
+function qn(e) {
+	return $t * J(e) + en * Y(e) + tn * J(2 * e) + nn * Y(2 * e) + rn * J(3 * e) + an * Y(3 * e) + on * J(4 * e) + sn * Y(4 * e);
 }
-function Ln(e) {
-	return .02833024015436984 * K(e) + Ut * G(e) + -2 * Wt * K(2 * e) + 2 * Gt * G(2 * e) + -3 * Kt * K(3 * e) + 3 * qt * G(3 * e) + -4 * Jt * K(4 * e) + 4 * Yt * G(4 * e);
+function Jn(e) {
+	return .02833024015436984 * Y(e) + en * J(e) + -2 * tn * Y(2 * e) + 2 * nn * J(2 * e) + -3 * rn * Y(3 * e) + 3 * an * J(3 * e) + -4 * on * Y(4 * e) + 4 * sn * J(4 * e);
 }
-function Rn(e) {
-	return Mt(dn * G(e) + fn * K(e) + pn * G(2 * e) + mn * K(2 * e) + hn * G(3 * e) + gn * K(3 * e) + _n * G(4 * e) + vn * K(4 * e));
+function Yn(e) {
+	return Ut(Sn * J(e) + Cn * Y(e) + wn * J(2 * e) + Tn * Y(2 * e) + En * J(3 * e) + Dn * Y(3 * e) + On * J(4 * e) + kn * Y(4 * e));
 }
-function zn(e) {
+function Xn(e) {
 	let t = e - .5;
-	return Mt(_(-30, Cn * t + wn * t * t, 30));
+	return Ut(k(-30, Pn * t + Fn * t * t, 30));
 }
-function Bn(e, t) {
-	let n = Tn * G(e) + En * K(e) + Dn * G(2 * e) + On * K(2 * e);
-	return Mt(_(-30, (t - .5) * n, 30));
+function Zn(e, t) {
+	let n = In * J(e) + Ln * Y(e) + Rn * J(2 * e) + zn * Y(2 * e);
+	return Ut(k(-30, (t - .5) * n, 30));
 }
-function Vn(e) {
-	return Mt(kn * G(e) + An * K(e) + jn * G(2 * e) + Mn * K(2 * e));
+function Qn(e) {
+	return Ut(Bn * J(e) + Vn * Y(e) + Hn * J(2 * e) + Un * Y(2 * e));
 }
-function Hn(e) {
-	return 1 + yn * G(e) + bn * K(e) + xn * G(2 * e) + Sn * K(2 * e);
+function $n(e) {
+	return 1 + An * J(e) + jn * Y(e) + Mn * J(2 * e) + Nn * Y(2 * e);
 }
-function Un(e, t) {
-	let n = e * (1 - e), r = e + nn * n + rn * n * (.5 - e) + an * n * n;
-	return r += n * (on * G(t) + sn * K(t)), r;
+function er(e, t) {
+	let n = e * (1 - e), r = e + mn * n + hn * n * (.5 - e) + gn * n * n;
+	return r += n * (_n * J(t) + vn * Y(t)), r;
 }
-function Wn(e, t) {
-	let n = on * G(t) + sn * K(t), r = e;
+function tr(e, t) {
+	let n = _n * J(t) + vn * Y(t), r = e;
 	for (let t = 0; t < 15; t++) {
-		let t = r * (1 - r), i = 1 - 2 * r, a = r + (nn + n) * t + rn * t * (.5 - r) + an * t * t - e, o = 1 + (nn + n) * i + rn * (i * (.5 - r) - t) + an * 2 * t * i;
-		Nt(o) < 1e-10 && (o = 1), r -= a / o;
+		let t = r * (1 - r), i = 1 - 2 * r, a = r + (mn + n) * t + hn * t * (.5 - r) + gn * t * t - e, o = 1 + (mn + n) * i + hn * (i * (.5 - r) - t) + gn * 2 * t * i;
+		Wt(o) < 1e-10 && (o = 1), r -= a / o;
 	}
 	return r;
 }
-function Gn(e, t) {
-	let n = cn + ln * G(t) + un * K(t), r = e < 1 ? 1 - e : 0;
-	return e * Mt(_(-30, n * e * r * r, 30));
+function nr(e, t) {
+	let n = yn + bn * J(t) + xn * Y(t), r = e < 1 ? 1 - e : 0;
+	return e * Ut(k(-30, n * e * r * r, 30));
 }
-function Kn(e, t) {
-	let n = cn + ln * G(t) + un * K(t), r = e;
+function rr(e, t) {
+	let n = yn + bn * J(t) + xn * Y(t), r = e;
 	for (let t = 0; t < 12; t++) {
-		let t = r < 1 ? 1 - r : 0, i = Mt(_(-30, n * r * t * t, 30)), a = r * i - e, o = n * t * (1 - 3 * r), s = i * (1 + r * o);
-		Nt(s) < 1e-10 && (s = 1), r -= a / s;
+		let t = r < 1 ? 1 - r : 0, i = Ut(k(-30, n * r * t * t, 30)), a = r * i - e, o = n * t * (1 - 3 * r), s = i * (1 + r * o);
+		Wt(s) < 1e-10 && (s = 1), r -= a / s;
 	}
 	return r;
 }
-var qn = function(e) {
-	let [t, n, r] = c(c(e, Y.CAT_TO_HELM), Y.M1), [i, a, o] = c([
-		y(t, Bt[0]),
-		y(n, Bt[1]),
-		y(r, Bt[2])
-	], Y.M2), s = J(o, a), l = q(a * a + o * o), u = In(s), d = s + u;
-	a = l * G(d), o = l * K(d);
-	let f = Xt * Pt(q(a * a + o * o), _(.01, Zt, 10)), p = J(o, a), m = 1 + Qt * G(p) + $t * K(p) + en * G(2 * p) + tn * K(2 * p);
-	i += f * m, s = J(o, a), i = Un(i, s), s = J(o, a), i = Gn(i, s), s = J(o, a);
-	let h = Rn(s);
-	a *= h, o *= h, s = J(o, a), l = q(a * a + o * o);
-	let g = Hn(s), v = l > 0 ? Pt(l, g) : 0;
-	a = v * G(s), o = v * K(s);
-	let b = zn(i);
-	a *= b, o *= b, s = J(o, a);
-	let x = Bn(s, i);
-	a *= x, o *= x, s = J(o, a), i *= Vn(s);
-	let S = a * Pn - o * Fn, C = a * Fn + o * Pn;
+var ir = function(e) {
+	let [t, n, r] = x(x(e, Z.CAT_TO_HELM), Z.M1), [i, a, o] = x([
+		j(t, Zt[0]),
+		j(n, Zt[1]),
+		j(r, Zt[2])
+	], Z.M2), s = X(o, a), c = Ht(a * a + o * o), l = qn(s), u = s + l;
+	a = c * J(u), o = c * Y(u);
+	let d = cn * Gt(Ht(a * a + o * o), k(.01, ln, 10)), f = X(o, a), p = 1 + un * J(f) + dn * Y(f) + fn * J(2 * f) + pn * Y(2 * f);
+	i += d * p, s = X(o, a), i = er(i, s), s = X(o, a), i = nr(i, s), s = X(o, a);
+	let m = Yn(s);
+	a *= m, o *= m, s = X(o, a), c = Ht(a * a + o * o);
+	let h = $n(s), g = c > 0 ? Gt(c, h) : 0;
+	a = g * J(s), o = g * Y(s);
+	let _ = Xn(i);
+	a *= _, o *= _, s = X(o, a);
+	let v = Zn(s, i);
+	a *= v, o *= v, s = X(o, a), i *= Qn(s);
+	let y = a * Gn - o * Kn, b = a * Kn + o * Gn;
 	return [
 		i,
-		S,
-		C
+		y,
+		b
 	];
-}, Jn = function(e) {
-	let [t, n, r] = e, i = n * Pn + r * Fn, a = -n * Fn + r * Pn;
+}, ar = function(e) {
+	let [t, n, r] = e, i = n * Gn + r * Kn, a = -n * Kn + r * Gn;
 	n = i, r = a;
-	let o = J(r, n);
-	t /= Vn(o), o = J(r, n);
-	let s = Bn(o, t);
+	let o = X(r, n);
+	t /= Qn(o), o = X(r, n);
+	let s = Zn(o, t);
 	n /= s, r /= s;
-	let l = zn(t);
-	n /= l, r /= l, o = J(r, n);
-	let u = q(n * n + r * r), d = Hn(o), f = u > 0 ? Pt(u, 1 / d) : 0;
-	n = f * G(o), r = f * K(o), o = J(r, n);
-	let p = Rn(o);
-	n /= p, r /= p, o = J(r, n), t = Kn(t, o), o = J(r, n), t = Wn(t, o);
-	let m = Xt * Pt(q(n * n + r * r), _(.01, Zt, 10)), h = J(r, n), g = 1 + Qt * G(h) + $t * K(h) + en * G(2 * h) + tn * K(2 * h);
-	t -= m * g;
-	let v = J(r, n);
-	u = q(n * n + r * r);
-	let b = v;
+	let c = Xn(t);
+	n /= c, r /= c, o = X(r, n);
+	let l = Ht(n * n + r * r), u = $n(o), d = l > 0 ? Gt(l, 1 / u) : 0;
+	n = d * J(o), r = d * Y(o), o = X(r, n);
+	let f = Yn(o);
+	n /= f, r /= f, o = X(r, n), t = rr(t, o), o = X(r, n), t = tr(t, o);
+	let p = cn * Gt(Ht(n * n + r * r), k(.01, ln, 10)), m = X(r, n), h = 1 + un * J(m) + dn * Y(m) + fn * J(2 * m) + pn * Y(2 * m);
+	t -= p * h;
+	let g = X(r, n);
+	l = Ht(n * n + r * r);
+	let _ = g;
 	for (let e = 0; e < 8; e++) {
-		let e = b + In(b) - v, t = 1 + Ln(b);
-		Nt(t) < 1e-10 && (t = 1), b -= e / t;
+		let e = _ + qn(_) - g, t = 1 + Jn(_);
+		Wt(t) < 1e-10 && (t = 1), _ -= e / t;
 	}
-	n = u * G(b), r = u * K(b);
-	let [x, S, C] = c([
+	n = l * J(_), r = l * Y(_);
+	let [v, y, b] = x([
 		t,
 		n,
 		r
-	], Y.M2_INV);
-	return c(c([
-		y(x, Vt[0]),
-		y(S, Vt[1]),
-		y(C, Vt[2])
-	], Y.M1_INV), Y.CAT_FROM_HELM);
-}, Yn = new F({
+	], Z.M2_INV);
+	return x(x([
+		j(v, Qt[0]),
+		j(y, Qt[1]),
+		j(b, Qt[2])
+	], Z.M1_INV), Z.CAT_FROM_HELM);
+}, or = new L({
 	id: "helmlab-metric",
 	name: "Helmlab MetricSpace",
 	cssId: "--helmlab-metric",
@@ -8116,35 +8496,35 @@ var qn = function(e) {
 		b: { refRange: [-1.5, 1.5] }
 	},
 	white: "D65",
-	base: I,
-	M: Y,
+	base: R,
+	M: Z,
 	fromBase(e) {
-		return qn(e);
+		return ir(e);
 	},
 	toBase(e) {
-		return Jn(e);
+		return ar(e);
 	}
-}), Xn = -.9155125151657894, Zn = 2.9268353744941558, Qn = 3.966003089807536, $n = 1.9737081170404969, er = 52.473130649294724, tr = .47897301074925214;
-function nr(e, t) {
-	[e, t] = N([e, t]);
-	let [n, r, i] = Yn.from(e), [a, o, s] = Yn.from(t), c = n - a, l = r - o, u = i - s, d = 1 + Xn * ((n + a) * .5 - .5) ** 2, f = 1 + Zn * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + Qn * (l ** 2 + u ** 2) / f ** 2) ** ($n / 2);
-	return (p / (1 + er * p)) ** tr;
+}), sr = -.9155125151657894, cr = 2.9268353744941558, lr = 3.966003089807536, ur = 1.9737081170404969, dr = 52.473130649294724, fr = .47897301074925214;
+function pr(e, t) {
+	[e, t] = I([e, t]);
+	let [n, r, i] = or.from(e), [a, o, s] = or.from(t), c = n - a, l = r - o, u = i - s, d = 1 + sr * ((n + a) * .5 - .5) ** 2, f = 1 + cr * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + lr * (l ** 2 + u ** 2) / f ** 2) ** (ur / 2);
+	return (p / (1 + dr * p)) ** fr;
 }
-var rr = {
-	deltaE76: Te,
-	deltaECMC: De,
-	deltaE2000: he,
-	deltaEJz: Ue,
-	deltaEITP: tt,
-	deltaEOK: _e,
-	deltaEOK2: nt,
-	deltaEHCT: jt,
-	deltaEHelmlab: nr
+var mr = {
+	deltaE76: Fe,
+	deltaECMC: Le,
+	deltaE2000: Te,
+	deltaEJz: $e,
+	deltaEITP: dt,
+	deltaEOK: De,
+	deltaEOK2: ft,
+	deltaEHCT: Vt,
+	deltaEHelmlab: pr
 };
-function ir(e) {
+function hr(e) {
 	return Math.max(parseFloat(`1e${(e ? Math.floor(Math.log10(Math.abs(e))) : 0) - 2}`), 1e-6);
 }
-var ar = {
+var gr = {
 	hct: {
 		method: "hct.c",
 		jnd: 2,
@@ -8162,34 +8542,34 @@ var ar = {
 		}
 	}
 };
-function or(e, { method: t = A.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
-	if (e = N(e), l(arguments[1]) ? n = arguments[1] : n ||= e.space, n = F.get(n), V(e, n, { epsilon: 0 })) return e;
+function _r(e, { method: t = se.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
+	if (e = I(e), S(arguments[1]) ? n = arguments[1] : n ||= e.space, n = L.get(n), W(e, n, { epsilon: 0 })) return e;
 	let o;
-	if (t === "css") o = cr(e, { space: n });
-	else if (t === "raytrace") o = ur(e, { space: n });
+	if (t === "css") o = yr(e, { space: n });
+	else if (t === "raytrace") o = xr(e, { space: n });
 	else {
 		if (t !== "clip") {
-			Object.prototype.hasOwnProperty.call(ar, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = ar[t]);
-			let s = he;
+			Object.prototype.hasOwnProperty.call(gr, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = gr[t]);
+			let s = Te;
 			if (r !== "") {
-				for (let e in rr) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
-					s = rr[e];
+				for (let e in mr) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
+					s = mr[e];
 					break;
 				}
 			}
 			i === 0 && (i = 1e-16);
-			let c = or(H(e, n), {
+			let c = _r(G(e, n), {
 				method: "clip",
 				space: n
 			});
 			if (s(e, c) > i) {
 				if (a && Object.keys(a).length === 3) {
-					let t = F.resolveCoord(a.channel), n = be(H(e, t.space), t.id);
-					if (f(n) && (n = 0), n >= a.max) return H({
+					let t = L.resolveCoord(a.channel), n = Ae(G(e, t.space), t.id);
+					if (T(n) && (n = 0), n >= a.max) return G({
 						space: "xyz-d65",
-						coords: D.D65
+						coords: F.D65
 					}, e.space);
-					if (n <= a.min) return H({
+					if (n <= a.min) return G({
 						space: "xyz-d65",
 						coords: [
 							0,
@@ -8198,22 +8578,22 @@ function or(e, { method: t = A.gamut_mapping, space: n = void 0, deltaEMethod: r
 						]
 					}, e.space);
 				}
-				let r = F.resolveCoord(t), c = r.space, l = r.id, u = H(e, c);
+				let r = L.resolveCoord(t), c = r.space, l = r.id, u = G(e, c);
 				u.coords.forEach((e, t) => {
-					f(e) && (u.coords[t] = 0);
+					T(e) && (u.coords[t] = 0);
 				});
-				let d = (r.range || r.refRange)[0], p = ir(i), m = d, h = be(u, l);
-				for (; h - m > p;) {
-					let e = Ce(u);
-					e = or(e, {
+				let d = (r.range || r.refRange)[0], f = hr(i), p = d, m = Ae(u, l);
+				for (; m - p > f;) {
+					let e = Ne(u);
+					e = _r(e, {
 						space: n,
 						method: "clip"
-					}), s(u, e) - i < p ? m = be(u, l) : h = be(u, l), Se(u, l, (m + h) / 2);
+					}), s(u, e) - i < f ? p = Ae(u, l) : m = Ae(u, l), Me(u, l, (p + m) / 2);
 				}
-				o = H(u, n);
+				o = G(u, n);
 			} else o = c;
-		} else o = H(e, n);
-		if (t === "clip" || !V(o, n, { epsilon: 0 })) {
+		} else o = G(e, n);
+		if (t === "clip" || !W(o, n, { epsilon: 0 })) {
 			let e = Object.values(n.coords).map((e) => e.range || []);
 			o.coords = o.coords.map((t, n) => {
 				let [r, i] = e[n];
@@ -8221,12 +8601,12 @@ function or(e, { method: t = A.gamut_mapping, space: n = void 0, deltaEMethod: r
 			});
 		}
 	}
-	return n !== e.space && (o = H(o, e.space)), e.coords = o.coords, e;
+	return n !== e.space && (o = G(o, e.space)), e.coords = o.coords, e;
 }
-or.returns = "color";
-var sr = {
+_r.returns = "color";
+var vr = {
 	WHITE: {
-		space: B,
+		space: U,
 		coords: [
 			1,
 			0,
@@ -8235,7 +8615,7 @@ var sr = {
 		alpha: 1
 	},
 	BLACK: {
-		space: B,
+		space: U,
 		coords: [
 			0,
 			0,
@@ -8244,42 +8624,42 @@ var sr = {
 		alpha: 1
 	}
 };
-function cr(e, { space: t } = {}) {
+function yr(e, { space: t } = {}) {
 	let n = .02, r = 1e-4;
-	if (e = N(e), t ||= e.space, t = F.get(t), t.isUnbounded) return H(e, t);
-	let i = H(e, U), a = i.coords[0];
+	if (e = I(e), t ||= e.space, t = L.get(t), t.isUnbounded) return G(e, t);
+	let i = G(e, K), a = i.coords[0];
 	if (a >= 1) {
-		let n = H(sr.WHITE, t);
-		return n.alpha = e.alpha, H(n, t);
+		let n = G(vr.WHITE, t);
+		return n.alpha = e.alpha, G(n, t);
 	}
 	if (a <= 0) {
-		let n = H(sr.BLACK, t);
-		return n.alpha = e.alpha, H(n, t);
+		let n = G(vr.BLACK, t);
+		return n.alpha = e.alpha, G(n, t);
 	}
-	if (V(i, t, { epsilon: 0 })) return H(i, t);
+	if (W(i, t, { epsilon: 0 })) return G(i, t);
 	function o(e) {
-		let n = H(e, t), r = Object.values(t.coords);
+		let n = G(e, t), r = Object.values(t.coords);
 		return n.coords = n.coords.map((e, t) => {
 			if ("range" in r[t]) {
 				let [n, i] = r[t].range;
-				return _(n, e, i);
+				return k(n, e, i);
 			}
 			return e;
 		}), n;
 	}
-	let s = 0, c = i.coords[1], l = !0, u = Ce(i), d = o(u), f = _e(d, u);
+	let s = 0, c = i.coords[1], l = !0, u = Ne(i), d = o(u), f = De(d, u);
 	if (f < n) return d;
 	for (; c - s > r;) {
 		let e = (s + c) / 2;
-		if (u.coords[1] = e, l && V(u, t, { epsilon: 0 })) s = e;
-		else if (d = o(u), f = _e(d, u), f < n) {
+		if (u.coords[1] = e, l && W(u, t, { epsilon: 0 })) s = e;
+		else if (d = o(u), f = De(d, u), f < n) {
 			if (n - f < r) break;
 			l = !1, s = e;
 		} else c = e;
 	}
 	return d;
 }
-function lr(e, t, n = [
+function br(e, t, n = [
 	0,
 	0,
 	0
@@ -8302,25 +8682,25 @@ function lr(e, t, n = [
 		e[2] + o[2] * a
 	];
 }
-function ur(e, { space: t } = {}) {
-	if (e = N(e), t ||= e.space, t = F.get(t), t.isUnbounded) return H(e, t);
-	let n = H(e, U), [r, i, a] = n.coords;
+function xr(e, { space: t } = {}) {
+	if (e = I(e), t ||= e.space, t = L.get(t), t.isUnbounded) return G(e, t);
+	let n = G(e, K), [r, i, a] = n.coords;
 	if (r >= 1) {
-		let n = H(sr.WHITE, t);
-		return n.alpha = e.alpha, H(n, t);
+		let n = G(vr.WHITE, t);
+		return n.alpha = e.alpha, G(n, t);
 	}
 	if (r <= 0) {
-		let n = H(sr.BLACK, t);
-		return n.alpha = e.alpha, H(n, t);
+		let n = G(vr.BLACK, t);
+		return n.alpha = e.alpha, G(n, t);
 	}
 	let o = t, s = t.rgbGamut;
-	if (s !== void 0 && (t = s), !S(t, ie)) throw Error("An RGB gamut is required");
+	if (s !== void 0 && (t = s), !M(t, he)) throw Error("An RGB gamut is required");
 	let [c, l] = Object.values(t.coords)[0].range, u = [
 		l,
 		l,
 		l
 	], d = t.linearGamut;
-	d !== void 0 && (l = H({
+	d !== void 0 && (l = G({
 		space: t,
 		coords: u,
 		alpha: e.alpha
@@ -8333,10 +8713,10 @@ function ur(e, { space: t } = {}) {
 		c,
 		c,
 		c
-	], p = H(n, t);
+	], p = G(n, t);
 	if (!p.coords.every((e) => c <= e && e <= l)) {
-		let e = H({
-			space: U,
+		let e = G({
+			space: K,
 			coords: [
 				r,
 				0,
@@ -8345,10 +8725,10 @@ function ur(e, { space: t } = {}) {
 		}, t).coords, n = c + 1e-12, i = l - 1e-12, o = p.coords;
 		for (let s = 0; s < 4; s++) {
 			if (s) {
-				let e = H(p, U);
-				e.coords[0] = r, e.coords[2] = a, p = H(e, t);
+				let e = G(p, K);
+				e.coords[0] = r, e.coords[2] = a, p = G(e, t);
 			}
-			let c = lr(e, p.coords, f, u);
+			let c = br(e, p.coords, f, u);
 			if (c.length === 0) {
 				p.coords = [...o];
 				break;
@@ -8356,47 +8736,47 @@ function ur(e, { space: t } = {}) {
 			s && p.coords.every((e) => n < e && e < i) && (e = [...p.coords]), o = c, p.coords = [...c];
 		}
 	}
-	p = H(p, o);
+	p = G(p, o);
 	let m = Object.values(o.coords);
 	return p.coords = p.coords.map((e, t) => {
 		if ("range" in m[t]) {
 			let [n, r] = m[t].range;
-			return _(n, e, r);
+			return k(n, e, r);
 		}
 		return e;
 	}), p;
 }
-function dr(e, t = {}) {
-	let { precision: n = A.precision, format: r, inGamut: i = !0, coords: a, alpha: o, commas: s } = t, c, l = N(e), u = r, f = l.parseMeta;
-	f && !r && (f.format.canSerialize() && (r = f.format, u = f.formatId), a ??= f.types, o ??= f.alphaType, s ??= f.commas), u && (r = l.space.getFormat(r) ?? F.findFormat(u)), r || (r = l.space.getFormat("default") ?? F.DEFAULT_FORMAT, u = r.name), r && r.space && r.space !== l.space && (l = H(l, r.space));
-	let p = l.coords.slice();
-	if (i ||= r.toGamut, i && !V(l) && (p = or(Ce(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
-		if (r.serialize) c = r.serialize(p, l.alpha, t);
+function Sr(e, t = {}) {
+	let { precision: n = se.precision, format: r, inGamut: i = !0, coords: a, alpha: o, commas: s } = t, c, l = I(e), u = r, d = l.parseMeta;
+	d && !r && (d.format.canSerialize() && (r = d.format, u = d.formatId), a ??= d.types, o ??= d.alphaType, s ??= d.commas), u && (r = l.space.getFormat(r) ?? L.findFormat(u)), r || (r = l.space.getFormat("default") ?? L.DEFAULT_FORMAT, u = r.name), r && r.space && r.space !== l.space && (l = G(l, r.space));
+	let f = l.coords.slice();
+	if (i ||= r.toGamut, i && !W(l) && (f = _r(Ne(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
+		if (r.serialize) c = r.serialize(f, l.alpha, t);
 		else throw TypeError(`format ${u} can only be used to parse colors, not for serialization`);
 	} else {
-		let e = r.name || "color", t = r.serializeCoords(p, n, a);
+		let e = r.name || "color", t = r.serializeCoords(f, n, a);
 		if (e === "color") {
 			let e = r.id || r.ids?.[0] || l.space.cssId || l.space.id;
 			t.unshift(e);
 		}
 		let i = l.alpha;
 		o !== void 0 && typeof o != "object" && (o = typeof o == "string" ? { type: o } : { include: o });
-		let u = o?.type ?? "<number>", f = o?.include === !0 || r.alpha === !0 || o?.include !== !1 && r.alpha !== !1 && i < 1, m = "";
-		if (s ??= r.commas, f) {
+		let u = o?.type ?? "<number>", d = o?.include === !0 || r.alpha === !0 || o?.include !== !1 && r.alpha !== !1 && i < 1, p = "";
+		if (s ??= r.commas, d) {
 			if (n !== null) {
 				let e;
-				u === "<percentage>" && (e = "%", i *= 100), i = d(i, {
+				u === "<percentage>" && (e = "%", i *= 100), i = w(i, {
 					precision: n,
 					unit: e
 				});
 			}
-			m = `${s ? "," : " /"} ${i}`;
+			p = `${s ? "," : " /"} ${i}`;
 		}
-		c = `${e}(${t.join(s ? ", " : " ")}${m})`;
+		c = `${e}(${t.join(s ? ", " : " ")}${p})`;
 	}
 	return c;
 }
-var fr = new ie({
+var Cr = new he({
 	id: "srgb-linear",
 	name: "Linear sRGB",
 	white: "D65",
@@ -8436,7 +8816,7 @@ var fr = new ie({
 			]
 		]
 	}
-}), pr = {
+}), wr = {
 	aliceblue: [
 		240 / 255,
 		248 / 255,
@@ -9177,19 +9557,19 @@ var fr = new ie({
 		205 / 255,
 		50 / 255
 	]
-}, mr = [
+}, Tr = [
 	,
 	,
 	,
-].fill("<percentage> | <number>[0, 255]"), hr = [
+].fill("<percentage> | <number>[0, 255]"), Er = [
 	,
 	,
 	,
-].fill("<number>[0, 255]"), X = new ie({
+].fill("<number>[0, 255]"), Q = new he({
 	id: "srgb",
 	name: "sRGB",
-	base: fr,
-	linearGamut: fr,
+	base: Cr,
+	linearGamut: Cr,
 	fromBase: (e) => e.map((e) => {
 		let t = e < 0 ? -1 : 1, n = e * t;
 		return n > .0031308 ? t * (1.055 * n ** (1 / 2.4) - .055) : 12.92 * e;
@@ -9199,23 +9579,23 @@ var fr = new ie({
 		return n <= .04045 ? e / 12.92 : t * ((n + .055) / 1.055) ** 2.4;
 	}),
 	formats: {
-		rgb: { coords: mr },
+		rgb: { coords: Tr },
 		rgb_number: {
 			name: "rgb",
 			commas: !0,
-			coords: hr,
+			coords: Er,
 			alpha: !1
 		},
 		color: {},
 		rgba: {
-			coords: mr,
+			coords: Tr,
 			commas: !0,
 			alpha: !0
 		},
 		rgba_number: {
 			name: "rgba",
 			commas: !0,
-			coords: hr
+			coords: Er
 		},
 		hex: {
 			type: "custom",
@@ -9248,25 +9628,25 @@ var fr = new ie({
 					coords: null,
 					alpha: 1
 				};
-				if (e === "transparent" ? (t.coords = pr.black, t.alpha = 0) : t.coords = pr[e], t.coords) return t;
+				if (e === "transparent" ? (t.coords = wr.black, t.alpha = 0) : t.coords = wr[e], t.coords) return t;
 			}
 		}
 	}
 });
-function gr(e) {
-	return be(e, [I, "y"]);
+function Dr(e) {
+	return Ae(e, [R, "y"]);
 }
-function _r(e, t) {
-	e = N(e), t = N(t);
-	let n = Math.max(gr(e), 0), r = Math.max(gr(t), 0);
+function Or(e, t) {
+	e = I(e), t = I(t);
+	let n = Math.max(Dr(e), 0), r = Math.max(Dr(t), 0);
 	return r > n && ([n, r] = [r, n]), (n + .05) / (r + .05);
 }
-var vr = !1;
-function yr() {
-	vr ||= (F.register(X), F.register(U), !0);
+var kr = !1;
+function Ar() {
+	kr ||= (L.register(Q), L.register(K), !0);
 }
-function br(e) {
-	return yr(), {
+function jr(e) {
+	return Ar(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -9276,9 +9656,9 @@ function br(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function xr(e) {
-	yr();
-	let t = H(ee(e), U), [n, r, i] = t.coords;
+function Mr(e) {
+	Ar();
+	let t = G(ce(e), K), [n, r, i] = t.coords;
 	return {
 		l: n ?? 0,
 		c: r ?? 0,
@@ -9286,21 +9666,21 @@ function xr(e) {
 		alpha: t.alpha ?? 1
 	};
 }
-function Sr(e) {
-	return yr(), dr(br(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
+function Nr(e) {
+	return Ar(), Sr(jr(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
 }
-function Cr(e) {
-	return yr(), dr(H(br(e), X), { format: "hex" });
+function Pr(e) {
+	return Ar(), Sr(G(jr(e), Q), { format: "hex" });
 }
-function wr(e) {
-	return yr(), !!V(br(e), X);
+function Fr(e) {
+	return Ar(), !!W(jr(e), Q);
 }
-function Tr(e) {
-	if (wr(e)) return e;
+function Ir(e) {
+	if (Fr(e)) return e;
 	let t = 0, n = e.c;
 	for (let r = 0; r < 24; r++) {
 		let r = (t + n) / 2;
-		wr({
+		Fr({
 			...e,
 			c: r
 		}) ? t = r : n = r;
@@ -9312,27 +9692,27 @@ function Tr(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-var Er = !1;
-function Dr() {
-	Er ||= (F.register(X), F.register(U), !0);
+var Lr = !1;
+function Rr() {
+	Lr ||= (L.register(Q), L.register(K), !0);
 }
-function Or(e) {
-	let t = xr(e);
+function zr(e) {
+	let t = Mr(e);
 	if (t.alpha !== 1) throw RangeError("Contrast requires opaque colors");
 	return t;
 }
-function kr(e) {
+function Br(e) {
 	return {
-		hex: Ar(e, "hex"),
-		oklch: Ar(e, "oklch"),
-		rgb: Ar(e, "rgb"),
-		alpha: xr(e).alpha ?? 1
+		hex: Vr(e, "hex"),
+		oklch: Vr(e, "oklch"),
+		rgb: Vr(e, "rgb"),
+		alpha: Mr(e).alpha ?? 1
 	};
 }
-function Ar(e, t = "hex") {
+function Vr(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = xr(e);
-	return t === "hex" ? Cr(n) : t === "oklch" ? Sr(n) : dr(H({
+	let n = Mr(e);
+	return t === "hex" ? Pr(n) : t === "oklch" ? Nr(n) : Sr(G({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -9340,18 +9720,18 @@ function Ar(e, t = "hex") {
 			n.h
 		],
 		alpha: n.alpha ?? 1
-	}, X), { format: "rgb" });
+	}, Q), { format: "rgb" });
 }
-function jr(e, t) {
+function Hr(e, t) {
 	let n = e.toFixed(t);
 	return n.includes(".") && (n = n.replace(/0+$/, "").replace(/\.$/, "")), Number(n) === 0 && (n = "0"), n;
 }
-function Mr(e, t = "hex") {
+function Ur(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = xr(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${jr(r * 100, 1)}%` : "";
-	if (t === "hex") return Cr(n).toUpperCase();
+	let n = Mr(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${Hr(r * 100, 1)}%` : "";
+	if (t === "hex") return Pr(n).toUpperCase();
 	if (t === "rgb") {
-		let [e, t, a] = H({
+		let [e, t, a] = G({
 			spaceId: "oklch",
 			coords: [
 				n.l,
@@ -9359,15 +9739,15 @@ function Mr(e, t = "hex") {
 				n.h
 			],
 			alpha: r
-		}, X).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
+		}, Q).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
 		return `${o(e)} ${o(t)} ${o(a)}${i}`;
 	}
-	let a = jr(n.l * 100, 1), o = jr(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
-	return jr(s, 1) === "360" && (s = 0), `${a}% ${o} ${jr(s, 1)}°${i}`;
+	let a = Hr(n.l * 100, 1), o = Hr(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
+	return Hr(s, 1) === "360" && (s = 0), `${a}% ${o} ${Hr(s, 1)}°${i}`;
 }
-function Nr(e, t) {
-	Dr();
-	let n = Or(e), r = Or(t), i = _r({
+function Wr(e, t) {
+	Rr();
+	let n = zr(e), r = zr(t), i = Or({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -9390,7 +9770,7 @@ function Nr(e, t) {
 		aaa: i >= 7
 	};
 }
-var Pr = [
+var Gr = [
 	50,
 	100,
 	200,
@@ -9403,8 +9783,8 @@ var Pr = [
 	900,
 	950
 ];
-function Fr(e) {
-	return Dr(), {
+function Kr(e) {
+	return Rr(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -9414,10 +9794,10 @@ function Fr(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function Ir(e) {
-	return Dr(), !!V(Fr(e), X);
+function qr(e) {
+	return Rr(), !!W(Kr(e), Q);
 }
-function Lr(e, t) {
+function Jr(e, t) {
 	let { lightnessMin: n, lightnessMax: r, clampSrgb: i, baseStep: a = 500 } = t, o = (e, t) => {
 		if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
 	};
@@ -9427,32 +9807,455 @@ function Lr(e, t) {
 	if (s < 0 || s > 1) throw RangeError("anchor.alpha must be between 0 and 1");
 	if (o(n, "lightnessMin"), o(r, "lightnessMax"), n < 0 || r > 1) throw RangeError("lightness endpoints must be between 0 and 1");
 	if (!(n < e.l && e.l < r)) throw RangeError("lightnessMin must be below anchor.l and lightnessMax above it");
-	if (!Pr.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
+	if (!Gr.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
 	if (a === 50 || a === 950) throw RangeError(`Boundary base step ${a} is unsupported for anchored ramps`);
-	let c = (e.h % 360 + 360) % 360, l = Pr.indexOf(a);
-	return Pr.map((t, a) => {
+	let c = (e.h % 360 + 360) % 360, l = Gr.indexOf(a);
+	return Gr.map((t, a) => {
 		let o;
-		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (Pr.length - 1 - l);
+		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (Gr.length - 1 - l);
 		let u = {
 			l: o,
 			c: e.c,
 			h: c,
 			alpha: s
-		}, d = i ? Tr(u) : { ...u }, f = i ? d : u;
+		}, d = i ? Ir(u) : { ...u }, f = i ? d : u;
 		return {
 			step: t,
 			source: u,
 			effective: d,
-			css: Sr(f),
-			hex: Cr(f).toUpperCase(),
+			css: Nr(f),
+			hex: Pr(f).toUpperCase(),
 			clamped: d.c < u.c - 1e-9,
-			inSrgb: Ir(f)
+			inSrgb: qr(f)
 		};
 	});
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/grid-guides.js
-function Rr(e, t, n) {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/font-trials.js
+var Yr = [
+	{
+		id: "manrope-manrope",
+		name: "Manrope / Manrope",
+		headline: 700,
+		display: "'Manrope', sans-serif",
+		body: "'Manrope', sans-serif",
+		recommended: !0,
+		note: "Geometric sans candidate closest to the current verified site face."
+	},
+	{
+		id: "manrope-fira",
+		name: "Manrope / Fira Sans",
+		headline: 700,
+		display: "'Manrope', sans-serif",
+		body: "'Fira Sans', sans-serif",
+		recommended: !1,
+		note: "Geometric headlines with a more conventional text voice."
+	},
+	{
+		id: "noto-noto",
+		name: "Noto Sans / Noto Sans",
+		headline: 700,
+		display: "'Noto Sans', sans-serif",
+		body: "'Noto Sans', sans-serif",
+		recommended: !1,
+		note: "Humanist sans with broad language coverage."
+	}
+];
+function Xr(e) {
+	return Yr.find((t) => t.id === e) ?? null;
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/type-trials.js
+var Zr = [
+	"display",
+	"h1",
+	"h2",
+	"h3",
+	"h4",
+	"h5",
+	"h6",
+	"body",
+	"body-lg",
+	"body-sm",
+	"label",
+	"note"
+];
+function Qr(e, t) {
+	if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
+}
+function $r({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
+	if (Qr(e, "basePx"), Qr(t, "ratio"), Qr(n, "headingLeading"), Qr(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
+	if (t < 1.067 || t > 1.333) throw RangeError("ratio must be 1.067..1.333");
+	if (n < 1.05 || n > 1.6) throw RangeError("headingLeading must be 1.05..1.6");
+	if (r < 1.3 || r > 2) throw RangeError("bodyLeading must be 1.3..2.0");
+	let i = e, a = (e) => Math.round(e * 10) / 10, o = {
+		body: i,
+		"body-lg": i * t,
+		h6: i,
+		h5: i * t,
+		h4: i * t ** 2,
+		h3: i * t ** 3,
+		h2: i * t ** 4,
+		h1: i * t ** 5,
+		display: i * t ** 6
+	}, s = Math.max(12, i / t);
+	o["body-sm"] = s, o.label = s, o.note = s;
+	let c = {};
+	for (let e of Zr) {
+		let t = a(o[e]), i = [
+			"display",
+			"h1",
+			"h2",
+			"h3",
+			"h4",
+			"h5",
+			"h6"
+		].includes(e) ? n : r;
+		c[e] = {
+			sizePx: t,
+			leadingPx: Math.ceil(t * i / 4) * 4
+		};
+	}
+	return c;
+}
+function ei(e) {
+	let t = [];
+	for (let [n, { sizePx: r, leadingPx: i }] of Object.entries(e)) t.push({
+		path: `primitive.type.size.${n}`,
+		$type: "dimension",
+		$value: {
+			value: r,
+			unit: "px"
+		}
+	}), t.push({
+		path: `primitive.type.leading.${n}`,
+		$type: "dimension",
+		$value: {
+			value: i,
+			unit: "px"
+		}
+	});
+	return t;
+}
+function ti(e) {
+	return Array.isArray(e) ? [...e] : String(e).split(",").map((e) => e.trim().replace(/^'|'$/g, "").replace(/^"|"$/g, "")).filter(Boolean);
+}
+function ni(e) {
+	return [
+		{
+			path: "primitive.type.font.display",
+			$type: "fontFamily",
+			$value: ti(e.display)
+		},
+		{
+			path: "primitive.type.font.body",
+			$type: "fontFamily",
+			$value: ti(e.body)
+		},
+		{
+			path: "primitive.type.weight.semibold",
+			$type: "fontWeight",
+			$value: Number(e.headline)
+		}
+	];
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/trials.js
+function ri({ root: e, dialog: t, model: n, session: r } = {}) {
+	if (!e) throw Error("mountTrials requires a root element");
+	if (!t) throw Error("mountTrials requires a dialog element");
+	if (!n || typeof n.definitions != "function") throw Error("mountTrials requires a token model");
+	if (!r) throw Error("mountTrials requires a trial session");
+	let i = e.ownerDocument ?? document, a = null, o = !1, s = null, c = [], l = (e, t, n, r) => {
+		e?.addEventListener(t, n, r), c.push(() => e?.removeEventListener(t, n, r));
+	};
+	function u(e) {
+		let t = i.createElement("td");
+		return t.textContent = e, t;
+	}
+	function d(e) {
+		let t = i.createElement("td"), n = i.createElement("code");
+		return n.className = "technical-chip", n.textContent = e, t.append(n), t;
+	}
+	async function f(e, t) {
+		let n = i.querySelector("#copy-status");
+		try {
+			if (!navigator.clipboard?.writeText) throw Error("Clipboard unavailable");
+			await navigator.clipboard.writeText(e), n && (n.textContent = t);
+		} catch (e) {
+			return n && (n.textContent = `Copy failed: ${e.message}`), !1;
+		}
+		return !0;
+	}
+	function p() {
+		let e = i.querySelector("#font-comparison-grid");
+		e.replaceChildren();
+		for (let t of Yr) {
+			let n = i.createElement("div");
+			n.className = "font-card";
+			let r = i.createElement("p");
+			r.className = "evidence-badge", r.textContent = t.recommended ? "Recommended candidate" : "Candidate";
+			let a = i.createElement("h4");
+			a.textContent = t.name, a.style.fontFamily = t.display, a.style.fontWeight = String(t.headline);
+			let o = i.createElement("p");
+			o.className = "sample-headline", o.style.fontFamily = t.display, o.style.fontWeight = String(t.headline), o.textContent = "Перфоратор для дому та будівництва";
+			let s = i.createElement("p");
+			s.className = "sample-copy", s.style.fontFamily = t.body, s.textContent = "Точна потужність, надійна гарантія та швидка доставка по Україні.";
+			let c = i.createElement("p");
+			c.className = "sample-meta", c.textContent = t.note;
+			let l = i.createElement("button");
+			l.type = "button", l.className = "trial-button", l.textContent = "Try pairing", l.addEventListener("click", () => m(t.id)), n.append(r, a, o, s, c, l), e.append(n);
+		}
+	}
+	function m(e) {
+		let t = Xr(e);
+		t && r.set("typography", ni(t), { pairing: e });
+	}
+	function h() {
+		r.clear("typography");
+	}
+	function g(e, n) {
+		a = n, i.querySelector("#trial-panel-select").value = e, _(), typeof t.showModal == "function" ? t.showModal() : t.setAttribute("open", ""), i.querySelector("#trial-close").focus();
+	}
+	function _() {
+		let e = i.querySelector("#trial-panel-select").value;
+		i.querySelector("#trial-panel-typography").hidden = e !== "typography", i.querySelector("#trial-panel-color").hidden = e !== "color", e === "color" && S(), e === "typography" && v();
+	}
+	function v() {
+		let e = i.querySelector("#type-pairing");
+		if (!e.options.length) {
+			e.append(new Option("No pairing (recorded fonts)", ""));
+			for (let t of Yr) e.append(new Option(t.name, t.id));
+		}
+		let t;
+		try {
+			t = $r({
+				basePx: Number(i.querySelector("#type-base").value),
+				ratio: Number(i.querySelector("#type-ratio").value),
+				headingLeading: Number(i.querySelector("#type-heading-leading").value),
+				bodyLeading: Number(i.querySelector("#type-body-leading").value)
+			}), i.querySelector("#type-trial-error").textContent = "";
+		} catch (e) {
+			i.querySelector("#type-trial-error").textContent = e.message, i.querySelector("#type-apply").disabled = !0;
+			return;
+		}
+		i.querySelector("#type-apply").disabled = !1;
+		let n = i.querySelector("#type-trial-table tbody");
+		n.replaceChildren();
+		for (let [e, { sizePx: r, leadingPx: a }] of Object.entries(t)) {
+			let t = i.createElement("tr");
+			t.append(u(e), d(`${r}px`), d(`${a}px`)), n.append(t);
+		}
+		let r = i.querySelector("#type-trial-preview"), a = e.value ? Xr(e.value) : null;
+		r.replaceChildren(Object.assign(i.createElement("p"), {
+			className: "sample-display",
+			textContent: "Display",
+			style: `font-size:${t.display.sizePx}px;line-height:${t.display.leadingPx}px;${a ? `font-family:${a.display}` : ""}`
+		}), Object.assign(i.createElement("p"), {
+			className: "sample-h1",
+			textContent: "Heading 1",
+			style: `font-size:${t.h1.sizePx}px;line-height:${t.h1.leadingPx}px`
+		}), Object.assign(i.createElement("p"), {
+			className: "sample-body",
+			textContent: "Body copy",
+			style: `font-size:${t.body.sizePx}px;line-height:${t.body.leadingPx}px;${a ? `font-family:${a.body}` : ""}`
+		}), Object.assign(i.createElement("p"), {
+			className: "sample-body-sm",
+			textContent: "Small text",
+			style: `font-size:${t["body-sm"].sizePx}px;line-height:${t["body-sm"].leadingPx}px`
+		}));
+	}
+	function y(e) {
+		let t = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)deg(?:\s*\/\s*([\d.]+)%?)?\s*\)/i.exec(e);
+		if (!t) throw Error(`Cannot parse anchor: ${e}`);
+		return {
+			l: Number(t[1]) / 100,
+			c: Number(t[2]),
+			h: Number(t[3]),
+			alpha: t[4] ? Number(t[4]) / 100 : 1
+		};
+	}
+	function b() {
+		let e = /* @__PURE__ */ new Map();
+		for (let t of n.definitions().keys()) {
+			let n = /^--sandbox-primitive-color-(.+)-(\d+)$/.exec(t);
+			n && (e.has(n[1]) || e.set(n[1], []), e.get(n[1]).push(t));
+		}
+		return [...e.keys()];
+	}
+	function x(t) {
+		let n = e?.dataset?.[`rampBase${t.charAt(0).toUpperCase()}${t.slice(1)}`];
+		if (n === void 0 || n === "") return {
+			base: 500,
+			error: ""
+		};
+		let r = Number(n);
+		return !Number.isInteger(r) || ![
+			50,
+			100,
+			200,
+			300,
+			400,
+			500,
+			600,
+			700,
+			800,
+			900,
+			950
+		].includes(r) ? {
+			base: null,
+			error: `Invalid recorded base step ${n} for family ${t}; no step highlighted`
+		} : {
+			base: r,
+			error: ""
+		};
+	}
+	function S() {
+		let t = i.querySelector("#color-family"), r = b();
+		if (!t.options.length) for (let e of r) t.append(new Option(e, e));
+		let a = t.value || r[0];
+		if (!a) {
+			i.querySelector("#color-trial-error").textContent = "No stored families";
+			return;
+		}
+		let { base: o } = x(a), c = `--sandbox-primitive-color-${a}-${o}`, l = n.token(c)?.$value, u = !l || typeof l != "object" || l.colorSpace !== "oklch" && l.colorSpace !== "srgb" || !Array.isArray(l.components) || l.components.length !== 3 ? getComputedStyle(e).getPropertyValue(c).trim() : l.colorSpace === "oklch" ? `oklch(${l.components[0] * 100}% ${l.components[1]} ${l.components[2]}deg${l.alpha === void 0 ? "" : ` / ${l.alpha * 100}%`})` : `rgb(${l.components.map((e) => Math.round(e * 255)).join(" ")})`;
+		try {
+			let e = y(Br(u).oklch);
+			i.querySelector("#color-anchor-l").value = String(Math.round(e.l * 1e3) / 10), i.querySelector("#color-anchor-c").value = String(e.c), i.querySelector("#color-anchor-h").value = String(e.h);
+		} catch (e) {
+			s = null, i.querySelector("#color-trial-error").textContent = `${e.message}; no fake default palette`, i.querySelector("#color-apply").disabled = !0;
+			return;
+		}
+		w();
+	}
+	function C() {
+		let e = {
+			l: Number(i.querySelector("#color-anchor-l").value) / 100,
+			c: Number(i.querySelector("#color-anchor-c").value),
+			h: Number(i.querySelector("#color-anchor-h").value),
+			alpha: 1
+		};
+		return {
+			anchor: e,
+			ramp: Jr(e, {
+				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
+				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
+				clampSrgb: i.querySelector("#color-guard").checked,
+				baseStep: s?.base ?? 500
+			})
+		};
+	}
+	function w() {
+		let e = i.querySelector("#color-trial-preview"), t = i.querySelector("#color-trial-status"), n = i.querySelector("#color-trial-error");
+		try {
+			let { ramp: r } = C(), a = r.filter((e) => e.clamped), o = r.filter((e) => !e.inSrgb);
+			t.textContent = `Clamped ${a.length} of ${r.length} stops${o.length ? `; out-of-sRGB (HEX is sRGB fallback): ${o.map((e) => e.step).join(", ")}` : ""}`, n.textContent = "", i.querySelector("#color-apply").disabled = !1, e.replaceChildren(...r.map((e) => {
+				let t = i.createElement("span");
+				return t.className = "swatch", t.style.background = e.hex, t.title = `${e.step}: ${e.css} ${e.hex}${e.clamped ? " (clamped)" : ""}`, t;
+			}));
+		} catch (r) {
+			e.replaceChildren(), n.textContent = r.message, i.querySelector("#color-apply").disabled = !0, t.textContent = "";
+		}
+	}
+	function T() {
+		if (o) return;
+		let e = r.overrides().size, t = i.querySelector("#trial-status");
+		t && (t.textContent = e ? `${r.groupCount()} trial group(s) applied — not saved` : "No applied trials — not saved");
+		let n = i.querySelector("#trial-copy-brief");
+		n && (n.disabled = !e, n.textContent = e ? "Copy revision brief" : "No applied trial changes");
+		let a = i.querySelector("#trial-reset");
+		a && (a.disabled = !e);
+	}
+	l(i.querySelector("#trial-open-typography"), "click", (e) => g("typography", e.currentTarget)), l(i.querySelector("#trial-open-color"), "click", (e) => g("color", e.currentTarget)), l(i.querySelector("#trial-panel-select"), "change", _), l(i.querySelector("#trial-close"), "click", () => {
+		t.close?.(), t.open || t.removeAttribute("open"), a?.focus();
+	}), l(t, "close", () => a?.focus());
+	for (let e of [
+		"#type-base",
+		"#type-ratio",
+		"#type-heading-leading",
+		"#type-body-leading",
+		"#type-pairing"
+	]) l(i.querySelector(e), "input", v);
+	l(i.querySelector("#type-apply"), "click", () => {
+		try {
+			let e = ei($r({
+				basePx: Number(i.querySelector("#type-base").value),
+				ratio: Number(i.querySelector("#type-ratio").value),
+				headingLeading: Number(i.querySelector("#type-heading-leading").value),
+				bodyLeading: Number(i.querySelector("#type-body-leading").value)
+			})), t = i.querySelector("#type-pairing").value;
+			t && e.push(...ni(Xr(t))), r.set("typography", e, {
+				basePx: i.querySelector("#type-base").value,
+				ratio: i.querySelector("#type-ratio").value,
+				headingLeading: i.querySelector("#type-heading-leading").value,
+				bodyLeading: i.querySelector("#type-body-leading").value,
+				pairing: t || "none"
+			});
+		} catch (e) {
+			i.querySelector("#type-trial-error").textContent = e.message;
+		}
+	}), l(i.querySelector("#type-reset"), "click", h);
+	for (let e of [
+		"#color-family",
+		"#color-anchor-l",
+		"#color-anchor-c",
+		"#color-anchor-h",
+		"#color-light-max",
+		"#color-dark-min",
+		"#color-guard"
+	]) l(i.querySelector(e), "input", () => {
+		e === "#color-family" ? S() : w();
+	});
+	return l(i.querySelector("#color-apply"), "click", () => {
+		try {
+			let { anchor: e, ramp: t } = C(), n = i.querySelector("#color-family").value, a = s?.base ?? 500, o = i.querySelector("#color-guard").checked, c = s && Math.abs(e.l - s.anchor.l) < 1e-6 && Math.abs(e.c - s.anchor.c) < 1e-6 && Math.abs(e.h - s.anchor.h) < 1e-6, l = [];
+			for (let e of t) {
+				if (e.step === a && c && !e.clamped) continue;
+				let t = y(e.css);
+				l.push({
+					path: `primitive.color.${n}.${e.step}`,
+					$type: "color",
+					$value: {
+						colorSpace: "oklch",
+						components: [
+							t.l,
+							t.c,
+							t.h
+						],
+						...t.alpha === 1 ? {} : { alpha: t.alpha }
+					}
+				});
+			}
+			r.set(`color:${n}`, l, {
+				anchor: {
+					l: e.l,
+					c: e.c,
+					h: e.h
+				},
+				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
+				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
+				clampSrgb: o,
+				baseStep: a,
+				clamped: t.filter((e) => e.clamped).map((e) => e.step)
+			});
+		} catch (e) {
+			i.querySelector("#color-trial-error").textContent = e.message;
+		}
+	}), l(i.querySelector("#color-reset-family"), "click", () => r.clear(`color:${i.querySelector("#color-family").value}`)), l(i.querySelector("#trial-copy-brief"), "click", async () => {
+		let e = r.revisionBrief();
+		e && (await f(e, "Revision brief copied — not saved") || (i.querySelector("#trial-brief-fallback").hidden = !1, i.querySelector("#trial-brief-text").value = e, t.open || g("typography", i.querySelector("#trial-copy-brief"))));
+	}), l(i.querySelector("#trial-reset"), "click", () => r.clearAll()), p(), v(), {
+		copy: f,
+		refreshStatus: T,
+		destroy() {
+			o = !0;
+			for (let e of c.splice(0)) e();
+		}
+	};
+}
+//#endregion
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/grid-guides.js
+function ii(e, t, n) {
 	if (!Number.isFinite(e) || e <= 0 || !Number.isInteger(t) || t < 1 || !Number.isFinite(n) || n < 0) throw RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
 	let r = (e - (t - 1) * n) / t;
 	if (r <= 0) throw RangeError("Grid columns and gutters exceed the overall width");
@@ -9463,8 +10266,8 @@ function Rr(e, t, n) {
 		gutterWidth: n
 	};
 }
-var zr = /* @__PURE__ */ new WeakMap(), Br = /* @__PURE__ */ new WeakMap();
-function Vr(e) {
+var ai = /* @__PURE__ */ new WeakMap(), oi = /* @__PURE__ */ new WeakMap();
+function si(e) {
 	if (!e || e.getBoundingClientRect().width === 0) return null;
 	let t = getComputedStyle(e);
 	if (!["grid", "inline-grid"].includes(t.display)) return null;
@@ -9472,7 +10275,7 @@ function Vr(e) {
 	if (!n.length) return null;
 	let r = e.getBoundingClientRect().width - (Number.parseFloat(t.paddingLeft) || 0) - (Number.parseFloat(t.paddingRight) || 0) - (Number.parseFloat(t.borderLeftWidth) || 0) - (Number.parseFloat(t.borderRightWidth) || 0), i = t.columnGap, a = i.endsWith("%") ? r * Number.parseFloat(i) / 100 : Number.parseFloat(i) || 0;
 	try {
-		Rr(r, n.length, a);
+		ii(r, n.length, a);
 	} catch {
 		return null;
 	}
@@ -9482,7 +10285,7 @@ function Vr(e) {
 		tracks: n
 	};
 }
-function Hr(e, t) {
+function ci(e, t) {
 	e.replaceChildren();
 	let n = 0;
 	t.tracks.forEach((r) => {
@@ -9493,32 +10296,32 @@ function Hr(e, t) {
 		}
 	});
 }
-function Ur(e, t) {
+function li(e, t) {
 	t.overlay.remove(), t.position !== null && e.style.position === "relative" && (t.position ? e.style.setProperty("position", t.position, t.priority) : e.style.removeProperty("position"));
 }
-function Wr(e, t) {
-	let n = zr.get(e);
-	if (n && (Ur(e, n), zr.delete(e)), !t) return null;
-	let r = Vr(e);
+function ui(e, t) {
+	let n = ai.get(e);
+	if (n && (li(e, n), ai.delete(e)), !t) return null;
+	let r = si(e);
 	if (!r) return null;
 	let i = getComputedStyle(e), a = i.position === "static" ? e.style.getPropertyValue("position") : null, o = e.style.getPropertyPriority("position");
 	a !== null && (e.style.position = "relative");
 	let s = document.createElement("div");
-	return s.className = "workbench-grid-guides", s.dataset.gridGuideOverlay = "", s.setAttribute("aria-hidden", "true"), s.style.insetInlineStart = i.paddingLeft, s.style.top = i.paddingTop, s.style.width = `${r.width}px`, s.style.height = `${Math.max(0, e.clientHeight - (Number.parseFloat(i.paddingTop) || 0) - (Number.parseFloat(i.paddingBottom) || 0))}px`, Hr(s, r), e.append(s), zr.set(e, {
+	return s.className = "workbench-grid-guides", s.dataset.gridGuideOverlay = "", s.setAttribute("aria-hidden", "true"), s.style.insetInlineStart = i.paddingLeft, s.style.top = i.paddingTop, s.style.width = `${r.width}px`, s.style.height = `${Math.max(0, e.clientHeight - (Number.parseFloat(i.paddingTop) || 0) - (Number.parseFloat(i.paddingBottom) || 0))}px`, ci(s, r), e.append(s), ai.set(e, {
 		overlay: s,
 		position: a,
 		priority: o
 	}), r;
 }
-function Gr(e, t) {
-	let n = Br.get(e);
-	if (n && (Ur(e, n), Br.delete(e)), !t) return {
+function di(e, t) {
+	let n = oi.get(e);
+	if (n && (li(e, n), oi.delete(e)), !t) return {
 		available: !1,
 		grids: 0
 	};
 	let r = [...e.querySelectorAll("[data-page-grid]")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({
 		region: e,
-		geometry: Vr(e)
+		geometry: si(e)
 	})).filter((e) => e.geometry);
 	if (!r.length) return {
 		available: !1,
@@ -9541,7 +10344,7 @@ function Gr(e, t) {
 	}, f = i.position === "static" ? e.style.getPropertyValue("position") : null, p = e.style.getPropertyPriority("position");
 	f !== null && (e.style.position = "relative");
 	let m = document.createElement("div");
-	return m.className = "workbench-grid-guides workbench-page-grid-guides", m.dataset.pageGridGuideOverlay = "", m.setAttribute("aria-hidden", "true"), m.style.left = `${l}px`, m.style.top = "0px", m.style.width = `${d.width}px`, m.style.height = `${e.scrollHeight}px`, Hr(m, d), e.append(m), Br.set(e, {
+	return m.className = "workbench-grid-guides workbench-page-grid-guides", m.dataset.pageGridGuideOverlay = "", m.setAttribute("aria-hidden", "true"), m.style.left = `${l}px`, m.style.top = "0px", m.style.width = `${d.width}px`, m.style.height = `${e.scrollHeight}px`, ci(m, d), e.append(m), oi.set(e, {
 		overlay: m,
 		position: f,
 		priority: p
@@ -9552,39 +10355,8 @@ function Gr(e, t) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/icons.js
-var Kr = {
-	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
-	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
-	"panel-left-close": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18m7-6l-3-3l3-3\"/></g>",
-	"panel-left-open": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18m5-12l3 3l-3 3\"/></g>",
-	home: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></g>",
-	search: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"m21 21l-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/></g>",
-	user: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></g>",
-	moon: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
-	sun: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></g>",
-	tag: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/></g>",
-	"trash-2": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 11v6m4-6v6m5-11v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
-	pencil: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497zM15 5l4 4\"/>",
-	"arrow-right": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-7-7l7 7l-7 7\"/>",
-	check: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 6L9 17l-5-5\"/>",
-	x: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>",
-	"grid-3x3": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M3 9h18M3 15h18M9 3v18m6-18v18\"/></g>",
-	maximize: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3\"/>",
-	minimize: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3\"/>",
-	monitor: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><path d=\"M8 21h8m-4-4v4\"/></g>",
-	tablet: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/></g>",
-	smartphone: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/></g>",
-	copy: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></g>"
-};
-function Z(e, { label: t } = {}) {
-	if (!Object.hasOwn(Kr, e)) throw Error(`Unknown local Lucide icon: ${e}`);
-	let n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = Kr[e], n;
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/inspector.js
-var qr = "--sandbox-semantic-color-", Jr = [
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/inspector.js
+var $ = "--sandbox-semantic-color-", fi = [
 	[
 		"canvas",
 		"Canvas",
@@ -9711,7 +10483,7 @@ var qr = "--sandbox-semantic-color-", Jr = [
 		"Read-only control text"
 	]
 ].map(([e, t, n]) => ({
-	token: qr + e,
+	token: $ + e,
 	label: t,
 	usedFor: n,
 	evidence: "Proposed",
@@ -9722,20 +10494,20 @@ var qr = "--sandbox-semantic-color-", Jr = [
 		"info"
 	].includes(e) ? "feedback" : "regular"
 }));
-function Yr({ root: e, model: t, session: n, copy: r } = {}) {
+function pi({ root: e, model: t, session: n, copy: r } = {}) {
 	if (!e) throw Error("mountInspector requires a root element");
 	if (!t || typeof t.definitions != "function") throw Error("mountInspector requires a token model");
 	if (!n) throw Error("mountInspector requires a trial session");
-	let i = e.ownerDocument ?? document, a = [], o = [], s = !1;
-	function c(t) {
+	let i = e.ownerDocument ?? document, a = [], o = [], c = !1;
+	function l(t) {
 		return getComputedStyle(e).getPropertyValue(t).trim();
 	}
-	function l() {
+	function u() {
 		let e = new Map(t.definitions());
 		for (let [t, r] of n.overrides()) e.set(t, r);
 		return e;
 	}
-	function u(e, n = /* @__PURE__ */ new Set()) {
+	function d(e, n = /* @__PURE__ */ new Set()) {
 		if (n.has(e)) throw Error(`Cyclic alias: ${e}`);
 		n.add(e);
 		let r = t.token(e);
@@ -9754,21 +10526,21 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			if (!e) throw Error(`Missing declaration: ${o}`);
 			s = e.cssName;
 		}
-		return u(s, n);
+		return d(s, n);
 	}
-	function d(e, t) {
-		let n = Ar(e, t);
+	function f(e, t) {
+		let n = Vr(e, t);
 		return /^#[0-9a-fA-F]{3,8}$/.test(n) ? n.toUpperCase() : n;
 	}
-	function f(e) {
+	function p(e) {
 		let t = i.createElement("code");
 		return t.className = "technical-chip", t.textContent = e, t;
 	}
-	function p(e) {
+	function m(e) {
 		let t = i.createElement("td");
-		return t.append(f(e)), t;
+		return t.append(p(e)), t;
 	}
-	function m(t) {
+	function h(t) {
 		let n = e?.dataset?.[`rampBase${t.charAt(0).toUpperCase()}${t.slice(1)}`];
 		if (n === void 0 || n === "") return {
 			base: 500,
@@ -9795,23 +10567,23 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			error: ""
 		};
 	}
-	function h(e) {
-		let t = i.createElement("td"), n = i.createElement("span"), r = e == null ? "unavailable" : e ? "pass" : "fail";
-		return n.className = `result-badge result-${r}`, n.append(Z(e == null ? "minus" : e ? "check" : "x"), i.createTextNode(r.toUpperCase())), t.append(n), t;
-	}
 	function g(e) {
+		let t = i.createElement("td"), n = i.createElement("span"), r = e == null ? "unavailable" : e ? "pass" : "fail";
+		return n.className = `result-badge result-${r}`, n.append(s(e == null ? "minus" : e ? "check" : "x"), i.createTextNode(r.toUpperCase())), t.append(n), t;
+	}
+	function _(e) {
 		let t = i.createElement("span");
 		return t.className = "evidence-badge", t.textContent = e, t;
 	}
-	function _(e) {
+	function v(e) {
 		let t = i.createElement("td");
 		return t.textContent = e, t;
 	}
-	function v(e) {
+	function y(e) {
 		let t = i.createElement("span");
 		return t.className = e && !e.error ? "palette-swatch" : "palette-unavailable", t.setAttribute("aria-hidden", "true"), e && !e.error && (t.style.background = e.value), t;
 	}
-	async function y(e, t) {
+	async function b(e, t) {
 		if (typeof r == "function") return r(e, t);
 		let n = i.querySelector("#copy-status");
 		try {
@@ -9822,20 +10594,20 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 		}
 		return !0;
 	}
-	function b(e) {
+	function x(e) {
 		i.querySelector("#color-errors").textContent = e;
 	}
-	function x() {
+	function S() {
 		let e = i.querySelector("#color-format")?.value;
 		return e === "oklch" || e === "rgb" ? e : "hex";
 	}
-	function S() {
+	function C() {
 		let e = i.querySelector("#spacing-scale-rows");
 		if (e && !e.dataset.built) {
 			e.dataset.built = "true";
 			for (let t = 1; t <= 64; t += 1) {
 				let n = `--sandbox-semantic-spacing-${t}`, r = i.createElement("tr"), a = i.createElement("td");
-				a.append(f(`spacing-${t}`));
+				a.append(p(`spacing-${t}`));
 				let o = i.createElement("td");
 				o.dataset.spaceFor = n, o.textContent = "-";
 				let s = i.createElement("td"), c = i.createElement("span");
@@ -9843,48 +10615,48 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			}
 		}
 		for (let e of i.querySelectorAll("[data-space-for]")) {
-			let t = c(e.dataset.spaceFor);
-			e.replaceChildren(t ? f(t) : i.createTextNode(`Missing token: ${e.dataset.spaceFor}`));
+			let t = l(e.dataset.spaceFor);
+			e.replaceChildren(t ? p(t) : i.createTextNode(`Missing token: ${e.dataset.spaceFor}`));
 		}
 		for (let e of i.querySelectorAll("[data-space-bar]")) {
-			let t = c(e.dataset.spaceBar);
+			let t = l(e.dataset.spaceBar);
 			e.style.width = t, e.style.display = t ? "" : "none";
 		}
 		let t = i.querySelector(".spacing-icon-control");
-		t && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(t).columnGap}; field gap ${c("--sandbox-semantic-micro-field-gap")}; control inset ${c("--sandbox-semantic-micro-control-inset-block")} / ${c("--sandbox-semantic-micro-control-inset-inline")}`);
+		t && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(t).columnGap}; field gap ${l("--sandbox-semantic-micro-field-gap")}; control inset ${l("--sandbox-semantic-micro-control-inset-block")} / ${l("--sandbox-semantic-micro-control-inset-inline")}`);
 		let n = i.querySelector("#spacing-macro");
 		if (n && n.children.length >= 2) {
 			let e = n.children, t = e[1].getBoundingClientRect().top - e[0].getBoundingClientRect().bottom;
-			i.querySelector("#spacing-macro-readout").textContent = `Section gap ${O(t)}; container gutter ${getComputedStyle(n).paddingLeft}; declared ${c("--sandbox-semantic-macro-section-gap")} / ${c("--sandbox-semantic-macro-container-gutter")}`;
-		}
-	}
-	function C() {
-		for (let e of i.querySelectorAll("[data-type-for]")) {
-			let t = getComputedStyle(i.querySelector(e.dataset.typeFor)), n = t.fontFamily.split(",")[0].replaceAll("\"", "").replaceAll("'", "").trim();
-			e.replaceChildren(f(n), i.createTextNode(" "), f(t.fontWeight));
-		}
-		let e = l();
-		for (let n of i.querySelectorAll("[data-size-for]")) {
-			let r = getComputedStyle(i.querySelector(n.dataset.sizeFor));
-			n.replaceChildren(f(r.fontSize), i.createTextNode(" / "), f(r.lineHeight));
-			let a = `--sandbox-semantic-size-${i.querySelector(n.dataset.sizeFor).id.replace("sample-", "")}`;
-			n.parentElement.firstElementChild.replaceChildren(e.has(a) || t.token(a) ? f(a) : i.createTextNode("Unavailable"));
+			i.querySelector("#spacing-macro-readout").textContent = `Section gap ${O(t)}; container gutter ${getComputedStyle(n).paddingLeft}; declared ${l("--sandbox-semantic-macro-section-gap")} / ${l("--sandbox-semantic-macro-container-gutter")}`;
 		}
 	}
 	function w() {
-		b("");
-		let t = x(), r = i.querySelector("#colors");
+		for (let e of i.querySelectorAll("[data-type-for]")) {
+			let t = getComputedStyle(i.querySelector(e.dataset.typeFor)), n = t.fontFamily.split(",")[0].replaceAll("\"", "").replaceAll("'", "").trim();
+			e.replaceChildren(p(n), i.createTextNode(" "), p(t.fontWeight));
+		}
+		let e = u();
+		for (let n of i.querySelectorAll("[data-size-for]")) {
+			let r = getComputedStyle(i.querySelector(n.dataset.sizeFor));
+			n.replaceChildren(p(r.fontSize), i.createTextNode(" / "), p(r.lineHeight));
+			let a = `--sandbox-semantic-size-${i.querySelector(n.dataset.sizeFor).id.replace("sample-", "")}`;
+			n.parentElement.firstElementChild.replaceChildren(e.has(a) || t.token(a) ? p(a) : i.createTextNode("Unavailable"));
+		}
+	}
+	function T() {
+		x("");
+		let t = S(), r = i.querySelector("#colors");
 		r && (r.dataset.colorFormat = t);
 		let o = getComputedStyle(e), s = "", c;
 		try {
-			if (c = l(), !c.size) throw Error("Token model contains no active declarations");
+			if (c = u(), !c.size) throw Error("Token model contains no active declarations");
 		} catch (e) {
 			c = /* @__PURE__ */ new Map(), s = e.message;
 		}
-		let f = new Set(Jr.map((e) => e.token));
-		for (let e of c.keys()) e.startsWith(qr) && f.add(e);
-		a = [...f].map((e) => {
-			let r = Jr.find((t) => t.token === e), i = e.slice(25), a = {
+		let l = new Set(fi.map((e) => e.token));
+		for (let e of c.keys()) e.startsWith($) && l.add(e);
+		a = [...l].map((e) => {
+			let r = fi.find((t) => t.token === e), i = e.slice(25), a = {
 				token: e,
 				label: i.replaceAll("-", " "),
 				usedFor: "Consumer-defined",
@@ -9896,31 +10668,31 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			n.overrides().has(e) && (a.evidence = "Session trial — not saved");
 			try {
 				if (s) throw Error(s);
-				if (a.alias = u(e), !a.value || !window.CSS.supports("color", a.value)) throw Error("Missing or invalid color");
-				a.formatted = d(a.value, t);
+				if (a.alias = d(e), !a.value || !window.CSS.supports("color", a.value)) throw Error("Missing or invalid color");
+				a.formatted = f(a.value, t);
 			} catch (t) {
 				a.error = `Unavailable: ${e} (${t.message})`;
 			}
 			return a;
 		});
-		let m = i.querySelector("#color-role-rows");
-		m.replaceChildren();
+		let p = i.querySelector("#color-role-rows");
+		p.replaceChildren();
 		for (let e of a) {
 			let t = i.createElement("tr"), n = i.createElement("td");
-			e.error ? n.textContent = "Unavailable" : n.append(v(e));
+			e.error ? n.textContent = "Unavailable" : n.append(y(e));
 			let r = i.createElement("td");
-			r.append(g(e.evidence)), t.append(_(e.label), p(e.token), e.error ? _(e.error) : p(e.alias), n, e.error ? _(e.error) : p(e.formatted), _(e.usedFor), r), m.append(t);
+			r.append(_(e.evidence)), t.append(v(e.label), m(e.token), e.error ? v(e.error) : m(e.alias), n, e.error ? v(e.error) : m(e.formatted), v(e.usedFor), r), p.append(t);
 		}
-		b(a.filter((e) => e.error).map((e) => e.error).join("; ")), T(c), E(), D();
+		x(a.filter((e) => e.error).map((e) => e.error).join("; ")), E(c), D(), ee();
 	}
-	function T(t = l()) {
-		let n = i.querySelector("#color-ramps"), r = i.querySelector("#color-singletons"), a = getComputedStyle(e), s = x(), c = Number(i.querySelector("#ramp-steps").value), f = c === 5 ? [
+	function E(t = u()) {
+		let n = i.querySelector("#color-ramps"), r = i.querySelector("#color-singletons"), a = getComputedStyle(e), c = S(), l = Number(i.querySelector("#ramp-steps").value), p = l === 5 ? [
 			100,
 			300,
 			500,
 			700,
 			900
-		] : c === 9 ? [
+		] : l === 9 ? [
 			100,
 			200,
 			300,
@@ -9943,12 +10715,12 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			900,
 			950
 		];
-		if (n.replaceChildren(), s === "rgb" || s === "oklch") {
+		if (n.replaceChildren(), c === "rgb" || c === "oklch") {
 			let e = i.createElement("p");
-			e.className = "ramp-format-caption", e.textContent = s === "rgb" ? "RGB · R G B (0–255)" : "OKLCH · L% C H°", n.append(e);
+			e.className = "ramp-format-caption", e.textContent = c === "rgb" ? "RGB · R G B (0–255)" : "OKLCH · L% C H°", n.append(e);
 		}
 		r.replaceChildren(), o = [];
-		let h = /* @__PURE__ */ new Map();
+		let g = /* @__PURE__ */ new Map();
 		for (let e of t.keys()) {
 			if (!e.startsWith("--sandbox-primitive-color-")) continue;
 			let t = a.getPropertyValue(e).trim(), n = {
@@ -9956,14 +10728,14 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 				value: t
 			};
 			try {
-				if (u(e), !t || !window.CSS.supports("color", t)) throw Error("Invalid color");
-				n.formatted = d(t, s);
+				if (d(e), !t || !window.CSS.supports("color", t)) throw Error("Invalid color");
+				n.formatted = f(t, c);
 			} catch (e) {
 				n.error = `Unavailable: ${e.message}`;
 			}
 			o.push(n);
-			let c = /^(.*)-(\d+)$/.exec(e.slice(26));
-			if (c && [
+			let s = /^(.*)-(\d+)$/.exec(e.slice(26));
+			if (s && [
 				50,
 				100,
 				200,
@@ -9975,53 +10747,53 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 				800,
 				900,
 				950
-			].includes(Number(c[2]))) n.step = Number(c[2]), h.has(c[1]) || h.set(c[1], []), h.get(c[1]).push(n);
+			].includes(Number(s[2]))) n.step = Number(s[2]), g.has(s[1]) || g.set(s[1], []), g.get(s[1]).push(n);
 			else {
 				let t = i.createElement("tr"), a = i.createElement("td");
-				a.append(v(n)), t.append(p(e), a, n.error ? _(n.error) : p(n.formatted)), r.append(t);
+				a.append(y(n)), t.append(m(e), a, n.error ? v(n.error) : m(n.formatted)), r.append(t);
 			}
 		}
-		let g = [];
-		for (let [e, t] of h) {
+		let _ = [];
+		for (let [e, t] of g) {
 			let r = i.createElement("section"), a = i.createElement("h4");
 			a.textContent = e;
-			let { base: o, error: c } = m(e);
-			c && g.push(c);
-			let l = i.createElement("div");
-			l.className = "ramp-scroll", l.tabIndex = 0, l.setAttribute("role", "region"), l.setAttribute("aria-label", `${e} stored primitive family`);
+			let { base: o, error: l } = h(e);
+			l && _.push(l);
 			let u = i.createElement("div");
-			u.className = "ramp-grid";
-			let d = t.filter((e) => f.includes(e.step) || e.step === o).sort((e, t) => e.step - t.step);
-			u.style.setProperty("--ramp-steps", String(d.length));
-			for (let t of d) {
+			u.className = "ramp-scroll", u.tabIndex = 0, u.setAttribute("role", "region"), u.setAttribute("aria-label", `${e} stored primitive family`);
+			let d = i.createElement("div");
+			d.className = "ramp-grid";
+			let f = t.filter((e) => p.includes(e.step) || e.step === o).sort((e, t) => e.step - t.step);
+			d.style.setProperty("--ramp-steps", String(f.length));
+			for (let t of f) {
 				let n = i.createElement("div");
 				n.className = "ramp-stop", o !== null && t.step === o && n.classList.add("ramp-base");
 				let r = i.createElement("div");
 				r.className = "ramp-chip", t.error || (r.style.background = t.value);
 				let a = i.createElement("span");
 				a.className = "ramp-step", a.textContent = String(t.step);
-				let c = i.createElement("span");
-				c.className = "ramp-value";
-				let l = t.error || t.formatted, d = l;
-				if (!t.error && s !== "hex") try {
-					d = Mr(t.value, s);
+				let l = i.createElement("span");
+				l.className = "ramp-value";
+				let u = t.error || t.formatted, f = u;
+				if (!t.error && c !== "hex") try {
+					f = Ur(t.value, c);
 				} catch {
-					d = l;
+					f = u;
 				}
-				c.textContent = d, c.title = l;
-				let f = i.createElement("button");
-				f.type = "button", f.className = "ramp-copy", f.append(Z("copy"));
-				let p = `Copy ${e} ${t.step} ${s}`;
-				f.setAttribute("aria-label", p), t.error ? (f.disabled = !0, f.title = `Unavailable: ${t.error}`) : (f.title = p, f.addEventListener("click", () => y(l, `Copied ${e} ${t.step} ${s}`))), n.append(r, a, c, f), u.append(n);
+				l.textContent = f, l.title = u;
+				let p = i.createElement("button");
+				p.type = "button", p.className = "ramp-copy", p.append(s("copy"));
+				let m = `Copy ${e} ${t.step} ${c}`;
+				p.setAttribute("aria-label", m), t.error ? (p.disabled = !0, p.title = `Unavailable: ${t.error}`) : (p.title = m, p.addEventListener("click", () => b(u, `Copied ${e} ${t.step} ${c}`))), n.append(r, a, l, p), d.append(n);
 			}
-			l.append(u), r.append(a, l), n.append(r);
+			u.append(d), r.append(a, u), n.append(r);
 		}
-		if (g.length) {
+		if (_.length) {
 			let e = i.querySelector("#color-errors").textContent;
-			b([e, ...g].filter(Boolean).join("; "));
+			x([e, ..._].filter(Boolean).join("; "));
 		}
 	}
-	function E() {
+	function D() {
 		let e = i.querySelector("#color-practical");
 		e.replaceChildren();
 		for (let [t, n, r] of [
@@ -10061,16 +10833,16 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 				"info"
 			]
 		]) {
-			let o = a.find((e) => e.token === qr + n), s = a.find((e) => e.token === qr + r);
+			let o = a.find((e) => e.token === $ + n), s = a.find((e) => e.token === $ + r);
 			if (!s) continue;
 			let c = i.createElement("div");
-			c.className = "practical-color", c.append(v(s), i.createTextNode(t)), o && !o.error && !s.error ? (c.style.color = o.value, c.style.background = s.value, c.append(i.createTextNode(" · actual foreground / background"))) : c.append(i.createTextNode(" · foreground unspecified; no passing pair assumed")), e.append(c);
+			c.className = "practical-color", c.append(y(s), i.createTextNode(t)), o && !o.error && !s.error ? (c.style.color = o.value, c.style.background = s.value, c.append(i.createTextNode(" · actual foreground / background"))) : c.append(i.createTextNode(" · foreground unspecified; no passing pair assumed")), e.append(c);
 		}
 	}
-	function D() {
+	function ee() {
 		let e = i.querySelector("#contrast-rows");
 		e.replaceChildren();
-		let t = (e) => a.find((t) => t.token === qr + e), n = [
+		let t = (e) => a.find((t) => t.token === $ + e), n = [
 			[
 				"Body text",
 				"text",
@@ -10148,19 +10920,19 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 		i.querySelector("#contrast-feedback-note").textContent = r.length ? `Feedback text roles unspecified: ${r.join(", ")}. No text contrast pair is assumed.` : "";
 		for (let [r, a, o] of n) {
 			let n = t(a), s = t(o), c = i.createElement("tr");
-			c.append(_(r));
+			c.append(v(r));
 			for (let [e, t] of [[n, a], [s, o]]) {
 				let n = i.createElement("td");
-				n.append(v(e), i.createTextNode(`${e?.label || t} · `), e?.formatted ? f(e.formatted) : i.createTextNode("Unavailable")), c.append(n);
+				n.append(y(e), i.createTextNode(`${e?.label || t} · `), e?.formatted ? p(e.formatted) : i.createTextNode("Unavailable")), c.append(n);
 			}
-			let l = _("Unavailable");
+			let l = v("Unavailable");
 			l.className = "contrast-sample";
 			try {
 				if (!n || !s || n.error || s.error) throw Error("Missing or invalid color token");
-				let e = Nr(n.value, s.value);
-				l.textContent = "Aa · Sample text", l.style.color = n.value, l.style.background = s.value, c.append(l, _(`${e.ratio.toFixed(2)}:1`), h(e.aa), h(e.aaa));
+				let e = Wr(n.value, s.value);
+				l.textContent = "Aa · Sample text", l.style.color = n.value, l.style.background = s.value, c.append(l, v(`${e.ratio.toFixed(2)}:1`), g(e.aa), g(e.aaa));
 			} catch (e) {
-				c.append(l, _(`Unavailable: ${e.message}`), h(null), h(null));
+				c.append(l, v(`Unavailable: ${e.message}`), g(null), g(null));
 			}
 			e.append(c);
 		}
@@ -10170,7 +10942,7 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 		return `${t ? "" : "≈ "}${t ? String(e) : e.toFixed(2)}px`;
 	}
 	function k() {
-		let e = (e) => e.trim().replace(/^['"]|['"]$/g, ""), t = e(c("--sandbox-semantic-page-grid-system")), n = e(c("--sandbox-semantic-page-grid-reference"));
+		let e = (e) => e.trim().replace(/^['"]|['"]$/g, ""), t = e(l("--sandbox-semantic-page-grid-system")), n = e(l("--sandbox-semantic-page-grid-reference"));
 		return t ? `${t}${n ? ` · ${n}` : ""}` : "Grid system unspecified";
 	}
 	function A() {
@@ -10179,14 +10951,14 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 		let t = i.querySelector("#grid-measurements tbody");
 		t.replaceChildren();
 		for (let e of i.querySelectorAll("[data-grid-specimen]")) {
-			Wr(e, i.querySelector("#grid-guides-toggle").getAttribute("aria-pressed") === "true");
-			let n = Vr(e);
+			ui(e, i.querySelector("#grid-guides-toggle").getAttribute("aria-pressed") === "true");
+			let n = si(e);
 			if (!n) continue;
 			let { width: r, gutter: a, tracks: o } = n, s = Math.min(...o), c = Math.max(...o), l = i.createElement("tr");
-			l.append(_(e.dataset.gridName || "Grid"), p(O(r)), p(String(o.length)), p(s === c ? O(c) : `${O(s)} – ${O(c)}`), p(O(a))), t.append(l);
+			l.append(v(e.dataset.gridName || "Grid"), m(O(r)), m(String(o.length)), m(s === c ? O(c) : `${O(s)} – ${O(c)}`), m(O(a))), t.append(l);
 		}
 	}
-	function ee() {
+	function j() {
 		let e = i.querySelector("#system-overview");
 		if (!e) return;
 		let t = getComputedStyle(i.querySelector("#sample-display")), n = getComputedStyle(i.querySelector("#sample-body"));
@@ -10194,7 +10966,7 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			let e = r.dataset.overviewType === "body" ? n : t;
 			r.style.fontFamily = e.fontFamily, r.style.fontWeight = e.fontWeight;
 		}
-		e.querySelector("[data-overview-font]").replaceChildren(f(t.fontFamily), i.createTextNode(" · "), f(t.fontWeight), i.createTextNode(" / Body "), f(n.fontFamily), i.createTextNode(" · "), f(n.fontWeight));
+		e.querySelector("[data-overview-font]").replaceChildren(p(t.fontFamily), i.createTextNode(" · "), p(t.fontWeight), i.createTextNode(" / Body "), p(n.fontFamily), i.createTextNode(" · "), p(n.fontWeight));
 		let r = e.querySelector("#overview-primitive-palette");
 		r.replaceChildren();
 		for (let e of [
@@ -10204,7 +10976,7 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 		]) {
 			let t = o.filter((t) => t.token.startsWith(`--sandbox-primitive-color-${e}-`)), n = i.createElement("div");
 			n.className = "overview-family";
-			let a = i.createElement("p"), { base: s } = m(e);
+			let a = i.createElement("p"), { base: s } = h(e);
 			a.textContent = `${e} · ${t.find((e) => e.step === s)?.formatted || "Unavailable"}`;
 			let c = i.createElement("div");
 			c.className = "overview-mini-ramp";
@@ -10214,987 +10986,173 @@ function Yr({ root: e, model: t, session: n, copy: r } = {}) {
 			}
 			n.append(a, c), r.append(n);
 		}
-		let s = a.find((e) => e.token === qr + "canvas"), c = i.createElement("p");
-		c.append(v(s), i.createTextNode("Canvas · "), s?.formatted ? f(s.formatted) : i.createTextNode("Unavailable")), r.append(c);
+		let s = a.find((e) => e.token === $ + "canvas"), c = i.createElement("p");
+		c.append(y(s), i.createTextNode("Canvas · "), s?.formatted ? p(s.formatted) : i.createTextNode("Unavailable")), r.append(c);
 	}
-	let j = () => w(), M = () => {
-		w(), ee();
-	}, te = (e) => {
+	let te = () => T(), ne = () => {
+		T(), j();
+	}, M = (e) => {
 		let t = e.currentTarget;
 		t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")), A();
-	}, ne, N = () => {
-		clearTimeout(ne), ne = setTimeout(P, 100);
+	}, N, P = () => {
+		clearTimeout(N), N = setTimeout(re, 100);
 	};
-	i.querySelector("#ramp-steps")?.addEventListener("change", j), i.querySelector("#color-format")?.addEventListener("change", M), i.querySelector("#grid-guides-toggle")?.addEventListener("click", te), window.addEventListener("resize", N), i.fonts?.ready.then(() => P());
-	function P() {
-		s || (S(), C(), w(), A(), ee());
+	i.querySelector("#ramp-steps")?.addEventListener("change", te), i.querySelector("#color-format")?.addEventListener("change", ne), i.querySelector("#grid-guides-toggle")?.addEventListener("click", M), window.addEventListener("resize", P), i.fonts?.ready.then(() => re());
+	function re() {
+		c || (C(), w(), T(), A(), j());
 	}
 	return {
-		refresh: P,
+		refresh: re,
 		destroy() {
-			s = !0, clearTimeout(ne), i.querySelector("#ramp-steps")?.removeEventListener("change", j), i.querySelector("#color-format")?.removeEventListener("change", M), i.querySelector("#grid-guides-toggle")?.removeEventListener("click", te), window.removeEventListener("resize", N);
+			c = !0, clearTimeout(N), i.querySelector("#ramp-steps")?.removeEventListener("change", te), i.querySelector("#color-format")?.removeEventListener("change", ne), i.querySelector("#grid-guides-toggle")?.removeEventListener("click", M), window.removeEventListener("resize", P);
 		}
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/font-trials.js
-var Xr = [
-	{
-		id: "manrope-manrope",
-		name: "Manrope / Manrope",
-		headline: 700,
-		display: "'Manrope', sans-serif",
-		body: "'Manrope', sans-serif",
-		recommended: !0,
-		note: "Geometric sans candidate closest to the current verified site face."
-	},
-	{
-		id: "manrope-fira",
-		name: "Manrope / Fira Sans",
-		headline: 700,
-		display: "'Manrope', sans-serif",
-		body: "'Fira Sans', sans-serif",
-		recommended: !1,
-		note: "Geometric headlines with a more conventional text voice."
-	},
-	{
-		id: "noto-noto",
-		name: "Noto Sans / Noto Sans",
-		headline: 700,
-		display: "'Noto Sans', sans-serif",
-		body: "'Noto Sans', sans-serif",
-		recommended: !1,
-		note: "Humanist sans with broad language coverage."
-	}
-];
-function Zr(e) {
-	return Xr.find((t) => t.id === e) ?? null;
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/type-trials.js
-var Qr = [
-	"display",
-	"h1",
-	"h2",
-	"h3",
-	"h4",
-	"h5",
-	"h6",
-	"body",
-	"body-lg",
-	"body-sm",
-	"label",
-	"note"
-];
-function $r(e, t) {
-	if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
-}
-function ei({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
-	if ($r(e, "basePx"), $r(t, "ratio"), $r(n, "headingLeading"), $r(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
-	if (t < 1.067 || t > 1.333) throw RangeError("ratio must be 1.067..1.333");
-	if (n < 1.05 || n > 1.6) throw RangeError("headingLeading must be 1.05..1.6");
-	if (r < 1.3 || r > 2) throw RangeError("bodyLeading must be 1.3..2.0");
-	let i = e, a = (e) => Math.round(e * 10) / 10, o = {
-		body: i,
-		"body-lg": i * t,
-		h6: i,
-		h5: i * t,
-		h4: i * t ** 2,
-		h3: i * t ** 3,
-		h2: i * t ** 4,
-		h1: i * t ** 5,
-		display: i * t ** 6
-	}, s = Math.max(12, i / t);
-	o["body-sm"] = s, o.label = s, o.note = s;
-	let c = {};
-	for (let e of Qr) {
-		let t = a(o[e]), i = [
-			"display",
-			"h1",
-			"h2",
-			"h3",
-			"h4",
-			"h5",
-			"h6"
-		].includes(e) ? n : r;
-		c[e] = {
-			sizePx: t,
-			leadingPx: Math.ceil(t * i / 4) * 4
-		};
-	}
-	return c;
-}
-function ti(e) {
-	let t = [];
-	for (let [n, { sizePx: r, leadingPx: i }] of Object.entries(e)) t.push({
-		path: `primitive.type.size.${n}`,
-		$type: "dimension",
-		$value: {
-			value: r,
-			unit: "px"
-		}
-	}), t.push({
-		path: `primitive.type.leading.${n}`,
-		$type: "dimension",
-		$value: {
-			value: i,
-			unit: "px"
-		}
-	});
-	return t;
-}
-function ni(e) {
-	return Array.isArray(e) ? [...e] : String(e).split(",").map((e) => e.trim().replace(/^'|'$/g, "").replace(/^"|"$/g, "")).filter(Boolean);
-}
-function ri(e) {
-	return [
-		{
-			path: "primitive.type.font.display",
-			$type: "fontFamily",
-			$value: ni(e.display)
-		},
-		{
-			path: "primitive.type.font.body",
-			$type: "fontFamily",
-			$value: ni(e.body)
-		},
-		{
-			path: "primitive.type.weight.semibold",
-			$type: "fontWeight",
-			$value: Number(e.headline)
-		}
-	];
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/trials.js
-function ii({ root: e, dialog: t, model: n, session: r } = {}) {
-	if (!e) throw Error("mountTrials requires a root element");
-	if (!t) throw Error("mountTrials requires a dialog element");
-	if (!n || typeof n.definitions != "function") throw Error("mountTrials requires a token model");
-	if (!r) throw Error("mountTrials requires a trial session");
-	let i = e.ownerDocument ?? document, a = null, o = !1, s = null, c = [], l = (e, t, n, r) => {
-		e?.addEventListener(t, n, r), c.push(() => e?.removeEventListener(t, n, r));
-	};
-	function u(e) {
-		let t = i.createElement("td");
-		return t.textContent = e, t;
-	}
-	function d(e) {
-		let t = i.createElement("td"), n = i.createElement("code");
-		return n.className = "technical-chip", n.textContent = e, t.append(n), t;
-	}
-	async function f(e, t) {
-		let n = i.querySelector("#copy-status");
-		try {
-			if (!navigator.clipboard?.writeText) throw Error("Clipboard unavailable");
-			await navigator.clipboard.writeText(e), n && (n.textContent = t);
-		} catch (e) {
-			return n && (n.textContent = `Copy failed: ${e.message}`), !1;
-		}
-		return !0;
-	}
-	function p() {
-		let e = i.querySelector("#font-comparison-grid");
-		e.replaceChildren();
-		for (let t of Xr) {
-			let n = i.createElement("div");
-			n.className = "font-card";
-			let r = i.createElement("p");
-			r.className = "evidence-badge", r.textContent = t.recommended ? "Recommended candidate" : "Candidate";
-			let a = i.createElement("h4");
-			a.textContent = t.name, a.style.fontFamily = t.display, a.style.fontWeight = String(t.headline);
-			let o = i.createElement("p");
-			o.className = "sample-headline", o.style.fontFamily = t.display, o.style.fontWeight = String(t.headline), o.textContent = "Перфоратор для дому та будівництва";
-			let s = i.createElement("p");
-			s.className = "sample-copy", s.style.fontFamily = t.body, s.textContent = "Точна потужність, надійна гарантія та швидка доставка по Україні.";
-			let c = i.createElement("p");
-			c.className = "sample-meta", c.textContent = t.note;
-			let l = i.createElement("button");
-			l.type = "button", l.className = "trial-button", l.textContent = "Try pairing", l.addEventListener("click", () => m(t.id)), n.append(r, a, o, s, c, l), e.append(n);
-		}
-	}
-	function m(e) {
-		let t = Zr(e);
-		t && r.set("typography", ri(t), { pairing: e });
-	}
-	function h() {
-		r.clear("typography");
-	}
-	function g(e, n) {
-		a = n, i.querySelector("#trial-panel-select").value = e, _(), typeof t.showModal == "function" ? t.showModal() : t.setAttribute("open", ""), i.querySelector("#trial-close").focus();
-	}
-	function _() {
-		let e = i.querySelector("#trial-panel-select").value;
-		i.querySelector("#trial-panel-typography").hidden = e !== "typography", i.querySelector("#trial-panel-color").hidden = e !== "color", e === "color" && S(), e === "typography" && v();
-	}
-	function v() {
-		let e = i.querySelector("#type-pairing");
-		if (!e.options.length) {
-			e.append(new Option("No pairing (recorded fonts)", ""));
-			for (let t of Xr) e.append(new Option(t.name, t.id));
-		}
-		let t;
-		try {
-			t = ei({
-				basePx: Number(i.querySelector("#type-base").value),
-				ratio: Number(i.querySelector("#type-ratio").value),
-				headingLeading: Number(i.querySelector("#type-heading-leading").value),
-				bodyLeading: Number(i.querySelector("#type-body-leading").value)
-			}), i.querySelector("#type-trial-error").textContent = "";
-		} catch (e) {
-			i.querySelector("#type-trial-error").textContent = e.message, i.querySelector("#type-apply").disabled = !0;
-			return;
-		}
-		i.querySelector("#type-apply").disabled = !1;
-		let n = i.querySelector("#type-trial-table tbody");
-		n.replaceChildren();
-		for (let [e, { sizePx: r, leadingPx: a }] of Object.entries(t)) {
-			let t = i.createElement("tr");
-			t.append(u(e), d(`${r}px`), d(`${a}px`)), n.append(t);
-		}
-		let r = i.querySelector("#type-trial-preview"), a = e.value ? Zr(e.value) : null;
-		r.replaceChildren(Object.assign(i.createElement("p"), {
-			className: "sample-display",
-			textContent: "Display",
-			style: `font-size:${t.display.sizePx}px;line-height:${t.display.leadingPx}px;${a ? `font-family:${a.display}` : ""}`
-		}), Object.assign(i.createElement("p"), {
-			className: "sample-h1",
-			textContent: "Heading 1",
-			style: `font-size:${t.h1.sizePx}px;line-height:${t.h1.leadingPx}px`
-		}), Object.assign(i.createElement("p"), {
-			className: "sample-body",
-			textContent: "Body copy",
-			style: `font-size:${t.body.sizePx}px;line-height:${t.body.leadingPx}px;${a ? `font-family:${a.body}` : ""}`
-		}), Object.assign(i.createElement("p"), {
-			className: "sample-body-sm",
-			textContent: "Small text",
-			style: `font-size:${t["body-sm"].sizePx}px;line-height:${t["body-sm"].leadingPx}px`
-		}));
-	}
-	function y(e) {
-		let t = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)deg(?:\s*\/\s*([\d.]+)%?)?\s*\)/i.exec(e);
-		if (!t) throw Error(`Cannot parse anchor: ${e}`);
-		return {
-			l: Number(t[1]) / 100,
-			c: Number(t[2]),
-			h: Number(t[3]),
-			alpha: t[4] ? Number(t[4]) / 100 : 1
-		};
-	}
-	function b() {
-		let e = /* @__PURE__ */ new Map();
-		for (let t of n.definitions().keys()) {
-			let n = /^--sandbox-primitive-color-(.+)-(\d+)$/.exec(t);
-			n && (e.has(n[1]) || e.set(n[1], []), e.get(n[1]).push(t));
-		}
-		return [...e.keys()];
-	}
-	function x(t) {
-		let n = e?.dataset?.[`rampBase${t.charAt(0).toUpperCase()}${t.slice(1)}`];
-		if (n === void 0 || n === "") return {
-			base: 500,
-			error: ""
-		};
-		let r = Number(n);
-		return !Number.isInteger(r) || ![
-			50,
-			100,
-			200,
-			300,
-			400,
-			500,
-			600,
-			700,
-			800,
-			900,
-			950
-		].includes(r) ? {
-			base: null,
-			error: `Invalid recorded base step ${n} for family ${t}; no step highlighted`
-		} : {
-			base: r,
-			error: ""
-		};
-	}
-	function S() {
-		let t = i.querySelector("#color-family"), r = b();
-		if (!t.options.length) for (let e of r) t.append(new Option(e, e));
-		let a = t.value || r[0];
-		if (!a) {
-			i.querySelector("#color-trial-error").textContent = "No stored families";
-			return;
-		}
-		let { base: o } = x(a), c = `--sandbox-primitive-color-${a}-${o}`, l = n.token(c)?.$value, u = !l || typeof l != "object" || l.colorSpace !== "oklch" && l.colorSpace !== "srgb" || !Array.isArray(l.components) || l.components.length !== 3 ? getComputedStyle(e).getPropertyValue(c).trim() : l.colorSpace === "oklch" ? `oklch(${l.components[0] * 100}% ${l.components[1]} ${l.components[2]}deg${l.alpha === void 0 ? "" : ` / ${l.alpha * 100}%`})` : `rgb(${l.components.map((e) => Math.round(e * 255)).join(" ")})`;
-		try {
-			let e = y(kr(u).oklch);
-			i.querySelector("#color-anchor-l").value = String(Math.round(e.l * 1e3) / 10), i.querySelector("#color-anchor-c").value = String(e.c), i.querySelector("#color-anchor-h").value = String(e.h);
-		} catch (e) {
-			s = null, i.querySelector("#color-trial-error").textContent = `${e.message}; no fake default palette`, i.querySelector("#color-apply").disabled = !0;
-			return;
-		}
-		w();
-	}
-	function C() {
-		let e = {
-			l: Number(i.querySelector("#color-anchor-l").value) / 100,
-			c: Number(i.querySelector("#color-anchor-c").value),
-			h: Number(i.querySelector("#color-anchor-h").value),
-			alpha: 1
-		};
-		return {
-			anchor: e,
-			ramp: Lr(e, {
-				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
-				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
-				clampSrgb: i.querySelector("#color-guard").checked,
-				baseStep: s?.base ?? 500
-			})
-		};
-	}
-	function w() {
-		let e = i.querySelector("#color-trial-preview"), t = i.querySelector("#color-trial-status"), n = i.querySelector("#color-trial-error");
-		try {
-			let { ramp: r } = C(), a = r.filter((e) => e.clamped), o = r.filter((e) => !e.inSrgb);
-			t.textContent = `Clamped ${a.length} of ${r.length} stops${o.length ? `; out-of-sRGB (HEX is sRGB fallback): ${o.map((e) => e.step).join(", ")}` : ""}`, n.textContent = "", i.querySelector("#color-apply").disabled = !1, e.replaceChildren(...r.map((e) => {
-				let t = i.createElement("span");
-				return t.className = "swatch", t.style.background = e.hex, t.title = `${e.step}: ${e.css} ${e.hex}${e.clamped ? " (clamped)" : ""}`, t;
-			}));
-		} catch (r) {
-			e.replaceChildren(), n.textContent = r.message, i.querySelector("#color-apply").disabled = !0, t.textContent = "";
-		}
-	}
-	function T() {
-		if (o) return;
-		let e = r.overrides().size, t = i.querySelector("#trial-status");
-		t && (t.textContent = e ? `${r.groupCount()} trial group(s) applied — not saved` : "No applied trials — not saved");
-		let n = i.querySelector("#trial-copy-brief");
-		n && (n.disabled = !e, n.textContent = e ? "Copy revision brief" : "No applied trial changes");
-		let a = i.querySelector("#trial-reset");
-		a && (a.disabled = !e);
-	}
-	l(i.querySelector("#trial-open-typography"), "click", (e) => g("typography", e.currentTarget)), l(i.querySelector("#trial-open-color"), "click", (e) => g("color", e.currentTarget)), l(i.querySelector("#trial-panel-select"), "change", _), l(i.querySelector("#trial-close"), "click", () => {
-		t.close?.(), t.open || t.removeAttribute("open"), a?.focus();
-	}), l(t, "close", () => a?.focus());
-	for (let e of [
-		"#type-base",
-		"#type-ratio",
-		"#type-heading-leading",
-		"#type-body-leading",
-		"#type-pairing"
-	]) l(i.querySelector(e), "input", v);
-	l(i.querySelector("#type-apply"), "click", () => {
-		try {
-			let e = ti(ei({
-				basePx: Number(i.querySelector("#type-base").value),
-				ratio: Number(i.querySelector("#type-ratio").value),
-				headingLeading: Number(i.querySelector("#type-heading-leading").value),
-				bodyLeading: Number(i.querySelector("#type-body-leading").value)
-			})), t = i.querySelector("#type-pairing").value;
-			t && e.push(...ri(Zr(t))), r.set("typography", e, {
-				basePx: i.querySelector("#type-base").value,
-				ratio: i.querySelector("#type-ratio").value,
-				headingLeading: i.querySelector("#type-heading-leading").value,
-				bodyLeading: i.querySelector("#type-body-leading").value,
-				pairing: t || "none"
-			});
-		} catch (e) {
-			i.querySelector("#type-trial-error").textContent = e.message;
-		}
-	}), l(i.querySelector("#type-reset"), "click", h);
-	for (let e of [
-		"#color-family",
-		"#color-anchor-l",
-		"#color-anchor-c",
-		"#color-anchor-h",
-		"#color-light-max",
-		"#color-dark-min",
-		"#color-guard"
-	]) l(i.querySelector(e), "input", () => {
-		e === "#color-family" ? S() : w();
-	});
-	return l(i.querySelector("#color-apply"), "click", () => {
-		try {
-			let { anchor: e, ramp: t } = C(), n = i.querySelector("#color-family").value, a = s?.base ?? 500, o = i.querySelector("#color-guard").checked, c = s && Math.abs(e.l - s.anchor.l) < 1e-6 && Math.abs(e.c - s.anchor.c) < 1e-6 && Math.abs(e.h - s.anchor.h) < 1e-6, l = [];
-			for (let e of t) {
-				if (e.step === a && c && !e.clamped) continue;
-				let t = y(e.css);
-				l.push({
-					path: `primitive.color.${n}.${e.step}`,
-					$type: "color",
-					$value: {
-						colorSpace: "oklch",
-						components: [
-							t.l,
-							t.c,
-							t.h
-						],
-						...t.alpha === 1 ? {} : { alpha: t.alpha }
-					}
-				});
-			}
-			r.set(`color:${n}`, l, {
-				anchor: {
-					l: e.l,
-					c: e.c,
-					h: e.h
-				},
-				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
-				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
-				clampSrgb: o,
-				baseStep: a,
-				clamped: t.filter((e) => e.clamped).map((e) => e.step)
-			});
-		} catch (e) {
-			i.querySelector("#color-trial-error").textContent = e.message;
-		}
-	}), l(i.querySelector("#color-reset-family"), "click", () => r.clear(`color:${i.querySelector("#color-family").value}`)), l(i.querySelector("#trial-copy-brief"), "click", async () => {
-		let e = r.revisionBrief();
-		e && (await f(e, "Revision brief copied — not saved") || (i.querySelector("#trial-brief-fallback").hidden = !1, i.querySelector("#trial-brief-text").value = e, t.open || g("typography", i.querySelector("#trial-copy-brief"))));
-	}), l(i.querySelector("#trial-reset"), "click", () => r.clearAll()), p(), v(), {
-		copy: f,
-		refreshStatus: T,
-		destroy() {
-			o = !0;
-			for (let e of c.splice(0)) e();
-		}
-	};
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/preview-controls.js
-var ai = {
-	desktop: [1440, 900],
-	tablet: [768, 1024],
-	phone: [390, 844]
-};
-function oi({ frame: e, model: t, session: n } = {}) {
-	if (!e) throw Error("mountPreviewControls requires a preview frame element");
-	if (!t) throw Error("mountPreviewControls requires a token model");
-	if (!n) throw Error("mountPreviewControls requires a trial session");
-	let r = e.ownerDocument ?? document, i = !1, a = !1, o = [], s = (e, t, n, r) => {
-		e?.addEventListener(t, n, r), o.push(() => e?.removeEventListener(t, n, r));
-	};
-	function c() {
-		let e = (e) => String(e ?? "").trim().replace(/^['"]|['"]$/g, ""), n = t.token("--sandbox-semantic-page-grid-system"), r = t.token("--sandbox-semantic-page-grid-reference"), i = e(n?.cssValue), a = e(r?.cssValue);
-		return i ? `${i}${a ? ` · ${a}` : ""}` : "Grid system unspecified";
-	}
-	function l(e) {
-		let t = Number.isInteger(e);
-		return `${t ? "" : "≈ "}${t ? String(e) : e.toFixed(2)}px`;
-	}
-	function u(e) {
-		if (!i) return c();
-		if (e?.available === !1) return `Page grid unavailable${e.reason ? ": " + e.reason : ""}`;
-		let t = e?.geometry;
-		return t ? `${c()} · ${t.tracks.length} columns · ${l(t.gutter)} gutter · ${l(t.width)} content` : `${c()} · ${e?.grids ?? 0} regions`;
-	}
-	function d() {
-		let t = r.querySelector("#preview-grid-status");
-		try {
-			if (typeof e.contentWindow?.setWorkbenchGridGuides != "function") throw Error("Page grid unavailable");
-			let n = e.contentWindow.setWorkbenchGridGuides(i);
-			t && (t.textContent = i && n?.available === !1 && !n.reason ? "Page grid unavailable" : u(n));
-		} catch {
-			t && (t.textContent = "Page grid unavailable");
-		}
-	}
-	function f() {
-		let t = r.fullscreenElement === e, n = r.querySelector("[data-preview-mode=\"fullscreen\"]");
-		if (!n) return;
-		n.setAttribute("aria-pressed", String(t));
-		let i = t ? "Exit fullscreen" : "Enter fullscreen";
-		n.setAttribute("aria-label", i), n.title = i, n.replaceChildren(Z(t ? "minimize" : "maximize"));
-		let o = r.querySelector("#preview-dimensions");
-		o && (o.textContent = t ? "Fullscreen" : `${e.width} × ${e.height}`), a && !t && n.focus(), a = t, e.contentWindow?.setWorkbenchGridGuides && d();
-	}
-	function p() {
-		let e = r.querySelector("#preview-grid-toggle");
-		if (!e) return;
-		e.setAttribute("aria-pressed", String(i));
-		let t = i ? "Hide page grid" : "Show page grid";
-		e.setAttribute("aria-label", t), e.title = t, e.replaceChildren(Z("grid-3x3"));
-	}
-	function m() {
-		r.querySelector("[data-preview-mode=\"desktop\"]")?.replaceChildren(Z("monitor")), r.querySelector("[data-preview-mode=\"tablet\"]")?.replaceChildren(Z("tablet")), r.querySelector("[data-preview-mode=\"phone\"]")?.replaceChildren(Z("smartphone")), f(), p();
-	}
-	function h(t) {
-		let i = ai[t];
-		if (!i) throw Error(`Unknown preview preset: ${t}`);
-		let [a, o] = i;
-		e.width = String(a), e.height = String(o), e.style.width = `${a}px`, e.style.height = `${o}px`;
-		let s = r.querySelector("#preview-dimensions");
-		s && (s.textContent = `${a} × ${o}`);
-		for (let e of r.querySelectorAll("[data-preview-mode]")) e.setAttribute("aria-pressed", String(e.dataset.previewMode === t));
-		n.syncPreview(), d();
-	}
-	s(e, "workbench:gridchange", (e) => {
-		let t = r.querySelector("#preview-grid-status");
-		t && (t.textContent = u(e.detail));
-	}), s(r.querySelector("#preview-grid-toggle"), "click", () => {
-		i = !i, p(), d();
-	}), s(e, "load", () => {
-		n.syncPreview(), d();
-	});
-	for (let t of r.querySelectorAll("[data-preview-mode]")) s(t, "click", async () => {
-		let n = t.dataset.previewMode;
-		if (n === "fullscreen") {
-			if (r.fullscreenElement === e) {
-				await r.exitFullscreen();
-				return;
-			}
-			try {
-				await e.requestFullscreen();
-			} catch {
-				let e = r.querySelector("#preview-dimensions");
-				e && (e.textContent = "Fullscreen unavailable — use direct Preview");
-			}
-		} else r.fullscreenElement && await r.exitFullscreen(), h(n);
-	});
-	return s(r, "fullscreenchange", f), m(), h("desktop"), { destroy() {
-		for (let e of o.splice(0)) e();
-	} };
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/navigation.js
-function si({ document: e } = {}) {
-	if (!e) throw Error("mountNavigation requires a document");
-	let t = e.querySelector("#sidebar"), n = e.querySelector("#menu-button"), r = e.querySelector("#design-nav"), i = e.querySelector("#preview-nav"), a = e.querySelector("#design-system"), o = e.querySelector("#preview-panel"), s = e.querySelector("#mode-design"), c = e.querySelector("#mode-preview");
-	if (!t || !n || !r || !i || !a || !o || !s || !c) throw Error("mountNavigation: missing required navigation roots");
-	let l = [...e.querySelectorAll("[data-catalog-section]")].map((e) => e.id), u = l.filter((e) => e !== "typography-helpers"), d = "typography", f = !1, p = !0, m = [], h = (e, t, n, r) => {
-		e?.addEventListener(t, n, r), m.push(() => e?.removeEventListener(t, n, r));
-	};
-	function g(e) {
-		typeof t.open == "function" && typeof t.close == "function" && (e ? t.open() : t.close()), _();
-	}
-	function _() {
-		let r = t.getAttribute("aria-hidden") !== "true";
-		n.setAttribute("aria-expanded", String(r)), n.setAttribute("aria-label", r ? "Collapse sidebar" : "Expand sidebar"), n.querySelector("[data-sidebar-label]").textContent = r ? "Collapse sidebar" : "Expand sidebar", e.body.dataset.sidebarExpanded = String(r);
-		let i = n.querySelector("[data-sidebar-icon]");
-		i && i.dataset.open !== String(r) && (i.replaceChildren(Z(r ? "panel-left-close" : "panel-left-open")), i.dataset.open = String(r));
-	}
-	function v(t) {
-		for (let n of e.querySelectorAll("[data-section-link]")) n.dataset.sectionLink === t ? (n.setAttribute("aria-current", "location"), n.dataset.active = "true") : (n.removeAttribute("aria-current"), delete n.dataset.active);
-		u.includes(t) && (d = t, s.href = "#" + t, s.textContent = "Design System");
-	}
-	function y(t) {
-		let n = e.querySelector("[data-section-link=\"" + t + "\"]")?.closest("details");
-		n && (n.open = !0);
-	}
-	function b(t, n) {
-		t !== f && g(!t && e.defaultView.innerWidth >= 768 && p), f = t, r.hidden = t, i.hidden = !t, a.hidden = t, o.hidden = !t, s.removeAttribute("aria-current"), c.removeAttribute("aria-current"), (t ? c : s).setAttribute("aria-current", "page"), v(t ? "preview" : n || d);
-	}
-	function x() {
-		let t = e.location.hash.replace("#", "");
-		t === "preview" ? b(!0) : l.includes(t) ? (b(!1, t), y(t)) : b(!1, "typography");
-	}
-	function S() {
-		if (f) return;
-		let t = e.querySelector(".workbench-header").getBoundingClientRect().height + 32, n = e.defaultView.scrollY + e.defaultView.innerHeight >= e.documentElement.scrollHeight - 4 ? Math.max(t, e.defaultView.innerHeight / 2) : t, r = l[0];
-		for (let t of l) e.querySelector("#" + t).getBoundingClientRect().top <= n && (r = t);
-		v(r);
-	}
-	h(e.defaultView, "hashchange", x), x(), h(e.defaultView, "scroll", S, { passive: !0 }), h(e.defaultView, "resize", S), h(n, "click", () => {
-		let n = t.getAttribute("aria-hidden") !== "true";
-		!f && e.defaultView.innerWidth >= 768 && (p = !n), g(!n), _();
-	}), h(e, "keydown", (r) => {
-		r.key === "Escape" && !e.fullscreenElement && t.getAttribute("aria-hidden") !== "true" && (typeof t.close == "function" && t.close(), _(), n.focus());
-	}), h(t, "click", (n) => {
-		let r = n.target.closest("[data-section-link]");
-		if (!r) return;
-		let i = r.dataset.sectionLink;
-		e.defaultView.innerWidth < 768 && typeof t.close == "function" && t.close(), _();
-		let a = e.querySelector("#" + i + "-heading") || e.querySelector("#" + i);
-		a instanceof e.defaultView.HTMLElement && (i === "preview" || l.includes(i)) && e.defaultView.setTimeout(() => a.focus({ preventScroll: !0 }), 0);
-	});
-	let C = e.defaultView.matchMedia("(min-width: 768px)");
-	h(C, "change", () => {
-		g(C.matches && !f && p), _();
-	});
-	let w = new MutationObserver(_);
-	w.observe(t, {
-		attributes: !0,
-		attributeFilter: ["aria-hidden"]
-	}), m.push(() => w.disconnect()), h(e.defaultView, "resize", _), _();
-	let T = !1;
-	h(e, "basecoat:initialized", () => {
-		T = !0, g(e.defaultView.innerWidth >= 768 && !f && p);
-	}), (t.dataset.sidebarInitialized || e.readyState === "complete") && (T = !0, g(e.defaultView.innerWidth >= 768 && !f && p));
-	let E = null;
-	return h(e.defaultView, "load", () => {
-		g(e.defaultView.innerWidth >= 768 && !f && p), E = e.defaultView.setTimeout(() => {
-			!T && !t.dataset.sidebarInitialized && e.querySelector("#cdn-warning")?.classList.add("visible");
-		}, 3e3);
-	}), m.push(() => {
-		E && e.defaultView.clearTimeout(E);
-	}), { destroy() {
-		for (let e of m.splice(0)) e();
-	} };
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/workbench.js
-function ci({ document: e, project: t, inspector: n, trials: r, previewControls: i, navigation: a } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/workbench.js
+function mi({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
-	if (!e.querySelector("#design-system")) throw Error("mountWorkbench: missing required root #design-system");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
-	return t.mountCatalog(e), n?.refresh(), r?.refreshStatus(), { destroy() {
-		a?.destroy(), i?.destroy(), r?.destroy(), n?.destroy();
+	if (!n) throw Error("mountWorkbench requires a token model");
+	let r = e.querySelector("#design-system");
+	if (!r) throw Error("mountWorkbench: missing required root #design-system");
+	let i = e.querySelector("#project-catalog");
+	if (!i) throw Error("mountWorkbench: missing required root #project-catalog");
+	let a = e.querySelector("#preview-frame");
+	if (!a) throw Error("mountWorkbench: missing required root #preview-frame");
+	let o = e.querySelector("#trial-dialog");
+	if (!o) throw Error("mountWorkbench: missing required root #trial-dialog");
+	let s = h(e), c = t.mountCatalog(i), l, u, d = y({
+		root: r,
+		frame: a,
+		model: n,
+		onChange: () => {
+			l?.refresh(), u?.refreshStatus();
+		}
+	}), f = g({ document: e }), p = v({
+		frame: a,
+		model: n,
+		session: d
+	});
+	return u = ri({
+		root: r,
+		dialog: o,
+		model: n,
+		session: d
+	}), l = pi({
+		root: r,
+		model: n,
+		session: d,
+		copy: u.copy
+	}), l.refresh(), u.refreshStatus(), { destroy() {
+		f.destroy(), p.destroy(), u.destroy(), l.destroy(), c?.destroy?.(), s.destroy();
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/preview.js
-function li({ document: e, project: t } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/preview.js
+function hi({ document: e, project: t } = {}) {
 	if (!e) throw Error("mountPreview requires a document");
 	let n = e.querySelector("#preview-root");
 	if (!n) throw Error("mountPreview: missing required root #preview-root");
 	if (!t || typeof t.renderPreview != "function") throw Error("mountPreview requires a project adapter with renderPreview");
-	t.renderPreview(n);
-	let r = !1, i = null, a = !1, o = /* @__PURE__ */ new Set(), s = [], c = (e, t, n, r) => {
-		e?.addEventListener(t, n, r), s.push(() => e?.removeEventListener(t, n, r));
+	let r = t.renderPreview(n), i = !1, a = null, o = !1, s = /* @__PURE__ */ new Set(), c = [], l = (e, t, n, r) => {
+		e?.addEventListener(t, n, r), c.push(() => e?.removeEventListener(t, n, r));
 	};
-	function l(t) {
+	function u(t) {
 		try {
 			e.defaultView.frameElement?.dispatchEvent(new CustomEvent("workbench:gridchange", { detail: t }));
 		} catch {}
 	}
-	function u(e = !1) {
+	function d(e = !1) {
 		let t = [...n.querySelectorAll("[data-page-grid]")];
-		for (let e of o) t.includes(e) || (f.unobserve(e), o.delete(e));
-		if (r) for (let e of t) o.has(e) || (o.add(e), f.observe(e));
-		else f.disconnect(), o.clear();
-		let i = Gr(n, r);
-		return e && l(i), i;
+		for (let e of s) t.includes(e) || (p.unobserve(e), s.delete(e));
+		if (i) for (let e of t) s.has(e) || (s.add(e), p.observe(e));
+		else p.disconnect(), s.clear();
+		let r = di(n, i);
+		return e && u(r), r;
 	}
-	function d() {
-		!a && r && i === null && (i = e.defaultView.requestAnimationFrame(() => {
-			i = null, u(!0);
+	function f() {
+		!o && i && a === null && (a = e.defaultView.requestAnimationFrame(() => {
+			a = null, d(!0);
 		}));
 	}
-	let f = new ResizeObserver(d);
-	e.defaultView.setWorkbenchGridGuides = (t) => (r = !!t, i !== null && (e.defaultView.cancelAnimationFrame(i), i = null), u()), c(e.defaultView, "resize", d), c(e.defaultView, "load", d), e.fonts?.ready.then(d);
-	for (let e of n.querySelectorAll("img")) c(e, "load", d);
+	let p = new ResizeObserver(f);
+	e.defaultView.setWorkbenchGridGuides = (t) => (i = !!t, a !== null && (e.defaultView.cancelAnimationFrame(a), a = null), d()), l(e.defaultView, "resize", f), l(e.defaultView, "load", f), e.fonts?.ready.then(f);
+	for (let e of n.querySelectorAll("img")) l(e, "load", f);
 	return { destroy() {
-		a = !0, f.disconnect();
-		for (let e of s.splice(0)) e();
-		i !== null && e.defaultView.cancelAnimationFrame(i);
+		o = !0, p.disconnect(), r?.destroy?.(), a !== null && e.defaultView.cancelAnimationFrame(a);
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/demo.js
-function Q(e, t, n) {
-	let r = document.createElement(e);
-	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
-}
-var ui = 0, di = (e) => `workbench-${e}-${++ui}`, fi = [
-	"primary",
-	"secondary",
-	"inverted",
-	"outlined"
-];
-function pi(e, t = "primary") {
-	if (!fi.includes(t)) throw Error(`Unknown button variant: ${t}`);
-	let n = Q("button", `sample-button sample-button-${t}`, "Save");
-	n.type = "button", n.setAttribute("aria-pressed", "false"), n.addEventListener("click", () => {
-		let e = n.getAttribute("aria-pressed") !== "true";
-		n.setAttribute("aria-pressed", String(e)), n.textContent = e ? "Saved" : "Save";
-	}), e.replaceChildren(n);
-}
-function $({ id: e, label: t, type: n = "text", help: r = "", required: i = !1, disabled: a = !1, readOnly: o = !1, options: s = [] }) {
-	if (![
-		"text",
-		"email",
-		"password",
-		"textarea",
-		"select",
-		"checkbox",
-		"radio"
-	].includes(n)) throw Error(`Unsupported form control type: ${n}`);
-	if (!e || !t) throw Error("Form controls require a caller-supplied id and visible label");
-	let c = n === "radio", l = Q(c ? "fieldset" : "div", `sample-field sample-field-${n}`), u = Q(c ? "legend" : "label", "sample-field-label", `${t}${i ? " (required)" : ""}`);
-	c || (u.htmlFor = e);
-	let d = `${r ? `${e}-help ` : ""}${e}-error`;
-	l.append(u);
-	let f = (e) => (e.className = "sample-control", e.required = i, e.disabled = a, e.setAttribute("aria-describedby", d), [
-		"text",
-		"email",
-		"password",
-		"textarea"
-	].includes(n) && (e.readOnly = o), e);
-	if (c) l.id = e, l.disabled = a, s.forEach((t, n) => {
-		let r = typeof t == "string" ? t : t.value, i = typeof t == "string" ? t : t.label, a = Q("div", "sample-choice"), o = f(Q("input"));
-		o.type = "radio", o.id = `${e}-${n}`, o.name = e, o.value = r;
-		let s = Q("label", "", i);
-		s.htmlFor = o.id, a.append(o, s), l.append(a);
-	});
-	else {
-		let t = f(Q(n === "textarea" || n === "select" ? n : "input"));
-		if (t.id = e, t.name = e, t.tagName === "INPUT" && (t.type = n), n === "select") for (let e of s) {
-			let n = Q("option", "", typeof e == "string" ? e : e.label);
-			n.value = typeof e == "string" ? e : e.value, t.append(n);
-		}
-		l.append(t);
-	}
-	if (r) {
-		let t = Q("p", "sample-field-help", r);
-		t.id = `${e}-help`, l.append(t);
-	}
-	let p = Q("p", "sample-field-error");
-	return p.id = `${e}-error`, p.hidden = !0, p.setAttribute("aria-live", "polite"), l.append(p), l;
-}
-function mi(e) {
-	let t = di("forms"), n = Q("section", "sample-form-atoms");
-	n.append(Q("h3", "sample-h3", "Field atoms"));
-	let r = Q("div", "sample-form-fields");
-	r.append($({
-		id: `${t}-text`,
-		label: "Name",
-		help: "Use your preferred name."
-	}), $({
-		id: `${t}-email`,
-		label: "Email",
-		type: "email",
-		required: !0,
-		help: "Required; example@example.com"
-	}), $({
-		id: `${t}-password`,
-		label: "Password",
-		type: "password",
-		help: "Prototype: do not enter a real password."
-	}), $({
-		id: `${t}-message`,
-		label: "Message",
-		type: "textarea"
-	}), $({
-		id: `${t}-select`,
-		label: "Topic",
-		type: "select",
-		options: [
-			"General",
-			"Design",
-			"Accessibility"
-		]
-	}), $({
-		id: `${t}-checkbox`,
-		label: "Include updates",
-		type: "checkbox"
-	}), $({
-		id: `${t}-radio`,
-		label: "Contact preference",
-		type: "radio",
-		options: ["Email", "No contact"]
-	}), $({
-		id: `${t}-disabled`,
-		label: "Disabled field",
-		disabled: !0,
-		help: "Unavailable in this example."
-	}), $({
-		id: `${t}-readonly`,
-		label: "Read-only field",
-		readOnly: !0,
-		help: "This value can be selected, not edited."
-	})), r.querySelector(`#${t}-readonly`).value = "Read-only value", n.append(r);
-	let i = Q("section", "sample-form-molecule");
-	i.append(Q("h3", "sample-h3", "Form molecule · local validation"));
-	let a = Q("form", "sample-validation-form");
-	a.noValidate = !0;
-	let o = $({
-		id: `${t}-validate`,
-		label: "Email for local validation",
-		type: "email",
-		required: !0,
-		help: "Nothing is sent or stored."
-	}), s = o.querySelector("input");
-	s.autocomplete = "email";
-	let c = o.querySelector(".sample-field-error"), l = Q("button", "sample-button sample-button-primary", "Validate email");
-	l.type = "submit";
-	let u = Q("p", "sample-form-status");
-	u.setAttribute("role", "status"), a.append(o, l, u), a.addEventListener("submit", (e) => {
-		e.preventDefault();
-		let t = s.validity.valid;
-		s.setAttribute("aria-invalid", String(!t)), c.hidden = t, c.textContent = t ? "" : "Error: enter a valid email address (required).", u.textContent = t ? "Valid — prototype only: no data was sent" : "", t ? u.dataset.status = "success" : delete u.dataset.status, t || s.focus();
-	}), s.addEventListener("input", () => {
-		u.textContent = "", s.getAttribute("aria-invalid") === "true" && s.validity.valid && (s.removeAttribute("aria-invalid"), c.hidden = !0, c.textContent = "");
-	}), i.append(a), e.replaceChildren(n, i);
-}
-function hi(e) {
-	let t = di("overview"), n = (e) => {
-		let t = Q("section", "overview-tile overview-control-specimen");
-		return t.append(Q("h3", "sample-label", e)), t;
-	}, r = n("Button variants"), i = Q("div", "sample-button-variants");
-	for (let e of fi) {
-		let t = Q("div", "sample-button-variant");
-		t.append(Q("span", "sample-caption", e));
-		let n = Q("div");
-		pi(n, e), t.append(n), i.append(t);
-	}
-	let a = Q("button", "sample-button", "Disabled");
-	a.type = "button", a.disabled = !0, i.append(a), r.append(i);
-	let o = n("Local Lucide icons"), s = $({
-		id: `${t}-search`,
-		label: "Search icons",
-		help: "Filters the local icon names below."
-	}), c = s.querySelector("input");
-	c.type = "search";
-	let l = Q("div", "sample-icon-gallery"), u = Q("p", "sample-field-help");
-	u.setAttribute("role", "status");
-	let d = [
-		"menu",
-		"panel-left-close",
-		"panel-left-open",
-		"home",
-		"search",
-		"user",
-		"moon",
-		"sun",
-		"tag",
-		"trash-2",
-		"pencil",
-		"arrow-right",
-		"check",
-		"x",
-		"grid-3x3"
-	], f = d.map((e) => {
-		let t = Q("span", "sample-icon-specimen");
-		return t.append(Z(e), Q("span", "", e)), l.append(t), t;
-	});
-	c.addEventListener("input", () => {
-		let e = c.value.trim().toLowerCase(), t = 0;
-		f.forEach((n, r) => {
-			n.hidden = !d[r].includes(e), n.hidden || t++;
-		}), u.textContent = t ? `${t} icons shown` : "No matching icons. Clear search to show all icons.";
-	}), o.append(s, l, u);
-	let p = n("Example navigation"), m = Q("div", "sample-icon-navigation");
-	m.setAttribute("role", "group"), m.setAttribute("aria-label", "Select an example item");
-	let h = Q("p", "sample-field-help", "Home selected · local example only");
-	h.setAttribute("role", "status");
-	for (let [e, t] of [
-		["home", "Home"],
-		["user", "Profile"],
-		["grid-3x3", "Collection"]
-	]) {
-		let n = Q("button", "sample-button sample-button-outlined");
-		n.type = "button", n.setAttribute("aria-label", `Select ${t}`), n.setAttribute("aria-pressed", String(e === "home")), n.append(Z(e)), n.addEventListener("click", () => {
-			m.querySelectorAll("button").forEach((e) => e.setAttribute("aria-pressed", String(e === n))), h.textContent = `${t} selected · local example only`;
-		}), m.append(n);
-	}
-	p.append(m, h);
-	let g = n("Micro-spacing · icon + label"), _ = Q("button", "sample-button sample-button-secondary sample-icon-label");
-	_.type = "button", _.setAttribute("aria-pressed", "false"), _.append(Z("tag"), Q("span", "", "Save label")), _.addEventListener("click", () => {
-		let e = _.getAttribute("aria-pressed") !== "true";
-		_.setAttribute("aria-pressed", String(e)), _.querySelector("span").textContent = e ? "Label saved" : "Save label";
-	}), g.append(_, $({
-		id: `${t}-note`,
-		label: "Label and help rhythm",
-		help: "Shared field spacing aliases."
-	})), e.replaceChildren(r, o, p, g);
-}
-function gi(e, t = "h3") {
-	let n = Q("article", "sample-card"), r = Q(t, "sample-h3", "Layout study"), i = Q("p", "sample-body sample-measure", "Template sample card. Replace this neutral copy with the consumer reference content."), a = Q("div");
-	pi(a), n.append(r, i, a), e.replaceChildren(n);
-}
-function _i(e, t = "h2") {
-	let n = Q("div", "page-grid-layout sample-collection"), r = Q("div", "sample-collection-item"), i = Q("div", "sample-collection-item");
-	gi(r, t), gi(i, t), n.append(r, i), e.replaceChildren(n);
-}
-function vi(e, t, n) {
-	let r = Q(t, "page-grid");
-	r.dataset.pageGrid = "";
-	let i = Q("div");
-	return i.append(...n), r.append(i), e.append(r), r;
-}
-function yi(e) {
-	let t = [Q("p", "sample-body", "Sample library header")], n = Q("h1", "sample-h1", "Sample library"), r = Q("div");
-	_i(r, "h2");
-	let i = Q("section", "sample-preview-forms");
-	i.append(Q("h2", "sample-h2", "Forms"));
-	let a = Q("div");
-	mi(a), i.append(a), vi(e, "header", t);
-	let o = Q("main");
-	o.className = "page-grid", o.dataset.pageGrid = "";
-	let s = Q("div");
-	s.append(n, r), o.append(s), e.append(o), vi(e, "section", [i]), vi(e, "footer", [Q("p", "sample-body", "Sample library footer")]);
-}
-//#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/project.js
-var bi = /* @__PURE__ */ t({
-	mountCatalog: () => Si,
-	renderPreview: () => Ci,
-	typeAliases: () => xi
-}), xi = {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/project.js
+var gi = /* @__PURE__ */ t({
+	mountCatalog: () => bi,
+	renderPreview: () => xi,
+	typeAliases: () => _i
+}), _i = {
 	small: "body-sm",
 	lead: "body-lg",
 	title: "h2",
 	heading: "h3",
 	price: "body-lg",
 	"card-title": "body"
-};
-function Si(e) {
-	let t = e?.ownerDocument ?? e, n = (n) => {
-		let r = typeof e?.querySelector == "function" ? e.querySelector(n) : t?.querySelector(n);
-		if (!r) throw Error(`mountCatalog: missing required mount point ${n}`);
-		return r;
-	};
-	pi(n("#button-specimen")), gi(n("#card-specimen")), _i(n("#collection-specimen"), "h3");
-	for (let e of [
-		"secondary",
-		"inverted",
-		"outlined"
-	]) pi(n(`#button-${e}`), e);
-	mi(n("#forms-specimen"));
-	let r = n("#overview-controls"), i = r.querySelector(".overview-type");
-	hi(r), i && r.prepend(i);
-	let a = n("#spacing-micro"), o = t.createElement("button");
-	return a.append(o, $({
-		id: "spacing-field",
-		label: "Field group",
-		help: "Label and help share micro-spacing."
-	})), { destroy() {} };
+}, vi = 0;
+function yi(e, t) {
+	let n = `foundations-demo-${++vi}`, r = e.createElement("section");
+	r.id = `${n}-section`, r.className = "chapter", r.dataset.catalogSection = "", r.setAttribute("aria-labelledby", `${n}-heading`);
+	let i = e.createElement("h2");
+	i.id = `${n}-heading`, i.className = "section-heading", i.tabIndex = -1, i.textContent = "Foundations demo";
+	let a = e.createElement("p");
+	a.className = "section-note", a.textContent = "Shared foundation controls in a project-owned specimen.";
+	let o = e.createElement("div"), s = e.createElement("div");
+	return f(o), s.append(p({
+		id: `${n}-field`,
+		label: "Foundation field",
+		help: "A shared control with local state only."
+	})), r.append(i, a, o, s), t.replaceChildren(r), { destroy() {
+		r.remove();
+	} };
 }
-function Ci(e) {
-	if (!e) throw Error("renderPreview requires a root element");
-	yi(e);
+function bi(e) {
+	if (!e || typeof e.replaceChildren != "function") throw Error("mountCatalog requires an HTMLElement root (#project-catalog)");
+	let t = yi(e.ownerDocument ?? document, e);
+	return { destroy() {
+		t.destroy();
+	} };
+}
+function xi(e) {
+	if (!e || typeof e.replaceChildren != "function") throw Error("renderPreview requires an HTMLElement root (#preview-root)");
+	let t = e.ownerDocument ?? document, n = t.createElement("h1");
+	n.className = "sample-h1", n.textContent = "Foundations preview";
+	let r = t.createElement("p");
+	r.className = "sample-body", r.textContent = "Shared foundation controls. This is not a completed consumer design.";
+	let i = t.createElement("div");
+	f(i);
+	let a = t.createElement("div");
+	a.append(p({
+		id: `preview-foundation-field-${++vi}`,
+		label: "Preview field",
+		help: "Local state only; nothing is sent or stored."
+	}));
+	let o = t.createElement("main");
+	return o.className = "page-grid", o.dataset.pageGrid = "", o.append(n, r, i, a), e.replaceChildren(o), { destroy() {
+		o.remove();
+	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/token-engine-build-0b8ZsG/prototype-workbench/assets/templates/components/main.js
-var wi = document.documentElement.dataset.workbenchView;
-if (wi !== "catalog" && wi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${wi ?? "none"})`);
-var Ti = a(n.namespaces.sandbox, {
+//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/main.js
+var Si = document.documentElement.dataset.workbenchView;
+if (Si !== "catalog" && Si !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Si ?? "none"})`);
+var Ci = a(n.namespaces.sandbox, {
 	matches: (e) => window.matchMedia(e).matches,
 	query: "(width <= 767px)"
 });
-if (wi === "catalog") {
-	let e = document.querySelector("#design-system"), t = document.querySelector("#preview-frame"), n = document.querySelector("#trial-dialog");
-	if (!e || !t || !n) throw Error("Workbench initialization failed: catalog requires #design-system, #preview-frame and #trial-dialog");
-	let r, i, a = o({
-		root: e,
-		frame: t,
-		model: Ti,
-		onChange: () => {
-			r?.refresh(), i?.refreshStatus();
-		}
-	}), s = si({ document }), c = oi({
-		frame: t,
-		model: Ti,
-		session: a
-	});
-	i = ii({
-		root: e,
-		dialog: n,
-		model: Ti,
-		session: a
-	}), r = Yr({
-		root: e,
-		model: Ti,
-		session: a,
-		copy: i.copy
-	}), ci({
-		document,
-		project: bi,
-		inspector: r,
-		trials: i,
-		previewControls: c,
-		navigation: s
-	});
-} else li({
+Si === "catalog" ? mi({
 	document,
-	project: bi
+	project: gi,
+	model: Ci
+}) : hi({
+	document,
+	project: gi
 });
 //#endregion

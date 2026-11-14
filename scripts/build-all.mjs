@@ -9,9 +9,9 @@
  * skills build (others are published untouched).
  */
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from '../src/shared/paths.ts';
 import {
@@ -35,7 +35,7 @@ export function planBuildPasses(skillsDir, only = []) {
   const scripted = requested.filter((skill) => existsSync(join(skillsDir, skill, 'scripts')));
   const discovered =
     scripted.length === 0 ? [] : discoverScriptEntries(skillsDir, scripted).scriptEntries;
-  // The browser color helper is internal (staged templates/components), not
+  // The browser color helper is internal (staged scaffold/components), not
   // a public scripts/*.mjs entry.
   const scriptEntries = discovered.filter(
     (entry) => !(entry.skill === 'prototype-workbench' && entry.script === 'color-tools'),
@@ -118,45 +118,58 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
 
     syncSkillPackages(skillsDir, stageDir, selectedPackages);
     if (selectedPackages.includes('prototype-workbench')) {
-      // Internal portable browser helper, built into the staged template.
-      const stagedHelper = join(
-        stageDir,
-        'prototype-workbench',
-        'assets',
-        'templates',
-        'components',
-        'color-tools.mjs',
-      );
-      console.log('\n[build] prototype-workbench/templates/components/color-tools');
+      const stagedSkill = join(stageDir, 'prototype-workbench');
+      // Internal portable browser helper, built into the staged scaffold.
+      const stagedHelper = join(stagedSkill, 'assets', 'scaffold', 'components', 'color-tools.mjs');
+      console.log('\n[build] prototype-workbench/scaffold/components/color-tools');
       runner({
         skill: 'prototype-workbench',
         script: 'color-tools',
-        entry: 'prototype-workbench/assets/templates/components/color-tools',
+        entry: 'prototype-workbench/assets/scaffold/components/color-tools',
         output: stagedHelper,
         env: {
-          SKILL_ENTRY: 'prototype-workbench/assets/templates/components/color-tools',
+          SKILL_ENTRY: 'prototype-workbench/assets/scaffold/components/color-tools',
           SKILL_BUILD_DIR: stageDir,
         },
       });
       if (!existsSync(stagedHelper)) {
         throw new Error(
-          'missing staged bundle: prototype-workbench/templates/components/color-tools.mjs',
+          'missing staged bundle: prototype-workbench/scaffold/components/color-tools.mjs',
         );
       }
-      // Browser pair for the staged template, only when the template carries
-      // the workbench app sources (tokens + components/main.js).
-      const stagedTemplate = join(stageDir, 'prototype-workbench', 'assets', 'templates');
-      if (
-        existsSync(join(stagedTemplate, 'components', 'main.js')) &&
-        existsSync(join(stagedTemplate, 'tokens', 'sandbox', 'primitive.tokens.json'))
-      ) {
+      // Required scaffold sources: failure stops publication (no skip).
+      const stagedScaffold = join(stagedSkill, 'assets', 'scaffold');
+      const requiredScaffold = [
+        'index.html',
+        'preview.html',
+        'components/main.js',
+        'components/project.js',
+        'components/color-tools.mjs',
+        'styles/main.css',
+        'styles/project.css',
+        'tokens/sandbox/primitive.tokens.json',
+        'tokens/sandbox/semantic.tokens.json',
+        'tokens/sandbox/component.tokens.json',
+        'tokens/shell/primitive.tokens.json',
+        'tokens/shell/semantic.tokens.json',
+        'tokens/shell/component.tokens.json',
+        'tokens/sandbox/overrides/mobile.tokens.json',
+        'tokens/shell/overrides/mobile.tokens.json',
+      ];
+      for (const rel of requiredScaffold) {
+        if (!existsSync(join(stagedScaffold, ...rel.split('/')))) {
+          throw new Error(`missing required scaffold file: ${join(stagedScaffold, ...rel.split('/'))}`);
+        }
+      }
+      // Build served templates from a disposable workspace: scaffold -> src/,
+      // staged workbench build -> public/, then publish public/ as templates/.
+      const tempRoot = mkdtempSync(join(tmpdir(), 'workbench-template-'));
+      try {
+        const tempSrc = join(tempRoot, 'src');
+        mkdirSync(tempSrc, { recursive: true });
+        cpSync(stagedScaffold, tempSrc, { recursive: true });
         console.log('\n[build] prototype-workbench template workbench pair');
-        const workbenchEntry = join(
-          stageDir,
-          'prototype-workbench',
-          'scripts',
-          'workbench.mjs',
-        );
+        const workbenchEntry = join(stagedSkill, 'scripts', 'workbench.mjs');
         if (!existsSync(workbenchEntry)) {
           throw new Error('missing staged bundle: prototype-workbench/scripts/workbench.mjs');
         }
@@ -164,16 +177,46 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
           workbenchEntry,
           'build',
           '--root',
-          stagedTemplate,
+          tempRoot,
           '--toolchain',
           root,
         ]);
-        if (
-          !existsSync(join(stagedTemplate, 'build', 'workbench.js')) ||
-          !existsSync(join(stagedTemplate, 'build', 'workbench.css'))
-        ) {
-          throw new Error('missing staged workbench pair: build/workbench.{js,css}');
+        const tempPublic = join(tempRoot, 'public');
+        for (const rel of ['index.html', 'preview.html', 'build/workbench.js', 'build/workbench.css', '.workbench-output.json']) {
+          if (!existsSync(join(tempPublic, ...rel.split('/')))) {
+            throw new Error(`missing staged workbench output: public/${rel}`);
+          }
         }
+        // Validate the staged output inventory against its marker.
+        const listAll = (dir, base) => {
+          const out = [];
+          for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const abs = join(dir, entry.name);
+            if (entry.isSymbolicLink()) throw new Error(`staged workbench output contains symlink: ${abs}`);
+            if (entry.isDirectory()) out.push(...listAll(abs, base));
+            else if (entry.isFile()) out.push(abs.slice(base.length).split(sep).join('/').replace(/^\//, ''));
+          }
+          return out.sort();
+        };
+        const actualFiles = listAll(tempPublic, tempPublic);
+        const marker = JSON.parse(readFileSync(join(tempPublic, '.workbench-output.json'), 'utf8'));
+        if (
+          marker.owner !== 'prototype-workbench' ||
+          !Array.isArray(marker.files) ||
+          marker.files.length !== actualFiles.length ||
+          [...marker.files].sort().some((f, i) => f !== actualFiles[i])
+        ) {
+          throw new Error('staged workbench output marker does not match the generated file inventory');
+        }
+        // Replace templates/ wholesale so no stale editable source dirs remain.
+        const stagedTemplates = join(stagedSkill, 'assets', 'templates');
+        rmSync(stagedTemplates, { recursive: true, force: true });
+        cpSync(tempPublic, stagedTemplates, { recursive: true });
+        if (!statSync(stagedTemplates).isDirectory()) {
+          throw new Error('staged workbench templates output is not a directory');
+        }
+      } finally {
+        rmSync(tempRoot, { recursive: true, force: true });
       }
     }
     publishSkillPackages(stageDir, outputDir, selectedPackages, { prune: plan.wipe });

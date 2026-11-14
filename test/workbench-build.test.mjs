@@ -1,14 +1,21 @@
 import assert from 'node:assert/strict';
 /* global process, console */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, sep } from 'node:path';
 import test from 'node:test';
-import { WorkbenchBuildError, buildWorkbench, resolveViteToolchain } from '../src/shared/workbench-build.ts';
+import {
+  WorkbenchBuildError,
+  buildWorkbench,
+  resolveViteToolchain,
+  validateWorkbenchOutput,
+} from '../src/shared/workbench-build.ts';
 import { runWorkbench } from '../src/skills/prototype-workbench/scripts/workbench.ts';
 
 const repoRoot = process.cwd();
 const COLOR = { colorSpace: 'oklch', components: [0.6, 0.15, 250] };
+const OLD_LAYOUT_MESSAGE =
+  'Expected src/components/main.js; this workspace uses the old layout. Scaffold a new workspace and transfer authored inputs into src/.';
 
 function writeJson(root, rel, value) {
   const abs = join(root, rel);
@@ -25,27 +32,45 @@ function writeText(root, rel, content) {
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'workbench-build-'));
   for (const ns of ['sandbox', 'shell']) {
-    writeJson(root, `tokens/${ns}/primitive.tokens.json`, {
+    writeJson(root, `src/tokens/${ns}/primitive.tokens.json`, {
       primitive: { $type: 'color', bg: { $value: COLOR } },
     });
-    writeJson(root, `tokens/${ns}/semantic.tokens.json`, {
+    writeJson(root, `src/tokens/${ns}/semantic.tokens.json`, {
       semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } },
     });
-    writeJson(root, `tokens/${ns}/component.tokens.json`, { component: {} });
+    writeJson(root, `src/tokens/${ns}/component.tokens.json`, { component: {} });
   }
-  writeText(root, 'index.html', '<!doctype html><html data-workbench-view="catalog"></html>\n');
-  writeText(root, 'preview.html', '<!doctype html><html data-workbench-view="preview"></html>\n');
+  writeText(root, 'src/index.html', '<!doctype html><html data-workbench-view="catalog"></html>\n');
+  writeText(root, 'src/preview.html', '<!doctype html><html data-workbench-view="preview"></html>\n');
   writeText(
     root,
-    'components/main.js',
+    'src/components/main.js',
     "import tokens from 'virtual:workbench-tokens';\n" +
       "import 'virtual:workbench-tokens.css';\n" +
       "import '../styles/main.css';\n" +
       'export const view = document.documentElement.dataset.workbenchView;\n' +
       'export const tokenCount = tokens.sandbox.entries.length;\n',
   );
-  writeText(root, 'styles/main.css', 'body { margin: 0; }\n');
+  writeText(root, 'src/styles/main.css', 'body { margin: 0; }\n');
   return root;
+}
+
+function snapshotTree(dir, base = dir) {
+  const out = new Map();
+  const walk = (current) => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const abs = join(current, entry.name);
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.isFile()) out.set(abs.slice(base.length).split(sep).join('/'), readFileSync(abs));
+    }
+  };
+  if (existsSync(dir)) walk(dir);
+  return out;
+}
+
+function assertSnapshotEqual(before, after) {
+  assert.deepEqual([...after.keys()].sort(), [...before.keys()].sort());
+  for (const [rel, bytes] of before) assert.deepEqual(after.get(rel), bytes, rel);
 }
 
 test('resolveViteToolchain reports version and never falls back for explicit paths', () => {
@@ -61,61 +86,172 @@ test('resolveViteToolchain reports version and never falls back for explicit pat
   );
 });
 
-test('buildWorkbench publishes the owned pair with marker and virtual tokens', async () => {
+test('buildWorkbench publishes HTML, assets and the pair together under public/', async () => {
   const root = makeWorkspace();
   try {
+    writeText(root, 'src/assets/icons/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+    writeText(root, 'src/assets/notes/readme.txt', 'hello\n');
     const result = await buildWorkbench({ root, toolchain: repoRoot });
     assert.equal(result.viteVersion, '8.3.4');
-    assert.deepEqual(result.files, ['workbench.js', 'workbench.css', '.workbench-output.json']);
-    const js = readFileSync(join(root, 'build', 'workbench.js'), 'utf8');
-    const css = readFileSync(join(root, 'build', 'workbench.css'), 'utf8');
+    assert.deepEqual(result.files, [
+      '.workbench-output.json',
+      'assets/icons/logo.svg',
+      'assets/notes/readme.txt',
+      'build/workbench.css',
+      'build/workbench.js',
+      'index.html',
+      'preview.html',
+    ]);
+    const js = readFileSync(join(root, 'public', 'build', 'workbench.js'), 'utf8');
+    const css = readFileSync(join(root, 'public', 'build', 'workbench.css'), 'utf8');
     assert.ok(js.includes('sandbox'));
+    assert.ok(js.includes('src/tokens/sandbox/primitive.tokens.json'));
+    assert.ok(!js.includes('src/src/'));
     assert.ok(!js.includes(root));
     assert.ok(/\.sandbox\s*\{/.test(css));
     assert.ok(!css.includes(root));
-    const marker = JSON.parse(readFileSync(join(root, 'build', '.workbench-output.json'), 'utf8'));
+    assert.equal(readFileSync(join(root, 'public', 'index.html'), 'utf8'), '<!doctype html><html data-workbench-view="catalog"></html>\n');
+    assert.equal(readFileSync(join(root, 'public', 'preview.html'), 'utf8'), '<!doctype html><html data-workbench-view="preview"></html>\n');
+    assert.equal(readFileSync(join(root, 'public', 'assets', 'icons', 'logo.svg'), 'utf8'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+    // Editable sources never publish.
+    assert.ok(!existsSync(join(root, 'public', 'tokens')));
+    assert.ok(!existsSync(join(root, 'public', 'components')));
+    assert.ok(!existsSync(join(root, 'public', 'styles')));
+    assert.ok(!existsSync(join(root, 'public', 'src')));
+    const marker = JSON.parse(readFileSync(join(root, 'public', '.workbench-output.json'), 'utf8'));
     assert.equal(marker.owner, 'prototype-workbench');
-    assert.deepEqual(marker.files, ['workbench.js', 'workbench.css', '.workbench-output.json']);
+    assert.deepEqual(marker.files, result.files);
+    assert.deepEqual(validateWorkbenchOutput(join(root, 'public')), result.files);
     assert.ok(!js.includes('node:') && !js.includes('#!/usr/bin/env'));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('buildWorkbench refuses an unowned build directory without deleting it', async () => {
+test('buildWorkbench refuses an unowned public directory without deleting it', async () => {
   const root = makeWorkspace();
   try {
-    mkdirSync(join(root, 'build'), { recursive: true });
-    writeText(root, 'build/user-file.txt', 'keep me\n');
+    mkdirSync(join(root, 'public'), { recursive: true });
+    writeText(root, 'public/user-file.txt', 'keep me\n');
     await assert.rejects(
       () => buildWorkbench({ root, toolchain: repoRoot }),
-      (error) =>
-        error instanceof WorkbenchBuildError &&
-        error.code === 3 &&
-        /not owned/.test(error.message),
+      (error) => error instanceof WorkbenchBuildError && error.code === 3,
     );
-    assert.ok(existsSync(join(root, 'build', 'user-file.txt')));
+    assert.ok(existsSync(join(root, 'public', 'user-file.txt')));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('buildWorkbench token failure leaves the previous pair byte-for-byte intact', async () => {
+test('buildWorkbench refuses an unlisted file in owned public and preserves it', async () => {
   const root = makeWorkspace();
   try {
     await buildWorkbench({ root, toolchain: repoRoot });
-    const beforeJs = readFileSync(join(root, 'build', 'workbench.js'));
-    const beforeCss = readFileSync(join(root, 'build', 'workbench.css'));
-    writeJson(root, 'tokens/sandbox/semantic.tokens.json', {
+    writeText(root, 'public/stray.txt', 'stray\n');
+    const before = snapshotTree(join(root, 'public'));
+    await assert.rejects(
+      () => buildWorkbench({ root, toolchain: repoRoot }),
+      (error) => error instanceof WorkbenchBuildError && error.code === 3,
+    );
+    assertSnapshotEqual(before, snapshotTree(join(root, 'public')));
+    assert.equal(readFileSync(join(root, 'public', 'stray.txt'), 'utf8'), 'stray\n');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('buildWorkbench token failure leaves the previous public tree byte-for-byte intact', async () => {
+  const root = makeWorkspace();
+  try {
+    writeText(root, 'src/assets/data.txt', 'asset\n');
+    await buildWorkbench({ root, toolchain: repoRoot });
+    const before = snapshotTree(join(root, 'public'));
+    writeJson(root, 'src/tokens/sandbox/semantic.tokens.json', {
       semantic: { action: { $value: COLOR, $type: 'color' } },
     });
     await assert.rejects(
       () => buildWorkbench({ root, toolchain: repoRoot }),
       (error) => error instanceof WorkbenchBuildError && error.code === 5,
     );
-    assert.deepEqual(readFileSync(join(root, 'build', 'workbench.js')), beforeJs);
-    assert.deepEqual(readFileSync(join(root, 'build', 'workbench.css')), beforeCss);
-    assert.ok(!existsSync(join(root, '.workbench-tmp-placeholder')));
+    assertSnapshotEqual(before, snapshotTree(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('buildWorkbench invalid project JS leaves the previous public tree byte-for-byte intact', async () => {
+  const root = makeWorkspace();
+  try {
+    await buildWorkbench({ root, toolchain: repoRoot });
+    const before = snapshotTree(join(root, 'public'));
+    writeText(root, 'src/components/main.js', 'export const broken = ;\n');
+    await assert.rejects(
+      () => buildWorkbench({ root, toolchain: repoRoot }),
+      (error) => error instanceof WorkbenchBuildError && error.code === 1,
+    );
+    assertSnapshotEqual(before, snapshotTree(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('buildWorkbench rejects the old flat layout with the migration message', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'workbench-old-'));
+  try {
+    writeText(root, 'components/main.js', 'export const view = 1;\n');
+    await assert.rejects(
+      () => buildWorkbench({ root, toolchain: repoRoot }),
+      (error) =>
+        error instanceof WorkbenchBuildError && error.code === 2 && error.message === OLD_LAYOUT_MESSAGE,
+    );
+    assert.ok(!existsSync(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('validateWorkbenchOutput rejects a missing compiled pair', async () => {
+  const root = makeWorkspace();
+  try {
+    await buildWorkbench({ root, toolchain: repoRoot });
+    const markerPath = join(root, 'public', '.workbench-output.json');
+    const marker = JSON.parse(readFileSync(markerPath, 'utf8'));
+    marker.files = marker.files.filter((f) => f !== 'build/workbench.css');
+    writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`, 'utf8');
+    assert.throws(
+      () => validateWorkbenchOutput(join(root, 'public')),
+      (error) => error instanceof WorkbenchBuildError && error.code === 3,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('validateWorkbenchOutput rejects unsafe marker paths and owner mismatch', async () => {
+  const root = makeWorkspace();
+  try {
+    await buildWorkbench({ root, toolchain: repoRoot });
+    const markerPath = join(root, 'public', '.workbench-output.json');
+    const original = readFileSync(markerPath, 'utf8');
+    for (const bad of ['../escape.txt', '/absolute.txt', 'build/../../escape.txt']) {
+      const marker = JSON.parse(original);
+      marker.files = [...marker.files, bad];
+      writeFileSync(markerPath, `${JSON.stringify(marker, null, 2)}\n`, 'utf8');
+      assert.throws(
+        () => validateWorkbenchOutput(join(root, 'public')),
+        (error) => error instanceof WorkbenchBuildError && error.code === 3,
+        bad,
+      );
+    }
+    const mismatched = JSON.parse(original);
+    mismatched.owner = 'someone-else';
+    writeFileSync(markerPath, `${JSON.stringify(mismatched, null, 2)}\n`, 'utf8');
+    assert.throws(
+      () => validateWorkbenchOutput(join(root, 'public')),
+      (error) => error instanceof WorkbenchBuildError && error.code === 3,
+    );
+    writeFileSync(markerPath, original, 'utf8');
+    assert.deepEqual(validateWorkbenchOutput(join(root, 'public')), JSON.parse(original).files);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -145,10 +281,10 @@ test('workbench CLI build surfaces token errors as exit 5', async () => {
   const originalError = console.error;
   console.error = () => {};
   try {
-    writeJson(root, 'tokens/shell/primitive.tokens.json', { primitive: { bg: { $value: '{primitive.missing}', $type: 'color' } } });
+    writeJson(root, 'src/tokens/shell/primitive.tokens.json', { primitive: { bg: { $value: '{primitive.missing}', $type: 'color' } } });
     const code = await runWorkbench(['build', '--root', root, '--toolchain', repoRoot]);
     assert.equal(code, 5);
-    assert.ok(!existsSync(join(root, 'build')));
+    assert.ok(!existsSync(join(root, 'public')));
   } finally {
     console.error = originalError;
     rmSync(root, { recursive: true, force: true });

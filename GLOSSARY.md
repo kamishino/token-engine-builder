@@ -94,8 +94,20 @@ _Avoid_: Lossless mapping, automatic approval
 **Applied trial**: A session-only token change applied to the live sandbox and Preview; it is reversible, unsaved, and not design approval.
 _Avoid_: Saved token, approved pairing
 
-**Revision brief**: The Markdown proposal of applied trial changes with before/after declarations, a ready `.sandbox` block, settings, and verification notes; it requires agent verification before persistence.
+**Revision brief**: A typed proposal of applied trial changes naming source paths with typed before/proposed values, settings, and verification notes; it requires agent verification before persistence.
 _Avoid_: Approval, automatic token adoption
+
+**Scaffold**: An editable starting structure for a new workbench, distinct from a completed project design.
+_Avoid_: Finished design, served output
+
+**Worked example**: A populated demonstration of an authoring contract, not a mandatory inventory for future work.
+_Avoid_: Template inventory, required sample set
+
+**Served output**: The browser-ready presentation produced from authored inputs, distinct from the inputs themselves.
+_Avoid_: Editable source, authoring input
+
+**Prompt-specific content**: Components, compositions, data, and local interactions authored for the requested scenario, rather than label substitutions in a fixed demo.
+_Avoid_: Recolored starter, fixed demo inventory
 
 **Authored token source**: The canonical DTCG JSON file a value lives in; editing it and rebuilding changes the compiled view.
 _Avoid_: Generated CSS, runtime computed value

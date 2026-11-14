@@ -36,12 +36,16 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/skills/prototype-workbench/assets/templates/components/*.js'],
+    files: [
+      'src/skills/prototype-workbench/assets/scaffold/components/*.js',
+      'src/skills/prototype-workbench/assets/examples/**/*.js',
+    ],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
         console: 'readonly',
+        AbortController: 'readonly',
         document: 'readonly',
         CustomEvent: 'readonly',
         getComputedStyle: 'readonly',
@@ -52,6 +56,8 @@ export default tseslint.config(
         cancelAnimationFrame: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
         Option: 'readonly',
         fetch: 'readonly',
         history: 'readonly',

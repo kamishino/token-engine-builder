@@ -1,13 +1,15 @@
 /**
  * Workbench workspace build orchestration: token compilation + Vite browser
- * bundle, published atomically into an owned `build/` directory.
+ * bundle, published into an owned `public/` directory.
  *
- * Rebuilding edited sources requires an available Vite 8 toolchain (explicit
- * `--toolchain` or a workspace/ancestor `node_modules`); a missing or
- * unsupported toolchain is a prerequisite error, never an install.
+ * Authored inputs live under `<root>/src/`; served output lives under
+ * `<root>/public/`. Rebuilding edited sources requires an available Vite 8
+ * toolchain (explicit `--toolchain` or a workspace/ancestor `node_modules`);
+ * a missing or unsupported toolchain is a prerequisite error, never an install.
  */
 import { createRequire } from 'node:module';
 import {
+  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -17,16 +19,24 @@ import {
   renameSync,
   rmSync,
   writeFileSync,
-} from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+ } from 'node:fs';
+import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { EXIT } from './exit-codes.js';
 import { buildWorkbenchTokenCss } from './workbench-tokens.js';
+import type { WorkbenchTokenMetadata } from './workbench-tokens.js';
 
 export const WORKBENCH_OUTPUT_OWNER = 'prototype-workbench';
-export const WORKBENCH_OUTPUT_FILES = ['workbench.js', 'workbench.css', '.workbench-output.json'] as const;
+/** Core files every valid published tree must contain (slash-relative). */
+export const WORKBENCH_OUTPUT_FILES = [
+  'index.html',
+  'preview.html',
+  'build/workbench.js',
+  'build/workbench.css',
+  '.workbench-output.json',
+] as const;
 const OUTPUT_MARKER = '.workbench-output.json';
-const ALLOWED_BUILD_FILES = new Set<string>(WORKBENCH_OUTPUT_FILES);
+const REQUIRED_OUTPUT_FILES = new Set<string>(WORKBENCH_OUTPUT_FILES);
 
 export class WorkbenchBuildError extends Error {
   readonly code: number;
@@ -141,35 +151,118 @@ async function loadVite(toolchain: ResolvedViteToolchain): Promise<ViteBuildApi>
   }
 }
 
-function assertOwnedBuildDir(buildDir: string): void {
-  if (!existsSync(buildDir)) return;
-  if (lstatSync(buildDir).isSymbolicLink()) {
-    throw new WorkbenchBuildError(EXIT.REFUSAL, `refusing to build: ${buildDir} is a symlink`);
+function toSlashRelative(abs: string, base: string): string {
+  const rel = abs.startsWith(base) ? abs.slice(base.length) : abs;
+  return rel.split(sep).join('/').replace(/^\//, '');
+}
+
+/** Recursively list regular files under dir as sorted slash-relative paths. */
+function listFilesRecursive(dir: string, base: string): string[] {
+  const out: string[] = [];
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const abs = join(current, entry.name);
+      if (entry.isSymbolicLink()) {
+        throw new WorkbenchBuildError(EXIT.REFUSAL, `refusing: symlink in output tree: ${toSlashRelative(abs, base)}`);
+      }
+      if (entry.isDirectory()) walk(abs);
+      else if (entry.isFile()) out.push(toSlashRelative(abs, base));
+      else throw new WorkbenchBuildError(EXIT.REFUSAL, `refusing: non-regular file in output tree: ${toSlashRelative(abs, base)}`);
+    }
+  };
+  walk(dir);
+  return out.sort();
+}
+
+function isSafeRelativePath(p: string): boolean {
+  if (p === '' || p.startsWith('/') || p.startsWith('\\') || /^[A-Za-z]:/.test(p)) return false;
+  if (p.includes('\\')) return false;
+  return p.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..');
+}
+
+/**
+ * Validate a published workbench output tree. Requires an existing tree with
+ * a valid ownership marker listing exactly the files present (plus the core
+ * HTML/compiled pair). Returns sorted slash-relative file paths including
+ * the marker; throws WorkbenchBuildError with EXIT.REFUSAL on invalid output.
+ */
+export function validateWorkbenchOutput(outputRoot: string): string[] {
+  const rootDir = resolve(outputRoot);
+  if (!existsSync(rootDir) || !lstatSync(rootDir).isDirectory() || lstatSync(rootDir).isSymbolicLink()) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: ${rootDir} is not an existing output directory`);
   }
-  const marker = join(buildDir, OUTPUT_MARKER);
-  let owned = false;
-  if (existsSync(marker)) {
-    try {
-      const parsed = JSON.parse(readFileSync(marker, 'utf8')) as { owner?: unknown };
-      owned = parsed.owner === WORKBENCH_OUTPUT_OWNER;
-    } catch {
-      owned = false;
+  const markerPath = join(rootDir, OUTPUT_MARKER);
+  if (!existsSync(markerPath) || lstatSync(markerPath).isSymbolicLink() || !lstatSync(markerPath).isFile()) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: missing ${OUTPUT_MARKER} in ${rootDir}`);
+  }
+  let parsed: { owner?: unknown; files?: unknown };
+  try {
+    parsed = JSON.parse(readFileSync(markerPath, 'utf8')) as { owner?: unknown; files?: unknown };
+  } catch {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: malformed ${OUTPUT_MARKER} in ${rootDir}`);
+  }
+  if (parsed.owner !== WORKBENCH_OUTPUT_OWNER) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: marker owner mismatch in ${rootDir}`);
+  }
+  if (!Array.isArray(parsed.files) || parsed.files.some((f) => typeof f !== 'string')) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: marker files must be a string array in ${rootDir}`);
+  }
+  const listed = parsed.files as string[];
+  for (const p of listed) {
+    if (!isSafeRelativePath(p)) {
+      throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: unsafe marker path "${p}"`);
     }
   }
-  if (!owned) {
-    throw new WorkbenchBuildError(
-      EXIT.REFUSAL,
-      `refusing to build: ${buildDir} exists and is not owned by ${WORKBENCH_OUTPUT_OWNER} (missing or mismatched ${OUTPUT_MARKER})`,
-    );
+  if (new Set(listed).size !== listed.length) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, 'invalid workbench output: duplicate marker paths');
   }
-  for (const entry of readdirSync(buildDir)) {
-    if (!ALLOWED_BUILD_FILES.has(entry)) {
-      throw new WorkbenchBuildError(
-        EXIT.REFUSAL,
-        `refusing to build: unexpected file in owned output directory: ${entry}`,
-      );
+  if (!listed.includes(OUTPUT_MARKER)) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: marker does not list itself`);
+  }
+  for (const required of REQUIRED_OUTPUT_FILES) {
+    if (!listed.includes(required)) {
+      throw new WorkbenchBuildError(EXIT.REFUSAL, `invalid workbench output: missing required file ${required}`);
     }
   }
+  const actual = listFilesRecursive(rootDir, rootDir);
+  const listedSorted = [...listed].sort();
+  if (actual.length !== listedSorted.length || actual.some((f, i) => f !== listedSorted[i])) {
+    throw new WorkbenchBuildError(EXIT.REFUSAL, 'invalid workbench output: files on disk do not match marker inventory');
+  }
+  return actual;
+}
+
+function prefixMetadataSources(metadata: WorkbenchTokenMetadata): WorkbenchTokenMetadata {
+  const prefix = (s: string): string => (s.startsWith('src/') ? s : `src/${s}`);
+  for (const ns of Object.values(metadata.namespaces)) {
+    ns.sources = ns.sources.map(prefix);
+    for (const entry of ns.entries) entry.source = prefix(entry.source);
+    for (const entry of ns.overrides) entry.source = prefix(entry.source);
+  }
+  return metadata;
+}
+
+/** Copy regular files under srcAssets into publicAssets, preserving layout. */
+function copyAssetsTree(srcAssets: string, destAssets: string): string[] {
+  const copied: string[] = [];
+  const walk = (current: string, relBase: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true })) {
+      const abs = join(current, entry.name);
+      const rel = relBase === '' ? entry.name : `${relBase}/${entry.name}`;
+      if (entry.isSymbolicLink()) {
+        throw new WorkbenchBuildError(EXIT.GENERIC, `workbench build failed: symlink in source assets: ${rel}`);
+      }
+      if (entry.isDirectory()) walk(abs, rel);
+      else if (entry.isFile()) {
+        const dest = join(destAssets, ...rel.split('/'));
+        mkdirSync(dirname(dest), { recursive: true });
+        copyFileSync(abs, dest);
+        copied.push(`assets/${rel}`);
+      }
+    }
+  };
+  walk(srcAssets, '');
+  return copied;
 }
 
 export interface BuildWorkbenchOptions {
@@ -186,35 +279,39 @@ export interface BuildWorkbenchResult {
 }
 
 /**
- * Build `build/workbench.js` + `build/workbench.css` for one workspace.
+ * Build `public/build/workbench.js` + `public/build/workbench.css` (plus the
+ * source HTML and static assets) for one workspace authored under `src/`.
  * Token errors throw with EXIT.VALIDATION; output refusals with EXIT.REFUSAL;
- * toolchain prerequisites with EXIT.USAGE. Any failure leaves the previous
- * published pair untouched.
+ * toolchain/layout prerequisites with EXIT.USAGE. Any failure leaves the
+ * previous published public tree untouched.
  */
 export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<BuildWorkbenchResult> {
   const root = resolve(options.root);
-  const entry = join(root, 'components', 'main.js');
+  const srcDir = join(root, 'src');
+  const entry = join(srcDir, 'components', 'main.js');
   if (!existsSync(entry)) {
     throw new WorkbenchBuildError(
       EXIT.USAGE,
-      `workspace "${root}" is not a workbench workspace (missing components/main.js)`,
+      'Expected src/components/main.js; this workspace uses the old layout. Scaffold a new workspace and transfer authored inputs into src/.',
     );
   }
-  if (!existsSync(join(root, 'index.html')) || !existsSync(join(root, 'preview.html'))) {
+  if (!existsSync(join(srcDir, 'index.html')) || !existsSync(join(srcDir, 'preview.html'))) {
     throw new WorkbenchBuildError(
       EXIT.USAGE,
-      `workspace "${root}" is not a workbench workspace (missing index.html / preview.html)`,
+      `workspace "${root}" is not a workbench workspace (missing src/index.html / src/preview.html)`,
     );
   }
-
+  const publicDir = join(root, 'public');
+  if (existsSync(publicDir)) validateWorkbenchOutput(publicDir);
 
   let tokenCss: string;
-  let tokenMetadata: unknown;
+  let tokenMetadata: WorkbenchTokenMetadata;
   try {
-    const compiled = await buildWorkbenchTokenCss(root);
+    const compiled = await buildWorkbenchTokenCss(srcDir);
     tokenCss = compiled.css;
-    tokenMetadata = compiled.metadata;
+    tokenMetadata = prefixMetadataSources(compiled.metadata);
   } catch (error) {
+    if (error instanceof WorkbenchBuildError) throw error;
     throw new WorkbenchBuildError(
       EXIT.VALIDATION,
       error instanceof Error ? error.message : String(error),
@@ -222,15 +319,11 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
   }
   const toolchain = resolveViteToolchain(root, options.toolchain);
 
-  const buildDir = join(root, 'build');
-  assertOwnedBuildDir(buildDir);
-
-  // Build beside the published directory so the final rename stays on one
-  // filesystem; the temp directory is removed on every failure path.
-  const parent = dirname(buildDir);
-  mkdirSync(parent, { recursive: true });
-  const tmpParent = mkdtempSync(join(parent, '.workbench-tmp-'));
-  const tmpOut = join(tmpParent, 'out');
+  // Stage beside the workspace so the final rename stays on one filesystem.
+  mkdirSync(root, { recursive: true });
+  const tmpParent = mkdtempSync(join(root, '.workbench-tmp-'));
+  const tmpPublic = join(tmpParent, 'public');
+  const tmpOut = join(tmpPublic, 'build');
   const backupDir = join(tmpParent, 'previous');
   let vite: ViteBuildApi;
   try {
@@ -264,12 +357,13 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
   try {
     await vite.build({
       configFile: false,
-      root,
+      root: srcDir,
       logLevel: 'warn',
       plugins: [tokensPlugin],
       build: {
         outDir: tmpOut,
         emptyOutDir: true,
+        publicDir: false,
         target: 'es2022',
         sourcemap: false,
         reportCompressedSize: false,
@@ -297,23 +391,54 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
     );
   }
 
-  const marker = `${JSON.stringify({ owner: WORKBENCH_OUTPUT_OWNER, files: [...WORKBENCH_OUTPUT_FILES] }, null, 2)}\n`;
-  writeFileSync(join(tmpOut, OUTPUT_MARKER), marker, 'utf8');
+  try {
+    copyFileSync(join(srcDir, 'index.html'), join(tmpPublic, 'index.html'));
+    copyFileSync(join(srcDir, 'preview.html'), join(tmpPublic, 'preview.html'));
+    const srcAssets = join(srcDir, 'assets');
+    if (existsSync(srcAssets)) {
+      if (lstatSync(srcAssets).isSymbolicLink() || !lstatSync(srcAssets).isDirectory()) {
+        throw new WorkbenchBuildError(EXIT.GENERIC, 'workbench build failed: src/assets must be a directory');
+      }
+      copyAssetsTree(srcAssets, join(tmpPublic, 'assets'));
+    }
+  } catch (error) {
+    rmSync(tmpParent, { recursive: true, force: true });
+    if (error instanceof WorkbenchBuildError) throw error;
+    throw new WorkbenchBuildError(EXIT.GENERIC, `workbench build failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
 
-  // Publish atomically: swap the owned directory; restore on failure.
+  const files = [...listFilesRecursive(tmpPublic, tmpPublic), OUTPUT_MARKER].sort();
+  const marker = `${JSON.stringify({ owner: WORKBENCH_OUTPUT_OWNER, files }, null, 2)}\n`;
+  writeFileSync(join(tmpPublic, OUTPUT_MARKER), marker, 'utf8');
+  try {
+    const validated = validateWorkbenchOutput(tmpPublic);
+    if (validated.length !== files.length || validated.some((f, i) => f !== files[i])) {
+      throw new WorkbenchBuildError(EXIT.REFUSAL, 'workbench build failed: staged output failed validation');
+    }
+  } catch (error) {
+    rmSync(tmpParent, { recursive: true, force: true });
+    if (error instanceof WorkbenchBuildError) throw error;
+    throw new WorkbenchBuildError(EXIT.REFUSAL, `workbench build failed: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  // Publish: swap the owned directory; restore on failure. If restoration
+  // itself fails, retain the backup and report its absolute recovery path.
   let movedPrevious = false;
   try {
-    if (existsSync(buildDir)) {
-      renameSync(buildDir, backupDir);
+    if (existsSync(publicDir)) {
+      renameSync(publicDir, backupDir);
       movedPrevious = true;
     }
-    renameSync(tmpOut, buildDir);
+    renameSync(tmpPublic, publicDir);
   } catch (error) {
-    if (movedPrevious && !existsSync(buildDir)) {
+    if (movedPrevious && !existsSync(publicDir)) {
       try {
-        renameSync(backupDir, buildDir);
+        renameSync(backupDir, publicDir);
       } catch {
-        /* best-effort rollback */
+        throw new WorkbenchBuildError(
+          EXIT.REFUSAL,
+          `workbench publish failed: ${error instanceof Error ? error.message : String(error)}; previous output retained at ${backupDir}`,
+        );
       }
     }
     rmSync(tmpParent, { recursive: true, force: true });
@@ -323,6 +448,6 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
     );
   }
   rmSync(tmpParent, { recursive: true, force: true });
-  return { root, viteVersion: toolchain.version, files: [...WORKBENCH_OUTPUT_FILES] };
+  return { root, viteVersion: toolchain.version, files };
 }
 

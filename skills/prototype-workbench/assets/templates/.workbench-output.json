@@ -1,0 +1,11 @@
+{
+  "owner": "prototype-workbench",
+  "files": [
+    ".workbench-output.json",
+    "assets/icons/LICENSE.txt",
+    "build/workbench.css",
+    "build/workbench.js",
+    "index.html",
+    "preview.html"
+  ]
+}

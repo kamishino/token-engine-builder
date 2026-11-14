@@ -6,9 +6,9 @@ them.
 
 ## Authored token sources (DTCG is the only token authority)
 
-- Canonical sources are `tokens/sandbox/{primitive,semantic,component}.tokens.json`
-  and `tokens/shell/{primitive,semantic,component}.tokens.json`, plus responsive
-  deltas `tokens/*/overrides/mobile.tokens.json`. Each tier file contains its
+- Canonical sources are `src/tokens/sandbox/{primitive,semantic,component}.tokens.json`
+  and `src/tokens/shell/{primitive,semantic,component}.tokens.json`, plus responsive
+  deltas `src/tokens/*/overrides/mobile.tokens.json`. Each tier file contains its
   named tier as the top-level group; paths inside a namespace are dot paths in
   the tier/domain/role shape, such as a primitive ramp step, a semantic role
   alias, or a component field style.
@@ -41,9 +41,9 @@ them.
   inspector, trials and revision briefs read that model — never a stylesheet.
 - Both HTML documents load exactly one authored pair:
   `build/workbench.js` and `build/workbench.css`, plus the kept CDN font and
-  Basecoat resources. Editable component/style/DTCG sources ship alongside;
-  they are build inputs, not separately loaded production files. Generated
-  bundles are not hand-edit targets.
+  Basecoat resources. Editable component/style/DTCG sources live under `src/`;
+  they are build inputs, not separately loaded production files, and they never
+  ship into `public/`. Generated bundles are not hand-edit targets.
 - Non-token styles aggregate in `styles/main.css` in cascade order; shell rules
   in `styles/workbench.css` are scoped under
   `@scope (html[data-workbench-view="catalog"])` so Preview never inherits

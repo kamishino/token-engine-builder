@@ -18,7 +18,7 @@ Authoring, compiled-view and rebuild rules live in [build-and-tokens.md](build-a
 
 ## Revision brief
 
-- `Copy revision brief` copies Markdown headed `Proposal — applied in session, not saved`, DTCG-first: named source JSON file/path per patch, `$type`, typed before→proposed `$value`s, trial settings, and contrast/gamut notes. CSS variable names appear only as derived identifiers; there is no ready-to-apply CSS block and no instruction to edit a token stylesheet.
+- `Copy revision brief` copies Markdown headed `Proposal — applied in session, not saved`, DTCG-first: named source JSON file/path per patch (under `src/tokens/`), `$type`, typed before→proposed `$value`s, trial settings, and contrast/gamut notes. CSS variable names appear only as derived identifiers; there is no ready-to-apply CSS block and no instruction to edit a token stylesheet.
 - Disabled with `No applied trial changes` when there is no applied change; a pending draft is never presented as the result.
 - If the clipboard is unavailable, the brief opens in a read-only manual-copy view in the dialog; state is preserved and success is never claimed.
 - On a supplied brief, inspect the named source file and compare all before-values; a stale before-value is a conflict — resolve it, never overwrite. Apply exact primitive/alias changes, rebuild, and verify consumption and contrast. A brief is not permission to modify application tokens or approve the design.

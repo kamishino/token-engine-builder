@@ -62,31 +62,8 @@
               </li>
               <li>
                 <details open>
-                  <summary>Components</summary>
-                  <ul>
-                    <li><a href="#buttons" data-section-link="buttons">Buttons <span class="atomic-chip" data-atomic-level="atom">Atom</span></a></li>
-                    <li>
-                      <a href="#forms" data-section-link="forms">Forms <span class="atomic-chip" data-atomic-level="atom">Atom</span> <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></a>
-                    </li>
-                    <li><a href="#cards" data-section-link="cards">Cards <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></a></li>
-                    <li>
-                      <a href="#collections" data-section-link="collections"
-                        >Collections <span class="atomic-chip" data-atomic-level="organism">Organism</span></a
-                      >
-                    </li>
-                  </ul>
-                </details>
-              </li>
-              <li>
-                <details open>
-                  <summary>Patterns</summary>
-                  <ul>
-                    <li>
-                      <a href="#page-layouts" data-section-link="page-layouts"
-                        >Page layouts <span class="atomic-chip" data-atomic-level="templates">Templates</span></a
-                      >
-                    </li>
-                  </ul>
+                  <summary>Project</summary>
+                  <ul id="project-nav"></ul>
                 </details>
               </li>
             </ul>
@@ -97,7 +74,7 @@
                 <details open>
                   <summary>Pages</summary>
                   <ul>
-                    <li><a href="#preview" data-section-link="preview">Sample page <span class="atomic-chip" data-atomic-level="pages">Pages</span></a></li>
+                    <li><a href="#preview" data-section-link="preview">Preview <span class="atomic-chip" data-atomic-level="pages">Pages</span></a></li>
                   </ul>
                 </details>
               </li>
@@ -114,7 +91,7 @@
         <div class="sandbox" id="design-system">
           <div class="catalog-intro">
             <h1 class="page-title">Design System</h1>
-            <p class="page-note">Template samples. Replace these defaults with your reference.</p>
+            <p class="page-note">Foundations and project specimens.</p>
           </div>
           <section class="system-overview" id="system-overview" aria-labelledby="overview-heading">
             <h2 class="section-heading" id="overview-heading">Overview</h2>
@@ -531,87 +508,7 @@
             </p>
           </section>
 
-          <section
-            class="chapter"
-            id="buttons"
-            data-catalog-section
-            aria-labelledby="buttons-heading"
-          >
-            <h2 class="section-heading" id="buttons-heading" tabindex="-1">
-              Buttons <span class="atomic-chip" data-atomic-level="atom">Atom</span>
-            </h2>
-            <p class="section-note">
-              Hover, press, selected, and disabled states. The disabled control never fires.
-            </p>
-            <div class="button-specimen-row">
-              <div id="button-specimen"></div>
-              <div id="button-secondary"></div>
-              <div id="button-inverted"></div>
-              <div id="button-outlined"></div>
-              <button class="sample-button" type="button" disabled>Unavailable</button>
-            </div>
-          </section>
-
-          <section class="chapter" id="forms" data-catalog-section aria-labelledby="forms-heading">
-            <h2 class="section-heading" id="forms-heading" tabindex="-1">
-              Forms
-            </h2>
-            <h3 class="subsection-heading">Field atoms <span class="atomic-chip" data-atomic-level="atom">Atom</span></h3>
-            <h3 class="subsection-heading">Form molecule <span class="atomic-chip" data-atomic-level="molecule">Molecule</span></h3>
-            <p class="section-note">
-              Native controls and a local validation example. No data is sent.
-            </p>
-            <div id="forms-specimen"></div>
-          </section>
-          <section class="chapter" id="cards" data-catalog-section aria-labelledby="cards-heading">
-            <h2 class="section-heading" id="cards-heading" tabindex="-1">
-              Cards <span class="atomic-chip" data-atomic-level="molecule">Molecule</span>
-            </h2>
-            <p class="section-note">A heading, body copy, and action composed from atoms.</p>
-            <div id="card-specimen" class="sample-card-wrap"></div>
-          </section>
-
-          <section
-            class="chapter"
-            id="collections"
-            data-catalog-section
-            aria-labelledby="collections-heading"
-          >
-            <h2 class="section-heading" id="collections-heading" tabindex="-1">
-              Collections <span class="atomic-chip" data-atomic-level="organism">Organism</span>
-            </h2>
-            <p class="section-note">A collection composed from the shared cards.</p>
-            <div id="collection-specimen"></div>
-          </section>
-
-          <section
-            class="chapter"
-            id="page-layouts"
-            data-catalog-section
-            aria-labelledby="page-layouts-heading"
-          >
-            <h2 class="section-heading" id="page-layouts-heading" tabindex="-1">
-              Page layouts <span class="atomic-chip" data-atomic-level="templates">Templates</span>
-            </h2>
-            <p class="section-note">
-              The applied page composes atoms, molecules and organisms into one template.
-            </p>
-            <p class="preview-actions">
-              <a href="./preview.html" target="_blank" rel="noreferrer"
-                >Open the applied template<svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" /></svg
-              ></a>
-            </p>
-          </section>
+          <div id="project-catalog"></div>
         </div>
         <div id="preview-panel" hidden>
           <section aria-labelledby="preview-heading">
@@ -645,7 +542,7 @@
               <iframe
                 class="preview-frame"
                 id="preview-frame"
-                title="Sample library preview"
+                title="Project preview"
                 src="./preview.html"
                 allowfullscreen
               ></iframe>

@@ -4,7 +4,7 @@ Read this only when the user hands you a workbench revision brief (a DTCG-first 
 
 ## What a workbench brief is — and is not
 
-- A brief proposes typed before/proposed values at sandbox DTCG paths (`tokens/sandbox/*.tokens.json`) with trial settings and measured limits. It is evidence from a design sandbox, not an application token tree and not design approval.
+- A brief proposes typed before/proposed values at sandbox DTCG paths (`src/tokens/sandbox/*.tokens.json`) with trial settings and measured limits. It is evidence from a design sandbox, not an application token tree and not design approval.
 - Never copy sandbox JSON into the application's managed tree. The recorded spec (`tokens.config.json`) stays the brand contract; the brief informs a spec change.
 
 ## How to use it as evidence

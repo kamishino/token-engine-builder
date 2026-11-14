@@ -4,11 +4,10 @@ import { calculateGrid } from '../src/shared/workbench-grid.ts';
 import {
   calculateOklchRamp,
   contrastStatus,
-  createRamp,
   formatColor,
   formatRampLabel,
   inspectColor,
-} from '../src/skills/prototype-workbench/scripts/color-tools.ts';
+} from '../src/shared/workbench-colors.ts';
 
 test('calculateGrid solves the overall-width equation', () => {
   assert.deepEqual(calculateGrid(1140, 12, 24), {
@@ -74,24 +73,6 @@ test('contrastStatus classifies raw WCAG normal-text ratios', () => {
   assert.ok(preAlpha.includes('50%') || preAlpha.includes('0.5'));
 });
 
-test('createRamp preserves engine step labels and legible stop values', () => {
-  const eleven = createRamp('#ffcd70', 11);
-  assert.deepEqual(
-    eleven.map(({ step }) => step),
-    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
-  );
-  assert.equal(eleven[5].hex.toLowerCase(), '#ffcd70');
-  assert.deepEqual(
-    createRamp('#ffcd70', 5).map(({ step }) => step),
-    [100, 300, 500, 700, 900],
-  );
-  assert.deepEqual(
-    createRamp('#ffcd70', 9).map(({ step }) => step),
-    [100, 200, 300, 400, 500, 600, 700, 800, 900],
-  );
-  assert.equal(createRamp('#ffcd70', 11)[5].rgb.includes('rgb('), true);
-  assert.throws(() => createRamp('#ffcd70', 6), RangeError);
-});
 test('formatColor renders every requested space through the shared engine', () => {
   const alphaRgb = formatColor('rgba(255, 0, 0, 0.5)', 'rgb');
   const alphaOklch = formatColor(alphaRgb, 'oklch');

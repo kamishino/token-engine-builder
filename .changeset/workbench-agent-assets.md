@@ -1,0 +1,5 @@
+---
+'prototype-workbench': minor
+---
+
+Separate workbench assets into `assets/scaffold/` (editable `src/` sources), `assets/examples/` (sample-library and booking overlays), and a generated `assets/templates/` served output containing only built HTML plus the compiled pair and ownership marker. Workspaces now use `src/` for authored inputs and `public/` for served output; `workbench.mjs build` publishes the whole public tree atomically-with-rollback and refuses the old flat layout with a migration message. New deterministic `scaffold --root <workspace> [--example sample-library|booking]` creates workspaces from the installed skill with safe, typed failures and rebuild reporting. Prompt-specific project content is authored through the root-based `project.js` adapter; catalog navigation is generated from project sections, and `workbench.js` is the single composition owner with foundation controls extracted to `foundations.js`. `references/agent-authoring.md` documents the confirmed-direction recipe, foundation reuse, and interaction acceptance checks.
