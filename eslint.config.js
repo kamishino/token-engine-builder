@@ -6,6 +6,8 @@ export default tseslint.config(
   // Frozen archive snapshots stay inert: byte-preserved, never linted as app code.
   { ignores: ['docs/archive/prototype-workbench/**'] },
   { ignores: ['dist/**', 'node_modules/**', 'smoke/**', 'smoke-*.mjs', 'skills/**'] },
+  // Local, gitignored run artifacts: private prototype workspaces and smoke output.
+  { ignores: ['.prototype-workbench/**', '.smoke-run/**'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
