@@ -1,6 +1,6 @@
 import { renderButton } from './foundations.js';
 import { renderCard, renderCollection, renderForms, renderSamplePreview } from './sample-specimens.js';
-import { appendSpacingEvidence } from '../../scaffold/components/spacing-evidence.js';
+import { appendSpacingEvidence } from './spacing-evidence.js';
 
 export const typeAliases = {
   small: 'body-sm',
@@ -114,6 +114,9 @@ export function mountCatalog(root) {
   appendSpacingEvidence(cardSpecimen, 'micro', [
     { label: 'Card padding', target: '.sample-card', property: 'padding-block-start', token: '--sandbox-component-card-padding' },
     { label: 'Card row gap', target: '.sample-card', property: 'row-gap', token: '--sandbox-component-card-gap' },
+  ]);
+  appendSpacingEvidence(collectionSpecimen, 'macro', [
+    { label: 'Collection column gap', target: '.sample-collection', property: 'column-gap', token: '--sandbox-component-page-grid-gap' },
   ]);
 
   root.replaceChildren(buttons, forms, cards, collections, layouts);

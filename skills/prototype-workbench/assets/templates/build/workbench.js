@@ -6210,7 +6210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	}
 } };
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/token-model.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/token-model.js
 function r(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
@@ -6292,7 +6292,7 @@ function a(e, { matches: t = () => !1, query: n = null } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/icons.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/icons.js
 var o = {
 	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
 	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
@@ -6323,7 +6323,7 @@ function s(e, { label: t } = {}) {
 	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = o[e], n;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/foundations.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/foundations.js
 function c(e, t, n) {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
@@ -6477,7 +6477,7 @@ function h(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/navigation.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/navigation.js
 function g({ document: e, onDesignVisible: t } = {}) {
 	if (!e) throw Error("mountNavigation requires a document");
 	let n = e.querySelector("#sidebar"), r = e.querySelector("#menu-button"), i = e.querySelector("#design-nav"), a = e.querySelector("#preview-nav"), o = e.querySelector("#design-system"), c = e.querySelector("#preview-panel"), l = e.querySelector("#mode-design"), u = e.querySelector("#mode-preview");
@@ -6578,7 +6578,7 @@ function g({ document: e, onDesignVisible: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/preview-controls.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/preview-controls.js
 var _ = {
 	desktop: [1440, 900],
 	tablet: [768, 1024],
@@ -6672,7 +6672,7 @@ function v({ frame: e, model: t, session: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/trial-session.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/trial-session.js
 function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
@@ -6790,7 +6790,7 @@ function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) 
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/color-tools.mjs
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/color-tools.mjs
 function b(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
@@ -9859,7 +9859,7 @@ function qr(e, t) {
 	});
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/font-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/font-trials.js
 var Jr = [
 	{
 		id: "manrope-manrope",
@@ -9893,7 +9893,7 @@ function Yr(e) {
 	return Jr.find((t) => t.id === e) ?? null;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/type-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/type-trials.js
 var Xr = [
 	"display",
 	"h1",
@@ -9988,7 +9988,7 @@ function ti(e) {
 	];
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/trials.js
 function ni({ root: e, dialog: t, model: n, session: r } = {}) {
 	if (!e) throw Error("mountTrials requires a root element");
 	if (!t) throw Error("mountTrials requires a dialog element");
@@ -10413,7 +10413,7 @@ function ni({ root: e, dialog: t, model: n, session: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/grid-guides.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/grid-guides.js
 function ri(e, t, n) {
 	if (!Number.isFinite(e) || e <= 0 || !Number.isInteger(t) || t < 1 || !Number.isFinite(n) || n < 0) throw RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
 	let r = (e - (t - 1) * n) / t;
@@ -10514,7 +10514,7 @@ function ui(e, t) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/spacing-evidence.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/spacing-evidence.js
 var di = /* @__PURE__ */ new WeakMap();
 function fi(e, t) {
 	let n = String(e ?? "").trim();
@@ -10588,7 +10588,7 @@ function gi(e) {
 	}
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/inspector.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/inspector.js
 var _i = "--sandbox-semantic-color-", vi = [
 	[
 		"canvas",
@@ -11243,7 +11243,7 @@ function yi({ root: e, model: t, session: n, copy: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/workbench.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/workbench.js
 function bi({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
@@ -11286,7 +11286,7 @@ function bi({ document: e, project: t, model: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/preview.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/preview.js
 function xi({ document: e, project: t } = {}) {
 	if (!e) throw Error("mountPreview requires a document");
 	let n = e.querySelector("#preview-root");
@@ -11321,7 +11321,7 @@ function xi({ document: e, project: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/project.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/project.js
 var Si = /* @__PURE__ */ t({
 	mountCatalog: () => Ei,
 	renderPreview: () => Di,
@@ -11377,7 +11377,7 @@ function Di(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-7GmKuw/src/components/main.js
+//#region ../../../../AppData/Local/Temp/workbench-template-8ul3CO/src/components/main.js
 var Oi = document.documentElement.dataset.workbenchView;
 if (Oi !== "catalog" && Oi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Oi ?? "none"})`);
 var ki = a(n.namespaces.sandbox, {

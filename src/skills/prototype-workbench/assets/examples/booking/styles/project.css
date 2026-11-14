@@ -1,12 +1,12 @@
 /* Booking example: prompt-specific flow scoped to the sandbox. */
 
-.booking-flow {
+.sandbox .booking-flow {
   display: flex;
   flex-direction: column;
   gap: var(--sandbox-semantic-spacing-4);
 }
 
-.booking-actions {
+.sandbox .booking-actions {
   display: flex;
   gap: var(--sandbox-semantic-spacing-3);
   flex-wrap: wrap;

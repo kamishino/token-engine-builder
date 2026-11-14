@@ -1,4 +1,5 @@
 import { createBooking } from './booking.js';
+import { appendSpacingEvidence } from './spacing-evidence.js';
 
 export const typeAliases = {
   small: 'body-sm',
@@ -33,6 +34,11 @@ export function mountCatalog(root) {
   note.textContent = 'Date and slot selection with local confirmation and reset. Local prototype state only.';
   const booking = createBooking(doc);
   section.append(heading, note, booking.element);
+  appendSpacingEvidence(section, 'micro', [
+    { label: 'Flow row gap', target: '.booking-flow', property: 'row-gap', token: '--sandbox-semantic-spacing-4' },
+    { label: 'Action gap', target: '.booking-actions', property: 'column-gap', token: '--sandbox-semantic-spacing-3' },
+    { label: 'Field to field gap', from: '.booking-flow > :nth-child(1)', to: '.booking-flow > :nth-child(2)', token: '--sandbox-semantic-spacing-4' },
+  ]);
   root.replaceChildren(section);
   return {
     destroy() {
