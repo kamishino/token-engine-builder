@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculateGrid } from '../src/shared/workbench-grid.ts';
 import {
+  calculateOklchRamp,
   contrastStatus,
   createRamp,
   formatColor,
@@ -120,4 +121,48 @@ test('formatRampLabel rejects invalid colors and formats like formatColor', () =
   assert.throws(() => formatRampLabel('not-a-color', 'rgb'));
   assert.throws(() => formatRampLabel('#ff0000', 'hsl'), RangeError);
   assert.throws(() => formatColor('#ff0000', 'hsl'), RangeError);
+});
+test('calculateOklchRamp is monotonic with exact anchor', () => {
+  const ramp = calculateOklchRamp({ l: 0.6, c: 0.1, h: 250, alpha: 1 }, { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: false });
+  assert.equal(ramp.length, 11);
+  assert.deepEqual(ramp.map((s) => s.step), [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
+  for (let i = 1; i < ramp.length; i += 1) assert.ok(ramp[i - 1].source.l > ramp[i].source.l, 'L must decrease');
+  const anchor = ramp.find((s) => s.step === 500);
+  assert.equal(anchor.source.l, 0.6);
+  assert.equal(anchor.source.c, 0.1);
+  assert.equal(anchor.css, 'oklch(60% 0.1 250deg)');
+  for (const stop of ramp) { assert.equal(stop.source.c, 0.1); assert.equal(stop.source.h, 250); }
+  assert.ok(Math.abs(ramp[0].source.l - 0.98) < 1e-9);
+  assert.ok(Math.abs(ramp[10].source.l - 0.05) < 1e-9);
+  assert.match(anchor.hex, /^#[0-9A-F]{6}$/);
+});
+test('calculateOklchRamp clamp reduces chroma only', () => {
+  const ramp = calculateOklchRamp({ l: 0.7, c: 0.35, h: 30, alpha: 1 }, { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: true });
+  const anchor = ramp.find((s) => s.step === 500);
+  assert.equal(anchor.clamped, true);
+  assert.ok(anchor.effective.c < anchor.source.c);
+  assert.ok(Math.abs(anchor.effective.l - anchor.source.l) < 1e-3);
+  assert.ok(Math.abs(anchor.effective.h - anchor.source.h) < 0.1);
+  assert.equal(anchor.inSrgb, true);
+});
+test('calculateOklchRamp rejects invalid inputs', () => {
+  const good = { l: 0.6, c: 0.1, h: 250 };
+  const opts = { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: false };
+  assert.throws(() => calculateOklchRamp({ ...good, l: 1.5 }, opts), RangeError);
+  assert.throws(() => calculateOklchRamp({ ...good, c: -0.1 }, opts), RangeError);
+  assert.throws(() => calculateOklchRamp(good, { ...opts, lightnessMin: 0.7 }), RangeError);
+  assert.throws(() => calculateOklchRamp(good, { ...opts, baseStep: 50 }), RangeError);
+  assert.throws(() => calculateOklchRamp(good, { ...opts, baseStep: 950 }), RangeError);
+  assert.throws(() => calculateOklchRamp(good, { ...opts, baseStep: 123 }), RangeError);
+  assert.throws(() => calculateOklchRamp({ ...good, l: Number.NaN }, opts), RangeError);
+});
+test('calculateOklchRamp off/on is idempotent from source', () => {
+  const anchor = { l: 0.7, c: 0.35, h: 30, alpha: 1 };
+  const opts = { lightnessMin: 0.05, lightnessMax: 0.98 };
+  const off1 = calculateOklchRamp(anchor, { ...opts, clampSrgb: false });
+  const on = calculateOklchRamp(anchor, { ...opts, clampSrgb: true });
+  const off2 = calculateOklchRamp(anchor, { ...opts, clampSrgb: false });
+  assert.deepEqual(off1, off2);
+  assert.ok(on.some((s) => s.clamped));
+  assert.ok(off1.every((s) => !s.clamped));
 });

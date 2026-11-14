@@ -1,4 +1,4 @@
-import { contrastStatus, formatColor, formatRampLabel } from './color-tools.mjs';
+import { calculateOklchRamp, contrastStatus, formatColor, formatRampLabel, inspectColor } from './color-tools.mjs';
 import {
   createFormControl,
   renderButton,
@@ -7,9 +7,11 @@ import {
   renderForms,
   renderOverviewControls,
 } from './demo.js';
-import { applyFontTrial, clearFontTrial, FONT_TRIALS } from './font-trials.js';
+import { FONT_TRIALS, getFontTrial } from './font-trials.js';
 import { gridGeometry, renderGridGuides } from './grid-guides.js';
 import { createIcon } from './icons.js';
+import { createTrialSession } from './trial-session.js';
+import { calculateTypeScale, fontPairingDeclarations, typeScaleDeclarations } from './type-trials.js';
 
 renderButton(document.querySelector('#button-specimen'));
 renderCard(document.querySelector('#card-specimen'));
@@ -44,8 +46,8 @@ micro.append(
 
 const root = document.querySelector('#design-system');
 const frame = document.querySelector('#preview-frame');
-const clearTrialButton = document.querySelector('#font-trial-clear');
-let activeTrial = null;
+const dialog = document.querySelector('#trial-dialog');
+let lastInvoker = null;
 
 function token(role) {
   return getComputedStyle(root).getPropertyValue(role).trim();
@@ -150,36 +152,34 @@ function buildFontComparison() {
   }
 }
 
-function selectFontTrial(id) {
-  const trial = FONT_TRIALS.find((item) => item.id === id);
-  if (!trial) return;
-  clearFontTrial(root);
-  applyFontTrial(root, id);
-  activeTrial = id;
-  clearTrialButton.disabled = false;
-  const status = document.querySelector('#font-trial-status');
-  status.textContent = `Trial: ${trial.name} — not approved`;
-  const frameRoot = frame?.contentDocument?.querySelector('.sandbox');
-  if (frameRoot) applyFontTrial(frameRoot, id);
-  for (const link of document.querySelectorAll('a[href="./preview.html"]')) {
-    link.href = `./preview.html?font-trial=${encodeURIComponent(id)}`;
-  }
+function onSessionChange() {
+  const count = session.overrides().size;
+  const status = document.querySelector('#trial-status');
+  status.textContent = count ? `${session.groups().size} trial group(s) applied — not saved` : 'No applied trials — not saved';
+  const briefBtn = document.querySelector('#trial-copy-brief');
+  briefBtn.disabled = !count;
+  briefBtn.textContent = count ? 'Copy revision brief' : 'No applied trial changes';
+  document.querySelector('#trial-reset').disabled = !count;
   refreshTypeReadouts();
+  refreshColors();
   refreshOverview();
 }
-
+const session = createTrialSession({
+  root,
+  frame,
+  readBaseline: () => readTokenDefinitions(),
+  onChange: onSessionChange,
+  pageUrl: location.href,
+});
+function selectFontTrial(id) {
+  const trial = getFontTrial(id);
+  if (!trial) return;
+  const decls = new Map(session.groups().get('typography')?.declarations ?? []);
+  for (const [k, v] of fontPairingDeclarations(trial)) decls.set(k, v);
+  session.set('typography', decls, { pairing: id });
+}
 function clearSelectedFontTrial() {
-  clearFontTrial(root);
-  const frameRoot = frame?.contentDocument?.querySelector('.sandbox');
-  if (frameRoot) clearFontTrial(frameRoot);
-  activeTrial = null;
-  clearTrialButton.disabled = true;
-  document.querySelector('#font-trial-status').textContent = 'Current tokens — no pairing approved';
-  for (const link of document.querySelectorAll('a[href="./preview.html"]')) {
-    link.href = './preview.html';
-  }
-  refreshTypeReadouts();
-  refreshOverview();
+  session.clear('typography');
 }
 
 const COLOR_PREFIX = '--sandbox-semantic-color-';
@@ -198,6 +198,17 @@ const COLOR_ROLES = [
   ['warning', 'Warning', 'Warning feedback'],
   ['error', 'Error', 'Error feedback'],
   ['info', 'Info', 'Informational feedback'],
+  ['help-text', 'Help text', 'Help and hint text'],
+  ['feedback-error-text', 'Error text', 'Error messages and invalid text'],
+  ['feedback-success-text', 'Success text', 'Valid local validation text'],
+  ['feedback-info-text', 'Info text', 'Informational text'],
+  ['field-border', 'Field border', 'Enabled field boundary'],
+  ['disabled-bg', 'Disabled bg', 'Disabled control surface (inactive, exempt)'],
+  ['disabled-border', 'Disabled border', 'Disabled control boundary (inactive, exempt)'],
+  ['disabled-text', 'Disabled text', 'Disabled control text (inactive, exempt)'],
+  ['readonly-bg', 'Read-only bg', 'Read-only control surface'],
+  ['readonly-border', 'Read-only border', 'Read-only control boundary'],
+  ['readonly-text', 'Read-only text', 'Read-only control text'],
 ].map(([suffix, label, usedFor]) => ({
   token: COLOR_PREFIX + suffix,
   label,
@@ -312,6 +323,18 @@ function paletteSwatch(role) {
   if (role && !role.error) swatch.style.background = role.value;
   return swatch;
 }
+async function copyText(text, successLabel) {
+  const slot = document.querySelector('#copy-status');
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    slot.textContent = successLabel;
+  } catch (error) {
+    slot.textContent = `Copy failed: ${error.message}`;
+    return false;
+  }
+  return true;
+}
 
 function showColorError(message) {
   document.querySelector('#color-errors').textContent = message;
@@ -331,6 +354,7 @@ function refreshColors() {
   let definitionsError = '';
   try {
     tokenDefinitions = readTokenDefinitions();
+    for (const [name, value] of session.overrides()) tokenDefinitions.set(name, value);
   } catch (error) {
     tokenDefinitions = new Map();
     definitionsError = error.message;
@@ -349,6 +373,7 @@ function refreshColors() {
       ...metadata,
       value: computed.getPropertyValue(name).trim(),
     };
+    if (session.overrides().has(name)) role.evidence = 'Session trial — not saved';
     try {
       if (definitionsError) throw new Error(definitionsError);
       role.alias = primitiveSource(name);
@@ -478,17 +503,21 @@ function renderRamps() {
         }
       }
       value.textContent = compact;
-      value.tabIndex = 0;
       value.title = full;
-      const disclosure = document.createElement('span');
-      disclosure.className = 'ramp-full';
-      disclosure.id = `ramp-full-${name}-${entry.step}`;
-      disclosure.textContent = full;
-      value.setAttribute('aria-describedby', disclosure.id);
-      value.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') value.blur();
-      });
-      stop.append(chip, label, value, disclosure);
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'ramp-copy';
+      copyBtn.append(createIcon('copy'));
+      const copyLabel = `Copy ${name} ${entry.step} ${format}`;
+      copyBtn.setAttribute('aria-label', copyLabel);
+      if (entry.error) {
+        copyBtn.disabled = true;
+        copyBtn.title = `Unavailable: ${entry.error}`;
+      } else {
+        copyBtn.title = copyLabel;
+        copyBtn.addEventListener('click', () => copyText(full, `Copied ${name} ${entry.step} ${format}`));
+      }
+      stop.append(chip, label, value, copyBtn);
       ramp.append(stop);
     }
     scroll.append(ramp);
@@ -540,6 +569,12 @@ function renderContrast() {
     ['Muted text', 'muted', 'canvas'],
     ['Action label', 'on-action', 'action'],
     ['Selected label', 'on-selected', 'selected'],
+    ['Help text', 'help-text', 'canvas'],
+    ['Error text', 'feedback-error-text', 'surface'],
+    ['Success text', 'feedback-success-text', 'surface'],
+    ['Info text', 'feedback-info-text', 'surface'],
+    ['Read-only text', 'readonly-text', 'readonly-bg'],
+    ['Disabled text (inactive, exempt)', 'disabled-text', 'disabled-bg'],
   ];
   if (find('on-dark') && find('dark')) pairs.push(['Dark surface text', 'on-dark', 'dark']);
   const feedback = ['success', 'warning', 'error', 'danger', 'info', 'help'];
@@ -702,7 +737,7 @@ function setPreviewPreset(name) {
   for (const button of document.querySelectorAll('[data-preview-mode]')) {
     button.setAttribute('aria-pressed', String(button.dataset.previewMode === name));
   }
-  if (activeTrial) selectFontTrial(activeTrial);
+  session.syncPreview();
   syncPreviewGuides();
 }
 
@@ -785,13 +820,180 @@ function refreshReadouts() {
 }
 
 buildFontComparison();
-clearTrialButton.addEventListener('click', clearSelectedFontTrial);
-document.querySelector('#color-refresh').addEventListener('click', refreshReadouts);
+function openDialog(panel, invoker) {
+  lastInvoker = invoker;
+  document.querySelector('#trial-panel-select').value = panel;
+  syncPanelVisibility();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open','');
+  document.querySelector('#trial-close').focus();
+}
+function syncPanelVisibility() {
+  const panel = document.querySelector('#trial-panel-select').value;
+  document.querySelector('#trial-panel-typography').hidden = panel !== 'typography';
+  document.querySelector('#trial-panel-color').hidden = panel !== 'color';
+  if (panel === 'color') refreshColorPanel();
+  if (panel === 'typography') refreshTypePanel();
+}
+document.querySelector('#trial-open-typography').addEventListener('click', (e) => openDialog('typography', e.currentTarget));
+document.querySelector('#trial-open-color').addEventListener('click', (e) => openDialog('color', e.currentTarget));
+document.querySelector('#trial-panel-select').addEventListener('change', syncPanelVisibility);
+document.querySelector('#trial-close').addEventListener('click', () => { dialog.close?.(); if (!dialog.open) dialog.removeAttribute('open'); lastInvoker?.focus(); });
+dialog.addEventListener('close', () => lastInvoker?.focus());
+function refreshTypePanel() {
+  const pairing = document.querySelector('#type-pairing');
+  if (!pairing.options.length) {
+    pairing.append(new Option('No pairing (recorded fonts)', ''));
+    for (const trial of FONT_TRIALS) pairing.append(new Option(trial.name, trial.id));
+  }
+  let scale;
+  try {
+    scale = calculateTypeScale({
+      basePx: Number(document.querySelector('#type-base').value),
+      ratio: Number(document.querySelector('#type-ratio').value),
+      headingLeading: Number(document.querySelector('#type-heading-leading').value),
+      bodyLeading: Number(document.querySelector('#type-body-leading').value),
+    });
+    document.querySelector('#type-trial-error').textContent = '';
+  } catch (error) {
+    document.querySelector('#type-trial-error').textContent = error.message;
+    document.querySelector('#type-apply').disabled = true;
+    return;
+  }
+  document.querySelector('#type-apply').disabled = false;
+  const tbody = document.querySelector('#type-trial-table tbody');
+  tbody.replaceChildren();
+  for (const [role, {sizePx, leadingPx}] of Object.entries(scale)) {
+    const row = document.createElement('tr');
+    row.append(textCell(role), codeCell(`${sizePx}px`), codeCell(`${leadingPx}px`));
+    tbody.append(row);
+  }
+  const preview = document.querySelector('#type-trial-preview');
+  const trial = pairing.value ? getFontTrial(pairing.value) : null;
+  preview.replaceChildren(
+    Object.assign(document.createElement('p'), { className: 'sample-display', textContent: 'Display', style: `font-size:${scale.display.sizePx}px;line-height:${scale.display.leadingPx}px;${trial ? `font-family:${trial.display}` : ''}` }),
+    Object.assign(document.createElement('p'), { className: 'sample-h1', textContent: 'Heading 1', style: `font-size:${scale.h1.sizePx}px;line-height:${scale.h1.leadingPx}px` }),
+    Object.assign(document.createElement('p'), { className: 'sample-body', textContent: 'Body copy', style: `font-size:${scale.body.sizePx}px;line-height:${scale.body.leadingPx}px;${trial ? `font-family:${trial.body}` : ''}` }),
+    Object.assign(document.createElement('p'), { className: 'sample-body-sm', textContent: 'Small text', style: `font-size:${scale['body-sm'].sizePx}px;line-height:${scale['body-sm'].leadingPx}px` }),
+  );
+}
+for (const id of ['#type-base','#type-ratio','#type-heading-leading','#type-body-leading','#type-pairing']) document.querySelector(id).addEventListener('input', refreshTypePanel);
+document.querySelector('#type-apply').addEventListener('click', () => {
+  try {
+    const scale = calculateTypeScale({
+      basePx: Number(document.querySelector('#type-base').value),
+      ratio: Number(document.querySelector('#type-ratio').value),
+      headingLeading: Number(document.querySelector('#type-heading-leading').value),
+      bodyLeading: Number(document.querySelector('#type-body-leading').value),
+    });
+    const decls = typeScaleDeclarations(scale);
+    const pairing = document.querySelector('#type-pairing').value;
+    if (pairing) for (const [k,v] of fontPairingDeclarations(getFontTrial(pairing))) decls.set(k,v);
+    session.set('typography', decls, { basePx: document.querySelector('#type-base').value, ratio: document.querySelector('#type-ratio').value, headingLeading: document.querySelector('#type-heading-leading').value, bodyLeading: document.querySelector('#type-body-leading').value, pairing: pairing || 'none' });
+  } catch (error) { document.querySelector('#type-trial-error').textContent = error.message; }
+});
+document.querySelector('#type-reset').addEventListener('click', clearSelectedFontTrial);
+function parseOklchCss(css) {
+  const m = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)deg(?:\s*\/\s*([\d.]+)%?)?\s*\)/i.exec(css);
+  if (!m) throw new Error(`Cannot parse anchor: ${css}`);
+  return { l: Number(m[1])/100, c: Number(m[2]), h: Number(m[3]), alpha: m[4] ? Number(m[4])/100 : 1 };
+}
+function storedFamilies() {
+  const families = new Map();
+  for (const name of tokenDefinitions.keys()) {
+    const m = /^--sandbox-primitive-color-(.+)-(\d+)$/.exec(name);
+    if (!m) continue;
+    if (!families.has(m[1])) families.set(m[1], []);
+    families.get(m[1]).push(name);
+  }
+  return [...families.keys()];
+}
+let colorBaseline = null;
+function refreshColorPanel() {
+  const select = document.querySelector('#color-family');
+  const families = storedFamilies();
+  if (!select.options.length) { for (const f of families) select.append(new Option(f, f)); }
+  const family = select.value || families[0];
+  if (!family) { document.querySelector('#color-trial-error').textContent = 'No stored families'; return; }
+  const { base } = rampBase(family);
+  const baseToken = `--sandbox-primitive-color-${family}-${base}`;
+  const computed = getComputedStyle(root).getPropertyValue(baseToken).trim();
+  try {
+    const anchor = parseOklchCss(inspectColor(computed).oklch);
+    colorBaseline = { family, base, anchor, baseToken };
+    document.querySelector('#color-anchor-l').value = String(Math.round(anchor.l*1000)/10);
+    document.querySelector('#color-anchor-c').value = String(anchor.c);
+    document.querySelector('#color-anchor-h').value = String(anchor.h);
+  } catch (error) {
+    colorBaseline = null;
+    document.querySelector('#color-trial-error').textContent = `${error.message}; no fake default palette`;
+    document.querySelector('#color-apply').disabled = true;
+    return;
+  }
+  refreshColorPreview();
+}
+function currentRamp() {
+  const anchor = { l: Number(document.querySelector('#color-anchor-l').value)/100, c: Number(document.querySelector('#color-anchor-c').value), h: Number(document.querySelector('#color-anchor-h').value), alpha: 1 };
+  return { anchor, ramp: calculateOklchRamp(anchor, { lightnessMin: Number(document.querySelector('#color-dark-min').value)/100, lightnessMax: Number(document.querySelector('#color-light-max').value)/100, clampSrgb: document.querySelector('#color-guard').checked, baseStep: colorBaseline?.base ?? 500 }) };
+}
+function refreshColorPreview() {
+  const host = document.querySelector('#color-trial-preview');
+  const status = document.querySelector('#color-trial-status');
+  const errorEl = document.querySelector('#color-trial-error');
+  try {
+    const { ramp } = currentRamp();
+    const clamped = ramp.filter((s) => s.clamped);
+    const out = ramp.filter((s) => !s.inSrgb);
+    status.textContent = `Clamped ${clamped.length} of ${ramp.length} stops${out.length ? `; out-of-sRGB (HEX is sRGB fallback): ${out.map((s)=>s.step).join(', ')}` : ''}`;
+    errorEl.textContent = '';
+    document.querySelector('#color-apply').disabled = false;
+    host.replaceChildren(...ramp.map((s) => {
+      const chip = document.createElement('span');
+      chip.className = 'swatch';
+      chip.style.background = s.hex;
+      chip.title = `${s.step}: ${s.css} ${s.hex}${s.clamped ? ' (clamped)' : ''}`;
+      return chip;
+    }));
+  } catch (error) {
+    host.replaceChildren();
+    errorEl.textContent = error.message;
+    document.querySelector('#color-apply').disabled = true;
+    status.textContent = '';
+  }
+}
+for (const id of ['#color-family','#color-anchor-l','#color-anchor-c','#color-anchor-h','#color-light-max','#color-dark-min','#color-guard']) document.querySelector(id).addEventListener('input', () => { if (id === '#color-family') refreshColorPanel(); else refreshColorPreview(); });
+document.querySelector('#color-apply').addEventListener('click', () => {
+  try {
+    const { anchor, ramp } = currentRamp();
+    const family = document.querySelector('#color-family').value;
+    const base = colorBaseline?.base ?? 500;
+    const guard = document.querySelector('#color-guard').checked;
+    const anchorUnchanged = colorBaseline && Math.abs(anchor.l - colorBaseline.anchor.l) < 1e-6 && Math.abs(anchor.c - colorBaseline.anchor.c) < 1e-6 && Math.abs(anchor.h - colorBaseline.anchor.h) < 1e-6;
+    const decls = new Map();
+    for (const stop of ramp) {
+      if (stop.step === base && anchorUnchanged && !stop.clamped) continue;
+      decls.set(`--sandbox-primitive-color-${family}-${stop.step}`, stop.css);
+    }
+    session.set(`color:${family}`, decls, { anchor: { l: anchor.l, c: anchor.c, h: anchor.h }, lightnessMin: Number(document.querySelector('#color-dark-min').value)/100, lightnessMax: Number(document.querySelector('#color-light-max').value)/100, clampSrgb: guard, baseStep: base, clamped: ramp.filter((s)=>s.clamped).map((s)=>s.step) });
+  } catch (error) { document.querySelector('#color-trial-error').textContent = error.message; }
+});
+document.querySelector('#color-reset-family').addEventListener('click', () => session.clear(`color:${document.querySelector('#color-family').value}`));
+document.querySelector('#trial-copy-brief').addEventListener('click', async () => {
+  const brief = session.revisionBrief();
+  if (!brief) return;
+  const ok = await copyText(brief, 'Revision brief copied — not saved');
+  if (!ok) {
+    document.querySelector('#trial-brief-fallback').hidden = false;
+    document.querySelector('#trial-brief-text').value = brief;
+    if (!dialog.open) openDialog('typography', document.querySelector('#trial-copy-brief'));
+  }
+});
+document.querySelector('#trial-reset').addEventListener('click', () => session.clearAll());
 document.querySelector('#ramp-steps').addEventListener('change', refreshColors);
 document.querySelector('#color-format').addEventListener('change', refreshColors);
 document.querySelector('#color-format').addEventListener('change', refreshOverview);
 frame?.addEventListener('load', () => {
-  if (activeTrial) selectFontTrial(activeTrial);
+  session.syncPreview();
   syncPreviewGuides();
 });
 populatePreviewIcons();

@@ -135,30 +135,30 @@
     var(--sandbox-component-motion-easing);
 }
 
-.sandbox .sample-button:hover {
-  box-shadow: inset 0 0 0 var(--sandbox-semantic-border-width) var(--sandbox-semantic-color-text);
-}
-
-.sandbox .sample-button:active {
-  box-shadow: inset 0 0 0 var(--sandbox-semantic-focus-width) var(--sandbox-semantic-color-text);
-}
-
 .sandbox .sample-button:focus-visible {
   outline: var(--sandbox-component-focus-width) solid var(--sandbox-component-focus-color);
   outline-offset: var(--sandbox-component-focus-offset);
 }
 
-.sandbox .sample-button[aria-pressed='true'] {
-  background: var(--sandbox-component-button-selected-bg);
-  color: var(--sandbox-component-button-selected-text);
-}
-
 .sandbox .sample-button:disabled {
-  color: var(--sandbox-semantic-color-muted);
-  background: var(--sandbox-semantic-color-canvas);
-  border-color: var(--sandbox-semantic-color-border);
+  color: var(--sandbox-component-button-disabled-text);
+  background: var(--sandbox-component-button-disabled-bg);
+  border-color: var(--sandbox-component-button-disabled-border);
   cursor: not-allowed;
   box-shadow: none;
+}
+
+.sandbox .sample-button:not(:disabled):hover {
+  box-shadow: inset 0 0 0 var(--sandbox-semantic-border-width) var(--sandbox-semantic-color-text);
+}
+
+.sandbox .sample-button:not(:disabled):active {
+  box-shadow: inset 0 0 0 var(--sandbox-semantic-focus-width) var(--sandbox-semantic-color-text);
+}
+
+.sandbox .sample-button:not(:disabled)[aria-pressed='true'] {
+  background: var(--sandbox-component-button-selected-bg);
+  color: var(--sandbox-component-button-selected-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

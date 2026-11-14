@@ -16,10 +16,23 @@ catalog table, readout, heading and toolbar; do not restate them per reference.
   change authored CSS values, shared color math, compiler output or contrast calculations.
 - Semantic/contrast/value tables keep complete RGB/OKLCH values. Ramp stops instead show compact
   channels — RGB as three space-separated integers `R G B` (0–255), OKLCH as `L% C H°` — with
-  the format named once in a caption (`RGB · R G B (0–255)` / `OKLCH · L% C H°`). The full CSS
-  value stays available on the focusable stop value as `title`, its accessible description and a
-  hover/focus disclosure; Escape closes the disclosure. Ramp stops share one 8rem minimum and
-  wrap at channel boundaries.
+  the format named once in a caption (`RGB · R G B (0–255)` / `OKLCH · L% C H°`). Each valid
+  stop carries a stable icon-only copy button (44px minimum, `aria-label`/`title` naming
+  family, step and format, decorative SVG hidden) writing the complete CSS value in the
+  selected format; success or failure is reported in one stable `role=status` slot outside the
+  ramps. Invalid stops show a disabled copy button with a reason. No hover/focus disclosure is
+  used: hover, focus and copy never change stop size or layout. Ramp stops share one 8rem
+  minimum and wrap at channel boundaries.
+- Calculation is OKLCH-first; displayed HEX is the friendly sRGB representation, not the
+  calculation authority. When the sRGB gamut guard is off and a stop is out of gamut, HEX is
+  labeled `sRGB fallback` and is not losslessly representative.
+- State contrast is measured, not assumed: help/feedback/read-only text targets 4.5:1 on its
+  resolved surface, enabled and read-only boundaries target 3:1. Disabled text/borders are
+  reported with the inactive exemption, never as enabled-control compliance. Read-only stays
+  readable, focusable and selectable; disabled wins over hover/pressed/selected styling.
+- Trial controls are session-only: drafts never change live tokens, Apply syncs catalog and
+  Preview, Reset restores the recorded baseline exactly, and the revision brief is a proposal
+  (`Proposal — applied in session, not saved`), never approval or a filesystem save.
 - Catalog rhythm is balanced: related 8px, heading-to-content 16px, subsection 32px and chapter
   64px on desktop; 8/12/24/40px below 768px. One gap owner per relationship; never stack
   collapsed heading margins on top of these gaps.

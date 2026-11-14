@@ -218,3 +218,21 @@ Fullscreen requests on the iframe with honest rejection; native enter/exit
 was refused by the headless browser and is NOT verified — rejection path
 keeps preset/state with `Fullscreen unavailable` status. Checks: build,
 tests 9/9, contract smoke, ESLint/Stylelint/lint:skills pass.
+
+## Mirror controls round — 2026-11-14
+
+Catalog guide overlay now aligns exactly (delta 0px, 12 columns) after
+excluding generated overlays from grid-span placement; one consolidated
+specimen with composition rows. Control states use measured tokens:
+help 7.56:1, disabled tint 4.90:1, read-only 9.86:1 with 4.6:1 border,
+success 5.62:1, error 8.51:1, info 5.60:1. OKLCH calculator preserves
+base500 and constant source C/H, editable 98/5 endpoints, gamut guard
+default on with disclosed chroma reduction; friendly HEX default with
+sRGB-fallback honesty. .ramp-full removed; 66 icon-only copy buttons copy
+full CSS values with a stable status slot. Floating trial bar + native
+modal (typography scale editor + color calculator) outside chapters;
+Apply verified live (1 trial group applied — not saved), Reset restores
+baseline. Brand baseline typography unchanged until applied; consumer
+cart/search/no-send behavior preserved, categories 8, no page errors.
+Checks: build, tests 13/13, contract smoke, ESLint/Stylelint/lint:skills
+pass. Native fullscreen remains unverified (headless refusal, prior round).

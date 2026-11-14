@@ -38,19 +38,6 @@
   outline-offset: var(--sandbox-component-focus-offset);
 }
 
-.sandbox .sample-control:disabled {
-  color: var(--sandbox-semantic-color-muted);
-  background: var(--sandbox-semantic-color-canvas);
-  cursor: not-allowed;
-}
-
-.sandbox .sample-control[readonly] {
-  border-style: dashed;
-}
-
-.sandbox .sample-control[aria-invalid='true'] {
-  border-color: var(--sandbox-semantic-color-error);
-}
 
 .sandbox .sample-field-help,
 .sandbox .sample-field-error,
@@ -62,11 +49,16 @@
 }
 
 .sandbox .sample-field-help {
-  color: var(--sandbox-semantic-color-muted);
+  color: var(--sandbox-component-field-help-text);
 }
 
 .sandbox .sample-field-error {
   font-weight: var(--sandbox-semantic-weight-semibold);
+  color: var(--sandbox-component-field-error-text);
+}
+
+.sandbox .sample-form-status[data-status='success'] {
+  color: var(--sandbox-component-field-success-text);
 }
 
 .sandbox .sample-field-checkbox,
@@ -95,6 +87,33 @@
   margin: 0;
   padding: 0;
   accent-color: var(--sandbox-semantic-color-selected);
+}
+
+.sandbox .sample-control:disabled {
+  color: var(--sandbox-component-field-disabled-text);
+  background: var(--sandbox-component-field-disabled-bg);
+  border-color: var(--sandbox-component-field-disabled-border);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.sandbox .sample-control[readonly] {
+  background: var(--sandbox-component-field-readonly-bg);
+  border-style: solid;
+  border-color: var(--sandbox-component-field-readonly-border);
+  color: var(--sandbox-component-field-readonly-text);
+}
+
+.sandbox .sample-control[aria-invalid='true'] {
+  border-color: var(--sandbox-component-field-error-text);
+}
+
+.sandbox .sample-control:disabled:hover,
+.sandbox .sample-control:disabled:active,
+.sandbox .sample-control:disabled:focus-visible {
+  background: var(--sandbox-component-field-disabled-bg);
+  border-color: var(--sandbox-component-field-disabled-border);
+  color: var(--sandbox-component-field-disabled-text);
 }
 
 .sandbox .sample-choice label {

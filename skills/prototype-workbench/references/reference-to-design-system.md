@@ -58,6 +58,7 @@ Document **Primitives → Semantic roles → Practical usage → Contrast**. Sto
 Use a complete semantic table with alias source, resolved value, use and provenance. Apply the central [presentation-rules.md](presentation-rules.md) contract for technical chips, token-only names, primitive-name-only source and uppercase HEX. Distinguish neutral evidence badges, taxonomy/value chips, higher-emphasis product/status badges, and PASS/FAIL/UNAVAILABLE result badges. Contrast keeps actual pairs, ratios and thresholds visible, with text/icon cues rather than color alone. Token/code names and values use monospace, not the body face.
 
 Replace defaults contradicted by the reference in consumer specimens and Preview. A disclosed sans substitute is allowed when an exact face cannot be recovered; retaining a visibly wrong serif is not. Visually present the few evidence-based headline/body pairing proposals, recommend one, and allow a reversible trial before an explicit user selection. A trial or provisional substitution is not approval; after the human names the selected pairing, update the consumer tokens and remove that consumer's trial plumbing. All displayed catalog values should be read from computed styles so the documentation cannot drift from the specimen.
+Session-only trial mechanics (OKLCH calculator, edit/apply/reset, revision brief) are documented in [trials-and-feedback.md](trials-and-feedback.md); keep the lifecycle there and keep the approval and token-adoption gates here.
 
 ## 4. Derive components and compose the page
 

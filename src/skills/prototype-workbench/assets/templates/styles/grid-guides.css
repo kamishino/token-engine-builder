@@ -1,6 +1,7 @@
 /* Continuous quiet page guide: neutral-blue 8% column tint, thin boundaries, no text. */
 .workbench-grid-guides {
   position: absolute;
+  grid-area: auto;
   pointer-events: none;
   overflow: hidden;
   isolation: isolate;

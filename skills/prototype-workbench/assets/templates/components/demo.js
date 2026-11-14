@@ -173,7 +173,9 @@ export function renderForms(container) {
     input.setAttribute('aria-invalid', String(!valid));
     error.hidden = valid;
     error.textContent = valid ? '' : 'Error: enter a valid email address (required).';
-    status.textContent = valid ? 'Prototype only: no data was sent' : '';
+    status.textContent = valid ? 'Valid — prototype only: no data was sent' : '';
+    if (valid) status.dataset.status = 'success';
+    else delete status.dataset.status;
     if (!valid) input.focus();
   });
   input.addEventListener('input', () => {

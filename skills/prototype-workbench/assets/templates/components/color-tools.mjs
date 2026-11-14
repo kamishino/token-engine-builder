@@ -4408,7 +4408,7 @@ var RAMP_SETS = {
 	}
 };
 /** True when the color renders inside the sRGB gamut without clipping. */
-function isInSrgb(color) {
+function isInSrgb$1(color) {
 	ensureSpaces$1();
 	return Boolean(inGamut(plain(color), srgb_default));
 }
@@ -4421,12 +4421,12 @@ function isInSrgb(color) {
 * search holds both exact (chroma floored to 4dp so serialization stays in gamut).
 */
 function clampToSrgb(color) {
-	if (isInSrgb(color)) return color;
+	if (isInSrgb$1(color)) return color;
 	let lo = 0;
 	let hi = color.c;
 	for (let i = 0; i < 24; i++) {
 		const mid = (lo + hi) / 2;
-		if (isInSrgb({
+		if (isInSrgb$1({
 			...color,
 			c: mid
 		})) lo = mid;
@@ -4629,5 +4629,78 @@ function contrastStatus(foreground, background) {
 function statusAnchors() {
 	return buildFeedbackColors();
 }
+var OKLCH_STEPS = [
+	50,
+	100,
+	200,
+	300,
+	400,
+	500,
+	600,
+	700,
+	800,
+	900,
+	950
+];
+function colorToPlain(color) {
+	ensureSpaces();
+	return {
+		spaceId: "oklch",
+		coords: [
+			color.l,
+			color.c,
+			color.h
+		],
+		alpha: color.alpha ?? 1
+	};
+}
+function isInSrgb(color) {
+	ensureSpaces();
+	return Boolean(inGamut(colorToPlain(color), srgb_default));
+}
+function calculateOklchRamp(anchor, options) {
+	const { lightnessMin, lightnessMax, clampSrgb, baseStep = 500 } = options;
+	const finite = (value, name) => {
+		if (typeof value !== "number" || !Number.isFinite(value)) throw new RangeError(`${name} must be a finite number`);
+	};
+	finite(anchor.l, "anchor.l");
+	finite(anchor.c, "anchor.c");
+	finite(anchor.h, "anchor.h");
+	finite(anchor.alpha ?? 1, "anchor.alpha");
+	if (anchor.l < 0 || anchor.l > 1) throw new RangeError("anchor.l must be between 0 and 1");
+	if (anchor.c < 0) throw new RangeError("anchor.c must be >= 0");
+	const alpha = anchor.alpha ?? 1;
+	if (alpha < 0 || alpha > 1) throw new RangeError("anchor.alpha must be between 0 and 1");
+	finite(lightnessMin, "lightnessMin");
+	finite(lightnessMax, "lightnessMax");
+	if (lightnessMin < 0 || lightnessMax > 1) throw new RangeError("lightness endpoints must be between 0 and 1");
+	if (!(lightnessMin < anchor.l && anchor.l < lightnessMax)) throw new RangeError("lightnessMin must be below anchor.l and lightnessMax above it");
+	if (!OKLCH_STEPS.includes(baseStep)) throw new RangeError(`baseStep must be an interior ramp step, not ${baseStep}`);
+	if (baseStep === 50 || baseStep === 950) throw new RangeError(`Boundary base step ${baseStep} is unsupported for anchored ramps`);
+	const hue = (anchor.h % 360 + 360) % 360;
+	const baseIndex = OKLCH_STEPS.indexOf(baseStep);
+	return OKLCH_STEPS.map((step, index) => {
+		let lightness;
+		if (index <= baseIndex) lightness = index === baseIndex ? anchor.l : anchor.l + (lightnessMax - anchor.l) * (baseIndex - index) / baseIndex;
+		else lightness = anchor.l - (anchor.l - lightnessMin) * (index - baseIndex) / (OKLCH_STEPS.length - 1 - baseIndex);
+		const source = {
+			l: lightness,
+			c: anchor.c,
+			h: hue,
+			alpha
+		};
+		const effective = clampSrgb ? clampToSrgb(source) : { ...source };
+		const selected = clampSrgb ? effective : source;
+		return {
+			step,
+			source,
+			effective,
+			css: formatOklch(selected),
+			hex: oklchToHex(selected).toUpperCase(),
+			clamped: effective.c < source.c - 1e-9,
+			inSrgb: isInSrgb(selected)
+		};
+	});
+}
 //#endregion
-export { calculateGrid, contrastStatus, createRamp, formatColor, formatRampLabel, inspectColor, statusAnchors };
+export { calculateGrid, calculateOklchRamp, contrastStatus, createRamp, formatColor, formatRampLabel, inspectColor, isInSrgb, statusAnchors };

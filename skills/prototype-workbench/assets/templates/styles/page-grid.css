@@ -12,7 +12,7 @@
   column-gap: var(--sandbox-component-page-grid-gap);
 }
 
-.sandbox .page-grid > * {
+.sandbox .page-grid > *:not(.workbench-grid-guides) {
   grid-column: 1 / -1;
 }
 
@@ -46,6 +46,6 @@
   width: 100%;
 }
 
-.sandbox .page-grid-layout > * {
+.sandbox .page-grid-layout > *:not(.workbench-grid-guides) {
   grid-column: 1 / -1;
 }

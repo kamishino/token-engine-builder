@@ -84,3 +84,15 @@ _Avoid_: Fraction, width
 **Page guide**: The noninteractive alignment inspection layer over the assembled page; it never
 takes input and never carries text inside the page. It is distinct from per-region debug paint.
 _Avoid_: Overlay legend, column labels
+
+**Ramp source**: The OKLCH calculation authority for a color ramp; displayed HEX is the friendly sRGB representation, not the source.
+_Avoid_: Displayed HEX, stored value alone
+
+**Gamut guard**: The optional sRGB gamut control that reduces chroma only, disclosing clamped steps; with it off, HEX is an sRGB fallback.
+_Avoid_: Lossless mapping, automatic approval
+
+**Applied trial**: A session-only token change applied to the live sandbox and Preview; it is reversible, unsaved, and not design approval.
+_Avoid_: Saved token, approved pairing
+
+**Revision brief**: The Markdown proposal of applied trial changes with before/after declarations, a ready `.sandbox` block, settings, and verification notes; it requires agent verification before persistence.
+_Avoid_: Approval, automatic token adoption
