@@ -364,6 +364,7 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
         outDir: tmpOut,
         emptyOutDir: true,
         publicDir: false,
+        cssTarget: 'esnext',
         target: 'es2022',
         sourcemap: false,
         reportCompressedSize: false,

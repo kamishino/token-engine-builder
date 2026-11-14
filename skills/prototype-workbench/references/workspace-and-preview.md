@@ -25,6 +25,15 @@ and `<root>/public/{index.html,preview.html,build/,assets/,.workbench-output.jso
 workspace is refused with migration guidance: scaffold a new workspace and
 transfer authored inputs into `src/`.
 
+The two directories are the source/output boundary, not two projects.
+`src/` is the edit target: HTML, components, styles, token JSON, and authored
+static assets live only there. `public/` is a complete generated snapshot
+(HTML, compiled pair, copied assets, ownership marker) that is safe to serve
+on its own, because the browser never reads token JSON or imports authored
+files directly. `build` copies the HTML/assets and compiles the pair into a
+new snapshot — edits under `src/` stay invisible until a rebuild succeeds,
+and manual edits under `public/` are overwritten by the next build.
+
 ## Serve it
 
 

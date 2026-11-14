@@ -81,6 +81,11 @@ Project entry modules:
   whose referenced heading exists inside it with nonempty text. Empty
   inventory produces no project navigation links.
 
+Developer-facing headings, navigation labels, and explanatory prose default to
+English regardless of specimen or Preview language. Label the content language
+explicitly (`lang`) where content is non-English; never translate the
+requested content language to match the catalog.
+
 Required foundation DOM/token hooks stay intact: foundation sections and
 readout IDs (typography specimens, `#spacing-scale-rows`, overview and grid
 controls), typography roles, the 1..64 spacing scale, inspector semantic

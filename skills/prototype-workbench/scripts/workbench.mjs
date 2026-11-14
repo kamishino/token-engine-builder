@@ -37549,6 +37549,7 @@ async function buildWorkbench(options) {
 				outDir: tmpOut,
 				emptyOutDir: true,
 				publicDir: false,
+				cssTarget: "esnext",
 				target: "es2022",
 				sourcemap: false,
 				reportCompressedSize: false,

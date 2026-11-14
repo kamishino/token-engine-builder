@@ -236,3 +236,60 @@ baseline. Brand baseline typography unchanged until applied; consumer
 cart/search/no-send behavior preserved, categories 8, no page errors.
 Checks: build, tests 13/13, contract smoke, ESLint/Stylelint/lint:skills
 pass. Native fullscreen remains unverified (headless refusal, prior round).
+
+## Scaffold-contract rerun — 2026-11-14
+
+Fresh run with the new scaffold skill: human confirmed direction
+before build (Manrope; disclosed stand-in imagery). Workspace
+`.prototype-workbench/reference-image-20261114/` scaffolded via
+`workbench.mjs scaffold`, authored only in `src/` (Dnipro tokens,
+project components, project styles), rebuilt into `public/` with
+the repo toolchain. Catalog: 4 project sections, 28 specimens
+(27 types + template), generated nav with Atomic chips, focus
+lands on aria-labelledby headings. Preview: full homepage —
+header, dark hero with orange CTA, 8 category tiles, Акції 8 +
+Новинки 8 products, promo mosaic (1 large + 2 stacked), news
+mosaic (1 large + 4 small), map, newsletter, footer; 25/25 images load.
+
+Verified over HTTP (Chromium, zero page errors): Buy 0→2 with
+aria-live cart announcement; search 16→0 visible with
+`Нічого не знайдено. Спробуйте інший запит.` empty state and
+restores on clear; newsletter invalid → `aria-invalid` + Ukrainian
+error; valid → `Prototype only: no subscription was sent`.
+No document overflow at 1440 or 390 in either surface.
+Two authoring defects found and fixed in the run (consumer
+styles/markup only): missing atomic chips on project headings;
+a promo-mosaic section whose wrap was never appended, which
+rendered an empty section — caught by mosaic coverage check.
+
+Limitations: Manrope and stock/Commons imagery are disclosed
+substitutes; exact font, breakpoints, pixel geometry and
+official product photography remain unrecovered. Mobile is
+proposed. Contrast ratios not programmatically measured in
+this run; fullscreen/page-guide not exercised. Mechanical
+pass only — not design acceptance.
+Screenshots: `.prototype-workbench/reference-image-20261114/screenshots/`.
+Review server: `http://127.0.0.1:64179/` (dashboard),
+`http://127.0.0.1:64179/preview.html`, left running.
+
+### Correction — 2026-11-14 (feedback repairs)
+
+The "no page errors" claim above did not establish working
+palette readouts: `public/build/workbench.css` lowered every
+primitive to a winning `lab()` override, and browser-computed
+values serialize as `lab()`, which the sRGB/OKLCH-only color
+parser cannot read — every ramp/overview row showed
+`Unavailable: Cannot read properties of null (reading 'space')`.
+Also, the trial dialogs had only sizing rules (no field/action
+chrome) and the catalog sidebar used Ukrainian section titles.
+The skill defaults the style system and the generated CSS now
+stay parser-compatible, readouts format the canonical token-model
+value (computed values remain for swatches/consumption), both
+native panels have full shell chrome, and developer headings/
+navigation are English while specimens/Preview keep Ukrainian.
+`src/` remains the edit target and `public/` the generated
+snapshot. Post-fix checks: brand `#F2620F` etc. render in all
+66 ramp stops; contrast shows measured ratios with honest
+PASS/FAIL; modals styled at 1440/390 with focus returning to the
+invoker; zero page errors. This supersedes the earlier
+mechanical-pass assessment for those surfaces.

@@ -244,7 +244,12 @@ export function mountInspector({ root, model, session, copy } = {}) {
         if (definitionsError) throw new Error(definitionsError);
         role.alias = primitiveSource(name);
         if (!role.value || !window.CSS.supports('color', role.value)) throw new Error('Missing or invalid color');
-        role.formatted = displayColor(role.value, format);
+        // Format/measure from the canonical token-model declaration:
+        // browsers serialize computed colors to lab(), which our
+        // sRGB/OKLCH parser intentionally does not accept. Computed
+        // values still drive swatches and consumption validity above.
+        role.formatValue = definitions.get(role.alias) ?? definitions.get(name) ?? role.value;
+        role.formatted = displayColor(role.formatValue, format);
       } catch (error) {
         role.error = `Unavailable: ${name} (${error.message})`;
       }
@@ -296,11 +301,11 @@ export function mountInspector({ root, model, session, copy } = {}) {
     for (const name of definitions.keys()) {
       if (!name.startsWith('--sandbox-primitive-color-')) continue;
       const value = computed.getPropertyValue(name).trim();
-      const entry = { token: name, value };
+      const entry = { token: name, value, formatValue: definitions.get(name) ?? value };
       try {
         primitiveSource(name);
         if (!value || !window.CSS.supports('color', value)) throw new Error('Invalid color');
-        entry.formatted = displayColor(value, format);
+        entry.formatted = displayColor(entry.formatValue, format);
       } catch (error) {
         entry.error = `Unavailable: ${error.message}`;
       }
@@ -349,7 +354,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
         const full = entry.error || entry.formatted;
         let compact = full;
         if (!entry.error && format !== 'hex') {
-          try { compact = formatRampLabel(entry.value, format); } catch { compact = full; }
+          try { compact = formatRampLabel(entry.formatValue ?? entry.value, format); } catch { compact = full; }
         }
         value.textContent = compact;
         value.title = full;
@@ -425,7 +430,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       sample.className = 'contrast-sample';
       try {
         if (!fg || !bg || fg.error || bg.error) throw new Error('Missing or invalid color token');
-        const status = contrastStatus(fg.value, bg.value);
+        const status = contrastStatus(fg.formatValue ?? fg.value, bg.formatValue ?? bg.value);
         sample.textContent = 'Aa · Sample text';
         sample.style.color = fg.value;
         sample.style.background = bg.value;

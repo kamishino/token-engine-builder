@@ -765,22 +765,182 @@ body {
 
 
 #trial-dialog {
-  width: min(960px, calc(100vw - 32px));
-  max-width: 960px;
-  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  margin: auto;
+  width: min(960px, calc(100vw - 2 * var(--shell-space-4)));
+  max-height: calc(100dvh - 2 * var(--shell-space-4));
   overflow: auto;
   padding: var(--shell-space-5);
+  color: var(--shell-ink);
+  background: var(--shell-bg);
+  border: var(--shell-border-width) solid var(--shell-border);
+  border-radius: var(--shell-radius-lg);
+  font-family: var(--shell-font-body);
+}
+
+#trial-dialog [hidden] {
+  display: none;
+}
+
+#trial-dialog-heading {
+  font-family: var(--shell-font-display);
+  font-weight: var(--shell-weight-600);
+  font-size: var(--shell-measure-35);
+  line-height: var(--shell-measure-40);
+  margin: 0 0 var(--shell-rhythm-related);
+}
+
+#trial-dialog .trial-panel-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--shell-space-2);
+  font-weight: var(--shell-weight-500);
+  min-height: var(--shell-component-control-height);
+  margin: 0 0 var(--shell-rhythm-related);
+}
+
+#trial-dialog .trial-panel-picker select {
+  width: auto;
+  flex: 1;
+  max-width: 16rem;
+}
+
+#trial-panel-typography:not([hidden]),
+#trial-panel-color:not([hidden]) {
+  display: grid;
+  gap: var(--shell-space-4);
+}
+
+#trial-panel-typography > h3,
+#trial-panel-color > h3 {
+  font-family: var(--shell-font-display);
+  font-weight: var(--shell-weight-600);
+  font-size: var(--shell-measure-34);
+  line-height: var(--shell-measure-35);
+  margin: 0;
+}
+
+#trial-dialog .trial-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--shell-space-4);
+}
+
+#trial-dialog .trial-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shell-space-1);
+  font-weight: var(--shell-weight-500);
+  min-width: 0;
+}
+
+#trial-dialog .trial-fields label.trial-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--shell-space-2);
+  min-height: var(--shell-component-control-height);
 }
 
 #trial-dialog input,
 #trial-dialog select,
 #trial-dialog textarea {
   font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--shell-component-control-height);
+  padding: var(--shell-space-2) var(--shell-space-3);
+  border: var(--shell-border-width) solid var(--shell-border);
+  border-radius: var(--shell-radius-sm);
+  background: var(--shell-bg);
+  color: var(--shell-ink);
 }
 
-#trial-brief-text {
-  width: 100%;
-  min-height: 12rem;
+#trial-dialog input[type="checkbox"] {
+  width: auto;
+  min-height: 0;
+}
+
+#trial-dialog select:hover {
+  border-color: var(--shell-focus);
+}
+
+#trial-dialog input:focus-visible,
+#trial-dialog select:focus-visible,
+#trial-dialog textarea:focus-visible {
+  outline: var(--shell-result-inset-block) solid var(--shell-focus);
+  outline-offset: var(--shell-result-inset-block);
+}
+
+#trial-dialog textarea {
+  resize: vertical;
+}
+
+#trial-dialog .trial-button--secondary {
+  background: var(--shell-surface);
+  border-color: var(--shell-border);
+}
+
+#trial-dialog .trial-button:disabled {
+  color: var(--shell-muted);
+  background: var(--shell-surface);
+  border-color: var(--shell-border);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+#trial-dialog .trial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shell-space-2);
+}
+
+#trial-dialog .trial-error {
+  margin: 0;
+  color: var(--shell-result-fail-ink);
+  font-size: var(--shell-measure-39);
+  line-height: var(--shell-measure-34);
+  min-height: var(--shell-icon-size);
+  overflow-wrap: anywhere;
+}
+
+#trial-dialog .trial-status-note {
+  margin: 0;
+  color: var(--shell-muted);
+  font-size: var(--shell-measure-39);
+  line-height: var(--shell-measure-34);
+  min-height: var(--shell-icon-size);
+  overflow-wrap: anywhere;
+}
+
+#trial-dialog .trial-table-scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#color-trial-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shell-space-1);
+}
+
+#color-trial-preview .swatch {
+  display: inline-block;
+  width: var(--shell-space-7);
+  height: var(--shell-space-7);
+  border: var(--shell-border-width) solid var(--shell-border);
+  border-radius: var(--shell-radius-sm);
+  vertical-align: middle;
+}
+
+@media (width <= 767px) {
+  #trial-dialog {
+    padding: var(--shell-space-4);
+  }
+
+  #trial-dialog .trial-fields {
+    grid-template-columns: 1fr;
+  }
 }
 
 .ramp-format-caption {

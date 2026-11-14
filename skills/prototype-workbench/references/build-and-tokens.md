@@ -67,6 +67,9 @@ them.
   manually; never run a command containing literal `<` or `>` placeholders.
 - A failed build leaves the previous served pair intact. Source edits are not
   visible until an explicit rebuild succeeds.
+- The build contract itself (edit `src/`, serve `public/`, snapshot semantics)
+  is detailed once in [workspace-and-preview.md](workspace-and-preview.md);
+  this reference only adds token authority and toolchain rules.
 - Grid geometry (no toolchain needed):
 
   ```text

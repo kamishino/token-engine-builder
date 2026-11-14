@@ -11,6 +11,7 @@ import {
   validateWorkbenchOutput,
 } from '../src/shared/workbench-build.ts';
 import { runWorkbench } from '../src/skills/prototype-workbench/scripts/workbench.ts';
+import { formatColor } from '../src/shared/workbench-colors.ts';
 
 const repoRoot = process.cwd();
 const COLOR = { colorSpace: 'oklch', components: [0.6, 0.15, 250] };
@@ -123,6 +124,11 @@ test('buildWorkbench publishes HTML, assets and the pair together under public/'
     assert.deepEqual(marker.files, result.files);
     assert.deepEqual(validateWorkbenchOutput(join(root, 'public')), result.files);
     assert.ok(!js.includes('node:') && !js.includes('#!/usr/bin/env'));
+    const primitiveDeclarations = [...css.matchAll(/--sandbox-primitive-bg\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+    assert.ok(primitiveDeclarations.length >= 1);
+    for (const declaration of primitiveDeclarations) {
+      assert.equal(formatColor(declaration, 'hex'), formatColor(`oklch(${COLOR.components[0] * 100}% ${COLOR.components[1]} ${COLOR.components[2]}deg)`, 'hex'));
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

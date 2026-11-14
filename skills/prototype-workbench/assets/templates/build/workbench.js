@@ -6200,7 +6200,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	}
 } };
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/token-model.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/token-model.js
 function r(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
@@ -6282,7 +6282,7 @@ function a(e, { matches: t = () => !1, query: n = null } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/icons.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/icons.js
 var o = {
 	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
 	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
@@ -6313,7 +6313,7 @@ function s(e, { label: t } = {}) {
 	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = o[e], n;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/foundations.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/foundations.js
 function c(e, t, n) {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
@@ -6467,7 +6467,7 @@ function h(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/navigation.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/navigation.js
 function g({ document: e } = {}) {
 	if (!e) throw Error("mountNavigation requires a document");
 	let t = e.querySelector("#sidebar"), n = e.querySelector("#menu-button"), r = e.querySelector("#design-nav"), i = e.querySelector("#preview-nav"), a = e.querySelector("#design-system"), o = e.querySelector("#preview-panel"), c = e.querySelector("#mode-design"), l = e.querySelector("#mode-preview");
@@ -6568,7 +6568,7 @@ function g({ document: e } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/preview-controls.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/preview-controls.js
 var _ = {
 	desktop: [1440, 900],
 	tablet: [768, 1024],
@@ -6662,7 +6662,7 @@ function v({ frame: e, model: t, session: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/trial-session.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/trial-session.js
 function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
@@ -6780,7 +6780,7 @@ function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) 
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/color-tools.mjs
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/color-tools.mjs
 function b(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
@@ -9831,7 +9831,7 @@ function Jr(e, t) {
 	});
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/font-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/font-trials.js
 var Yr = [
 	{
 		id: "manrope-manrope",
@@ -9865,7 +9865,7 @@ function Xr(e) {
 	return Yr.find((t) => t.id === e) ?? null;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/type-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/type-trials.js
 var Zr = [
 	"display",
 	"h1",
@@ -9960,7 +9960,7 @@ function ni(e) {
 	];
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/trials.js
 function ri({ root: e, dialog: t, model: n, session: r } = {}) {
 	if (!e) throw Error("mountTrials requires a root element");
 	if (!t) throw Error("mountTrials requires a dialog element");
@@ -10254,7 +10254,7 @@ function ri({ root: e, dialog: t, model: n, session: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/grid-guides.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/grid-guides.js
 function ii(e, t, n) {
 	if (!Number.isFinite(e) || e <= 0 || !Number.isInteger(t) || t < 1 || !Number.isFinite(n) || n < 0) throw RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
 	let r = (e - (t - 1) * n) / t;
@@ -10355,7 +10355,7 @@ function di(e, t) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/inspector.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/inspector.js
 var $ = "--sandbox-semantic-color-", fi = [
 	[
 		"canvas",
@@ -10669,7 +10669,7 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 			try {
 				if (s) throw Error(s);
 				if (a.alias = d(e), !a.value || !window.CSS.supports("color", a.value)) throw Error("Missing or invalid color");
-				a.formatted = f(a.value, t);
+				a.formatValue = c.get(a.alias) ?? c.get(e) ?? a.value, a.formatted = f(a.formatValue, t);
 			} catch (t) {
 				a.error = `Unavailable: ${e} (${t.message})`;
 			}
@@ -10723,19 +10723,20 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 		let g = /* @__PURE__ */ new Map();
 		for (let e of t.keys()) {
 			if (!e.startsWith("--sandbox-primitive-color-")) continue;
-			let t = a.getPropertyValue(e).trim(), n = {
+			let n = a.getPropertyValue(e).trim(), s = {
 				token: e,
-				value: t
+				value: n,
+				formatValue: t.get(e) ?? n
 			};
 			try {
-				if (d(e), !t || !window.CSS.supports("color", t)) throw Error("Invalid color");
-				n.formatted = f(t, c);
+				if (d(e), !n || !window.CSS.supports("color", n)) throw Error("Invalid color");
+				s.formatted = f(s.formatValue, c);
 			} catch (e) {
-				n.error = `Unavailable: ${e.message}`;
+				s.error = `Unavailable: ${e.message}`;
 			}
-			o.push(n);
-			let s = /^(.*)-(\d+)$/.exec(e.slice(26));
-			if (s && [
+			o.push(s);
+			let l = /^(.*)-(\d+)$/.exec(e.slice(26));
+			if (l && [
 				50,
 				100,
 				200,
@@ -10747,10 +10748,10 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 				800,
 				900,
 				950
-			].includes(Number(s[2]))) n.step = Number(s[2]), g.has(s[1]) || g.set(s[1], []), g.get(s[1]).push(n);
+			].includes(Number(l[2]))) s.step = Number(l[2]), g.has(l[1]) || g.set(l[1], []), g.get(l[1]).push(s);
 			else {
-				let t = i.createElement("tr"), a = i.createElement("td");
-				a.append(y(n)), t.append(m(e), a, n.error ? v(n.error) : m(n.formatted)), r.append(t);
+				let t = i.createElement("tr"), n = i.createElement("td");
+				n.append(y(s)), t.append(m(e), n, s.error ? v(s.error) : m(s.formatted)), r.append(t);
 			}
 		}
 		let _ = [];
@@ -10776,7 +10777,7 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 				l.className = "ramp-value";
 				let u = t.error || t.formatted, f = u;
 				if (!t.error && c !== "hex") try {
-					f = Ur(t.value, c);
+					f = Ur(t.formatValue ?? t.value, c);
 				} catch {
 					f = u;
 				}
@@ -10929,7 +10930,7 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 			l.className = "contrast-sample";
 			try {
 				if (!n || !s || n.error || s.error) throw Error("Missing or invalid color token");
-				let e = Wr(n.value, s.value);
+				let e = Wr(n.formatValue ?? n.value, s.formatValue ?? s.value);
 				l.textContent = "Aa · Sample text", l.style.color = n.value, l.style.background = s.value, c.append(l, v(`${e.ratio.toFixed(2)}:1`), g(e.aa), g(e.aaa));
 			} catch (e) {
 				c.append(l, v(`Unavailable: ${e.message}`), g(null), g(null));
@@ -11009,7 +11010,7 @@ function pi({ root: e, model: t, session: n, copy: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/workbench.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/workbench.js
 function mi({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
@@ -11049,7 +11050,7 @@ function mi({ document: e, project: t, model: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/preview.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/preview.js
 function hi({ document: e, project: t } = {}) {
 	if (!e) throw Error("mountPreview requires a document");
 	let n = e.querySelector("#preview-root");
@@ -11084,7 +11085,7 @@ function hi({ document: e, project: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/project.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/project.js
 var gi = /* @__PURE__ */ t({
 	mountCatalog: () => bi,
 	renderPreview: () => xi,
@@ -11140,7 +11141,7 @@ function xi(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-xTBxCE/src/components/main.js
+//#region ../../../../AppData/Local/Temp/workbench-template-tLuGoI/src/components/main.js
 var Si = document.documentElement.dataset.workbenchView;
 if (Si !== "catalog" && Si !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Si ?? "none"})`);
 var Ci = a(n.namespaces.sandbox, {
