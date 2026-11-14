@@ -28,7 +28,19 @@ export interface DtcgDimensionValue {
   unit: 'px' | 'rem';
 }
 
-export type DtcgValue = DtcgColorValue | DtcgDimensionValue | string | number;
+/** DTCG fontFamily value: an authored family string or a family-name list. */
+export type DtcgFontFamilyValue = string | string[];
+
+/** DTCG cubicBezier value: cubic-bezier control points [x1, y1, x2, y2]. */
+export type DtcgCubicBezierValue = [number, number, number, number];
+
+export type DtcgValue =
+  | DtcgColorValue
+  | DtcgDimensionValue
+  | DtcgFontFamilyValue
+  | DtcgCubicBezierValue
+  | string
+  | number;
 
 export interface DesignToken {
   $value: DtcgValue;

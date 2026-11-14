@@ -1,0 +1,74 @@
+{
+  "component": {
+    "header": {
+      "height": {
+        "$value": "{semantic.header.height}",
+        "$type": "dimension"
+      }
+    },
+    "sidebar": {
+      "width": {
+        "$value": "{semantic.sidebar.width}",
+        "$type": "dimension"
+      },
+      "external": {
+        "width": {
+          "$value": "{semantic.sidebar.width}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--sidebar-width"
+            }
+          }
+        },
+        "mobile": {
+          "width": {
+            "$value": "{semantic.sidebar.mobile.width}",
+            "$type": "dimension",
+            "$extensions": {
+              "org.token-engine.workbench": {
+                "cssName": "--sidebar-mobile-width"
+              }
+            }
+          }
+        }
+      }
+    },
+    "content": {
+      "max": {
+        "$value": "{semantic.content.max}",
+        "$type": "dimension"
+      }
+    },
+    "control": {
+      "height": {
+        "$value": "{semantic.measure.36}",
+        "$type": "dimension"
+      }
+    },
+    "overview": {
+      "inset": {
+        "$value": "{semantic.space.5}",
+        "$type": "dimension"
+      },
+      "mobile": {
+        "inset": {
+          "$value": "{semantic.space.4}",
+          "$type": "dimension"
+        }
+      }
+    },
+    "table": {
+      "inset": {
+        "$value": "{semantic.space.3}",
+        "$type": "dimension"
+      },
+      "mobile": {
+        "inset": {
+          "$value": "{semantic.space.2}",
+          "$type": "dimension"
+        }
+      }
+    }
+  }
+}

@@ -14,7 +14,7 @@ This is the entry point to `docs/`. **Maintained planning, decisions, and securi
 - [ADR-0003: Configurable baseline and audit matrix](adr/0003-configurable-baseline-and-full-audit-matrix.md) — baseline, expanded roles, pair count, and contrast floors.
 - [ADR-0004: Durable remediation and verified gate](adr/0004-durable-remediation-and-verified-gate.md) — spec overrides, audit stamps, cluster bounds, and DESIGN.md ingestion.
 - [Architecture audit](security/architecture-audit.md) — dated findings with source-reviewed remediation limits.
-- [Prototype Workbench Skill Brief](prototype-workbench-skill-brief.md) — authoring brief for the archived full `prototype-workbench` implementation (historical; superseded by the current single-file skill, snapshot at `docs/archive/prototype-workbench/`).
+- [Prototype Workbench Skill Brief](prototype-workbench-skill-brief.md) — authoring brief for the archived full `prototype-workbench` implementation; the current skill restores that implementation on the DTCG/bundle architecture (see `src/skills/prototype-workbench/references/build-and-tokens.md`), with the snapshot preserved at `docs/archive/prototype-workbench/`.
 
 ## Dated reusable research
 

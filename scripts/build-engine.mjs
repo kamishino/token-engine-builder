@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 export function listSkills(skillsDir) {
   if (!existsSync(skillsDir)) return [];
@@ -141,12 +141,16 @@ export function discoverScriptEntries(skillsDir, only = []) {
   return { scriptEntries, uniqueSkills };
 }
 
-/** Compute aggregate SHA-256 hash over sorted .mjs bundle files in a scripts directory. */
-export function computeBundleHash(scriptsDir) {
-  if (!existsSync(scriptsDir)) return '';
+/** Compute aggregate SHA-256 hash over every file in a package directory. */
+export function computePackageHash(packageRoot) {
+  if (!existsSync(packageRoot)) return '';
   const hash = createHash('sha256');
-  for (const file of readdirSync(scriptsDir).sort()) {
-    if (file.endsWith('.mjs')) hash.update(readFileSync(join(scriptsDir, file)));
+  const files = [];
+  walkFiles(packageRoot, (path) => files.push(path));
+  files.sort((a, b) => a.localeCompare(b));
+  for (const file of files) {
+    hash.update(relative(packageRoot, file));
+    hash.update(readFileSync(file));
   }
   return hash.digest('hex');
 }
@@ -158,11 +162,11 @@ function stampDir(root) {
 
 /** Read a skill's cached build stamp. */
 export function readBuildStamp(root, skill) {
+  const stampPath = join(stampDir(root), `${skill}.json`);
   try {
-    const stampPath = join(stampDir(root), `${skill}.json`);
     const parsed = JSON.parse(readFileSync(stampPath, 'utf8'));
-    if (typeof parsed.builtAt !== 'number' || typeof parsed.bundleHash !== 'string') return null;
-    return { builtAt: parsed.builtAt, bundleHash: parsed.bundleHash };
+    if (typeof parsed.builtAt !== 'number' || typeof parsed.artifactHash !== 'string') return null;
+    return { builtAt: parsed.builtAt, artifactHash: parsed.artifactHash };
   } catch {
     return null;
   }
@@ -170,16 +174,16 @@ export function readBuildStamp(root, skill) {
 
 /** Write a skill's cached build stamp after successful publication. */
 export function writeBuildStamp(root, skill) {
-  const scriptsDir = join(root, 'skills', skill, 'scripts');
-  const bundleHash = computeBundleHash(scriptsDir);
+  const packageRoot = join(root, 'skills', skill);
+  const artifactHash = computePackageHash(packageRoot);
   const builtAt = Date.now();
   mkdirSync(stampDir(root), { recursive: true });
   writeFileSync(
     join(stampDir(root), `${skill}.json`),
-    `${JSON.stringify({ builtAt, bundleHash })}\n`,
+    `${JSON.stringify({ builtAt, artifactHash })}\n`,
     'utf8',
   );
-  return { builtAt, bundleHash };
+  return { builtAt, artifactHash };
 }
 
 function walkFiles(dir, visit) {
@@ -221,6 +225,6 @@ export function isSkillStale(skill, { root }) {
     }),
   );
   const sources = Math.max(newestMtime(join(root, 'src', 'skills', skill)), sharedNewest);
-  const currentBundleHash = computeBundleHash(join(root, 'skills', skill, 'scripts'));
-  return sources > stamp.builtAt || currentBundleHash !== stamp.bundleHash;
+  const currentArtifactHash = computePackageHash(join(root, 'skills', skill));
+  return sources > stamp.builtAt || currentArtifactHash !== stamp.artifactHash;
 }

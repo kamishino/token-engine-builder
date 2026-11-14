@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
   buildMultiThemeTokens,
   buildTokens,
+  compileCssDictionary,
   loadThemeTokens,
   ResolvedDictionary,
   themeSelector,
@@ -235,4 +236,116 @@ test('verifyGeneratedFiles reports missing oklch, missing theme block, or design
   assert.ok(problems.some((p) => p.includes('tokens.css carries no oklch()')));
   assert.ok(problems.some((p) => p.includes('theme.css has no @theme block')));
   assert.ok(problems.some((p) => p.includes('DESIGN.md primary #112233 ≠ spec anchor #2563eb')));
+});
+
+test('compileCssDictionary preserves aliases as var(), scopes selectors, and maps css names', async () => {
+  const { css, tokens } = await compileCssDictionary({
+    tokens: {
+      primitive: {
+        $type: 'color',
+        color: {
+          brand: {
+            '500': { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } },
+          },
+        },
+      },
+      semantic: {
+        $type: 'color',
+        action: { $value: '{primitive.color.brand.500}' },
+      },
+    },
+    selector: '.sandbox',
+    cssNames: {
+      'primitive.color.brand.500': '--sandbox-primitive-color-brand-500',
+      'semantic.action': '--sandbox-semantic-action',
+    },
+  });
+  assert.ok(css.includes('.sandbox {'));
+  assert.ok(css.includes('--sandbox-primitive-color-brand-500:'));
+  assert.ok(css.includes('--sandbox-semantic-action: var(--sandbox-primitive-color-brand-500);'));
+  assert.ok(!css.includes('Generated on') && !css.includes('Do not edit directly'));
+  const paths = tokens.map((token) => token.path.join('.'));
+  assert.deepEqual(paths, [...paths].sort());
+  const action = tokens.find((token) => token.path.join('.') === 'semantic.action');
+  assert.equal(action?.original?.$value, '{primitive.color.brand.500}');
+});
+
+test('compileCssDictionary preserves dimension units and serializes font family/weight', async () => {
+  const { css } = await compileCssDictionary({
+    tokens: {
+      primitive: {
+        space: {
+          a: { $value: { value: 16, unit: 'px' }, $type: 'dimension' },
+          b: { $value: { value: 1, unit: 'rem' }, $type: 'dimension' },
+          measure: { $value: '62ch', $type: 'string' },
+        },
+        font: {
+          family: {
+            sans: { $value: ['Segoe UI', 'system-ui', 'sans-serif'], $type: 'fontFamily' },
+          },
+          weight: { strong: { $value: 700, $type: 'fontWeight' } },
+        },
+        motion: {
+          ease: { $value: [0.2, 0, 0, 1], $type: 'cubicBezier' },
+        },
+      },
+    },
+    selector: ':root',
+    preserveUnits: true,
+    cssNames: {
+      'primitive.space.a': '--space-a',
+      'primitive.space.b': '--space-b',
+      'primitive.space.measure': '--space-measure',
+      'primitive.font.family.sans': '--font-sans',
+      'primitive.font.weight.strong': '--font-weight-strong',
+      'primitive.motion.ease': '--ease-standard',
+    },
+  });
+  assert.ok(css.includes('--space-a: 16px;'));
+  assert.ok(css.includes('--space-b: 1rem;'));
+  assert.ok(css.includes('--space-measure: 62ch;'));
+  assert.ok(css.includes('--font-sans: "Segoe UI", system-ui, sans-serif;'));
+  assert.ok(css.includes('--font-weight-strong: 700;'));
+  assert.ok(css.includes('--ease-standard: cubic-bezier(0.2, 0, 0, 1);'));
+});
+
+test('compileCssDictionary normalizes dimensions to rem unless units are preserved', async () => {
+  const { css } = await compileCssDictionary({
+    tokens: {
+      primitive: {
+        space: { a: { $value: { value: 16, unit: 'px' }, $type: 'dimension' } },
+      },
+    },
+    selector: ':root',
+    cssNames: { 'primitive.space.a': '--space-a' },
+  });
+  assert.ok(css.includes('--space-a: 1rem;'));
+});
+
+test('compileCssDictionary filterPaths limits emitted declarations only', async () => {
+  const tokens = {
+    primitive: {
+      color: {
+        base: { $value: { colorSpace: 'oklch', components: [0.5, 0.1, 200] }, $type: 'color' },
+        other: { $value: { colorSpace: 'oklch', components: [0.4, 0.1, 200] }, $type: 'color' },
+      },
+    },
+    semantic: {
+      $type: 'color',
+      action: { $value: '{primitive.color.base}' },
+    },
+  };
+  const { css } = await compileCssDictionary({
+    tokens,
+    selector: '.sandbox',
+    cssNames: {
+      'primitive.color.base': '--base',
+      'primitive.color.other': '--other',
+      'semantic.action': '--action',
+    },
+    filterPaths: ['semantic.action'],
+  });
+  assert.ok(css.includes('--action: var(--base);'));
+  assert.ok(!css.includes('--base:'));
+  assert.ok(!css.includes('--other:'));
 });

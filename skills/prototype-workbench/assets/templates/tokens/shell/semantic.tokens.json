@@ -1,0 +1,861 @@
+{
+  "semantic": {
+    "bg": {
+      "$value": "{primitive.bg}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-bg"
+        }
+      }
+    },
+    "surface": {
+      "$value": "{primitive.surface}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-surface"
+        }
+      }
+    },
+    "ink": {
+      "$value": "{primitive.ink}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-ink"
+        }
+      }
+    },
+    "muted": {
+      "$value": "{primitive.muted}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-muted"
+        }
+      }
+    },
+    "border": {
+      "$value": "{primitive.border}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-border"
+        }
+      }
+    },
+    "border-width": {
+      "$value": "{primitive.border-width}",
+      "$type": "dimension",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-border-width"
+        }
+      }
+    },
+    "accent": {
+      "$value": "{primitive.accent}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-accent"
+        }
+      }
+    },
+    "focus": {
+      "$value": "{primitive.ink}",
+      "$type": "color",
+      "$extensions": {
+        "org.token-engine.workbench": {
+          "cssName": "--shell-focus"
+        }
+      }
+    },
+    "header": {
+      "height": {
+        "$value": "{primitive.header.height}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-header-height"
+          }
+        }
+      }
+    },
+    "font": {
+      "body": {
+        "$value": "{primitive.font.body}",
+        "$type": "fontFamily",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-font-body"
+          }
+        }
+      },
+      "display": {
+        "$value": "{primitive.font.display}",
+        "$type": "fontFamily",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-font-display"
+          }
+        }
+      },
+      "mono": {
+        "$value": "{primitive.font.mono}",
+        "$type": "fontFamily",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-font-mono"
+          }
+        }
+      }
+    },
+    "content": {
+      "max": {
+        "$value": "{primitive.content.max}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-content-max"
+          }
+        }
+      }
+    },
+    "icon": {
+      "size": {
+        "$value": "{primitive.icon.size}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-icon-size"
+          }
+        }
+      }
+    },
+    "result": {
+      "icon": {
+        "size": {
+          "$value": "{primitive.result.icon.size}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-icon-size"
+            }
+          }
+        }
+      },
+      "inset": {
+        "block": {
+          "$value": "{primitive.result.inset.block}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-inset-block"
+            }
+          }
+        },
+        "inline": {
+          "$value": "{primitive.result.inset.inline}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-inset-inline"
+            }
+          }
+        }
+      },
+      "pass": {
+        "ink": {
+          "$value": "{primitive.result.pass.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-pass-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.result.pass.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-pass-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.result.pass.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-pass-border"
+            }
+          }
+        }
+      },
+      "fail": {
+        "ink": {
+          "$value": "{primitive.result.fail.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-fail-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.result.fail.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-fail-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.result.fail.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-fail-border"
+            }
+          }
+        }
+      },
+      "unavailable": {
+        "ink": {
+          "$value": "{primitive.result.unavailable.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-unavailable-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.result.unavailable.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-unavailable-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.result.unavailable.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-result-unavailable-border"
+            }
+          }
+        }
+      }
+    },
+    "space": {
+      "1": {
+        "$value": "{primitive.space.1}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-1"
+          }
+        }
+      },
+      "2": {
+        "$value": "{primitive.space.2}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-2"
+          }
+        }
+      },
+      "3": {
+        "$value": "{primitive.space.3}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-3"
+          }
+        }
+      },
+      "4": {
+        "$value": "{primitive.space.4}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-4"
+          }
+        }
+      },
+      "5": {
+        "$value": "{primitive.space.5}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-5"
+          }
+        }
+      },
+      "6": {
+        "$value": "{primitive.space.6}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-6"
+          }
+        }
+      },
+      "7": {
+        "$value": "{primitive.space.7}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-7"
+          }
+        }
+      },
+      "8": {
+        "$value": "{primitive.space.8}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-space-8"
+          }
+        }
+      }
+    },
+    "radius": {
+      "sm": {
+        "$value": "{primitive.radius.sm}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-radius-sm"
+          }
+        }
+      },
+      "md": {
+        "$value": "{primitive.radius.md}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-radius-md"
+          }
+        }
+      },
+      "lg": {
+        "$value": "{primitive.radius.lg}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-radius-lg"
+          }
+        }
+      }
+    },
+    "weight": {
+      "400": {
+        "$value": "{primitive.weight.400}",
+        "$type": "fontWeight",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-weight-400"
+          }
+        }
+      },
+      "500": {
+        "$value": "{primitive.weight.500}",
+        "$type": "fontWeight",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-weight-500"
+          }
+        }
+      },
+      "600": {
+        "$value": "{primitive.weight.600}",
+        "$type": "fontWeight",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-weight-600"
+          }
+        }
+      },
+      "700": {
+        "$value": "{primitive.weight.700}",
+        "$type": "fontWeight",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-weight-700"
+          }
+        }
+      }
+    },
+    "measure": {
+      "34": {
+        "$value": "{primitive.measure.34}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-34"
+          }
+        }
+      },
+      "35": {
+        "$value": "{primitive.measure.35}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-35"
+          }
+        }
+      },
+      "36": {
+        "$value": "{primitive.measure.36}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-36"
+          }
+        }
+      },
+      "38": {
+        "$value": "{primitive.measure.38}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-38"
+          }
+        }
+      },
+      "39": {
+        "$value": "{primitive.measure.39}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-39"
+          }
+        }
+      },
+      "40": {
+        "$value": "{primitive.measure.40}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-40"
+          }
+        }
+      },
+      "41": {
+        "$value": "{primitive.measure.41}",
+        "$type": "string",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-41"
+          }
+        }
+      },
+      "42": {
+        "$value": "{primitive.measure.42}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-42"
+          }
+        }
+      },
+      "43": {
+        "$value": "{primitive.measure.43}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-43"
+          }
+        }
+      },
+      "44": {
+        "$value": "{primitive.measure.44}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-44"
+          }
+        }
+      },
+      "46": {
+        "$value": "{primitive.measure.46}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-46"
+          }
+        }
+      },
+      "47": {
+        "$value": "{primitive.measure.47}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-47"
+          }
+        }
+      },
+      "48": {
+        "$value": "{primitive.measure.48}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-48"
+          }
+        }
+      },
+      "51": {
+        "$value": "{primitive.measure.51}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-51"
+          }
+        }
+      },
+      "52": {
+        "$value": "{primitive.measure.52}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-measure-52"
+          }
+        }
+      }
+    },
+    "leading": {
+      "1": {
+        "1": {
+          "$value": "{primitive.leading.1.1}",
+          "$type": "number",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-leading-1-1"
+            }
+          }
+        },
+        "25": {
+          "$value": "{primitive.leading.1.25}",
+          "$type": "number",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-leading-1-25"
+            }
+          }
+        }
+      }
+    },
+    "technical": {
+      "size": {
+        "$value": "{primitive.technical.size}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-technical-size"
+          }
+        }
+      },
+      "leading": {
+        "$value": "{primitive.technical.leading}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-technical-leading"
+          }
+        }
+      },
+      "inset": {
+        "block": {
+          "$value": "{primitive.technical.inset.block}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-technical-inset-block"
+            }
+          }
+        },
+        "inline": {
+          "$value": "{primitive.technical.inset.inline}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-technical-inset-inline"
+            }
+          }
+        }
+      },
+      "radius": {
+        "$value": "{primitive.technical.radius}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-technical-radius"
+          }
+        }
+      }
+    },
+    "atomic": {
+      "size": {
+        "$value": "{primitive.atomic.size}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-atomic-size"
+          }
+        }
+      },
+      "leading": {
+        "$value": "{primitive.atomic.leading}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-atomic-leading"
+          }
+        }
+      },
+      "inset": {
+        "block": {
+          "$value": "{primitive.atomic.inset.block}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-inset-block"
+            }
+          }
+        },
+        "inline": {
+          "$value": "{primitive.atomic.inset.inline}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-inset-inline"
+            }
+          }
+        }
+      },
+      "radius": {
+        "$value": "{primitive.atomic.radius}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-atomic-radius"
+          }
+        }
+      },
+      "neutral": {
+        "ink": {
+          "$value": "{primitive.atomic.neutral.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-neutral-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.atomic.neutral.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-neutral-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.atomic.neutral.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-neutral-border"
+            }
+          }
+        }
+      },
+      "blue": {
+        "ink": {
+          "$value": "{primitive.atomic.blue.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-blue-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.atomic.blue.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-blue-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.atomic.blue.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-blue-border"
+            }
+          }
+        }
+      },
+      "violet": {
+        "ink": {
+          "$value": "{primitive.atomic.violet.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-violet-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.atomic.violet.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-violet-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.atomic.violet.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-violet-border"
+            }
+          }
+        }
+      },
+      "amber": {
+        "ink": {
+          "$value": "{primitive.atomic.amber.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-amber-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.atomic.amber.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-amber-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.atomic.amber.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-amber-border"
+            }
+          }
+        }
+      },
+      "teal": {
+        "ink": {
+          "$value": "{primitive.atomic.teal.ink}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-teal-ink"
+            }
+          }
+        },
+        "surface": {
+          "$value": "{primitive.atomic.teal.surface}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-teal-surface"
+            }
+          }
+        },
+        "border": {
+          "$value": "{primitive.atomic.teal.border}",
+          "$type": "color",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-atomic-teal-border"
+            }
+          }
+        }
+      }
+    },
+    "rhythm": {
+      "related": {
+        "$value": "{primitive.space.2}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-related"
+          }
+        }
+      },
+      "content": {
+        "$value": "{primitive.space.4}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-content"
+          }
+        }
+      },
+      "subsection": {
+        "$value": "{primitive.space.6}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-subsection"
+          }
+        }
+      },
+      "chapter": {
+        "$value": "{primitive.space.8}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-chapter"
+          }
+        }
+      }
+    },
+    "sidebar": {
+      "width": {
+        "$value": "{primitive.sidebar.width}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-sidebar-width"
+          }
+        }
+      },
+      "mobile": {
+        "width": {
+          "$value": "{primitive.sidebar.mobile.width}",
+          "$type": "dimension",
+          "$extensions": {
+            "org.token-engine.workbench": {
+              "cssName": "--shell-sidebar-mobile-width"
+            }
+          }
+        }
+      }
+    }
+  }
+}

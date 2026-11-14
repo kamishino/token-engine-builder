@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
-  computeBundleHash,
+  computePackageHash,
   discoverScriptEntries,
   discoverSkillEntries,
   isSkillStale,
@@ -41,8 +41,8 @@ test('discoverSkillEntries delegates to discoverScriptEntries and returns record
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test('computeBundleHash returns empty string on missing directory', () => {
-  assert.equal(computeBundleHash('nonexistent-dir'), '');
+test('computePackageHash returns empty string on missing directory', () => {
+  assert.equal(computePackageHash('nonexistent-dir'), '');
 });
 
 test('buildstamp writing, reading, and staleness detection round-trip cleanly', () => {
@@ -64,7 +64,7 @@ test('buildstamp writing, reading, and staleness detection round-trip cleanly', 
 
     const stamp = writeBuildStamp(rootDir, skill);
     assert.equal(typeof stamp.builtAt, 'number');
-    assert.ok(stamp.bundleHash.length === 64);
+    assert.ok(stamp.artifactHash.length === 64);
 
     const read = readBuildStamp(rootDir, skill);
     assert.deepEqual(read, stamp);

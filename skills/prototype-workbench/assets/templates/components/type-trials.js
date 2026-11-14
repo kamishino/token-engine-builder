@@ -21,18 +21,22 @@ export function calculateTypeScale({ basePx = 16, ratio = 1.2, headingLeading = 
   }
   return result;
 }
-export function typeScaleDeclarations(scale) {
-  const map = new Map();
+export function typeScalePatches(scale) {
+  const patches = [];
   for (const [role, {sizePx, leadingPx}] of Object.entries(scale)) {
-    map.set(`--sandbox-primitive-type-size-${role}`, `${sizePx}px`);
-    map.set(`--sandbox-primitive-type-leading-${role}`, `${leadingPx}px`);
+    patches.push({ path: `primitive.type.size.${role}`, $type: 'dimension', $value: { value: sizePx, unit: 'px' } });
+    patches.push({ path: `primitive.type.leading.${role}`, $type: 'dimension', $value: { value: leadingPx, unit: 'px' } });
   }
-  return map;
+  return patches;
 }
-export function fontPairingDeclarations(trial) {
-  return new Map([
-    ['--sandbox-primitive-type-font-display', trial.display],
-    ['--sandbox-primitive-type-font-body', trial.body],
-    ['--sandbox-primitive-type-weight-semibold', String(trial.headline)],
-  ]);
+function familyArray(css) {
+  if (Array.isArray(css)) return [...css];
+  return String(css).split(',').map((part) => part.trim().replace(/^'|'$/g, '').replace(/^"|"$/g, '')).filter(Boolean);
+}
+export function fontPairingPatches(trial) {
+  return [
+    { path: 'primitive.type.font.display', $type: 'fontFamily', $value: familyArray(trial.display) },
+    { path: 'primitive.type.font.body', $type: 'fontFamily', $value: familyArray(trial.body) },
+    { path: 'primitive.type.weight.semibold', $type: 'fontWeight', $value: Number(trial.headline) },
+  ];
 }

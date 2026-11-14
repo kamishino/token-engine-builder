@@ -96,3 +96,15 @@ _Avoid_: Saved token, approved pairing
 
 **Revision brief**: The Markdown proposal of applied trial changes with before/after declarations, a ready `.sandbox` block, settings, and verification notes; it requires agent verification before persistence.
 _Avoid_: Approval, automatic token adoption
+
+**Authored token source**: The canonical DTCG JSON file a value lives in; editing it and rebuilding changes the compiled view.
+_Avoid_: Generated CSS, runtime computed value
+
+**Compiled token view**: The CSS custom properties generated from authored sources; it is a readout, never an edit target.
+_Avoid_: Source of truth, hand-edited stylesheet
+
+**Browser bundle**: The single generated JS/CSS pair a workbench page loads; it is rebuilt from sources, never hand-edited.
+_Avoid_: Runtime script, per-file loads
+
+**Workbench revision**: A DTCG-first trial proposal (paths, typed before/proposed values, settings) produced from session trials; adopting it into an application is a separate explicit step.
+_Avoid_: Approved token, saved change

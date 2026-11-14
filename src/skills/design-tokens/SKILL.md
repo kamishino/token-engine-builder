@@ -31,7 +31,7 @@ Before any project design write or generating command, present a short brief: `"
 ### 2. Choose the smallest justified change
 
 - **Review:** follow [references/diagnose-and-report.md](references/diagnose-and-report.md) and finish. Generation, migration, and palette work stay out of scope.
-- **Improve:** read and reuse the canonical spec and compiler. Change only requested fields/roles; preserve palette, type, density, and radii unless changed by request or agreed. Read [references/palette.md](references/palette.md) only when palette creation or adjustment is involved.
+- **Improve:** read and reuse the canonical spec and compiler. Change only requested fields/roles; preserve palette, type, density, and radii unless changed by request or agreed. Read [references/palette.md](references/palette.md) only when palette creation or adjustment is involved. When the change comes from a workbench revision brief, read [references/workbench-evidence.md](references/workbench-evidence.md) — the brief is sandbox evidence, never an application tree.
 - **Create or agreed redesign:** propose a coherent palette and defaults from discovered brand evidence, ask only unresolved choices, read back the proposal, and record it after the reaction. Autonomous requests permit stated defaults, not resolving conflicts or overwriting unrelated work.
 
 **Done when**: the change is agreed or governed by an explicit autonomous request, and its limits are named.

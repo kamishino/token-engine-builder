@@ -1,0 +1,8 @@
+{
+  "owner": "prototype-workbench",
+  "files": [
+    "workbench.js",
+    "workbench.css",
+    ".workbench-output.json"
+  ]
+}

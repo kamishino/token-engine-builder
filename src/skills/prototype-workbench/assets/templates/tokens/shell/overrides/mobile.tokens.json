@@ -1,0 +1,53 @@
+{
+  "semantic": {
+    "header": {
+      "height": {
+        "$value": "{primitive.header.mobile}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-header-height"
+          }
+        }
+      }
+    },
+    "rhythm": {
+      "related": {
+        "$value": "{primitive.space.2}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-related"
+          }
+        }
+      },
+      "content": {
+        "$value": "{primitive.space.3}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-content"
+          }
+        }
+      },
+      "subsection": {
+        "$value": "{primitive.space.5}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-subsection"
+          }
+        }
+      },
+      "chapter": {
+        "$value": "{primitive.measure.38}",
+        "$type": "dimension",
+        "$extensions": {
+          "org.token-engine.workbench": {
+            "cssName": "--shell-rhythm-chapter"
+          }
+        }
+      }
+    }
+  }
+}

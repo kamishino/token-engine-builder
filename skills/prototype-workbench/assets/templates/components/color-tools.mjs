@@ -4337,76 +4337,6 @@ function oklchToHex(color) {
 	ensureSpaces$1();
 	return serialize(to(plain(color), srgb_default), { format: "hex" });
 }
-var RAMP_SETS = {
-	5: {
-		steps: [
-			100,
-			300,
-			500,
-			700,
-			900
-		],
-		offsets: [
-			.36,
-			.18,
-			0,
-			-.16,
-			-.32
-		]
-	},
-	9: {
-		steps: [
-			100,
-			200,
-			300,
-			400,
-			500,
-			600,
-			700,
-			800,
-			900
-		],
-		offsets: [
-			.36,
-			.28,
-			.18,
-			.09,
-			0,
-			-.08,
-			-.16,
-			-.24,
-			-.32
-		]
-	},
-	11: {
-		steps: [
-			50,
-			100,
-			200,
-			300,
-			400,
-			500,
-			600,
-			700,
-			800,
-			900,
-			950
-		],
-		offsets: [
-			.42,
-			.36,
-			.28,
-			.18,
-			.09,
-			0,
-			-.08,
-			-.16,
-			-.24,
-			-.32,
-			-.4
-		]
-	}
-};
 /** True when the color renders inside the sRGB gamut without clipping. */
 function isInSrgb$1(color) {
 	ensureSpaces$1();
@@ -4439,82 +4369,15 @@ function clampToSrgb(color) {
 		alpha: color.alpha ?? 1
 	};
 }
+//#endregion
+//#region src/shared/workbench-colors.ts
 /**
-* Build a ramp landing exactly on `anchor` at step 500, at the chosen step
-* count (5, 9, or 11). Chroma tapers toward both ends so near-white and
-* near-black steps stay in gamut; step 500 keeps the exact anchor chroma.
-* Every step is chroma-clamped into the sRGB gamut (step 500 = clamped anchor).
+* Portable browser-safe workbench color helpers (internal authoring SDK).
+*
+* Moved unchanged from the prototype-workbench color-tools script; the
+* intentionally different CLI tapered-ramp helper (`createRamp`) and the
+* feedback `statusAnchors` wrapper deliberately do not live here.
 */
-function buildRamp(anchor, stepCount = 11) {
-	const set = RAMP_SETS[stepCount];
-	const maxPositiveOffset = set.offsets[0] ?? .42;
-	const ramp = {};
-	set.steps.forEach((step, index) => {
-		const offset = set.offsets[index] ?? 0;
-		const l = Math.min(.98, Math.max(.05, anchor.l + offset));
-		const taper = 1 - Math.abs(offset) / maxPositiveOffset * .9;
-		const c = step === 500 ? anchor.c : anchor.c * Math.max(.1, taper);
-		ramp[step] = clampToSrgb({
-			l,
-			c,
-			h: anchor.h,
-			alpha: 1
-		});
-	});
-	return ramp;
-}
-var FEEDBACK_ANCHORS = {
-	success: {
-		l: .58,
-		c: .18,
-		h: 150,
-		alpha: 1
-	},
-	warning: {
-		l: .72,
-		c: .2,
-		h: 75,
-		alpha: 1
-	},
-	danger: {
-		l: .52,
-		c: .22,
-		h: 25,
-		alpha: 1
-	},
-	info: {
-		l: .59,
-		c: .19,
-		h: 230,
-		alpha: 1
-	},
-	help: {
-		l: .56,
-		c: .2,
-		h: 290,
-		alpha: 1
-	}
-};
-/** Fixed accessible feedback anchors (bounded hue/chroma/lightness ranges per role). */
-function buildFeedbackColors() {
-	return Object.fromEntries(Object.entries(FEEDBACK_ANCHORS).map(([role, color]) => [role, { ...color }]));
-}
-//#endregion
-//#region src/shared/workbench-grid.ts
-/** Compute equal column width for a grid: W = N×C + (N−1)×G. */
-function calculateGrid(overallWidth, columns, gutterWidth) {
-	if (!Number.isFinite(overallWidth) || overallWidth <= 0 || !Number.isInteger(columns) || columns < 1 || !Number.isFinite(gutterWidth) || gutterWidth < 0) throw new RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
-	const columnWidth = (overallWidth - (columns - 1) * gutterWidth) / columns;
-	if (columnWidth <= 0) throw new RangeError("Grid columns and gutters exceed the overall width");
-	return {
-		overallWidth,
-		columns,
-		columnWidth,
-		gutterWidth
-	};
-}
-//#endregion
-//#region src/skills/prototype-workbench/scripts/color-tools.ts
 var registered = false;
 function ensureSpaces() {
 	if (registered) return;
@@ -4581,24 +4444,6 @@ function formatRampLabel(css, format = "hex") {
 	if (trimRampNumber(hue, 1) === "360") hue = 0;
 	return `${lightness}% ${chroma} ${trimRampNumber(hue, 1)}°${alphaSuffix}`;
 }
-function createRamp(css, steps = 11) {
-	if (steps !== 5 && steps !== 9 && steps !== 11) throw new RangeError("Ramp requires 5, 9, or 11 steps");
-	const ramp = buildRamp(parseToOklch(css), steps);
-	return Object.entries(ramp).map(([step, color]) => ({
-		step: Number(step),
-		hex: oklchToHex(color),
-		oklch: formatOklch(color),
-		rgb: serialize(to({
-			spaceId: "oklch",
-			coords: [
-				color.l,
-				color.c,
-				color.h
-			],
-			alpha: color.alpha ?? 1
-		}, srgb_default), { format: "rgb" })
-	})).sort((a, b) => a.step - b.step);
-}
 function contrastStatus(foreground, background) {
 	ensureSpaces();
 	const fg = parseOpaque(foreground);
@@ -4625,9 +4470,6 @@ function contrastStatus(foreground, background) {
 		aa: ratio >= 4.5,
 		aaa: ratio >= 7
 	};
-}
-function statusAnchors() {
-	return buildFeedbackColors();
 }
 var OKLCH_STEPS = [
 	50,
@@ -4703,4 +4545,4 @@ function calculateOklchRamp(anchor, options) {
 	});
 }
 //#endregion
-export { calculateGrid, calculateOklchRamp, contrastStatus, createRamp, formatColor, formatRampLabel, inspectColor, isInSrgb, statusAnchors };
+export { calculateOklchRamp, contrastStatus, formatColor, formatRampLabel, inspectColor, isInSrgb };

@@ -50,6 +50,8 @@ export default tseslint.config(
         ResizeObserver: 'readonly',
         requestAnimationFrame: 'readonly',
         cancelAnimationFrame: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
         Option: 'readonly',
         fetch: 'readonly',
         history: 'readonly',

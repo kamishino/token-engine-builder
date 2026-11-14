@@ -1,0 +1,10 @@
+{
+  "component": {
+    "catalog": {
+      "padding": {
+        "$value": "{semantic.spacing.4}",
+        "$type": "dimension"
+      }
+    }
+  }
+}

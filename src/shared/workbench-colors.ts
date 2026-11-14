@@ -1,40 +1,27 @@
+/**
+ * Portable browser-safe workbench color helpers (internal authoring SDK).
+ *
+ * Moved unchanged from the prototype-workbench color-tools script; the
+ * intentionally different CLI tapered-ramp helper (`createRamp`) and the
+ * feedback `statusAnchors` wrapper deliberately do not live here.
+ */
 import { ColorSpace, contrastWCAG21, inGamut, OKLCH, serialize, sRGB, to } from 'colorjs.io/fn';
-import {
-  buildFeedbackColors,
-  buildRamp,
-  clampToSrgb,
-  formatOklch,
-  oklchToHex,
-  parseToOklch,
-  type PlainColor,
-} from '../../../shared/colors.js';
-import type { FeedbackRole, OklchColor, RampStepCount } from '../../../shared/types.js';
+import { clampToSrgb, formatOklch, oklchToHex, parseToOklch, type PlainColor } from './colors.js';
+import type { OklchColor } from './types.js';
 
-export { calculateGrid } from '../../../shared/workbench-grid.js';
-export type { GridGeometry } from '../../../shared/workbench-grid.js';
-
- export interface InspectedColor {
-   hex: string;
-   oklch: string;
-   rgb: string;
-   alpha: number;
- }
- export type ColorFormat = 'hex' | 'oklch' | 'rgb';
-
-export interface RampStop {
-  step: number;
+export interface InspectedColor {
   hex: string;
   oklch: string;
   rgb: string;
+  alpha: number;
 }
+export type ColorFormat = 'hex' | 'oklch' | 'rgb';
 
 export interface ContrastStatus {
   ratio: number;
   aa: boolean;
   aaa: boolean;
 }
-
-export type FeedbackAnchor = Record<FeedbackRole, OklchColor>;
 
 let registered = false;
 function ensureSpaces(): void {
@@ -52,24 +39,30 @@ function parseOpaque(css: string): OklchColor {
   return color;
 }
 
- export function inspectColor(css: string): InspectedColor {
-   return {
-     hex: formatColor(css, 'hex'),
-     oklch: formatColor(css, 'oklch'),
-     rgb: formatColor(css, 'rgb'),
-     alpha: parseToOklch(css).alpha ?? 1,
-   };
- }
+export function inspectColor(css: string): InspectedColor {
+  return {
+    hex: formatColor(css, 'hex'),
+    oklch: formatColor(css, 'oklch'),
+    rgb: formatColor(css, 'rgb'),
+    alpha: parseToOklch(css).alpha ?? 1,
+  };
+}
 
- export function formatColor(css: string, format: ColorFormat = 'hex'): string {
-   if (format !== 'hex' && format !== 'oklch' && format !== 'rgb') {
-     throw new RangeError(`Unknown color format: ${String(format)}`);
-   }
-   const color = parseToOklch(css);
-   if (format === 'hex') return oklchToHex(color);
-   if (format === 'oklch') return formatOklch(color);
-  return serialize(to({ spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 }, sRGB), { format: 'rgb' });
- }
+export function formatColor(css: string, format: ColorFormat = 'hex'): string {
+  if (format !== 'hex' && format !== 'oklch' && format !== 'rgb') {
+    throw new RangeError(`Unknown color format: ${String(format)}`);
+  }
+  const color = parseToOklch(css);
+  if (format === 'hex') return oklchToHex(color);
+  if (format === 'oklch') return formatOklch(color);
+  return serialize(
+    to(
+      { spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 },
+      sRGB,
+    ),
+    { format: 'rgb' },
+  );
+}
 
 function trimRampNumber(value: number, decimals: number): string {
   let text = value.toFixed(decimals);
@@ -101,21 +94,6 @@ export function formatRampLabel(css: string, format: ColorFormat = 'hex'): strin
   return `${lightness}% ${chroma} ${trimRampNumber(hue, 1)}°${alphaSuffix}`;
 }
 
-export function createRamp(css: string, steps: RampStepCount = 11): RampStop[] {
-  if (steps !== 5 && steps !== 9 && steps !== 11) {
-    throw new RangeError('Ramp requires 5, 9, or 11 steps');
-  }
-  const ramp = buildRamp(parseToOklch(css), steps);
-  return Object.entries(ramp)
-    .map(([step, color]) => ({
-      step: Number(step),
-      hex: oklchToHex(color),
-      oklch: formatOklch(color),
-      rgb: serialize(to({ spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 }, sRGB), { format: 'rgb' }),
-    }))
-    .sort((a, b) => a.step - b.step);
-}
-
 export function contrastStatus(foreground: string, background: string): ContrastStatus {
   ensureSpaces();
   const fg = parseOpaque(foreground);
@@ -125,10 +103,6 @@ export function contrastStatus(foreground: string, background: string): Contrast
     { spaceId: 'oklch', coords: [bg.l, bg.c, bg.h], alpha: 1 },
   );
   return { ratio, aa: ratio >= 4.5, aaa: ratio >= 7 };
-}
-
-export function statusAnchors(): FeedbackAnchor {
-  return buildFeedbackColors();
 }
 
 export interface CalculatedRampStop {

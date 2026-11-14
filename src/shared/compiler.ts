@@ -166,6 +166,44 @@ const shadowCssTransform = {
   },
 };
 
+/** Dimension transform that preserves the authored unit (16px stays 16px, 1rem stays 1rem). */
+const dimensionPreserveTransform = {
+  name: 'dimension/preserve',
+  type: 'value' as const,
+  transitive: true,
+  filter: (token: SdToken) => (token.$type ?? token.type) === 'dimension',
+  transform: (token: SdToken) => dimensionToCss(tokenValue(token)),
+};
+
+/** Quote a family name containing whitespace so it survives as one CSS family. */
+function quoteFamily(family: string): string {
+  const trimmed = family.trim();
+  return /\s/.test(trimmed) && !/^["'].*["']$/.test(trimmed) ? `"${trimmed}"` : trimmed;
+}
+
+const fontFamilyCssTransform = {
+  name: 'fontFamily/css',
+  type: 'value' as const,
+  transitive: true,
+  filter: (token: SdToken) => (token.$type ?? token.type) === 'fontFamily',
+  transform: (token: SdToken) => {
+    const value = tokenValue(token);
+    if (Array.isArray(value)) return value.map((entry) => quoteFamily(String(entry))).join(', ');
+    return typeof value === 'string' ? value : String(value);
+  },
+};
+
+const fontWeightCssTransform = {
+  name: 'fontWeight/css',
+  type: 'value' as const,
+  transitive: true,
+  filter: (token: SdToken) => (token.$type ?? token.type) === 'fontWeight',
+  transform: (token: SdToken) => {
+    const value = tokenValue(token);
+    return typeof value === 'number' ? String(value) : value;
+  },
+};
+
 /** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
 function kebab(segment: string): string {
   return segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -663,6 +701,123 @@ function engineHooks() {
       'token-engine/visualizer': visualizerHtmlFormat as never,
     },
   };
+}
+
+export interface CompileCssDictionaryOptions {
+  /** DTCG token tree (JsonObject). */
+  tokens: JsonObject;
+  /** CSS selector the variables are scoped under. */
+  selector: string;
+  /** CSS custom-property prefix (SD platform prefix). */
+  prefix?: string | undefined;
+  /** Preserve aliases as `var(--...)` references (default true). */
+  outputReferences?: boolean | undefined;
+  /** Preserve authored dimension units instead of normalizing to rem (default false). */
+  preserveUnits?: boolean | undefined;
+  /** Canonical dot path → full CSS custom-property name (`--...`). */
+  cssNames: Record<string, string>;
+  /** When set, only these canonical dot paths are emitted. */
+  filterPaths?: readonly string[] | undefined;
+}
+
+export interface CompileCssDictionaryResult {
+  css: string;
+  /** Style Dictionary resolved dictionary entries (transformed, sorted by path). */
+  tokens: ResolvedToken[];
+}
+
+/** Recursively sort object keys for deterministic dictionary output. */
+function sortTree(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortTree);
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+      out[key] = sortTree((value as Record<string, unknown>)[key]);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * Narrow CSS compilation seam: resolve + format a DTCG tree to scoped CSS
+ * custom properties in memory, without touching the filesystem or the
+ * managed `buildTokens` output set/defaults.
+ */
+export async function compileCssDictionary(
+  options: CompileCssDictionaryOptions,
+): Promise<CompileCssDictionaryResult> {
+  const { selector, prefix, cssNames } = options;
+  const outputReferences = options.outputReferences ?? true;
+  const preserveUnits = options.preserveUnits ?? false;
+  const filterSet =
+    options.filterPaths === undefined ? undefined : new Set(options.filterPaths);
+  const nameTransform = {
+    name: 'workbench/css-name',
+    type: 'name' as const,
+    transform: (token: SdToken) => {
+      const mapped = cssNames[token.path.join('.')];
+      if (mapped !== undefined) return mapped.replace(/^--/, '');
+      return token.name;
+    },
+  };
+  const base = engineHooks();
+  const dimensionName = preserveUnits ? 'dimension/preserve' : 'dimension/rem';
+  const hooks = {
+    transforms: {
+      ...base.transforms,
+      [dimensionName]: (preserveUnits
+        ? dimensionPreserveTransform
+        : dimensionRemTransform) as never,
+      'fontFamily/css': fontFamilyCssTransform as never,
+      'fontWeight/css': fontWeightCssTransform as never,
+      'workbench/css-name': nameTransform as never,
+    },
+    transformGroups: {
+      'workbench/css': [
+        'attribute/cti',
+        'workbench/css-name',
+        'color/oklch',
+        dimensionName,
+        'duration/css',
+        'cubicBezier/css',
+        'shadow/css',
+        'fontFamily/css',
+        'fontWeight/css',
+      ],
+    },
+    formats: base.formats,
+  };
+  const sd = new StyleDictionary({
+    tokens: sortTree(options.tokens) as never,
+    hooks: hooks as never,
+    log: { verbosity: 'silent' },
+    platforms: {
+      css: {
+        transformGroup: 'workbench/css',
+        buildPath: '',
+        ...(prefix === undefined ? {} : { prefix }),
+        files: [
+          {
+            format: 'token-engine/css-variables',
+            filter: filterSet
+              ? ((token: SdToken) => filterSet.has(token.path.join('.'))) as never
+              : undefined,
+            options: { selector, outputReferences, showFileHeader: false },
+          },
+        ],
+      },
+    },
+  } as never);
+  const dictionary = await sd.getPlatformTokens('css');
+  const formatted = await sd.formatPlatform('css');
+  const output = formatted.find((entry) => typeof entry.output === 'string')?.output;
+  if (typeof output !== 'string') {
+    throw new Error('compileCssDictionary: Style Dictionary produced no CSS output');
+  }
+  const tokens = extractAllTokens(dictionary);
+  tokens.sort((a, b) => a.path.join('.').localeCompare(b.path.join('.')));
+  return { css: output, tokens };
 }
 
 export type ArtifactName =

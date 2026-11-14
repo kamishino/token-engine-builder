@@ -1,0 +1,88 @@
+# Build and Tokens
+
+Central authoring and build contract for prototype-workbench. Token and build
+rules live here once; other references point at this file instead of restating
+them.
+
+## Authored token sources (DTCG is the only token authority)
+
+- Canonical sources are `tokens/sandbox/{primitive,semantic,component}.tokens.json`
+  and `tokens/shell/{primitive,semantic,component}.tokens.json`, plus responsive
+  deltas `tokens/*/overrides/mobile.tokens.json`. Each tier file contains its
+  named tier as the top-level group; paths inside a namespace are dot paths in
+  the tier/domain/role shape, such as a primitive ramp step, a semantic role
+  alias, or a component field style.
+- Tier discipline: primitive `$value`s are raw; semantic/component `$value`s are
+  aliases (`{path}`) resolving within the same namespace. Sandbox→shell
+  references are rejected. Token `$type`s agree along alias chains.
+- Types: colors are DTCG color objects; px/rem are dimension objects preserving
+  units; `fontFamily` values are arrays of family strings; `fontWeight`,
+  `number` and `duration` use their typed forms. CSS values outside the
+  dimension grammar (for example `62ch`) are `string` primitive tokens — never
+  invent a unit or silently normalize them.
+- CSS names are derived: `--<namespace>-<path with kebab segments>`. Exceptional
+  platform names are recorded per token in
+  `$extensions["org.token-engine.workbench"].cssName` (full `--...` name), for
+  example `--shell-bg` and the external `--sidebar-*` aliases. Duplicate or
+  colliding CSS names refuse compilation.
+- Responsive deltas are valid DTCG partial trees merged only for resolution;
+  only overridden leaves emit inside media blocks. The sandbox delta applies at
+  `(width <= 767px)`; the shell delta at `(width < 768px)`. Empty overrides are
+  valid; missing required sources or unresolved/cyclic aliases refuse the build.
+- There is no authored token CSS: never add `styles/tokens.css`,
+  `styles/workbench-tokens.css`, or a CSSOM token parser. Build-generated
+  metadata replaces any linked-stylesheet reading.
+
+## Compiled views and the served pair
+
+- Style Dictionary compiles the DTCG sources into scoped CSS (sandbox for
+  `.sandbox`, shell for `html[data-workbench-view="catalog"]`) and into browser
+  metadata (`virtual:workbench-tokens` / `virtual:workbench-tokens.css`). The
+  inspector, trials and revision briefs read that model — never a stylesheet.
+- Both HTML documents load exactly one authored pair:
+  `build/workbench.js` and `build/workbench.css`, plus the kept CDN font and
+  Basecoat resources. Editable component/style/DTCG sources ship alongside;
+  they are build inputs, not separately loaded production files. Generated
+  bundles are not hand-edit targets.
+- Non-token styles aggregate in `styles/main.css` in cascade order; shell rules
+  in `styles/workbench.css` are scoped under
+  `@scope (html[data-workbench-view="catalog"])` so Preview never inherits
+  catalog chrome. `components/main.js` is the single browser entry; it mounts
+  exactly the declared `data-workbench-view` surface.
+
+## Rebuild
+
+- Serve the ready-to-serve pair without any install. Rebuilding edited sources
+  requires an available Vite 8 toolchain — the consumer project or an
+  explicitly selected checkout (`--toolchain`). A missing or invalid
+  toolchain is a prerequisite error with an actionable message; never attempt
+  an automatic install, and never fall back from an explicit invalid path.
+- Public rebuild:
+
+  ```text
+  node <skill-root>/scripts/workbench.mjs build --root <workspace> [--toolchain <dir>]
+  ```
+
+  Resolve `<skill-root>` from the loaded SKILL.md path and substitute it
+  manually; never run a command containing literal `<` or `>` placeholders.
+- A failed build leaves the previous served pair intact. Source edits are not
+  visible until an explicit rebuild succeeds.
+- Grid geometry (no toolchain needed):
+
+  ```text
+  node <skill-root>/scripts/workbench.mjs grid --width 1080 --columns 3 --gutter 24
+  ```
+
+  Help (`--help`) and grid run with Node alone.
+
+## Trials and persistence
+
+- Trial Apply is session-only and writes canonical DTCG patches
+  (`{path, $type, $value}` in the sandbox namespace). Reset restores recorded
+  inline values and priorities exactly.
+- Persisting a trial means editing the authored sandbox DTCG source from the
+  revision brief and rebuilding. Verify every before-value against the named
+  source file first; a stale before-value is a conflict to resolve, never an
+  overwrite. A compilation pass or a trial is not design approval,
+  accessibility approval, or application-token adoption. Adopt application
+  tokens only through an explicit design-tokens route with its audit gates.

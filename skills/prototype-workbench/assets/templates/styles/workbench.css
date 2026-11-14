@@ -1,9 +1,11 @@
-html {
+/* Catalog shell styles: scoped to the catalog document only. */
+@scope (html[data-workbench-view="catalog"]) {
+:scope {
   scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  :scope {
     scroll-behavior: auto;
   }
 }
@@ -1238,4 +1240,6 @@ output,
   border-radius: 0;
   max-width: none;
   max-height: none;
+}
+
 }

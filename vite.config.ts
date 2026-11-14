@@ -17,10 +17,17 @@ if (buildDir === undefined || buildDir === '') {
 // must run standalone after being copied to an agent's skills directory.
 const onlySkill = process.env['SKILL_ENTRY'];
 const cliEntry = resolve(rootDir, 'src/cli/index.ts');
+// Internal portable browser helper: built from the shared color SDK into
+// staged templates/components/color-tools.mjs (not a public script entry).
+const portableHelperEntry = 'prototype-workbench/assets/templates/components/color-tools';
+const portableHelperSource = resolve(rootDir, 'src/shared/workbench-colors.ts');
 const allEntries: Record<string, string> = {
   ...discoverSkillEntries(skillsDir),
   'design-tokens/scripts/token-engine': cliEntry,
+  [portableHelperEntry]: portableHelperSource,
 };
+// The helper is internal: never emit it as a public scripts/*.mjs entry.
+delete allEntries['prototype-workbench/scripts/color-tools'];
 const entries =
   onlySkill === undefined
     ? allEntries
@@ -30,9 +37,7 @@ const entries =
         ),
       );
 const singleEntry = Object.keys(entries).length === 1;
-const portableHelperEntry = 'prototype-workbench/scripts/color-tools';
 const portableHelperBuild = singleEntry && onlySkill === portableHelperEntry;
-
 export default defineConfig({
   resolve: {
     alias: { '@shared': resolve(rootDir, 'src/shared') },

@@ -1,4 +1,12 @@
-import { calculateGrid } from './color-tools.mjs';
+// Local geometry validation (same contract as the shared grid calculator).
+function calculateGrid(overallWidth, columns, gutterWidth) {
+  if (!Number.isFinite(overallWidth) || overallWidth <= 0 || !Number.isInteger(columns) || columns < 1 || !Number.isFinite(gutterWidth) || gutterWidth < 0) {
+    throw new RangeError('Grid geometry requires a positive width, at least one column, and a nonnegative gutter');
+  }
+  const columnWidth = (overallWidth - (columns - 1) * gutterWidth) / columns;
+  if (columnWidth <= 0) throw new RangeError('Grid columns and gutters exceed the overall width');
+  return { overallWidth, columns, columnWidth, gutterWidth };
+}
 
 const guideStates = new WeakMap();
 const pageGuideStates = new WeakMap();
@@ -26,7 +34,12 @@ export function gridGeometry(grid) {
   const gutter = rawGap.endsWith('%')
     ? (width * Number.parseFloat(rawGap)) / 100
     : Number.parseFloat(rawGap) || 0;
-  calculateGrid(width, tracks.length, gutter);
+  // Over-constrained real grids are honestly unmeasurable, not fatal.
+  try {
+    calculateGrid(width, tracks.length, gutter);
+  } catch {
+    return null;
+  }
   return { width, gutter, tracks };
 }
 

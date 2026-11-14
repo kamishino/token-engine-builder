@@ -15,13 +15,13 @@ export function discoverScriptEntries(
   skillsDir: string,
   only?: string[],
 ): { scriptEntries: Array<{ skill: string; script: string }>; uniqueSkills: string[] };
-export function computeBundleHash(scriptsDir: string): string;
+export function computePackageHash(packageRoot: string): string;
 export function readBuildStamp(
   root: string,
   skill: string,
-): { builtAt: number; bundleHash: string } | null;
+): { builtAt: number; artifactHash: string } | null;
 export function writeBuildStamp(
   root: string,
   skill: string,
-): { builtAt: number; bundleHash: string };
+): { builtAt: number; artifactHash: string };
 export function isSkillStale(skill: string, options: { root: string }): boolean;

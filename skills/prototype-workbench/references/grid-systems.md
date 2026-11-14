@@ -51,9 +51,9 @@ width, actual tracks and gutters; never label an outer width as exact content wi
 Use the skill's calculation aid when available:
 
 ```text
-node <skill-root>/scripts/grid.mjs --width 1080 --columns 3 --gutter 24
-node <skill-root>/scripts/grid.mjs --width 1140 --columns 12 --gutter 24
-node <skill-root>/scripts/grid.mjs --width 960 --columns 8 --gutter 16
+node <skill-root>/scripts/workbench.mjs grid --width 1080 --columns 3 --gutter 24
+node <skill-root>/scripts/workbench.mjs grid --width 1140 --columns 12 --gutter 24
+node <skill-root>/scripts/workbench.mjs grid --width 960 --columns 8 --gutter 16
 ```
 
 The canonical three-column grid returns a 344px column; the other examples return 73px and

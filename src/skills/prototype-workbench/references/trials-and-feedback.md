@@ -1,6 +1,7 @@
 # Trials and Feedback
 
 Session-only trial lifecycle for typography and color. No browser filesystem write, backend, or persistence is introduced.
+Authoring, compiled-view and rebuild rules live in [build-and-tokens.md](build-and-tokens.md).
 
 ## Calculator
 
@@ -12,12 +13,12 @@ Session-only trial lifecycle for typography and color. No browser filesystem wri
 ## Edit / Apply / Reset
 
 1. Edit drafts in the floating-bar modal. Drafts change only the modal preview, never live tokens.
-2. Apply writes through the session (`session.set(group, declarations, settings)`): `color:<family>` stores effective/source primitive OKLCH declarations; `typography` stores dedicated `type-size-*`/`type-leading-*` primitives (never generic `size-16`) plus semantic aliases. Catalog and embedded Preview sync without reload.
+2. Apply writes canonical DTCG patches through the session (`session.set(group, patches, settings)` where each patch is `{path, $type, $value}` in the sandbox namespace): `color:<family>` stores effective/source primitive OKLCH color objects; `typography` stores dedicated `primitive.type.size-*`/`primitive.type.leading-*` dimension primitives (never generic `size-16`) plus font-family/weight primitives. Catalog and embedded Preview sync without reload.
 3. Reset: per-group reset (`session.clear`) keeps other groups; Reset trials (`session.clearAll`) restores every inline value and priority exactly and drops the diff.
 
 ## Revision brief
 
-- `Copy revision brief` copies Markdown headed `Proposal — applied in session, not saved`, with stylesheet path `styles/tokens.css`, page URL, settings, before→proposed declarations plus a ready `.sandbox` block, affected aliases, and contrast/gamut notes.
+- `Copy revision brief` copies Markdown headed `Proposal — applied in session, not saved`, DTCG-first: named source JSON file/path per patch, `$type`, typed before→proposed `$value`s, trial settings, and contrast/gamut notes. CSS variable names appear only as derived identifiers; there is no ready-to-apply CSS block and no instruction to edit a token stylesheet.
 - Disabled with `No applied trial changes` when there is no applied change; a pending draft is never presented as the result.
 - If the clipboard is unavailable, the brief opens in a read-only manual-copy view in the dialog; state is preserved and success is never claimed.
-- On a supplied brief, inspect the source file and compare all before declarations; pause only on real conflicts; apply exact primitive/alias changes; verify consumption and contrast. A brief is not permission to modify application tokens or approve the design.
+- On a supplied brief, inspect the named source file and compare all before-values; a stale before-value is a conflict — resolve it, never overwrite. Apply exact primitive/alias changes, rebuild, and verify consumption and contrast. A brief is not permission to modify application tokens or approve the design.
