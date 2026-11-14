@@ -5,6 +5,7 @@ import {
   contrastStatus,
   createRamp,
   formatColor,
+  formatRampLabel,
   inspectColor,
 } from '../src/skills/prototype-workbench/scripts/color-tools.ts';
 
@@ -94,4 +95,29 @@ test('formatColor renders every requested space through the shared engine', () =
   const alphaRgb = formatColor('rgba(255, 0, 0, 0.5)', 'rgb');
   const alphaOklch = formatColor(alphaRgb, 'oklch');
   assert.match(alphaOklch, /\/ 50%\)$/);
+});
+
+test('formatRampLabel renders compact ramp channels', () => {
+  assert.equal(formatRampLabel('#ff0000', 'rgb'), '255 0 0');
+  assert.equal(formatRampLabel('red', 'rgb'), '255 0 0');
+  assert.equal(formatRampLabel('oklch(70% 0.15 250deg)', 'oklch'), '70% 0.15 250°');
+  assert.equal(formatRampLabel('rgba(255, 0, 0, 0.5)', 'rgb'), '255 0 0 / 50%');
+  assert.equal(formatRampLabel('rgba(255, 0, 0, 0.5)', 'oklch').endsWith(' / 50%'), true);
+  assert.equal(formatRampLabel('#ffcd70', 'hex'), '#FFCD70');
+  assert.equal(formatRampLabel('#ffcd70'), '#FFCD70');
+});
+
+test('formatRampLabel normalizes hue and achromatic colors', () => {
+  assert.equal(formatRampLabel('oklch(70% 0.15 -110deg)', 'oklch'), '70% 0.15 250°');
+  assert.equal(formatRampLabel('oklch(70% 0.15 610deg)', 'oklch'), '70% 0.15 250°');
+  assert.equal(formatRampLabel('oklch(50% 0 250deg)', 'oklch'), '50% 0 0°');
+  assert.equal(formatRampLabel('oklch(50% 0 0deg)', 'oklch'), '50% 0 0°');
+  assert.equal(formatRampLabel('oklch(70.04% 0.1504 250.04deg)', 'oklch'), '70% 0.15 250°');
+  assert.equal(formatRampLabel('oklch(0% 0 0deg)', 'oklch'), '0% 0 0°');
+});
+
+test('formatRampLabel rejects invalid colors and formats like formatColor', () => {
+  assert.throws(() => formatRampLabel('not-a-color', 'rgb'));
+  assert.throws(() => formatRampLabel('#ff0000', 'hsl'), RangeError);
+  assert.throws(() => formatColor('#ff0000', 'hsl'), RangeError);
 });

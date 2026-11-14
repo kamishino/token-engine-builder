@@ -28,12 +28,17 @@ W = N × C + (N − 1) × G
 C = (W − (N − 1) × G) / N
 ```
 
-For one column there are no internal gaps even if a gutter token exists. Document shared
-container/gutter rules once and collect each layout's content width, column count, actual
-column widths and gap in ONE comparison table. Keep specimens visual, without repeated
-measurement cards. Show the equation and fluid-sizing explanation once below the table.
-Canonical 1080px content with 24px gutters gives 528px two-column, 344px three-column and
-252px four-column tracks; never present one column width as shared by different layouts.
+For one column there are no internal gaps even if a gutter token exists. Document the selected
+grid once: its identity (recorded system name plus compatibility reference, never an
+imported-framework claim), content width, column count, actual column widths and gap in ONE
+measurement table. Keep specimens visual, without repeated measurement cards. Show the equation
+and fluid-sizing explanation once below the table. The catalog is measured at its available
+width, labeled `Measured at available catalog width`; it never claims the Preview viewport.
+Composition examples are integer spans of the same tracks (halves 6+6, thirds 4+4+4, quarters
+3+3+3+3), not separate grid systems; below 768px they stack full-span while the twelve
+alignment tracks remain. Canonical 1080px content with 24px gutters gives 528px two-column,
+344px three-column and 252px four-column tracks; never present one column width as shared by
+different layouts.
 
 The Bootstrap-compatible page grid is distinct from internal component layout: region children
 span all 12 tracks by default, while component internals keep their own layout. At root 16px:
@@ -60,11 +65,11 @@ actual track widths (a fractional width is fluid, not an error) and build CSS wi
 `grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px` — never hardcode a calculated
 fractional column width.
 
-The starter also demonstrates six and twelve columns: 1080px content/24px gaps gives 160px and
-68px tracks. These are demonstration layouts, not a reason to replace a consumer's existing
-grid. Guidelines overlay measured column/gutter regions without changing layout or intercepting
-input. Page guidelines follow the assembled page's actual marked content grids, including
-responsive changes; a twelve-column diagram is not proof that a page uses twelve columns.
+Guidelines are one continuous page-height layer tinting the measured columns of the assembled
+page's actual marked content grids; it carries no text inside the page and never intercepts
+input. If marked regions disagree by more than 1px, report the guide unavailable instead of
+painting a false grid. Component outer boxes use integer grid spans; internal control layout
+stays independent. A twelve-column diagram is not proof that a page uses twelve columns.
 
 Keep Preview presets at real CSS-pixel sizes. At constrained window widths collapse developer
 navigation or allow stage-local scrolling; never shrink/zoom the page while labeling it 1440px.

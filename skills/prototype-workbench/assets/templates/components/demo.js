@@ -319,9 +319,9 @@ export function renderCard(container, headingTag = 'h3') {
   container.replaceChildren(card);
 }
 export function renderCollection(container, headingTag = 'h2') {
-  const wrap = el('div', 'sample-grid');
-  const first = el('div');
-  const second = el('div');
+  const wrap = el('div', 'page-grid-layout sample-collection');
+  const first = el('div', 'sample-collection-item');
+  const second = el('div', 'sample-collection-item');
   renderCard(first, headingTag);
   renderCard(second, headingTag);
   wrap.append(first, second);

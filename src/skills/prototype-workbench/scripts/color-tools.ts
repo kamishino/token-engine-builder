@@ -69,6 +69,36 @@ function parseOpaque(css: string): OklchColor {
   return serialize(to({ spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha: color.alpha ?? 1 }, sRGB), { format: 'rgb' });
  }
 
+function trimRampNumber(value: number, decimals: number): string {
+  let text = value.toFixed(decimals);
+  if (text.includes('.')) text = text.replace(/0+$/, '').replace(/\.$/, '');
+  if (Number(text) === 0) text = '0';
+  return text;
+}
+
+export function formatRampLabel(css: string, format: ColorFormat = 'hex'): string {
+  if (format !== 'hex' && format !== 'oklch' && format !== 'rgb') {
+    throw new RangeError(`Unknown color format: ${String(format)}`);
+  }
+  const color = parseToOklch(css);
+  const alpha = color.alpha ?? 1;
+  const alphaSuffix = alpha < 1 ? ` / ${trimRampNumber(alpha * 100, 1)}%` : '';
+  if (format === 'hex') return oklchToHex(color).toUpperCase();
+  if (format === 'rgb') {
+    const [r, g, b] = to(
+      { spaceId: 'oklch', coords: [color.l, color.c, color.h] as [number, number, number], alpha },
+      sRGB,
+    ).coords as [number, number, number];
+    const channel = (value: number) => Math.min(255, Math.max(0, Math.round(value * 255)));
+    return `${channel(r)} ${channel(g)} ${channel(b)}${alphaSuffix}`;
+  }
+  const lightness = trimRampNumber(color.l * 100, 1);
+  const chroma = trimRampNumber(color.c, 3);
+  let hue = color.c < 0.0005 ? 0 : ((color.h % 360) + 360) % 360;
+  if (trimRampNumber(hue, 1) === '360') hue = 0;
+  return `${lightness}% ${chroma} ${trimRampNumber(hue, 1)}°${alphaSuffix}`;
+}
+
 export function createRamp(css: string, steps: RampStepCount = 11): RampStop[] {
   if (steps !== 5 && steps !== 9 && steps !== 11) {
     throw new RangeError('Ramp requires 5, 9, or 11 steps');

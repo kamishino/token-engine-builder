@@ -1,6 +1,6 @@
 import { renderPreview } from './demo.js';
 import { applyFontTrial } from './font-trials.js';
-import { renderGridGuides } from './grid-guides.js';
+import { renderPageGridGuides } from './grid-guides.js';
 
 const root = document.querySelector('#preview-root');
 renderPreview(root);
@@ -9,49 +9,51 @@ if (trial) applyFontTrial(root, trial);
 
 let guidesEnabled = false;
 let scheduledFrame = null;
-const observedGrids = new Set();
+const observedRegions = new Set();
 
-function refreshPageGuides() {
-  const grids = [...root.querySelectorAll('[data-page-grid]')];
-  for (const grid of observedGrids) {
-    if (!grids.includes(grid)) {
-      renderGridGuides(grid, false);
-      resizeObserver.unobserve(grid);
-      observedGrids.delete(grid);
+function notifyParent(result) {
+  try {
+    window.frameElement?.dispatchEvent(
+      new CustomEvent('workbench:gridchange', { detail: result }),
+    );
+  } catch {
+    // Cross-origin parent: direct Preview remains functional.
+  }
+}
+
+function refreshPageGuides(notify = false) {
+  const regions = [...root.querySelectorAll('[data-page-grid]')];
+  for (const region of observedRegions) {
+    if (!regions.includes(region)) {
+      resizeObserver.unobserve(region);
+      observedRegions.delete(region);
     }
   }
-  let visible = 0;
-  for (const grid of grids) {
-    if (guidesEnabled && !observedGrids.has(grid)) {
-      observedGrids.add(grid);
-      resizeObserver.observe(grid);
+  if (guidesEnabled) {
+    for (const region of regions) {
+      if (!observedRegions.has(region)) {
+        observedRegions.add(region);
+        resizeObserver.observe(region);
+      }
     }
-    if (renderGridGuides(grid, guidesEnabled)) visible += 1;
-  }
-  if (!guidesEnabled) {
+  } else {
     resizeObserver.disconnect();
-    observedGrids.clear();
+    observedRegions.clear();
   }
-  return visible
-    ? { available: true, grids: visible }
-    : {
-        available: !guidesEnabled,
-        grids: 0,
-        ...(guidesEnabled
-          ? { reason: 'Page grid unavailable: no visible measurable collection grids' }
-          : {}),
-      };
+  const result = renderPageGridGuides(root, guidesEnabled);
+  if (notify) notifyParent(result);
+  return result;
 }
 
 function scheduleGuideRefresh() {
   if (!guidesEnabled || scheduledFrame !== null) return;
   scheduledFrame = requestAnimationFrame(() => {
     scheduledFrame = null;
-    refreshPageGuides();
+    refreshPageGuides(true);
   });
 }
 
-// Observe only real grid boxes, never generated overlays or their descendants.
+// Observe only real region boxes, never generated overlays or their descendants.
 const resizeObserver = new ResizeObserver(scheduleGuideRefresh);
 window.setWorkbenchGridGuides = (enabled) => {
   guidesEnabled = Boolean(enabled);
@@ -62,4 +64,8 @@ window.setWorkbenchGridGuides = (enabled) => {
   return refreshPageGuides();
 };
 window.addEventListener('resize', scheduleGuideRefresh);
+window.addEventListener('load', scheduleGuideRefresh);
 document.fonts?.ready.then(scheduleGuideRefresh);
+for (const image of root.querySelectorAll('img')) {
+  image.addEventListener('load', scheduleGuideRefresh);
+}

@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="./styles/tokens.css" />
     <link rel="stylesheet" href="./styles/workbench-tokens.css" />
     <link rel="stylesheet" href="./styles/sandbox.css" />
+    <link rel="stylesheet" href="./styles/page-grid.css" />
     <link rel="stylesheet" href="./styles/workbench.css" />
     <link rel="stylesheet" href="./styles/forms.css" />
     <link rel="stylesheet" href="./styles/grid-guides.css" />
@@ -425,77 +426,27 @@
             aria-labelledby="spacing-heading"
           >
             <h2 class="section-heading" id="spacing-heading" tabindex="-1">Spacing</h2>
-            <p class="section-note">Bars use the live spacing tokens.</p>
-            <table class="spec-table spec-table-stacked">
-              <thead>
-                <tr>
-                  <th scope="col">Role</th>
-                  <th scope="col">Value</th>
-                  <th scope="col">Example</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>XS</td>
-                  <td data-space-for="--sandbox-semantic-space-xs">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-xs"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>SM</td>
-                  <td data-space-for="--sandbox-semantic-space-sm">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-sm"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>Compact</td>
-                  <td data-space-for="--sandbox-semantic-space-compact">-</td>
-                  <td>
-                    <span
-                      class="space-bar"
-                      data-space-bar="--sandbox-semantic-space-compact"
-                    ></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>MD</td>
-                  <td data-space-for="--sandbox-semantic-space-md">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-md"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>LG</td>
-                  <td data-space-for="--sandbox-semantic-space-lg">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-lg"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>XL</td>
-                  <td data-space-for="--sandbox-semantic-space-xl">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-xl"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>2XL</td>
-                  <td data-space-for="--sandbox-semantic-space-2xl">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-2xl"></span>
-                  </td>
-                </tr>
-                <tr>
-                  <td>3XL</td>
-                  <td data-space-for="--sandbox-semantic-space-3xl">-</td>
-                  <td>
-                    <span class="space-bar" data-space-bar="--sandbox-semantic-space-3xl"></span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <p class="section-note">
+              Numbered 4px scale: spacing level N is 4Npx (spacing-1 = 4px … spacing-64 = 256px).
+              Bars use the live spacing tokens; values are read from computed styles.
+            </p>
+            <div
+              class="table-scroll spacing-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Spacing scale, 64 levels"
+            >
+              <table class="spec-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Token</th>
+                    <th scope="col">Value</th>
+                    <th scope="col">Example</th>
+                  </tr>
+                </thead>
+                <tbody id="spacing-scale-rows"></tbody>
+              </table>
+            </div>
             <h3 class="subsection-heading">Micro-spacing · within components</h3>
             <div id="spacing-micro"></div>
             <output id="spacing-micro-readout"></output>
@@ -509,17 +460,21 @@
 
           <section class="chapter" id="grid" data-catalog-section aria-labelledby="grid-heading">
             <h2 class="section-heading" id="grid-heading" tabindex="-1">Grid</h2>
+            <p class="section-note" id="grid-identity">
+              Custom Grid System · Bootstrap 5.3-compatible
+            </p>
             <p class="section-note">
-              Page-grid container and grid specimens. Boxes are layout diagrams, not photographs.
-              Outer container widths follow the Bootstrap 5.3-compatible page grid; usable width
-              subtracts 12px edge padding on each side, and actual tracks plus gutters divide the
-              remainder. Narrower viewports use fluid tracks.
+              One page grid shared by catalog and Preview. Boxes are layout diagrams, not
+              photographs. Usable width subtracts 12px edge padding on each side; actual tracks
+              plus gutters divide the remainder. Compositions below are spans of the same
+              twelve tracks, not separate grid systems. Below 768px compositions stack full-span
+              while the twelve alignment tracks remain.
             </p>
             <button type="button" class="trial-button" id="grid-guides-toggle" aria-pressed="false">
               Show grid guidelines
             </button>
             <p class="section-note">
-              Guides label actual columns and gutters; measurements remain in the shared table.
+              Guides tint the measured columns; measurements remain in the shared table.
             </p>
             <div class="table-scroll" tabindex="0" role="region" aria-label="Grid measurements">
               <table class="spec-table" id="grid-measurements">
@@ -535,68 +490,48 @@
                 <tbody></tbody>
               </table>
             </div>
+            <p class="section-note">Measured at available catalog width.</p>
             <p class="grid-equation">W = N × C + (N − 1) × G</p>
             <p class="section-note">
-              Fluid tracks distribute fractional CSS pixels; column widths differ between layouts.
-              Use repeat(N, minmax(0, 1fr)), not hardcoded fractional widths.
+              Fluid tracks distribute fractional CSS pixels. Use
+              repeat(N, minmax(0, 1fr)), not hardcoded fractional widths.
             </p>
-
-            <figure
-              class="grid-specimen grid-specimen-2"
-              data-grid-specimen
-              data-grid-name="Two columns"
-            >
-              <div class="layout-box">Two columns</div>
-              <div class="layout-box">Two columns</div>
+            <figure class="page-grid grid-specimen" data-grid-specimen data-grid-name="Page grid">
+              <div class="page-grid-layout">
+                <div class="layout-box">1</div>
+                <div class="layout-box">2</div>
+                <div class="layout-box">3</div>
+                <div class="layout-box">4</div>
+                <div class="layout-box">5</div>
+                <div class="layout-box">6</div>
+                <div class="layout-box">7</div>
+                <div class="layout-box">8</div>
+                <div class="layout-box">9</div>
+                <div class="layout-box">10</div>
+                <div class="layout-box">11</div>
+                <div class="layout-box">12</div>
+              </div>
             </figure>
-            <figure
-              class="grid-specimen grid-specimen-3"
-              data-grid-specimen
-              data-grid-name="Three columns"
-            >
-              <div class="layout-box">Three columns</div>
-              <div class="layout-box">Three columns</div>
-              <div class="layout-box">Three columns</div>
+            <figure class="page-grid grid-specimen" data-grid-name="Composition halves">
+              <div class="page-grid-layout">
+                <div class="layout-box">Span 6</div>
+                <div class="layout-box">Span 6</div>
+              </div>
             </figure>
-            <figure
-              class="grid-specimen grid-specimen-4"
-              data-grid-specimen
-              data-grid-name="Four columns"
-            >
-              <div class="layout-box">Four columns</div>
-              <div class="layout-box">Four columns</div>
-              <div class="layout-box">Four columns</div>
-              <div class="layout-box">Four columns</div>
+            <figure class="page-grid grid-specimen" data-grid-name="Composition thirds">
+              <div class="page-grid-layout">
+                <div class="layout-box">Span 4</div>
+                <div class="layout-box">Span 4</div>
+                <div class="layout-box">Span 4</div>
+              </div>
             </figure>
-            <figure
-              class="grid-specimen grid-specimen-6"
-              data-grid-specimen
-              data-grid-name="Six columns"
-            >
-              <div class="layout-box">1</div>
-              <div class="layout-box">2</div>
-              <div class="layout-box">3</div>
-              <div class="layout-box">4</div>
-              <div class="layout-box">5</div>
-              <div class="layout-box">6</div>
-            </figure>
-            <figure
-              class="grid-specimen grid-specimen-12"
-              data-grid-specimen
-              data-grid-name="Twelve columns"
-            >
-              <div class="layout-box">1</div>
-              <div class="layout-box">2</div>
-              <div class="layout-box">3</div>
-              <div class="layout-box">4</div>
-              <div class="layout-box">5</div>
-              <div class="layout-box">6</div>
-              <div class="layout-box">7</div>
-              <div class="layout-box">8</div>
-              <div class="layout-box">9</div>
-              <div class="layout-box">10</div>
-              <div class="layout-box">11</div>
-              <div class="layout-box">12</div>
+            <figure class="page-grid grid-specimen" data-grid-name="Composition quarters">
+              <div class="page-grid-layout">
+                <div class="layout-box">Span 3</div>
+                <div class="layout-box">Span 3</div>
+                <div class="layout-box">Span 3</div>
+                <div class="layout-box">Span 3</div>
+              </div>
             </figure>
           </section>
 
@@ -737,6 +672,7 @@
                 id="preview-frame"
                 title="Sample library preview"
                 src="./preview.html"
+                allowfullscreen
               ></iframe>
             </div>
           </section>

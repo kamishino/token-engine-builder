@@ -1,7 +1,7 @@
 import { calculateGrid } from './color-tools.mjs';
 
 const guideStates = new WeakMap();
-const pixels = (value) => `${Number.isInteger(value) ? value : Number(value.toFixed(2))}px`;
+const pageGuideStates = new WeakMap();
 
 /** Measure the real grid content box; absolute guide children never supply tracks. */
 export function gridGeometry(grid) {
@@ -30,16 +30,42 @@ export function gridGeometry(grid) {
   return { width, gutter, tracks };
 }
 
+/** Shared measured-column/gutter paint; never emits text. */
+function paintColumns(overlay, geometry) {
+  overlay.replaceChildren();
+  let offset = 0;
+  geometry.tracks.forEach((width) => {
+    const column = document.createElement('span');
+    column.className = 'workbench-grid-guide-column';
+    column.style.left = `${offset}px`;
+    column.style.width = `${width}px`;
+    overlay.append(column);
+    offset += width;
+    if (offset < geometry.width && geometry.gutter > 0) {
+      const gutter = document.createElement('span');
+      gutter.className = 'workbench-grid-guide-gutter';
+      gutter.style.left = `${offset}px`;
+      gutter.style.width = `${geometry.gutter}px`;
+      overlay.append(gutter);
+      offset += geometry.gutter;
+    }
+  });
+}
+
+function detachGuide(host, state) {
+  state.overlay.remove();
+  if (state.position !== null && host.style.position === 'relative') {
+    if (state.position)
+      host.style.setProperty('position', state.position, state.priority);
+    else host.style.removeProperty('position');
+  }
+}
+
 /** Returns measured geometry, or null when disabled/hidden/not a measurable grid. */
 export function renderGridGuides(grid, enabled) {
   const previous = guideStates.get(grid);
   if (previous) {
-    previous.overlay.remove();
-    if (previous.position !== null && grid.style.position === 'relative') {
-      if (previous.position)
-        grid.style.setProperty('position', previous.position, previous.priority);
-      else grid.style.removeProperty('position');
-    }
+    detachGuide(grid, previous);
     guideStates.delete(grid);
   }
   if (!enabled) return null;
@@ -57,30 +83,81 @@ export function renderGridGuides(grid, enabled) {
   overlay.style.top = style.paddingTop;
   overlay.style.width = `${geometry.width}px`;
   overlay.style.height = `${Math.max(0, grid.clientHeight - (Number.parseFloat(style.paddingTop) || 0) - (Number.parseFloat(style.paddingBottom) || 0))}px`;
-  let offset = 0;
-  geometry.tracks.forEach((width, index) => {
-    const column = document.createElement('span');
-    column.className = 'workbench-grid-guide-column';
-    column.style.left = `${offset}px`;
-    column.style.width = `${width}px`;
-    column.textContent = `Column ${index + 1}: ${pixels(width)}`;
-    overlay.append(column);
-    offset += width;
-    if (index < geometry.tracks.length - 1 && geometry.gutter > 0) {
-      const gutter = document.createElement('span');
-      gutter.className = 'workbench-grid-guide-gutter';
-      gutter.style.left = `${offset}px`;
-      gutter.style.width = `${geometry.gutter}px`;
-      gutter.textContent = `Gutter: ${pixels(geometry.gutter)}`;
-      overlay.append(gutter);
-      offset += geometry.gutter;
-    }
-  });
-  const legend = document.createElement('span');
-  legend.className = 'workbench-grid-guide-legend';
-  legend.textContent = `${geometry.tracks.length} columns · Columns: solid · Gutters: dashed · Gap ${pixels(geometry.gutter)} · Content ${pixels(geometry.width)}`;
-  overlay.append(legend);
+  paintColumns(overlay, geometry);
   grid.append(overlay);
   guideStates.set(grid, { overlay, position, priority });
   return geometry;
+}
+
+/**
+ * One continuous page-height guide over #preview-root-equivalent `root`.
+ * All visible [data-page-grid] regions must agree within 1px, else unavailable.
+ */
+export function renderPageGridGuides(root, enabled) {
+  const previous = pageGuideStates.get(root);
+  if (previous) {
+    detachGuide(root, previous);
+    pageGuideStates.delete(root);
+  }
+  if (!enabled) return { available: false, grids: 0 };
+  const regions = [...root.querySelectorAll('[data-page-grid]')].filter(
+    (region) => region.getBoundingClientRect().width > 0,
+  );
+  const measured = regions
+    .map((region) => ({ region, geometry: gridGeometry(region) }))
+    .filter((entry) => entry.geometry);
+  if (!measured.length)
+    return { available: false, grids: 0, reason: 'no visible measurable page-grid regions' };
+  const rootStyle = getComputedStyle(root);
+  const rootRect = root.getBoundingClientRect();
+  const rootInset =
+    (Number.parseFloat(rootStyle.paddingLeft) || 0) +
+    (Number.parseFloat(rootStyle.borderLeftWidth) || 0);
+  const first = measured[0];
+  const firstStyle = getComputedStyle(first.region);
+  const firstLeft =
+    first.region.getBoundingClientRect().left -
+    rootRect.left +
+    (Number.parseFloat(firstStyle.paddingLeft) || 0) +
+    (Number.parseFloat(firstStyle.borderLeftWidth) || 0) -
+    rootInset;
+  const agree = (a, b) => Math.abs(a - b) <= 1;
+  const matches = measured.every(({ region, geometry }) => {
+    const style = getComputedStyle(region);
+    const left =
+      region.getBoundingClientRect().left -
+      rootRect.left +
+      (Number.parseFloat(style.paddingLeft) || 0) +
+      (Number.parseFloat(style.borderLeftWidth) || 0) -
+      rootInset;
+    return (
+      agree(left, firstLeft) &&
+      agree(geometry.width, first.geometry.width) &&
+      agree(geometry.gutter, first.geometry.gutter) &&
+      geometry.tracks.length === first.geometry.tracks.length &&
+      geometry.tracks.every((track, index) => agree(track, first.geometry.tracks[index]))
+    );
+  });
+  if (!matches)
+    return { available: false, grids: measured.length, reason: 'page-grid regions disagree' };
+  const geometry = {
+    width: first.geometry.width,
+    gutter: first.geometry.gutter,
+    tracks: first.geometry.tracks,
+  };
+  const position = rootStyle.position === 'static' ? root.style.getPropertyValue('position') : null;
+  const priority = root.style.getPropertyPriority('position');
+  if (position !== null) root.style.position = 'relative';
+  const overlay = document.createElement('div');
+  overlay.className = 'workbench-grid-guides workbench-page-grid-guides';
+  overlay.dataset.pageGridGuideOverlay = '';
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.style.left = `${firstLeft}px`;
+  overlay.style.top = '0px';
+  overlay.style.width = `${geometry.width}px`;
+  overlay.style.height = `${root.scrollHeight}px`;
+  paintColumns(overlay, geometry);
+  root.append(overlay);
+  pageGuideStates.set(root, { overlay, position, priority });
+  return { available: true, grids: measured.length, geometry };
 }

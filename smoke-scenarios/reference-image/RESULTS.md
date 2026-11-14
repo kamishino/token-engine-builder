@@ -202,3 +202,19 @@ wrapped region overlays, plugin version drift to 2.8.0. Fullscreen enter not
 exercised in headless browser; Escape/state sync implemented and unblocked.
 Screenshots: feedback-colors.png, feedback-preview-toolbar.webp. Technical
 checks are not final design acceptance; 3.22:1 action contrast unchanged.
+
+## Rhythm, spacing and preview round — 2026-11-14
+
+Numbered sandbox spacing replaces t-shirt aliases: spacing-1=4px through
+spacing-64=256px (64 computed rows, rhythm 8/16/32/64 desktop, 8/12/24/40
+mobile). Ramp RGB/OKLCH labels are compact channels (e.g. `255 0 0`,
+`70% 0.15 250°`) with full CSS on hover/focus; shared formatColor unchanged.
+One grid authority: Custom Grid System · Bootstrap 5.3-compatible, shared
+page-grid.css; component outer boxes snap to integer spans (consumer cards
+306px desktop / 171px phone, 24px gutter, categories populated).
+Page guide is now one textless continuous overlay (1 overlay, no in-page
+legends); Preview status reads identity · 12 columns · gutter · content.
+Fullscreen requests on the iframe with honest rejection; native enter/exit
+was refused by the headless browser and is NOT verified — rejection path
+keeps preset/state with `Fullscreen unavailable` status. Checks: build,
+tests 9/9, contract smoke, ESLint/Stylelint/lint:skills pass.

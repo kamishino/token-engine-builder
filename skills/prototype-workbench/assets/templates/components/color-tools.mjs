@@ -4550,6 +4550,37 @@ function formatColor(css, format = "hex") {
 		alpha: color.alpha ?? 1
 	}, srgb_default), { format: "rgb" });
 }
+function trimRampNumber(value, decimals) {
+	let text = value.toFixed(decimals);
+	if (text.includes(".")) text = text.replace(/0+$/, "").replace(/\.$/, "");
+	if (Number(text) === 0) text = "0";
+	return text;
+}
+function formatRampLabel(css, format = "hex") {
+	if (format !== "hex" && format !== "oklch" && format !== "rgb") throw new RangeError(`Unknown color format: ${String(format)}`);
+	const color = parseToOklch(css);
+	const alpha = color.alpha ?? 1;
+	const alphaSuffix = alpha < 1 ? ` / ${trimRampNumber(alpha * 100, 1)}%` : "";
+	if (format === "hex") return oklchToHex(color).toUpperCase();
+	if (format === "rgb") {
+		const [r, g, b] = to({
+			spaceId: "oklch",
+			coords: [
+				color.l,
+				color.c,
+				color.h
+			],
+			alpha
+		}, srgb_default).coords;
+		const channel = (value) => Math.min(255, Math.max(0, Math.round(value * 255)));
+		return `${channel(r)} ${channel(g)} ${channel(b)}${alphaSuffix}`;
+	}
+	const lightness = trimRampNumber(color.l * 100, 1);
+	const chroma = trimRampNumber(color.c, 3);
+	let hue = color.c < 5e-4 ? 0 : (color.h % 360 + 360) % 360;
+	if (trimRampNumber(hue, 1) === "360") hue = 0;
+	return `${lightness}% ${chroma} ${trimRampNumber(hue, 1)}°${alphaSuffix}`;
+}
 function createRamp(css, steps = 11) {
 	if (steps !== 5 && steps !== 9 && steps !== 11) throw new RangeError("Ramp requires 5, 9, or 11 steps");
 	const ramp = buildRamp(parseToOklch(css), steps);
@@ -4599,4 +4630,4 @@ function statusAnchors() {
 	return buildFeedbackColors();
 }
 //#endregion
-export { calculateGrid, contrastStatus, createRamp, formatColor, inspectColor, statusAnchors };
+export { calculateGrid, contrastStatus, createRamp, formatColor, formatRampLabel, inspectColor, statusAnchors };

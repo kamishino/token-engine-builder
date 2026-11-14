@@ -16,6 +16,15 @@ Start the preview yourself — never make the human launch a server or open HTML
 
 Wait for readiness: request the dashboard, direct Preview, `components/demo.js`, and `styles/sandbox.css` (or framework equivalents) over HTTP and require successful, correctly typed responses — an HTML fallback for a module or style path is not readiness. Then open the dashboard URL in a user-visible browser: with Python reuse its prefix as `-m webbrowser -t "<actual-dashboard-url>"`; otherwise use the platform opener (`powershell -NoProfile -Command Start-Process`, `open`, `xdg-open`). A hidden headless tab never counts as the human opening. Exercise both destinations, component navigation, and the slice's actual interaction at desktop and mobile widths; check shared components, styles, image loads, and crops in both surfaces. Compare the rendered catalog and Preview against the reference inventory — recolor-only output, a wrong typeface family, generic cards, absent imagery, or omitted observed regions fail fidelity even when navigation works. Fix observed failures; name anything unverified. Never claim completion from `file://`.
 
+Prove fullscreen and the page guide live: enter fullscreen from the Preview toolbar and verify the
+live page fills the real viewport unframed (no dashboard chrome, no fixed-size inner frame), page
+state survives, and Escape restores the previous preset and focus; a rejected request leaves preset
+and status honest. Toggle the page grid and verify exactly one continuous guide layer whose edges
+match the measured content after scroll, resize and image loads, with no text inside the page and
+clicks/keyboard still working beneath it (see [presentation-rules.md](presentation-rules.md) and
+[grid-systems.md](grid-systems.md) for the contract).
+
 ## Leave it running
+
 
 Leave the review server running after checks and handoff. Close only temporary automation tabs and disposable test services. Stop an owned server only when the user asks, it failed, or it is no longer the selected preview. If no server can stay alive, state the limitation and give the actual restart command instead of claiming an available preview.

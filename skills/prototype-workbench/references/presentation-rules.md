@@ -14,6 +14,17 @@ catalog table, readout, heading and toolbar; do not restate them per reference.
   typography and are not chips. Chips are never interactive.
 - Displayed HEX is uppercase (`#FFCD70`); OKLCH/RGB are unchanged. This is display-only: never
   change authored CSS values, shared color math, compiler output or contrast calculations.
+- Semantic/contrast/value tables keep complete RGB/OKLCH values. Ramp stops instead show compact
+  channels — RGB as three space-separated integers `R G B` (0–255), OKLCH as `L% C H°` — with
+  the format named once in a caption (`RGB · R G B (0–255)` / `OKLCH · L% C H°`). The full CSS
+  value stays available on the focusable stop value as `title`, its accessible description and a
+  hover/focus disclosure; Escape closes the disclosure. Ramp stops share one 8rem minimum and
+  wrap at channel boundaries.
+- Catalog rhythm is balanced: related 8px, heading-to-content 16px, subsection 32px and chapter
+  64px on desktop; 8/12/24/40px below 768px. One gap owner per relationship; never stack
+  collapsed heading margins on top of these gaps.
+- Spacing is a numbered 4px scale, `spacing-1` (4px) through `spacing-64` (256px); t-shirt names
+  are not used. Component outer boxes snap to integer spans of the selected page grid.
 - Name columns show token names only, never CSS class names. Primitive-source columns show only
   the terminal primitive token name (for example `--sandbox-primitive-color-brand-500`), never a
   `var()`/arrow/value chain. Equal HEX values never prove provenance; resolve authored aliases.
@@ -44,13 +55,17 @@ catalog table, readout, heading and toolbar; do not restate them per reference.
 
 - Five icon-only buttons with `aria-label` and `title`; decorative SVGs hidden from assistive
   tech; at least 44×44px hit targets and visible focus. Dimensions/status stay text.
-- Names: `Enter fullscreen` ↔ `Exit fullscreen` (synced to actual `document.fullscreenElement`,
-  including Escape; rejected requests keep correct state and error status), `Desktop`, `Tablet`,
-  `Phone`, `Show page grid` ↔ `Hide page grid` (synced to pressed state).
+- Names: `Enter fullscreen` ↔ `Exit fullscreen` (synced to the iframe itself being in
+  fullscreen, including Escape; rejected requests keep correct state and error status),
+  `Desktop`, `Tablet`, `Phone`, `Show page grid` ↔ `Hide page grid` (synced to pressed state).
+- Fullscreen is the live iframe at the real viewport (100vw/100dvh, no frame); Escape restores
+  the previous preset and focus. The page grid guide is one continuous page-height layer with
+  no text inside the page; the toolbar shows one measured summary.
 
 ## Taste gate
 
 Before handoff verify actual output against all nine feedback items: no code-demo prose; token-only
 names; primitive-name-only source; uppercase HEX; bold base ramp step; five atomic chips in catalog
-and navigation; page-grid region coverage (guides on every major aligned region, not only some
-markers); icon-only accessible Preview controls; and technical chips on all technical cells.
+and navigation; one continuous measured page guide plus actual component-span checks (guides on
+every major aligned region agree, never per-region debug labels); icon-only accessible Preview
+controls; and technical chips on all technical cells.

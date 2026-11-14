@@ -1,4 +1,4 @@
-import { contrastStatus, formatColor } from './color-tools.mjs';
+import { contrastStatus, formatColor, formatRampLabel } from './color-tools.mjs';
 import {
   createFormControl,
   renderButton,
@@ -52,6 +52,26 @@ function token(role) {
 }
 
 function refreshSpacing() {
+  const body = document.querySelector('#spacing-scale-rows');
+  if (body && !body.dataset.built) {
+    body.dataset.built = 'true';
+    for (let level = 1; level <= 64; level += 1) {
+      const tokenName = `--sandbox-semantic-spacing-${level}`;
+      const row = document.createElement('tr');
+      const nameCell = document.createElement('td');
+      nameCell.append(technicalChip(`spacing-${level}`));
+      const valueCell = document.createElement('td');
+      valueCell.dataset.spaceFor = tokenName;
+      valueCell.textContent = '-';
+      const barCell = document.createElement('td');
+      const bar = document.createElement('span');
+      bar.className = 'space-bar';
+      bar.dataset.spaceBar = tokenName;
+      barCell.append(bar);
+      row.append(nameCell, valueCell, barCell);
+      body.append(row);
+    }
+  }
   for (const cell of document.querySelectorAll('[data-space-for]')) {
     const value = token(cell.dataset.spaceFor);
     cell.replaceChildren(value ? technicalChip(value) : document.createTextNode(`Missing token: ${cell.dataset.spaceFor}`));
@@ -384,6 +404,12 @@ function renderRamps() {
         ? [100, 200, 300, 400, 500, 600, 700, 800, 900]
         : [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
   host.replaceChildren();
+  if (format === 'rgb' || format === 'oklch') {
+    const caption = document.createElement('p');
+    caption.className = 'ramp-format-caption';
+    caption.textContent = format === 'rgb' ? 'RGB · R G B (0–255)' : 'OKLCH · L% C H°';
+    host.append(caption);
+  }
   singletons.replaceChildren();
   primitiveColors = [];
   const families = new Map();
@@ -442,8 +468,27 @@ function renderRamps() {
       label.textContent = String(entry.step);
       const value = document.createElement('span');
       value.className = 'ramp-value';
-      value.textContent = entry.error || entry.formatted;
-      stop.append(chip, label, value);
+      const full = entry.error || entry.formatted;
+      let compact = full;
+      if (!entry.error && format !== 'hex') {
+        try {
+          compact = formatRampLabel(entry.value, format);
+        } catch {
+          compact = full;
+        }
+      }
+      value.textContent = compact;
+      value.tabIndex = 0;
+      value.title = full;
+      const disclosure = document.createElement('span');
+      disclosure.className = 'ramp-full';
+      disclosure.id = `ramp-full-${name}-${entry.step}`;
+      disclosure.textContent = full;
+      value.setAttribute('aria-describedby', disclosure.id);
+      value.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') value.blur();
+      });
+      stop.append(chip, label, value, disclosure);
       ramp.append(stop);
     }
     scroll.append(ramp);
@@ -555,11 +600,20 @@ function measurementValue(value) {
   return `${whole ? '' : '≈ '}${whole ? String(value) : value.toFixed(2)}px`;
 }
 
+function gridIdentity() {
+  const unquote = (value) => value.trim().replace(/^['"]|['"]$/g, '');
+  const system = unquote(token('--sandbox-semantic-page-grid-system'));
+  const reference = unquote(token('--sandbox-semantic-page-grid-reference'));
+  return system ? `${system}${reference ? ` · ${reference}` : ''}` : 'Grid system unspecified';
+}
+
 function refreshGrids() {
+  const identity = document.querySelector('#grid-identity');
+  if (identity) identity.textContent = gridIdentity();
   const body = document.querySelector('#grid-measurements tbody');
   body.replaceChildren();
   for (const figure of document.querySelectorAll('[data-grid-specimen]')) {
-    const grid = figure.querySelector('.layout-box')?.parentElement ?? figure;
+    const grid = figure;
     renderGridGuides(
       grid,
       document.querySelector('#grid-guides-toggle').getAttribute('aria-pressed') === 'true',
@@ -652,8 +706,9 @@ function setPreviewPreset(name) {
   syncPreviewGuides();
 }
 
+let wasFrameFullscreen = false;
 function syncFullscreenState() {
-  const fullscreen = Boolean(document.fullscreenElement);
+  const fullscreen = document.fullscreenElement === frame;
   const button = document.querySelector('[data-preview-mode="fullscreen"]');
   button.setAttribute('aria-pressed', String(fullscreen));
   const name = fullscreen ? 'Exit fullscreen' : 'Enter fullscreen';
@@ -663,6 +718,9 @@ function syncFullscreenState() {
   document.querySelector('#preview-dimensions').textContent = fullscreen
     ? 'Fullscreen'
     : `${frame.width} × ${frame.height}`;
+  if (wasFrameFullscreen && !fullscreen) button.focus();
+  wasFrameFullscreen = fullscreen;
+  if (frame.contentWindow?.setWorkbenchGridGuides) syncPreviewGuides();
 }
 
 function syncGridToggle() {
@@ -682,22 +740,31 @@ function populatePreviewIcons() {
   syncGridToggle();
 }
 let previewGuides = false;
+function gridStatusText(result) {
+  if (!previewGuides) return gridIdentity();
+  if (result?.available === false)
+    return `Page grid unavailable${result.reason ? ': ' + result.reason : ''}`;
+  const geometry = result?.geometry;
+  if (!geometry) return `${gridIdentity()} · ${result?.grids ?? 0} regions`;
+  return `${gridIdentity()} · ${geometry.tracks.length} columns · ${measurementValue(geometry.gutter)} gutter · ${measurementValue(geometry.width)} content`;
+}
+
 function syncPreviewGuides() {
   const status = document.querySelector('#preview-grid-status');
   try {
     if (typeof frame.contentWindow?.setWorkbenchGridGuides !== 'function')
       throw new Error('Page grid unavailable');
     const result = frame.contentWindow.setWorkbenchGridGuides(previewGuides);
-    status.textContent =
-      result?.available === false
-        ? `Page grid unavailable${result.reason ? ': ' + result.reason : ''}`
-        : previewGuides
-          ? `Page grid enabled · ${result?.grids ?? 0} grids`
-          : '';
+    status.textContent = previewGuides && result?.available === false && !result.reason
+      ? 'Page grid unavailable'
+      : gridStatusText(result);
   } catch {
     status.textContent = 'Page grid unavailable';
   }
 }
+frame?.addEventListener('workbench:gridchange', (event) => {
+  document.querySelector('#preview-grid-status').textContent = gridStatusText(event.detail);
+});
 document.querySelector('#preview-grid-toggle').addEventListener('click', () => {
   previewGuides = !previewGuides;
   syncGridToggle();
@@ -733,8 +800,12 @@ for (const button of document.querySelectorAll('[data-preview-mode]')) {
   button.addEventListener('click', async () => {
     const mode = button.dataset.previewMode;
     if (mode === 'fullscreen') {
+      if (document.fullscreenElement === frame) {
+        await document.exitFullscreen();
+        return;
+      }
       try {
-        await document.querySelector('#preview-stage').requestFullscreen();
+        await frame.requestFullscreen();
       } catch {
         document.querySelector('#preview-dimensions').textContent =
           'Fullscreen unavailable — use direct Preview';

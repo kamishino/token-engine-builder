@@ -30,7 +30,7 @@
 
 .sandbox textarea.sample-control {
   resize: vertical;
-  min-height: var(--sandbox-semantic-space-3xl);
+  min-height: var(--sandbox-semantic-spacing-16);
 }
 
 .sandbox .sample-control:focus-visible {
@@ -103,8 +103,21 @@
 
 .sandbox .sample-form-fields {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sandbox-semantic-space-lg);
+  grid-template-columns: repeat(
+    var(--sandbox-component-page-grid-columns, 12),
+    minmax(0, 1fr)
+  );
+  gap: var(--sandbox-component-page-grid-gap);
+}
+
+.sandbox .sample-form-fields > * {
+  grid-column: span 12;
+}
+
+@media (width >= 768px) {
+  .sandbox .sample-form-fields > * {
+    grid-column: span 6;
+  }
 }
 
 .sandbox .sample-form-atoms,
@@ -112,7 +125,7 @@
 .sandbox .sample-validation-form,
 .sandbox .sample-preview-forms {
   display: grid;
-  gap: var(--sandbox-semantic-space-md);
+  gap: var(--sandbox-semantic-spacing-4);
 }
 
 .sandbox .sample-form-molecule,
@@ -156,7 +169,7 @@
 .sandbox .overview-control-specimen {
   display: flex;
   flex-direction: column;
-  gap: var(--sandbox-semantic-space-sm);
+  gap: var(--sandbox-semantic-spacing-2);
   align-items: start;
   min-width: 0;
 }
@@ -189,7 +202,17 @@
 }
 
 @media (width <= 767px) {
-  .sandbox .sample-form-fields {
-    grid-template-columns: minmax(0, 1fr);
+  .sandbox .sample-form-fields > * {
+    grid-column: span 12;
+  }
+}
+
+.sandbox .sample-collection-item {
+  grid-column: span 12;
+}
+
+@media (width >= 768px) {
+  .sandbox .sample-collection-item {
+    grid-column: span 6;
   }
 }

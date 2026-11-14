@@ -178,12 +178,20 @@
   --shell-component-overview-mobile-inset: var(--shell-space-4);
   --shell-component-table-inset: var(--shell-space-3);
   --shell-component-table-mobile-inset: var(--shell-space-2);
+  --shell-rhythm-related: var(--shell-primitive-space-2);
+  --shell-rhythm-content: var(--shell-primitive-space-4);
+  --shell-rhythm-subsection: var(--shell-primitive-space-6);
+  --shell-rhythm-chapter: var(--shell-primitive-space-8);
   --sidebar-width: var(--shell-sidebar-width);
   --sidebar-mobile-width: var(--shell-sidebar-mobile-width);
-}
 
 @media (width < 768px) {
   :root {
     --shell-header-height: var(--shell-primitive-header-mobile);
+    --shell-rhythm-related: var(--shell-primitive-space-2);
+    --shell-rhythm-content: var(--shell-primitive-space-3);
+    --shell-rhythm-subsection: var(--shell-primitive-space-5);
+    --shell-rhythm-chapter: var(--shell-primitive-measure-38);
   }
+}
 }

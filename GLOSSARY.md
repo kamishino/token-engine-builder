@@ -73,3 +73,14 @@ _Avoid_: Component type (when precision matters), folder
 
 **Page grid**: The shared alignment of major page regions to common container tracks, distinct from internal component layout.
 _Avoid_: Component grid, internal layout
+
+**Spacing level**: One step of the numbered 4px spacing scale (`spacing-1` = 4px through
+`spacing-64` = 256px); level N is 4Npx.
+_Avoid_: T-shirt name, pixel value alone
+
+**Grid span**: The integer number of page-grid tracks an outer layout box occupies.
+_Avoid_: Fraction, width
+
+**Page guide**: The noninteractive alignment inspection layer over the assembled page; it never
+takes input and never carries text inside the page. It is distinct from per-region debug paint.
+_Avoid_: Overlay legend, column labels
