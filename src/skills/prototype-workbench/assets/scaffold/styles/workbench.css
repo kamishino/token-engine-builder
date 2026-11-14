@@ -933,6 +933,86 @@ body {
   vertical-align: middle;
 }
 
+#trial-dialog .trial-channel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--shell-space-1);
+  min-width: 0;
+}
+
+#trial-dialog .trial-channel label {
+  font-weight: var(--shell-weight-500);
+}
+
+#trial-dialog input[type="range"] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: var(--shell-component-control-height);
+  width: 100%;
+}
+
+#trial-dialog input[type="color"] {
+  min-height: var(--shell-component-control-height);
+  padding: var(--shell-space-1) var(--shell-space-2);
+  cursor: pointer;
+}
+
+#trial-dialog #color-anchor-readout {
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+
+#trial-dialog input[aria-invalid="true"] {
+  border-color: var(--shell-result-fail-ink);
+}
+
+.specimen-spacing {
+  margin-top: var(--shell-space-3);
+  border: var(--shell-border-width) solid var(--shell-border);
+  border-radius: var(--shell-radius-sm);
+  background: var(--shell-surface);
+  padding: var(--shell-space-3);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.specimen-spacing-heading {
+  margin: 0 0 var(--shell-space-2);
+  font-size: var(--shell-measure-39);
+  color: var(--shell-muted);
+}
+
+.specimen-spacing-list {
+  margin: 0;
+  display: grid;
+  gap: var(--shell-space-2);
+}
+
+.specimen-spacing-row {
+  display: grid;
+  gap: var(--shell-space-1);
+}
+
+.specimen-spacing-row dt {
+  margin: 0;
+  font-weight: var(--shell-weight-500);
+}
+
+.specimen-spacing-values {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--shell-space-1);
+  align-items: center;
+}
+
+.specimen-spacing-status {
+  font-size: var(--shell-measure-39);
+  color: var(--shell-muted);
+}
+
 @media (width <= 767px) {
   #trial-dialog {
     padding: var(--shell-space-4);

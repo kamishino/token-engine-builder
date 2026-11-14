@@ -79,6 +79,8 @@ Build isolated live specimens for every inventory type and compose organisms/tem
 - Product names, prices and actions must not collide; repeated controls align; crops preserve object silhouettes.
 - Verify actual token consumption on isolated specimens AND assembled Preview: button block/inline padding, shared radius choices on fields/badges/cards, container gutters, section gaps and footer padding. A declared token is not proof a component uses it; inspect computed styles on the real shared components in both surfaces. Keep measured geometry when replacing literals with aliases, and keep shell tokens independent.
 
+Specimen spacing evidence: the measured micro/macro readouts beside real Atomic specimens follow the binding contract in [agent-authoring.md](agent-authoring.md); keep the detailed measurement rules there. Never count evidence annotations as extra Atomic types.
+
 ## 6. Fidelity gate
 
 A run fails reference fidelity when it presents an untouched or merely recolored starter as the consumer design, retains a wrong typeface family, omits observed page regions, replaces domain components with generic cards, uses absent imagery, or counts instances as components. Serving, clicking and navigation working is necessary but does not override a fidelity failure.

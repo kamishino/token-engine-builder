@@ -1,6 +1,7 @@
 import { contrastStatus, formatColor, formatRampLabel } from './color-tools.mjs';
 import { gridGeometry, renderGridGuides } from './grid-guides.js';
 import { createIcon } from './icons.js';
+import { refreshSpacingEvidence } from './spacing-evidence.js';
 
 const COLOR_PREFIX = '--sandbox-semantic-color-';
 const COLOR_ROLES = [
@@ -178,6 +179,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       bar.style.display = value ? '' : 'none';
     }
     const control = doc.querySelector('.spacing-icon-control');
+    refreshSpacingEvidence(root);
     if (control) {
       doc.querySelector('#spacing-micro-readout').textContent =
         `Icon gap ${getComputedStyle(control).columnGap}; field gap ${token('--sandbox-semantic-micro-field-gap')}; control inset ${token('--sandbox-semantic-micro-control-inset-block')} / ${token('--sandbox-semantic-micro-control-inset-inline')}`;
@@ -515,10 +517,12 @@ export function mountInspector({ root, model, session, copy } = {}) {
     button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
     refreshGrids();
   };
+  const onColorRefresh = () => refresh();
   let resizeTimer;
   const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(refresh, 100); };
   const onFonts = () => refresh();
   doc.querySelector('#ramp-steps')?.addEventListener('change', onRampSteps);
+  doc.querySelector('#color-refresh')?.addEventListener('click', onColorRefresh);
   doc.querySelector('#color-format')?.addEventListener('change', onColorFormat);
   doc.querySelector('#grid-guides-toggle')?.addEventListener('click', onGridGuidesToggle);
   window.addEventListener('resize', onResize);
@@ -540,6 +544,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       doc.querySelector('#ramp-steps')?.removeEventListener('change', onRampSteps);
       doc.querySelector('#color-format')?.removeEventListener('change', onColorFormat);
       doc.querySelector('#grid-guides-toggle')?.removeEventListener('click', onGridGuidesToggle);
+      doc.querySelector('#color-refresh')?.removeEventListener('click', onColorRefresh);
       window.removeEventListener('resize', onResize);
     },
   };

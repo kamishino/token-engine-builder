@@ -587,9 +587,23 @@
             <h3 id="trial-color-heading">OKLCH ramp calculator</h3>
             <div class="trial-fields">
               <label>Family <select id="color-family"></select></label>
-              <label>Anchor L% <input id="color-anchor-l" type="number" min="0" max="100" step="1"></label>
-              <label>Anchor C <input id="color-anchor-c" type="number" min="0" max="0.4" step="0.01"></label>
-              <label>Anchor H° <input id="color-anchor-h" type="number" min="0" max="360" step="1"></label>
+              <div class="trial-channel">
+                <label id="color-anchor-l-label" for="color-anchor-l">Anchor L%</label>
+                <input id="color-anchor-l" type="number" min="0" max="100" step="any" aria-describedby="color-anchor-readout color-trial-error">
+                <input id="color-anchor-l-range" type="range" min="0" max="100" step="any" aria-labelledby="color-anchor-l-label" aria-describedby="color-anchor-readout color-trial-error">
+              </div>
+              <div class="trial-channel">
+                <label id="color-anchor-c-label" for="color-anchor-c">Anchor C</label>
+                <input id="color-anchor-c" type="number" min="0" max="0.4" step="any" aria-describedby="color-anchor-readout color-trial-error">
+                <input id="color-anchor-c-range" type="range" min="0" max="0.4" step="any" aria-labelledby="color-anchor-c-label" aria-describedby="color-anchor-readout color-trial-error">
+              </div>
+              <div class="trial-channel">
+                <label id="color-anchor-h-label" for="color-anchor-h">Anchor H°</label>
+                <input id="color-anchor-h" type="number" min="0" max="360" step="any" aria-describedby="color-anchor-readout color-trial-error">
+                <input id="color-anchor-h-range" type="range" min="0" max="360" step="any" aria-labelledby="color-anchor-h-label" aria-describedby="color-anchor-readout color-trial-error">
+              </div>
+              <label>sRGB picker (RGB only) <input id="color-anchor-picker" type="color" aria-describedby="color-anchor-readout color-trial-error"></label>
+              <output id="color-anchor-readout" class="technical-chip" aria-live="polite"></output>
               <label>Light endpoint L% <input id="color-light-max" type="number" min="0" max="100" step="1" value="98"></label>
               <label>Dark endpoint L% <input id="color-dark-min" type="number" min="0" max="100" step="1" value="5"></label>
               <label class="trial-check"><input id="color-guard" type="checkbox" checked> sRGB gamut guard</label>

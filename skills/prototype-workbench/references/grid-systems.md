@@ -71,5 +71,7 @@ input. If marked regions disagree by more than 1px, report the guide unavailable
 painting a false grid. Component outer boxes use integer grid spans; internal control layout
 stays independent. A twelve-column diagram is not proof that a page uses twelve columns.
 
+On a marked page region, keep column geometry owned by the grid: local rhythm uses `row-gap` or an inner wrapper. A `gap` shorthand that overrides the shared column gutter is a geometry bug even when the intended row spacing is correct; internal component grids stay separate from `data-page-grid` regions.
+
 Keep Preview presets at real CSS-pixel sizes. At constrained window widths collapse developer
 navigation or allow stage-local scrolling; never shrink/zoom the page while labeling it 1440px.

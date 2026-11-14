@@ -9,6 +9,8 @@ import { ColorSpace, contrastWCAG21, inGamut, OKLCH, serialize, sRGB, to } from 
 import { clampToSrgb, formatOklch, oklchToHex, parseToOklch, type PlainColor } from './colors.js';
 import type { OklchColor } from './types.js';
 
+export { dtcgToOklch } from './colors.js';
+
 export interface InspectedColor {
   hex: string;
   oklch: string;

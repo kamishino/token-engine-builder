@@ -81,6 +81,18 @@ Project entry modules:
   whose referenced heading exists inside it with nonempty text. Empty
   inventory produces no project navigation links.
 
+Measured specimen spacing: beside applicable Atomic specimens, append spacing
+evidence from the scaffold helper with declared bindings taken from actual
+authored CSS for each measured property or sibling relationship. Micro shows
+internal relationships; macro shows page/region composition. Foundations
+examples alone do not satisfy catalog-spacing evidence; evidence never counts
+as an extra Atomic type and never appears in Preview. The helper contract
+includes the optional declared token name, measured/declared values, and
+`Matches declared value`/`Differs from declared value`/`Unmapped`/`Unavailable`
+status.
+
+Changing a generated ramp anchor means regenerating the whole stored family with the same recorded calculator policy before rebuild; the authoritative recipe is in [trials-and-feedback.md](trials-and-feedback.md). Subsets (5/9/11) are views over the same stored steps, never regeneration triggers.
+
 Developer-facing headings, navigation labels, and explanatory prose default to
 English regardless of specimen or Preview language. Label the content language
 explicitly (`lang`) where content is non-English; never translate the

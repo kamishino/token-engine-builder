@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { calculateGrid } from '../src/shared/workbench-grid.ts';
+import { dtcgToOklch } from '../src/shared/colors.ts';
 import {
   calculateOklchRamp,
   contrastStatus,
@@ -146,4 +148,23 @@ test('calculateOklchRamp off/on is idempotent from source', () => {
   assert.deepEqual(off1, off2);
   assert.ok(on.some((s) => s.clamped));
   assert.ok(off1.every((s) => !s.clamped));
+});
+test('scaffold brand tokens follow the generator policy from the 500 anchor', () => {
+  const tokens = JSON.parse(readFileSync('src/skills/prototype-workbench/assets/scaffold/tokens/sandbox/primitive.tokens.json', 'utf8'));
+  const brand = tokens.primitive.color.brand;
+  const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+  const expected = calculateOklchRamp(dtcgToOklch(brand['500'].$value), { baseStep: 500, lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: true });
+  let previousL = Number.POSITIVE_INFINITY;
+  const hexes = new Set();
+  for (let i = 0; i < steps.length; i += 1) {
+    const stored = dtcgToOklch(brand[String(steps[i])].$value);
+    assert.ok(stored.l < previousL, `step ${steps[i]} L decreases`);
+    previousL = stored.l;
+    assert.ok(Math.abs(stored.l - expected[i].effective.l) < 1e-6, `step ${steps[i]} L matches generator`);
+    assert.ok(Math.abs(stored.c - expected[i].effective.c) < 1e-6, `step ${steps[i]} C matches generator`);
+    assert.ok(Math.abs(stored.h - expected[i].effective.h) < 1e-4, `step ${steps[i]} H matches generator`);
+    hexes.add(expected[i].hex);
+  }
+  assert.equal(hexes.size, 11, 'all displayed brand stops are distinct');
+  assert.equal(expected.find((s) => s.step === 500).hex, '#FFCD70');
 });

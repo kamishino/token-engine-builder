@@ -1,6 +1,6 @@
 import { createIcon } from './icons.js';
 
-export function mountNavigation({ document: doc } = {}) {
+export function mountNavigation({ document: doc, onDesignVisible } = {}) {
   if (!doc) throw new Error('mountNavigation requires a document');
   const sidebar = doc.querySelector('#sidebar');
   const menuButton = doc.querySelector('#menu-button');
@@ -108,6 +108,7 @@ export function mountNavigation({ document: doc } = {}) {
     modePreview.removeAttribute('aria-current');
     (preview ? modePreview : modeDesign).setAttribute('aria-current', 'page');
     if (!preview) setActive(focusId || lastDesignSection);
+    if (!preview) onDesignVisible?.();
     else setActive('preview');
   }
   function route() {

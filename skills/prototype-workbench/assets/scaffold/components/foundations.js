@@ -228,8 +228,9 @@ export function mountFoundations(doc) {
   renderOverviewControls(overviewControls);
   if (overviewType) overviewControls.prepend(overviewType);
   const insertedOverview = [...overviewControls.children].filter((node) => node !== overviewType);
-  const microButton = el('button', 'sample-button sample-button-secondary', 'Save');
+  const microButton = el('button', 'sample-button sample-button-secondary spacing-icon-control');
   microButton.type = 'button';
+  microButton.append(createIcon('check'), el('span', '', 'Save'));
   const microField = createFormControl({
     id: 'spacing-field',
     label: 'Field group',

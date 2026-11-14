@@ -1,4 +1,4 @@
-import { calculateOklchRamp, inspectColor } from './color-tools.mjs';
+import { calculateOklchRamp, dtcgToOklch, formatColor, isInSrgb } from './color-tools.mjs';
 import { FONT_TRIALS, getFontTrial } from './font-trials.js';
 import { calculateTypeScale, fontPairingPatches, typeScalePatches } from './type-trials.js';
 
@@ -11,6 +11,8 @@ export function mountTrials({ root, dialog, model, session } = {}) {
   let lastInvoker = null;
   let destroyed = false;
   let colorBaseline = null;
+  let colorDraft = null;
+  const invalidChannels = new Set();
   const cleanups = [];
   const listen = (target, type, handler, options) => {
     target?.addEventListener(type, handler, options);
@@ -141,10 +143,84 @@ export function mountTrials({ root, dialog, model, session } = {}) {
     );
   }
 
-  function parseOklchCss(css) {
-    const m = /oklch\(\s*([\d.]+)%\s+([\d.]+)\s+([\d.]+)deg(?:\s*\/\s*([\d.]+)%?)?\s*\)/i.exec(css);
-    if (!m) throw new Error(`Cannot parse anchor: ${css}`);
-    return { l: Number(m[1]) / 100, c: Number(m[2]), h: Number(m[3]), alpha: m[4] ? Number(m[4]) / 100 : 1 };
+  const CHANNELS = [
+    { key: 'l', input: '#color-anchor-l', range: '#color-anchor-l-range', label: 'Anchor L%', min: 0, max: 100, delta: 0.1, toDraft: (v) => v / 100, fromDraft: (a) => a.l * 100 },
+    { key: 'c', input: '#color-anchor-c', range: '#color-anchor-c-range', label: 'Anchor C', min: 0, max: 0.4, delta: 0.001, toDraft: (v) => v, fromDraft: (a) => a.c },
+    { key: 'h', input: '#color-anchor-h', range: '#color-anchor-h-range', label: 'Anchor H°', min: 0, max: 360, delta: 1, toDraft: (v) => v, fromDraft: (a) => a.h },
+  ];
+
+  function draftCss(anchor) {
+    return `oklch(${anchor.l * 100}% ${anchor.c} ${anchor.h}deg${(anchor.alpha ?? 1) !== 1 ? ` / ${(anchor.alpha ?? 1) * 100}%` : ''})`;
+  }
+  function setAnchorControlsEnabled(enabled) {
+    for (const c of CHANNELS) {
+      doc.querySelector(c.input).disabled = !enabled;
+      doc.querySelector(c.range).disabled = !enabled;
+    }
+    doc.querySelector('#color-anchor-picker').disabled = !enabled;
+  }
+  function syncReadoutOnly() {
+    if (!colorDraft) return;
+    const readout = doc.querySelector('#color-anchor-readout');
+    const alphaText = (colorDraft.alpha ?? 1) !== 1 ? `, opacity ${((colorDraft.alpha ?? 1) * 100).toFixed(2)}%` : '';
+    readout.textContent = `${draftCss(colorDraft)}${isInSrgb(colorDraft) ? '' : ' (sRGB fallback)'}${alphaText}`;
+    const opaqueHex = formatColor(draftCss({ ...colorDraft, alpha: 1 }), 'hex');
+    if (/^#[0-9a-fA-F]{6}$/.test(opaqueHex)) doc.querySelector('#color-anchor-picker').value = opaqueHex;
+  }
+  function syncControlsFromDraft() {
+    if (!colorDraft) return;
+    for (const c of CHANNELS) {
+      doc.querySelector(c.input).value = String(c.fromDraft(colorDraft));
+      doc.querySelector(c.range).value = String(c.fromDraft(colorDraft));
+      doc.querySelector(c.input).removeAttribute('aria-invalid');
+    }
+    invalidChannels.clear();
+    syncReadoutOnly();
+  }
+  function validateChannels() {
+    const text = {};
+    for (const c of CHANNELS) text[c.key] = doc.querySelector(c.input).value.trim();
+    const errors = [];
+    invalidChannels.clear();
+    for (const c of CHANNELS) {
+      const input = doc.querySelector(c.input);
+      const raw = text[c.key];
+      const value = raw === '' ? Number.NaN : Number(raw);
+      if (raw === '' || !Number.isFinite(value) || value < c.min || value > c.max) {
+        invalidChannels.add(c.key);
+        input.setAttribute('aria-invalid', 'true');
+        errors.push(`${c.label} must be a number between ${c.min} and ${c.max}`);
+      } else {
+        input.removeAttribute('aria-invalid');
+      }
+    }
+    return errors;
+  }
+  function readDraftFromInputs() {
+    const errors = validateChannels();
+    if (errors.length) {
+      doc.querySelector('#color-trial-error').textContent = `${errors[0]}; the last valid draft is kept`;
+      doc.querySelector('#color-apply').disabled = true;
+      return false;
+    }
+    doc.querySelector('#color-trial-error').textContent = '';
+    const priorAlpha = colorDraft?.alpha ?? colorBaseline?.anchor.alpha ?? 1;
+    const read = (key) => Number(doc.querySelector(CHANNELS.find((c) => c.key === key).input).value);
+    colorDraft = { l: read('l') / 100, c: read('c'), h: read('h'), alpha: priorAlpha };
+    for (const c of CHANNELS) doc.querySelector(c.range).value = doc.querySelector(c.input).value;
+    syncReadoutOnly();
+    refreshColorPreview();
+    return true;
+  }
+  function updateDraftChannel(channel, displayValue) {
+    if (!colorDraft) return;
+    const clamped = Math.min(channel.max, Math.max(channel.min, displayValue));
+    colorDraft = { ...colorDraft, [channel.key]: channel.toDraft(clamped) };
+    doc.querySelector(channel.input).value = String(clamped);
+    doc.querySelector(channel.range).value = String(clamped);
+    doc.querySelector(channel.input).removeAttribute('aria-invalid');
+    syncReadoutOnly();
+    refreshColorPreview();
   }
   function storedFamilies() {
     const families = new Map();
@@ -164,48 +240,71 @@ export function mountTrials({ root, dialog, model, session } = {}) {
       return { base: null, error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted` };
     return { base, error: '' };
   }
+  function familyEffectiveAnchor(family, base, baseToken) {
+    const patch = session.patches().find((p) => p.path === `primitive.color.${family}.${base}`);
+    const value = patch ? patch.$value : model.token(baseToken)?.$value;
+    if (value === undefined || value === null)
+      throw new Error(`No stored value for ${baseToken}; cannot load anchor`);
+    const anchor = dtcgToOklch(value);
+    if (![anchor.l, anchor.c, anchor.h, anchor.alpha ?? 1].every(Number.isFinite))
+      throw new Error(`Stored value for ${baseToken} is not a valid color`);
+    return { anchor, baseValue: value };
+  }
   function refreshColorPanel() {
+    colorBaseline = null;
+    colorDraft = null;
+    invalidChannels.clear();
+    doc.querySelector('#color-trial-preview').replaceChildren();
+    doc.querySelector('#color-trial-status').textContent = '';
+    doc.querySelector('#color-anchor-readout').textContent = '';
     const select = doc.querySelector('#color-family');
     const families = storedFamilies();
     if (!select.options.length) { for (const f of families) select.append(new Option(f, f)); }
     const family = select.value || families[0];
-    if (!family) { doc.querySelector('#color-trial-error').textContent = 'No stored families'; return; }
-    const { base } = rampBase(family);
-    const baseToken = `--sandbox-primitive-color-${family}-${base}`;
-    // Computed styles serialize oklch colors as lab(); read the canonical
-    // DTCG $value from the token model instead.
-    const entry = model.token(baseToken);
-    const authored = entry?.$value;
-    const isDtcgColor =
-      authored && typeof authored === 'object' &&
-      (authored.colorSpace === 'oklch' || authored.colorSpace === 'srgb') &&
-      Array.isArray(authored.components) && authored.components.length === 3;
-    const computed = !isDtcgColor
-      ? getComputedStyle(root).getPropertyValue(baseToken).trim()
-      : authored.colorSpace === 'oklch'
-        ? `oklch(${authored.components[0] * 100}% ${authored.components[1]} ${authored.components[2]}deg${authored.alpha !== undefined ? ` / ${authored.alpha * 100}%` : ''})`
-        : `rgb(${authored.components.map((n) => Math.round(n * 255)).join(' ')})`;
-    try {
-      const anchor = parseOklchCss(inspectColor(computed).oklch);
-      doc.querySelector('#color-anchor-l').value = String(Math.round(anchor.l * 1000) / 10);
-      doc.querySelector('#color-anchor-c').value = String(anchor.c);
-      doc.querySelector('#color-anchor-h').value = String(anchor.h);
-    } catch (error) {
-      colorBaseline = null;
-      doc.querySelector('#color-trial-error').textContent = `${error.message}; no fake default palette`;
+    const errorEl = doc.querySelector('#color-trial-error');
+    if (!family) {
+      errorEl.textContent = 'No stored families';
       doc.querySelector('#color-apply').disabled = true;
+      setAnchorControlsEnabled(false);
       return;
     }
-    refreshColorPreview();
+    const { base, error } = rampBase(family);
+    if (error || base === null || base === 50 || base === 950) {
+      errorEl.textContent = error || `Base step ${base} is a boundary step and cannot anchor a ramp`;
+      doc.querySelector('#color-apply').disabled = true;
+      setAnchorControlsEnabled(false);
+      return;
+    }
+    const baseToken = `--sandbox-primitive-color-${family}-${base}`;
+    try {
+      const { anchor, baseValue } = familyEffectiveAnchor(family, base, baseToken);
+      colorBaseline = { family, base, baseToken, anchor, baseValue };
+      colorDraft = { ...anchor };
+      setAnchorControlsEnabled(true);
+      syncControlsFromDraft();
+      refreshColorPreview();
+    } catch (err) {
+      colorBaseline = null;
+      colorDraft = null;
+      errorEl.textContent = `${err.message}; no fake default palette`;
+      doc.querySelector('#color-apply').disabled = true;
+      setAnchorControlsEnabled(false);
+    }
   }
   function currentRamp() {
-    const anchor = { l: Number(doc.querySelector('#color-anchor-l').value) / 100, c: Number(doc.querySelector('#color-anchor-c').value), h: Number(doc.querySelector('#color-anchor-h').value), alpha: 1 };
-    return { anchor, ramp: calculateOklchRamp(anchor, { lightnessMin: Number(doc.querySelector('#color-dark-min').value) / 100, lightnessMax: Number(doc.querySelector('#color-light-max').value) / 100, clampSrgb: doc.querySelector('#color-guard').checked, baseStep: colorBaseline?.base ?? 500 }) };
+    if (!colorBaseline || !colorDraft)
+      throw new Error('No color anchor loaded; select a family first');
+    const anchor = { ...colorDraft };
+    return { anchor, ramp: calculateOklchRamp(anchor, { lightnessMin: Number(doc.querySelector('#color-dark-min').value) / 100, lightnessMax: Number(doc.querySelector('#color-light-max').value) / 100, clampSrgb: doc.querySelector('#color-guard').checked, baseStep: colorBaseline.base }) };
   }
   function refreshColorPreview() {
     const host = doc.querySelector('#color-trial-preview');
     const status = doc.querySelector('#color-trial-status');
     const errorEl = doc.querySelector('#color-trial-error');
+    if (!colorBaseline || !colorDraft || invalidChannels.size) {
+      doc.querySelector('#color-apply').disabled = true;
+      return;
+    }
     try {
       const { ramp } = currentRamp();
       const clamped = ramp.filter((s) => s.clamped);
@@ -220,9 +319,9 @@ export function mountTrials({ root, dialog, model, session } = {}) {
         chip.title = `${s.step}: ${s.css} ${s.hex}${s.clamped ? ' (clamped)' : ''}`;
         return chip;
       }));
-    } catch (error) {
+    } catch (err) {
       host.replaceChildren();
-      errorEl.textContent = error.message;
+      errorEl.textContent = err.message;
       doc.querySelector('#color-apply').disabled = true;
       status.textContent = '';
     }
@@ -263,24 +362,55 @@ export function mountTrials({ root, dialog, model, session } = {}) {
     } catch (error) { doc.querySelector('#type-trial-error').textContent = error.message; }
   });
   listen(doc.querySelector('#type-reset'), 'click', clearSelectedFontTrial);
-  for (const id of ['#color-family', '#color-anchor-l', '#color-anchor-c', '#color-anchor-h', '#color-light-max', '#color-dark-min', '#color-guard']) listen(doc.querySelector(id), 'input', () => { if (id === '#color-family') refreshColorPanel(); else refreshColorPreview(); });
+  listen(doc.querySelector('#color-family'), 'input', refreshColorPanel);
+  for (const c of CHANNELS) {
+    listen(doc.querySelector(c.input), 'input', readDraftFromInputs);
+    listen(doc.querySelector(c.range), 'input', (e) => updateDraftChannel(c, Number(e.currentTarget.value)));
+    listen(doc.querySelector(c.range), 'keydown', (e) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? c.delta
+        : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -c.delta : null;
+      if (step === null) return;
+      e.preventDefault();
+      updateDraftChannel(c, Number(e.currentTarget.value) + step);
+    });
+  }
+  listen(doc.querySelector('#color-anchor-picker'), 'input', (e) => {
+    if (!colorDraft) return;
+    const converted = dtcgToOklch(e.currentTarget.value);
+    colorDraft = { l: converted.l, c: converted.c, h: converted.h, alpha: colorDraft.alpha ?? 1 };
+    syncControlsFromDraft();
+    refreshColorPreview();
+  });
+  for (const id of ['#color-light-max', '#color-dark-min', '#color-guard']) listen(doc.querySelector(id), 'input', refreshColorPreview);
   listen(doc.querySelector('#color-apply'), 'click', () => {
+    if (!colorBaseline || !colorDraft || invalidChannels.size) return;
     try {
       const { anchor, ramp } = currentRamp();
-      const family = doc.querySelector('#color-family').value;
-      const base = colorBaseline?.base ?? 500;
+      const family = colorBaseline.family;
+      const base = colorBaseline.base;
       const guard = doc.querySelector('#color-guard').checked;
-      const anchorUnchanged = colorBaseline && Math.abs(anchor.l - colorBaseline.anchor.l) < 1e-6 && Math.abs(anchor.c - colorBaseline.anchor.c) < 1e-6 && Math.abs(anchor.h - colorBaseline.anchor.h) < 1e-6;
+      const anchorUnchanged = Math.abs(anchor.l - colorBaseline.anchor.l) < 1e-6 && Math.abs(anchor.c - colorBaseline.anchor.c) < 1e-6 && Math.abs(anchor.h - colorBaseline.anchor.h) < 1e-6 && Math.abs((anchor.alpha ?? 1) - (colorBaseline.anchor.alpha ?? 1)) < 1e-6;
+      const generatedValue = (stop) => ({ colorSpace: 'oklch', components: [stop.effective.l, stop.effective.c, stop.effective.h], ...(Math.abs((stop.effective.alpha ?? 1) - 1) > 1e-12 ? { alpha: stop.effective.alpha } : {}) });
       const patches = [];
       for (const stop of ramp) {
-        if (stop.step === base && anchorUnchanged && !stop.clamped) continue;
-        const parsed = parseOklchCss(stop.css);
-        patches.push({ path: `primitive.color.${family}.${stop.step}`, $type: 'color', $value: { colorSpace: 'oklch', components: [parsed.l, parsed.c, parsed.h], ...(parsed.alpha !== 1 ? { alpha: parsed.alpha } : {}) } });
+        const path = `primitive.color.${family}.${stop.step}`;
+        if (stop.step === base && anchorUnchanged && !stop.clamped) {
+          const applied = session.patches().find((p) => p.path === path);
+          if (applied) { patches.push({ path: applied.path, $type: applied.$type, $value: applied.$value }); continue; }
+          if (JSON.stringify(generatedValue(stop)) === JSON.stringify(colorBaseline.baseValue)) continue;
+          patches.push({ path, $type: 'color', $value: generatedValue(stop) });
+          continue;
+        }
+        patches.push({ path, $type: 'color', $value: generatedValue(stop) });
       }
-      session.set(`color:${family}`, patches, { anchor: { l: anchor.l, c: anchor.c, h: anchor.h }, lightnessMin: Number(doc.querySelector('#color-dark-min').value) / 100, lightnessMax: Number(doc.querySelector('#color-light-max').value) / 100, clampSrgb: guard, baseStep: base, clamped: ramp.filter((s) => s.clamped).map((s) => s.step) });
+      session.set(`color:${family}`, patches, { anchor: { l: anchor.l, c: anchor.c, h: anchor.h, alpha: anchor.alpha ?? 1 }, lightnessMin: Number(doc.querySelector('#color-dark-min').value) / 100, lightnessMax: Number(doc.querySelector('#color-light-max').value) / 100, clampSrgb: guard, baseStep: base, clamped: ramp.filter((s) => s.clamped).map((s) => s.step) });
+      refreshColorPanel();
     } catch (error) { doc.querySelector('#color-trial-error').textContent = error.message; }
   });
-  listen(doc.querySelector('#color-reset-family'), 'click', () => session.clear(`color:${doc.querySelector('#color-family').value}`));
+  listen(doc.querySelector('#color-reset-family'), 'click', () => {
+    session.clear(`color:${doc.querySelector('#color-family').value}`);
+    refreshColorPanel();
+  });
   listen(doc.querySelector('#trial-copy-brief'), 'click', async () => {
     const brief = session.revisionBrief();
     if (!brief) return;
@@ -291,7 +421,7 @@ export function mountTrials({ root, dialog, model, session } = {}) {
       if (!dialog.open) openDialog('typography', doc.querySelector('#trial-copy-brief'));
     }
   });
-  listen(doc.querySelector('#trial-reset'), 'click', () => session.clearAll());
+  listen(doc.querySelector('#trial-reset'), 'click', () => { session.clearAll(); refreshColorPanel(); });
 
   buildFontComparison();
   refreshTypePanel();

@@ -4327,6 +4327,33 @@ function parseToOklch(input) {
 		alpha: converted.alpha ?? 1
 	};
 }
+/** Coerce a DTCG color token value (object or CSS string) to OKLCH coords. */
+function dtcgToOklch(value) {
+	if (typeof value === "string") return parseToOklch(value);
+	const [a, b, c] = value.components;
+	if (value.colorSpace === "oklch") return {
+		l: a,
+		c: b,
+		h: c,
+		alpha: value.alpha ?? 1
+	};
+	ensureSpaces$1();
+	const converted = to({
+		spaceId: "srgb",
+		coords: [
+			a,
+			b,
+			c
+		],
+		alpha: value.alpha ?? 1
+	}, oklch_default);
+	return {
+		l: converted.coords[0] ?? 0,
+		c: converted.coords[1] ?? 0,
+		h: converted.coords[2] ?? 0,
+		alpha: converted.alpha ?? 1
+	};
+}
 /** `oklch(60% 0.15 250deg)` CSS serialization of OKLCH coords (explicit hue unit, alpha-safe). */
 function formatOklch(color) {
 	ensureSpaces$1();
@@ -4545,4 +4572,4 @@ function calculateOklchRamp(anchor, options) {
 	});
 }
 //#endregion
-export { calculateOklchRamp, contrastStatus, formatColor, formatRampLabel, inspectColor, isInSrgb };
+export { calculateOklchRamp, contrastStatus, dtcgToOklch, formatColor, formatRampLabel, inspectColor, isInSrgb };

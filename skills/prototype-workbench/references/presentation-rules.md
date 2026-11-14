@@ -81,4 +81,7 @@ Before handoff verify actual output against all nine feedback items: no code-dem
 names; primitive-name-only source; uppercase HEX; bold base ramp step; five atomic chips in catalog
 and navigation; one continuous measured page guide plus actual component-span checks (guides on
 every major aligned region agree, never per-region debug labels); icon-only accessible Preview
-controls; and technical chips on all technical cells.
+controls; and technical chips on all technical cells. Measured micro/macro spacing evidence is
+present beside applicable real Atomic specimens, declares its token binding from actual authored
+CSS, and refreshes from applied tokens — foundations examples alone do not satisfy this gate.
+

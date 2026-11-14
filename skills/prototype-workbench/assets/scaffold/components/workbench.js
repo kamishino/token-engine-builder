@@ -36,7 +36,7 @@ export function mountWorkbench({ document: doc, project, model } = {}) {
       trials?.refreshStatus();
     },
   });
-  const navigation = mountNavigation({ document: doc });
+  const navigation = mountNavigation({ document: doc, onDesignVisible: () => inspector?.refresh() });
   const previewControls = mountPreviewControls({ frame, model, session });
   trials = mountTrials({ root, dialog, model, session });
   inspector = mountInspector({ root, model, session, copy: trials.copy });
