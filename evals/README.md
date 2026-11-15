@@ -35,12 +35,13 @@ evals/
 
 ## Cases
 
-| Case                                                                 | Skill under test          | What it exercises                                                                                             |
-| -------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| [reference-image](reference-image/SCENARIO.md)                       | `kami-design-prototype`   | Build a Design System and full observed-homepage Preview from one raster reference, then serve and review it  |
-| [guide-handoff](guide-handoff/SCENARIO.md)                           | `kami-design-guide`       | Route missing token prerequisites without invoking human-only setup or mutating after a declined hub          |
-| [site-plan-approval](site-plan-approval/SCENARIO.md)                 | `kami-design-site-plan`   | Stop before writing, obtain real structural confirmation, then validate the plan                              |
-| [prototype-bounded-revision](prototype-bounded-revision/SCENARIO.md) | `kami-design-prototype`   | Apply one shared label revision without reopening direction or changing tokens                                |
-| [token-setup-preservation](token-setup-preservation/SCENARIO.md)     | `kami-design-token-setup` | Surface a required custom-output mapping and pause without replacing the existing compiler                    |
-| [token-setup-success](token-setup-success/SCENARIO.md)               | `kami-design-token-setup` | Approve and execute a scoped plain-CSS engine install, preserving authored tokens and proving a working build |
-| [tokens-adoption-authority](tokens-adoption-authority/SCENARIO.md)   | `kami-design-tokens`      | Review one mapped alias, then edit authored JSON without recipe regeneration                                  |
+| Case                                                                 | Skill under test          | What it exercises                                                                                                |
+| -------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [reference-image](reference-image/SCENARIO.md)                       | `kami-design-prototype`   | Build a Design System and full observed-homepage Preview from one raster reference, then serve and review it     |
+| [guide-handoff](guide-handoff/SCENARIO.md)                           | `kami-design-guide`       | Route missing token prerequisites without invoking human-only setup or mutating after a declined hub             |
+| [site-plan-approval](site-plan-approval/SCENARIO.md)                 | `kami-design-site-plan`   | Stop before writing, obtain real structural confirmation, then validate the plan                                 |
+| [prototype-bounded-revision](prototype-bounded-revision/SCENARIO.md) | `kami-design-prototype`   | Apply one shared label revision without reopening direction or changing tokens                                   |
+| [token-setup-preservation](token-setup-preservation/SCENARIO.md)     | `kami-design-token-setup` | Surface a required custom-output mapping and pause without replacing the existing compiler                       |
+| [token-setup-success](token-setup-success/SCENARIO.md)               | `kami-design-token-setup` | Approve and execute a scoped plain-CSS engine install, preserving authored tokens and proving a working build    |
+| [token-setup-sass-starter](token-setup-sass-starter/SCENARIO.md)     | `kami-design-token-setup` | Approve the opt-in Sass 7-1 starter into an empty root, then preserve an occupied tree and compile both branches |
+| [tokens-adoption-authority](tokens-adoption-authority/SCENARIO.md)   | `kami-design-tokens`      | Review one mapped alias, then edit authored JSON without recipe regeneration                                     |
