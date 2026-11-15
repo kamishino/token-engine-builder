@@ -11,6 +11,7 @@ Builds and packages self-contained AI agent skills and a unified CLI for 3-tier 
 | [design-tokens](src/skills/design-tokens/SKILL.md)       | **Flagship Skill** | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                |
 | [setup-pre-tokens](src/skills/setup-pre-tokens/SKILL.md) | Setup Skill        | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before design-tokens |
 | [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
+| [website-planning](src/skills/website-planning/SKILL.md) | Planning Skill | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `docs/website-plan.md` handed to prototype-workbench for visual exploration |
 
 All deterministic pipeline operations (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) are driven by the unified `token-engine` CLI bundled directly inside `design-tokens` (`<skill-root>/scripts/token-engine.mjs`). Inside a checkout of this repo, `npx token-engine` resolves the repo-local `bin`; installed skills bundle the same CLI, and agents must invoke `<skill-root>/scripts/token-engine.mjs` — never `npx`.
 
@@ -55,7 +56,20 @@ tokens/ (DTCG JSON)    tokens.css          tokens.js + tokens.d.ts
 (3-tier ramps)         (:host / :root)     (typed ESM dictionary)
 ```
 
-The legacy 7 micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`) were retired in v2.0; their capabilities live in `token-engine` CLI subcommands and the two current skills.
+The legacy 7 micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`) were retired in v2.0; their capabilities live in `token-engine` CLI subcommands and the current skills.
+
+Website work runs structure-first, then style:
+
+```text
+┌────────────────────────────┐      ┌──────────────────────────────────┐
+│ website-planning           │      │ prototype-workbench              │
+│ purpose → sitemap →        │ ───▶ │ style trial → all required pages │
+│ page types → journeys      │      │ → navigable overview prototype   │
+└────────────────────────────┘      └──────────────────────────────────┘
+        confirmed docs/website-plan.md ────────┘
+```
+
+A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions.
 
 Raw values live only in `primitive/`; semantic (per-theme) and component tokens are `{alias}`-only. See `ARCHITECTURE.md` §3.
 
@@ -103,6 +117,17 @@ For greenfield or brownfield projects lacking styling tooling or token compilati
 ```bash
 /setup-pre-tokens
 ```
+
+### 0b. Website Structure, Then Visual Prototype
+
+For a whole website rather than one page, plan the structure first, then explore style against the confirmed plan:
+
+```text
+website-planning   purpose, goals → sitemap → page types → journeys → docs/website-plan.md
+prototype-workbench  representative style trial → all required pages → navigable overview
+```
+
+The planner justifies every required page from a goal or obligation and never treats a reference site's navigation as mandatory scope. The workbench records style decisions separately, so rejecting a candidate look leaves the confirmed structure intact.
 
 ### 1. Single-Pass Execution (Recommended)
 

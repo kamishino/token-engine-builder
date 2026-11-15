@@ -120,3 +120,27 @@ _Avoid_: Runtime script, per-file loads
 
 **Workbench revision**: A DTCG-first trial proposal (paths, typed before/proposed values, settings) produced from session trials; adopting it into an application is a separate explicit step.
 _Avoid_: Approved token, saved change
+
+**Website plan**: The confirmed structural record of a website's purpose, sitemap, required page types, journeys and required states; visual style and implementation are separate decisions recorded elsewhere.
+_Avoid_: Wireframe, style guide, specification of the design
+
+**Sitemap**: The planned hierarchy and relationships of a website's destinations; not an SEO `sitemap.xml` export.
+_Avoid_: URL list, crawl output
+
+**Page type**: A destination's reusable purpose and information structure, such as product listing or product detail; many populated URLs can share one page type.
+_Avoid_: Page instance, route
+
+**Page instance**: One populated destination of a page type, such as an individual product; instances are not additional designs.
+_Avoid_: Page type, variant
+
+**User flow**: A goal-directed sequence of destinations, actions and states that ends in an observable outcome.
+_Avoid_: Sitemap, navigation menu
+
+**Minimum complete coverage**: The smallest set of page types and required states that supports every confirmed journey; not the fewest screens regardless of missing tasks, and not every URL in a reference site.
+_Avoid_: One-page prototype, full reference reproduction
+
+**Style trial**: A deliberately partial, representative visual evaluation of one active style candidate against confirmed pages; it is not a completed website or design approval.
+_Avoid_: Finished site, parallel candidate comparison
+
+**Website overview**: The approved site structure represented by prototype destinations and journeys, with availability stated honestly; the developer-facing plan and coverage view is distinct from consumer pages.
+_Avoid_: Consumer navigation, coverage report in Preview

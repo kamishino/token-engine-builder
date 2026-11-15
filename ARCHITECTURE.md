@@ -6,6 +6,19 @@ Deep design: module contracts, token discipline, and the three load-bearing buil
 
 The architecture decouples **cognitive agent reasoning** from **deterministic mathematics**:
 
+Website work adds a structure seam in front of visual exploration: `website-planning` confirms purpose, sitemap, required page types and journeys in `docs/website-plan.md`; `prototype-workbench` then runs a representative style trial and expands to the confirmed coverage as a navigable overview. Application token adoption remains a separate, explicitly authorized step.
+
+```mermaid
+flowchart LR
+    Purpose[Purpose and goals] --> Plan[website-planning<br/>sitemap, page types, journeys]
+    Plan --> Confirm{Structure confirmed?}
+    Confirm -->|not yet| Plan
+    Confirm -->|yes| Trial[prototype-workbench<br/>representative style trial]
+    Trial --> Review{Style accepted?}
+    Review -->|no| Trial
+    Review -->|yes| Coverage[All required pages<br/>navigable overview]
+```
+
 ```mermaid
 graph TB
     subgraph CognitiveLayer ["🧠 Cognitive Agent Layer (design-tokens skill)"]
