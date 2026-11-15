@@ -40,6 +40,7 @@ For the current skill inventory and commands, use [`README.md`](../README.md), [
 - [Kami Design documentation research](research/kami-design-documentation-research.md) — upstream manual anatomy, local documentation coverage and the maintained guide map.
 - [Kami Design Patterns of Work checklist](research/kami-design-work-patterns-checklist.md) — 13-pattern applicability and evidence checklist; explicitly not a score or CI gate.
 - [Kami Design structure audit](research/kami-design-skill-structure-audit.md) — authored/published resource map, confirmed drift and candidate conventions for later discussion.
+- [Kami Design skill behavioral baseline](research/kami-design-skill-baseline-20261115T173619Z.md) — one interactive five-skill sample with trace-backed evidence and explicit limits.
 - [Architecture audit](security/architecture-audit.md) — dated findings with source-reviewed remediation limits.
 
 ## Frozen archive
