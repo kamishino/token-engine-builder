@@ -1,7 +1,3 @@
----
-name: website-planning
----
-
 # Website Plan
 
 Structural plan for: {project or website name} Status: {proposed | confirmed} — updated {YYYY-MM-DD} Owner: {who confirmed the structure}
@@ -22,49 +18,57 @@ What this website is for, who it serves, and what a successful visit changes for
 
 State which sources prove requirements and which only suggest style. A screenshot never proves a complete site structure.
 
-## Sitemap
+## Structure
 
-```text
-{entry page}
-├── {child page}
-│   └── {grandchild page}
-└── {child page}
+The single `json` block below is the only source of page and journey facts. Do not repeat them as tables or prose; edit the block, then rebuild.
+
+```json
+{
+  "kind": "website-plan",
+  "schemaVersion": 1,
+  "title": "{Website name}",
+  "entry": "home",
+  "pages": [
+    {
+      "id": "home",
+      "label": "Home",
+      "type": "landing",
+      "required": true,
+      "reason": "{goal or obligation this destination serves}",
+      "evidence": "proposed",
+      "content": "{representative content, or a boundary explanation}"
+    }
+  ],
+  "flows": [
+    {
+      "id": "primary-journey",
+      "label": "{journey name}",
+      "goal": "{user goal}",
+      "pageIds": ["home"],
+      "success": "{observable success}",
+      "requiredStates": ["{empty or error state that can block completion}"],
+      "boundary": "{external step this prototype cannot own}"
+    }
+  ],
+  "trialPageIds": ["home"]
+}
 ```
-
-Parent relationships mirror the inventory `Parent ID` column. External boundary steps appear in journeys, not as internal destinations.
-
-## Page inventory
-
-| ID | Parent ID | Label | Page type | Required? | Reason / goal | Ownership | Evidence | Representative content |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| home | — | Home | Landing | yes | {goal} | internal | {observed/proposed} | {content} |
 
 Rules:
 
-- `ID` is stable kebab-case and is used by the sitemap and journeys.
-- `Parent ID` is `—` for the entry page only.
-- `Page type` groups destinations with the same purpose and structure; separate instances of one type are not separate rows.
-- `Required?` is `yes` for every destination a confirmed journey or obligation needs. A required row must state a reason.
-- A reason may name an obligation and its owner (for example "legal review owns the privacy notice"); the obligation stays visible in Open decisions while its content is unresolved.
-- `Ownership` is `internal` or `external boundary`.
-- `Evidence` is `observed`, `estimated`, `proposed` or `unknown`.
-- `Representative content` also records the instance identifiers a prototype should deep-link to (for example `?item=atlas-14`), so one page type is not mistaken for one page.
+- `id` and flow `id` are stable kebab-case and are the references used by parents and journeys.
+- `parentId` is omitted for root destinations; hierarchy and cycle integrity are validated at build time.
+- `required` is `true` for every destination a confirmed journey or obligation needs; every page states a `reason`.
+- `type` groups destinations with the same purpose and structure; separate instances of one type are not separate pages.
+- `external` marks a boundary the prototype cannot own, such as a payment provider. An external page is required, has boundary text, and never has a renderer.
+- `content` describes representative content. `params` records the instance identifier a prototype should deep-link to, for example `{"item":"atlas-14"}`.
+- `evidence` is `observed`, `estimated`, `proposed` or `unknown`.
+- `trialPageIds` is the representative style-trial subset; it must include `entry`.
+- The block carries no code, renderer names, stage or approval flag. Those belong to the implementation and the humans.
 
-## Journeys and required states
+## Rationale
 
-| ID | User goal | Entry page | Steps (page / action / state) | Success condition | Required empty and error states | External boundary |
-| --- | --- | --- | --- | --- | --- | --- |
-| browse-to-purchase | {goal} | home | home → listing → product → cart → checkout → confirmation | {observable outcome} | {empty cart, invalid input, ...} | {payment provider, ...} |
-
-## Representative style-trial set
-
-Pages selected for a first visual pass, with the variety each one exercises.
-
-| Page ID | Why it is representative                       |
-| ------- | ---------------------------------------------- |
-| home    | {highest-level composition and primary action} |
-
-This set is a trial subset. The confirmed inventory above still defines completion.
+Why these destinations exist, which alternatives were rejected, and anything a reader needs to judge the coverage without repeating the block.
 
 ## Open decisions
 
@@ -72,7 +76,7 @@ This set is a trial subset. The confirmed inventory above still defines completi
 | --- | --- | --- | --- |
 | {question} | {what coverage or journey it changes} | {recommended resolution} | {open / confirmed by {name}} |
 
-Keep genuinely unresolved items visible. Do not close a decision the human has not made.
+Keep genuinely unresolved items visible. Do not close a decision the human has not made. Visual style decisions belong in the prototype's experiment record, not here.
 
 ## Structural approval
 

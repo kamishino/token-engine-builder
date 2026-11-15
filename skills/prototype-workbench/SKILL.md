@@ -10,10 +10,12 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 A design sandbox makes an idea visible so the human can react to it. Build the Design System and Preview, then iterate from feedback.
 
+Project workspace: read `design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+
 ## Choose the route
 
 - **New workbench** — run Inspect → Confirm direction → Build → Verify → Review in order.
-- **Whole website** — a multi-page site, or a request whose coverage matters more than one page. Without a confirmed `docs/website-plan.md`, reach `website-planning` and stop at structural approval; with one, reuse it rather than rediscovering coverage. Then run the new-workbench sequence against that structure, with the stage rules in [references/website-preview.md](references/website-preview.md).
+- **Whole website** — a multi-page site, or a request whose coverage matters more than one page. Read `design/workspace.md` when it exists, then use the confirmed plan it names (normally `design/site-plan.md`). Without one, load the `website-planning` skill and stop at structural approval; with one, reuse its typed structure rather than rediscovering coverage, and pass `--site-plan` on every website rebuild. Stage rules live in [references/website-preview.md](references/website-preview.md).
 - **Revision of an owned workspace** — inspect the owned workspace and the direction it already recorded, make the requested bounded change, rebuild, then check the affected catalog and Preview surfaces. Existing approval still holds: skip the direction interview unless the request introduces a new material design decision, and ask rather than guess when ownership or scope is unclear. Changing one default label does not authorize changing its pressed wording, sibling variants, or other occurrences. Update `reference-analysis.md` only where the change alters a recorded row.
 - **Review-only** — inspect the existing workspace against the contracts below and return findings. Do not author, rebuild, or start a server; inspect an already-running preview only when the human allows it. Each finding names its file or anchor, the consequence, and whether the evidence is observed, inferred, or unverified. Stop after the findings and their limits: findings are not a workspace.
 
@@ -39,7 +41,7 @@ Read [references/workspace-and-preview.md](references/workspace-and-preview.md) 
 
 When a visual reference is supplied, apply its foundation, Forms/interaction, token-ownership and later-adoption guidance in [reference-to-design-system.md](references/reference-to-design-system.md). For prompt-only requests, the component inventory and any form/interaction guidance come from [references/agent-authoring.md](references/agent-authoring.md) instead. Read [references/presentation-rules.md](references/presentation-rules.md) as the central catalog presentation contract and apply it everywhere without restating it. Preserve suitable existing conventions; the starter is an example, not a required framework.
 
-For a whole website, author pages through the descriptor and page-render contract in [references/website-preview.md](references/website-preview.md): `project.js` exports `website` instead of relying on a single `renderPreview`, and the catalog gains a developer-facing sitemap and coverage overview. A style trial may leave planned destinations unbuilt; the completed overview may not.
+For a whole website, author pages through the plan-binding contract in [references/website-preview.md](references/website-preview.md): `project.js` exports `website` built by `bindWebsitePlan` from `virtual:workbench-site-plan`, the build is invoked with `--site-plan`, and the catalog gains a developer-facing sitemap and coverage overview. A style trial may leave planned destinations unbuilt; the completed overview may not. Page structure is edited only in the plan, by its owner.
 
 Changing a generated ramp anchor, or applying/explaining a session trial, reaches [references/trials-and-feedback.md](references/trials-and-feedback.md); it is a proposal handoff, never design approval or a token save. Specimen evidence is measured on real components: micro validates internal relationships and macro validates page/region composition, never foundations examples alone.
 

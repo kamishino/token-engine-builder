@@ -13,6 +13,7 @@ import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promise
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
+import { createHash } from "node:crypto";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
 //#endregion
@@ -37309,6 +37310,256 @@ async function buildWorkbenchTokenCss(rootDir) {
 	};
 }
 //#endregion
+//#region src/shared/website-plan.ts
+/**
+* Website plan: the single source of structural facts for a multi-page prototype.
+*
+* The reviewed Markdown document keeps its narrative and exactly one fenced
+* `json` block. This module extracts and validates that block at build time so
+* the browser never parses prose or re-declares page structure by hand.
+*/
+var ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+var EVIDENCE = {
+	observed: true,
+	estimated: true,
+	proposed: true,
+	unknown: true
+};
+var PAGE_KEYS = {
+	id: true,
+	label: true,
+	type: true,
+	parentId: true,
+	required: true,
+	reason: true,
+	external: true,
+	evidence: true,
+	content: true,
+	params: true
+};
+var FLOW_KEYS = {
+	id: true,
+	label: true,
+	pageIds: true,
+	success: true,
+	goal: true,
+	requiredStates: true,
+	boundary: true
+};
+var ROOT_KEYS = {
+	kind: true,
+	schemaVersion: true,
+	title: true,
+	entry: true,
+	pages: true,
+	flows: true,
+	trialPageIds: true
+};
+var WebsitePlanError = class extends Error {
+	constructor(source, reason) {
+		super(`Invalid website plan: ${source}: ${reason}`);
+		this.name = "WebsitePlanError";
+	}
+};
+function isObject(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function isText(value) {
+	return typeof value === "string" && value.trim() !== "";
+}
+function expectKeys(value, allowed, where, fail) {
+	for (const key of Object.keys(value)) if (!allowed[key]) fail(`${where} has unsupported field "${key}"`);
+}
+/**
+* Extract the single fenced JSON block from a plan document.
+* Any other fenced block (for example `text`) is ignored.
+*/
+function extractPlanBlock(markdown, sourceLabel, fail) {
+	const lines = markdown.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
+	const blocks = [];
+	let current = null;
+	for (const line of lines) {
+		if (current === null) {
+			if (/^```json\s*$/i.test(line.trim())) current = [];
+			continue;
+		}
+		if (/^```\s*$/.test(line.trim())) {
+			blocks.push(current.join("\n"));
+			current = null;
+			continue;
+		}
+		current.push(line);
+	}
+	if (current !== null) fail(`${sourceLabel} has an unterminated json block`);
+	if (blocks.length === 0) fail(`${sourceLabel} has no fenced json block`);
+	if (blocks.length > 1) fail(`${sourceLabel} has ${blocks.length} fenced json blocks; keep exactly one`);
+	return blocks[0] ?? "";
+}
+function validatePage(entry, where, fail) {
+	if (!isObject(entry)) fail(`${where} must be an object`);
+	expectKeys(entry, PAGE_KEYS, where, fail);
+	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
+	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!isText(entry.label)) fail(`page "${entry.id}" requires a non-empty label`);
+	if (!isText(entry.type)) fail(`page "${entry.id}" requires a non-empty type`);
+	if (typeof entry.required !== "boolean") fail(`page "${entry.id}" requires a boolean required flag`);
+	if (!isText(entry.reason)) fail(`page "${entry.id}" requires a reason`);
+	const page = {
+		id: entry.id,
+		label: entry.label,
+		type: entry.type,
+		required: entry.required,
+		reason: entry.reason
+	};
+	if (entry.parentId !== void 0) {
+		if (!isText(entry.parentId)) fail(`page "${entry.id}" parentId must be a non-empty id`);
+		page.parentId = entry.parentId;
+	}
+	if (entry.external !== void 0) {
+		if (!isText(entry.external)) fail(`page "${entry.id}" external must be non-empty boundary text`);
+		if (entry.required !== true) fail(`page "${entry.id}" marks an external boundary that is not required`);
+		page.external = entry.external;
+	}
+	if (entry.evidence !== void 0) {
+		if (typeof entry.evidence !== "string" || !EVIDENCE[entry.evidence]) fail(`page "${entry.id}" evidence must be observed, estimated, proposed or unknown`);
+		page.evidence = entry.evidence;
+	}
+	if (entry.content !== void 0) {
+		if (!isText(entry.content)) fail(`page "${entry.id}" content must be non-empty text`);
+		page.content = entry.content;
+	}
+	if (entry.params !== void 0) {
+		if (!isObject(entry.params)) fail(`page "${entry.id}" params must be an object of strings`);
+		const params = {};
+		for (const [key, value] of Object.entries(entry.params)) {
+			if (typeof value !== "string") fail(`page "${entry.id}" params.${key} must be a string`);
+			params[key] = value;
+		}
+		page.params = params;
+	}
+	return page;
+}
+function validateFlow(entry, where, fail) {
+	if (!isObject(entry)) fail(`${where} must be an object`);
+	expectKeys(entry, FLOW_KEYS, where, fail);
+	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
+	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!isText(entry.label)) fail(`flow "${entry.id}" requires a non-empty label`);
+	if (!isText(entry.success)) fail(`flow "${entry.id}" requires a success condition`);
+	if (!Array.isArray(entry.pageIds) || entry.pageIds.length === 0) fail(`flow "${entry.id}" requires at least one page`);
+	for (const pageId of entry.pageIds) if (!isText(pageId)) fail(`flow "${entry.id}" pageIds must be non-empty strings`);
+	const flow = {
+		id: entry.id,
+		label: entry.label,
+		pageIds: entry.pageIds,
+		success: entry.success
+	};
+	if (entry.goal !== void 0) {
+		if (!isText(entry.goal)) fail(`flow "${entry.id}" goal must be non-empty text`);
+		flow.goal = entry.goal;
+	}
+	if (entry.requiredStates !== void 0) {
+		if (!Array.isArray(entry.requiredStates) || entry.requiredStates.some((state) => !isText(state))) fail(`flow "${entry.id}" requiredStates must be an array of non-empty strings`);
+		flow.requiredStates = entry.requiredStates;
+	}
+	if (entry.boundary !== void 0) {
+		if (!isText(entry.boundary)) fail(`flow "${entry.id}" boundary must be non-empty text`);
+		flow.boundary = entry.boundary;
+	}
+	return flow;
+}
+function validatePlan(value, fail) {
+	if (!isObject(value)) fail("the fenced block must contain a JSON object");
+	expectKeys(value, ROOT_KEYS, "the plan", fail);
+	if (value.kind !== "website-plan") fail("kind must be \"website-plan\"");
+	if (value.schemaVersion !== 1) fail(`schemaVersion must be 1, got ${JSON.stringify(value.schemaVersion)}`);
+	if (!isText(value.title)) fail("title must be a non-empty string");
+	if (!Array.isArray(value.pages) || value.pages.length === 0) fail("pages must be a non-empty array");
+	const pages = value.pages.map((page, index) => validatePage(page, `pages[${index}]`, fail));
+	const byId = /* @__PURE__ */ new Map();
+	for (const page of pages) {
+		if (byId.has(page.id)) fail(`duplicate page id "${page.id}"`);
+		byId.set(page.id, page);
+	}
+	for (const page of pages) {
+		if (page.parentId === void 0) continue;
+		if (!byId.has(page.parentId)) fail(`page "${page.id}" names unknown parent "${page.parentId}"`);
+		if (page.parentId === page.id) fail(`page "${page.id}" cannot be its own parent`);
+	}
+	for (const page of pages) {
+		const seen = /* @__PURE__ */ new Set();
+		let cursor = page;
+		while (cursor && cursor.parentId !== void 0) {
+			if (seen.has(cursor.id)) fail(`hierarchy cycle at page "${cursor.id}"`);
+			seen.add(cursor.id);
+			cursor = byId.get(cursor.parentId);
+		}
+	}
+	if (!isText(value.entry)) fail("entry must be a page id");
+	const entryPage = byId.get(value.entry);
+	if (!entryPage) fail(`entry names unknown page "${value.entry}"`);
+	if (entryPage.external !== void 0) fail(`entry page "${entryPage.id}" cannot be an external boundary`);
+	if (!Array.isArray(value.flows)) fail("flows must be an array");
+	const flows = value.flows.map((flow, index) => validateFlow(flow, `flows[${index}]`, fail));
+	const flowIds = /* @__PURE__ */ new Set();
+	for (const flow of flows) {
+		if (flowIds.has(flow.id)) fail(`duplicate flow id "${flow.id}"`);
+		flowIds.add(flow.id);
+		for (const pageId of flow.pageIds) if (!byId.has(pageId)) fail(`flow "${flow.id}" names unknown page "${pageId}"`);
+	}
+	if (!Array.isArray(value.trialPageIds) || value.trialPageIds.length === 0) fail("trialPageIds must be a non-empty array");
+	const trialPageIds = [];
+	for (const pageId of value.trialPageIds) {
+		if (!isText(pageId)) fail("trialPageIds must be non-empty page ids");
+		if (!byId.has(pageId)) fail(`trialPageIds names unknown page "${pageId}"`);
+		if (byId.get(pageId)?.external !== void 0) fail(`trialPageIds must not include external boundary "${pageId}"`);
+		if (trialPageIds.includes(pageId)) fail(`duplicate trial page id "${pageId}"`);
+		trialPageIds.push(pageId);
+	}
+	if (!trialPageIds.includes(entryPage.id)) fail(`trialPageIds must include the entry page "${entryPage.id}"`);
+	return {
+		kind: "website-plan",
+		schemaVersion: 1,
+		title: value.title,
+		entry: entryPage.id,
+		pages,
+		flows,
+		trialPageIds
+	};
+}
+/** Parse a reviewed Markdown plan and validate its single typed structure block. */
+function parseWebsitePlan(markdown, sourceLabel = "website plan") {
+	const fail = (reason) => {
+		throw new WebsitePlanError(sourceLabel, reason);
+	};
+	const block = extractPlanBlock(markdown, sourceLabel, fail);
+	let parsed;
+	try {
+		parsed = JSON.parse(block);
+	} catch (error) {
+		fail(`invalid JSON (${error instanceof Error ? error.message : String(error)})`);
+	}
+	return validatePlan(parsed, fail);
+}
+/** Read and validate a plan file; the thrown error names the source path. */
+function readWebsitePlan(filePath) {
+	let markdown;
+	try {
+		markdown = readFileSync(filePath, "utf8");
+	} catch (error) {
+		throw new WebsitePlanError(filePath, `cannot read file (${error instanceof Error ? error.message : String(error)})`);
+	}
+	return parseWebsitePlan(markdown, filePath);
+}
+/** Stable metadata handed to the browser bundle; prose never leaves the build. */
+function websitePlanMetadata(plan) {
+	const canonical = JSON.stringify(plan);
+	return {
+		...JSON.parse(canonical),
+		planRevision: createHash("sha256").update(canonical).digest("hex")
+	};
+}
+//#endregion
 //#region src/shared/workbench-build.ts
 /**
 * Workbench workspace build orchestration: token compilation + Vite browser
@@ -37319,6 +37570,8 @@ async function buildWorkbenchTokenCss(rootDir) {
 * toolchain (explicit `--toolchain` or a workspace/ancestor `node_modules`);
 * a missing or unsupported toolchain is a prerequisite error, never an install.
 */
+var SITE_PLAN_MODULE = "virtual:workbench-site-plan";
+var SITE_PLAN_IMPORT = /(?:from\s*|import\s*)\(?\s*['"]virtual:workbench-site-plan['"]/;
 var WORKBENCH_OUTPUT_OWNER = "prototype-workbench";
 /** Core files every valid published tree must contain (slash-relative). */
 var WORKBENCH_OUTPUT_FILES = [
@@ -37485,6 +37738,24 @@ function copyAssetsTree(srcAssets, destAssets) {
 	walk(srcAssets, "");
 	return copied;
 }
+/** True when authored browser sources import the website-plan virtual module. */
+function websitePlanRequired(srcDir) {
+	const componentsDir = join(srcDir, "components");
+	if (!existsSync(componentsDir)) return false;
+	const pending = [componentsDir];
+	while (pending.length > 0) {
+		const dir = pending.pop();
+		if (dir === void 0) break;
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const abs = join(dir, entry.name);
+			if (entry.isDirectory()) pending.push(abs);
+			else if (entry.isFile() && /\.(?:js|mjs|ts)$/.test(entry.name)) {
+				if (SITE_PLAN_IMPORT.test(readFileSync(abs, "utf8"))) return true;
+			}
+		}
+	}
+	return false;
+}
 /**
 * Build `public/build/workbench.js` + `public/build/workbench.css` (plus the
 * source HTML and static assets) for one workspace authored under `src/`.
@@ -37500,6 +37771,16 @@ async function buildWorkbench(options) {
 	if (!existsSync(join(srcDir, "index.html")) || !existsSync(join(srcDir, "preview.html"))) throw new WorkbenchBuildError(EXIT.USAGE, `workspace "${root}" is not a workbench workspace (missing src/index.html / src/preview.html)`);
 	const publicDir = join(root, "public");
 	if (existsSync(publicDir)) validateWorkbenchOutput(publicDir);
+	let sitePlan = null;
+	if (options.sitePlan !== void 0) {
+		const planPath = resolve(options.sitePlan);
+		if (planPath.startsWith(join(srcDir, "assets") + sep)) throw new WorkbenchBuildError(EXIT.USAGE, `website plan "${planPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`);
+		try {
+			sitePlan = websitePlanMetadata(readWebsitePlan(planPath));
+		} catch (error) {
+			throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
+		}
+	} else if (websitePlanRequired(srcDir)) throw new WorkbenchBuildError(EXIT.USAGE, "this website imports virtual:workbench-site-plan; rebuild with --site-plan <design/plans/<brief>.md> pointing at the confirmed Markdown plan");
 	let tokenCss;
 	let tokenMetadata;
 	try {
@@ -37531,11 +37812,16 @@ async function buildWorkbench(options) {
 		name: "workbench-tokens",
 		resolveId(id) {
 			if (id === "virtual:workbench-tokens" || id === "virtual:workbench-tokens.css") return `\0${id}`;
+			if (id === SITE_PLAN_MODULE) return `\0${id}`;
 			return null;
 		},
 		load(id) {
 			if (id === "\0virtual:workbench-tokens") return `export default ${JSON.stringify(tokenMetadata)};\n`;
 			if (id === "\0virtual:workbench-tokens.css") return tokenCss;
+			if (id === `\0${SITE_PLAN_MODULE}`) {
+				if (sitePlan === null) throw new WorkbenchBuildError(EXIT.USAGE, "website plan metadata is missing");
+				return `export default ${JSON.stringify(sitePlan)};\n`;
+			}
 			return null;
 		}
 	};
@@ -37881,10 +38167,12 @@ var WORKBENCH_USAGE = [
 	"Usage: workbench.mjs <build|grid|scaffold|--help> [options]",
 	"",
 	"Commands:",
-	"  build --root <workspace> [--toolchain <dir>]",
+	"  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]",
 	"      Compile DTCG tokens and bundle build/workbench.js + build/workbench.css.",
 	"      --root defaults to the current directory. The Vite 8 toolchain is",
 	"      resolved from --toolchain or the workspace/ancestor node_modules.",
+	"      --site-plan supplies the confirmed Markdown website plan whose typed",
+	"      json block owns page and journey structure.",
 	"  grid --width <number> --columns <integer> --gutter <number>",
 	"      Print grid geometry JSON (W = N x C + (N-1) x G).",
 	"  scaffold --root <workspace> [--example sample-library|booking|electronics-store]",
@@ -37978,10 +38266,13 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 	if (command === "build") {
 		const root = fromCwd(getArg(rest, "--root", "."));
 		const toolchain = getArg(rest, "--toolchain");
+		const sitePlanArg = getArg(rest, "--site-plan");
+		const sitePlan = sitePlanArg === void 0 ? void 0 : fromCwd(sitePlanArg);
 		try {
 			const result = await buildWorkbench({
 				root,
-				...toolchain !== void 0 ? { toolchain } : {}
+				...toolchain !== void 0 ? { toolchain } : {},
+				...sitePlan !== void 0 ? { sitePlan } : {}
 			});
 			console.log(`workbench built with Vite ${result.viteVersion} → ${result.root}/public`);
 			return EXIT.OK;

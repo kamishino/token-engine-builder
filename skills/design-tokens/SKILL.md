@@ -10,6 +10,8 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 Inspect the project, choose the smallest justified route, apply it with the deterministic engine, then verify the result. The recorded spec (`tokens.config.json`) is the brand contract; the three-tier token tree (primitive → semantic → component) implements it; compiled CSS is the consumption seam.
 
+Project workspace: read `design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+
 **Before running a command:** state the resolved value of `<skill-root>`, then substitute it. If you cannot resolve it, stop and ask for the `design-tokens` skill folder. Never run a command containing literal `<` or `>` placeholders. Verify `scripts/token-engine.mjs` exists in the skill root; if missing, stop and report incomplete installation.
 
 ## Architecture: Seams and Decoupling

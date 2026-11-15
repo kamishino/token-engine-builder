@@ -46,16 +46,35 @@ Before confirming, check the plan against these questions:
 
 If a required destination cannot be justified, remove it or mark it as a proposal awaiting confirmation.
 
+## Typed structure block
+
+The plan carries exactly one fenced `json` block. It owns the facts an implementation reads; prose explains and records approval, and never restates the inventory.
+
+Fields:
+
+| Field | Meaning |
+| --- | --- |
+| `kind`, `schemaVersion` | `"website-plan"` and `1`; the parser refuses anything else |
+| `title` | Website name shown by the implementation |
+| `entry` | Page ID opened first; it must be internal |
+| `pages[]` | `id`, `label`, `type`, `required`, `reason`; optional `parentId`, `external`, `evidence`, `content`, `params` |
+| `flows[]` | `id`, `label`, `pageIds`, `success`; optional `goal`, `requiredStates`, `boundary` |
+| `trialPageIds[]` | Representative style-trial subset; must include the entry page |
+
+`params` is a string map for representative instance parameters, such as a product item. `external` marks a boundary the prototype cannot own and must carry boundary text instead of a renderer. The block contains no renderer names, stage or approval flag; those belong to implementation and humans.
+
+Build validation refuses malformed JSON, more than one block, duplicate or malformed IDs, unknown or cyclic parents, unknown flow or trial pages, an unusable entry, and any code-like field. Report those errors against the plan path rather than working around them in the prototype.
+
 ## Handoff to prototype-workbench
 
-The confirmed plan is the structural authority. When handing off, provide:
+The confirmed plan is the structural authority. Hand off with a design-handoff entry shaped by the packaged `templates/design-workspace/handoff.md` resource, and include:
 
-- The plan path.
+- The plan path, its revision, and the structural approval evidence.
 - Required page IDs grouped by type, with ownership.
 - The representative set for the first style trial.
 - Each journey's success condition and blocking states.
 - Open decisions that affect what may be built.
 
-The workbench then confirms a visual direction, builds the representative set, reviews it, and expands to all required internal destinations. It records style decisions and reactions separately from this plan, so rejecting a style never discards the structure.
+The workbench reads the plan, owns visual composition, renderers and sandbox tokens, and records style reactions in that experiment's `reference-analysis.md`, so rejecting a style never discards the structure.
 
-Never ask the workbench to rediscover coverage from a screenshot when a confirmed plan exists. Never hand off a plan whose structural approval is missing; finish confirmation first.
+A structural amendment returns here in the other direction: the workbench proposes the affected page or journey IDs, this skill updates the typed block after the human confirms the changed scope, and the workbench rebuilds. Never ask the workbench to edit the plan directly, and never ask it to rediscover coverage from a screenshot when a confirmed plan exists. Never hand off a plan whose structural approval is missing; finish confirmation first.

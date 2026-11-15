@@ -6210,7 +6210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	}
 } };
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/token-model.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/token-model.js
 function r(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
@@ -6292,7 +6292,7 @@ function a(e, { matches: t = () => !1, query: n = null } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/icons.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/icons.js
 var o = {
 	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
 	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
@@ -6323,7 +6323,7 @@ function s(e, { label: t } = {}) {
 	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = o[e], n;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/foundations.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/foundations.js
 function c(e, t, n) {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
@@ -6477,7 +6477,7 @@ function h(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/navigation.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/navigation.js
 function g({ document: e, onDesignVisible: t } = {}) {
 	if (!e) throw Error("mountNavigation requires a document");
 	let n = e.querySelector("#sidebar"), r = e.querySelector("#menu-button"), i = e.querySelector("#design-nav"), a = e.querySelector("#preview-nav"), o = e.querySelector("#design-system"), c = e.querySelector("#preview-panel"), l = e.querySelector("#mode-design"), u = e.querySelector("#mode-preview");
@@ -6578,7 +6578,7 @@ function g({ document: e, onDesignVisible: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/preview-controls.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/preview-controls.js
 var _ = {
 	desktop: [1440, 900],
 	tablet: [768, 1024],
@@ -6672,7 +6672,7 @@ function v({ frame: e, model: t, session: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/trial-session.js
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/trial-session.js
 function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
@@ -6790,7 +6790,7 @@ function y({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) 
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/color-tools.mjs
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/color-tools.mjs
 function b(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
@@ -7578,7 +7578,7 @@ function K(e, t, { inGamut: n } = {}) {
 		coords: r,
 		alpha: e.alpha
 	};
-	return n && (i = _r(i, n === !0 ? void 0 : n)), i;
+	return n && (i = gr(i, n === !0 ? void 0 : n)), i;
 }
 K.returns = "color";
 function Oe(e, t) {
@@ -8350,7 +8350,7 @@ var { cos: Y, sin: X, sqrt: Vt, atan2: Z, exp: Ht, abs: Ut, pow: Wt, PI: Gt } = 
 	2.1173067060606283,
 	1.9420552485353544,
 	1.9557096741686448
-], Qt = {
+], Q = {
 	CAT_TO_HELM: Kt,
 	CAT_FROM_HELM: qt,
 	M1: Jt,
@@ -8389,97 +8389,97 @@ var { cos: Y, sin: X, sqrt: Vt, atan2: Z, exp: Ht, abs: Ut, pow: Wt, PI: Gt } = 
 			.012506037355220951
 		]
 	]
-}, $t = -.02833024015436984, en = -.21131429516166544, tn = .2189784817615645, nn = -.06871898981942523, rn = .005506053349515315, an = -.0641329861299175, on = -.053592461436994296, sn = -.00954137464208059, cn = .2676231133101982, ln = .8934892185255707, un = .7173169828841472, dn = .6915224124600773, fn = .48647127559605596, pn = .9853124591201782, mn = .5385456675962418, hn = .12508858146241716, gn = .6768950256217603, _n = -.4963251525324449, vn = -.09564696283240552, yn = -.029053748937210654, bn = 1.3346761652952872, xn = -.1698908144723919, Sn = -.195370576218515, Cn = .5330819227283227, wn = .08863325582067766, Tn = .9365540137751136, En = .13789738139719568, Dn = .061650260197979936, On = .0641970862504494, kn = -.027401052793571013, An = -.09900209889026965, jn = .059635520647228726, Mn = -.013586499967803128, Nn = .2253393118474472, Pn = -1.5239477450767043, Fn = -1.751157310240011, In = -.43576378069144767, Ln = 1.060094063845983, Rn = .47931193034584496, zn = -.2622579649434462, Bn = .13610794232685908, Vn = .1168702235362288, Hn = -.01617739641422492, Un = .038145638815030566, Wn = -28.2 * Gt / 180, Gn = Y(Wn), Kn = X(Wn);
+}, Qt = -.02833024015436984, $t = -.21131429516166544, en = .2189784817615645, tn = -.06871898981942523, nn = .005506053349515315, rn = -.0641329861299175, an = -.053592461436994296, on = -.00954137464208059, sn = .2676231133101982, cn = .8934892185255707, ln = .7173169828841472, un = .6915224124600773, dn = .48647127559605596, fn = .9853124591201782, pn = .5385456675962418, mn = .12508858146241716, hn = .6768950256217603, gn = -.4963251525324449, _n = -.09564696283240552, vn = -.029053748937210654, yn = 1.3346761652952872, bn = -.1698908144723919, xn = -.195370576218515, Sn = .5330819227283227, Cn = .08863325582067766, wn = .9365540137751136, Tn = .13789738139719568, En = .061650260197979936, Dn = .0641970862504494, On = -.027401052793571013, kn = -.09900209889026965, An = .059635520647228726, jn = -.013586499967803128, Mn = .2253393118474472, Nn = -1.5239477450767043, Pn = -1.751157310240011, Fn = -.43576378069144767, In = 1.060094063845983, Ln = .47931193034584496, Rn = -.2622579649434462, zn = .13610794232685908, Bn = .1168702235362288, Vn = -.01617739641422492, Hn = .038145638815030566, Un = -28.2 * Gt / 180, Wn = Y(Un), Gn = X(Un);
+function Kn(e) {
+	return Qt * Y(e) + $t * X(e) + en * Y(2 * e) + tn * X(2 * e) + nn * Y(3 * e) + rn * X(3 * e) + an * Y(4 * e) + on * X(4 * e);
+}
 function qn(e) {
-	return $t * Y(e) + en * X(e) + tn * Y(2 * e) + nn * X(2 * e) + rn * Y(3 * e) + an * X(3 * e) + on * Y(4 * e) + sn * X(4 * e);
+	return .02833024015436984 * X(e) + $t * Y(e) + -2 * en * X(2 * e) + 2 * tn * Y(2 * e) + -3 * nn * X(3 * e) + 3 * rn * Y(3 * e) + -4 * an * X(4 * e) + 4 * on * Y(4 * e);
 }
 function Jn(e) {
-	return .02833024015436984 * X(e) + en * Y(e) + -2 * tn * X(2 * e) + 2 * nn * Y(2 * e) + -3 * rn * X(3 * e) + 3 * an * Y(3 * e) + -4 * on * X(4 * e) + 4 * sn * Y(4 * e);
+	return Ht(xn * Y(e) + Sn * X(e) + Cn * Y(2 * e) + wn * X(2 * e) + Tn * Y(3 * e) + En * X(3 * e) + Dn * Y(4 * e) + On * X(4 * e));
 }
 function Yn(e) {
-	return Ht(Sn * Y(e) + Cn * X(e) + wn * Y(2 * e) + Tn * X(2 * e) + En * Y(3 * e) + Dn * X(3 * e) + On * Y(4 * e) + kn * X(4 * e));
-}
-function Xn(e) {
 	let t = e - .5;
-	return Ht(A(-30, Pn * t + Fn * t * t, 30));
+	return Ht(A(-30, Nn * t + Pn * t * t, 30));
 }
-function Zn(e, t) {
-	let n = In * Y(e) + Ln * X(e) + Rn * Y(2 * e) + zn * X(2 * e);
+function Xn(e, t) {
+	let n = Fn * Y(e) + In * X(e) + Ln * Y(2 * e) + Rn * X(2 * e);
 	return Ht(A(-30, (t - .5) * n, 30));
 }
-function Qn(e) {
-	return Ht(Bn * Y(e) + Vn * X(e) + Hn * Y(2 * e) + Un * X(2 * e));
+function Zn(e) {
+	return Ht(zn * Y(e) + Bn * X(e) + Vn * Y(2 * e) + Hn * X(2 * e));
 }
-function $n(e) {
-	return 1 + An * Y(e) + jn * X(e) + Mn * Y(2 * e) + Nn * X(2 * e);
+function Qn(e) {
+	return 1 + kn * Y(e) + An * X(e) + jn * Y(2 * e) + Mn * X(2 * e);
+}
+function $n(e, t) {
+	let n = e * (1 - e), r = e + pn * n + mn * n * (.5 - e) + hn * n * n;
+	return r += n * (gn * Y(t) + _n * X(t)), r;
 }
 function er(e, t) {
-	let n = e * (1 - e), r = e + mn * n + hn * n * (.5 - e) + gn * n * n;
-	return r += n * (_n * Y(t) + vn * X(t)), r;
-}
-function tr(e, t) {
-	let n = _n * Y(t) + vn * X(t), r = e;
+	let n = gn * Y(t) + _n * X(t), r = e;
 	for (let t = 0; t < 15; t++) {
-		let t = r * (1 - r), i = 1 - 2 * r, a = r + (mn + n) * t + hn * t * (.5 - r) + gn * t * t - e, o = 1 + (mn + n) * i + hn * (i * (.5 - r) - t) + gn * 2 * t * i;
+		let t = r * (1 - r), i = 1 - 2 * r, a = r + (pn + n) * t + mn * t * (.5 - r) + hn * t * t - e, o = 1 + (pn + n) * i + mn * (i * (.5 - r) - t) + hn * 2 * t * i;
 		Ut(o) < 1e-10 && (o = 1), r -= a / o;
 	}
 	return r;
 }
-function nr(e, t) {
-	let n = yn + bn * Y(t) + xn * X(t), r = e < 1 ? 1 - e : 0;
+function tr(e, t) {
+	let n = vn + yn * Y(t) + bn * X(t), r = e < 1 ? 1 - e : 0;
 	return e * Ht(A(-30, n * e * r * r, 30));
 }
-function rr(e, t) {
-	let n = yn + bn * Y(t) + xn * X(t), r = e;
+function nr(e, t) {
+	let n = vn + yn * Y(t) + bn * X(t), r = e;
 	for (let t = 0; t < 12; t++) {
 		let t = r < 1 ? 1 - r : 0, i = Ht(A(-30, n * r * t * t, 30)), a = r * i - e, o = n * t * (1 - 3 * r), s = i * (1 + r * o);
 		Ut(s) < 1e-10 && (s = 1), r -= a / s;
 	}
 	return r;
 }
-var ir = function(e) {
-	let [t, n, r] = x(x(e, Qt.CAT_TO_HELM), Qt.M1), [i, a, o] = x([
+var rr = function(e) {
+	let [t, n, r] = x(x(e, Q.CAT_TO_HELM), Q.M1), [i, a, o] = x([
 		M(t, Xt[0]),
 		M(n, Xt[1]),
 		M(r, Xt[2])
-	], Qt.M2), s = Z(o, a), c = Vt(a * a + o * o), l = qn(s), u = s + l;
+	], Q.M2), s = Z(o, a), c = Vt(a * a + o * o), l = Kn(s), u = s + l;
 	a = c * Y(u), o = c * X(u);
-	let d = cn * Wt(Vt(a * a + o * o), A(.01, ln, 10)), f = Z(o, a), p = 1 + un * Y(f) + dn * X(f) + fn * Y(2 * f) + pn * X(2 * f);
-	i += d * p, s = Z(o, a), i = er(i, s), s = Z(o, a), i = nr(i, s), s = Z(o, a);
-	let m = Yn(s);
+	let d = sn * Wt(Vt(a * a + o * o), A(.01, cn, 10)), f = Z(o, a), p = 1 + ln * Y(f) + un * X(f) + dn * Y(2 * f) + fn * X(2 * f);
+	i += d * p, s = Z(o, a), i = $n(i, s), s = Z(o, a), i = tr(i, s), s = Z(o, a);
+	let m = Jn(s);
 	a *= m, o *= m, s = Z(o, a), c = Vt(a * a + o * o);
-	let h = $n(s), g = c > 0 ? Wt(c, h) : 0;
+	let h = Qn(s), g = c > 0 ? Wt(c, h) : 0;
 	a = g * Y(s), o = g * X(s);
-	let _ = Xn(i);
+	let _ = Yn(i);
 	a *= _, o *= _, s = Z(o, a);
-	let v = Zn(s, i);
-	a *= v, o *= v, s = Z(o, a), i *= Qn(s);
-	let y = a * Gn - o * Kn, b = a * Kn + o * Gn;
+	let v = Xn(s, i);
+	a *= v, o *= v, s = Z(o, a), i *= Zn(s);
+	let y = a * Wn - o * Gn, b = a * Gn + o * Wn;
 	return [
 		i,
 		y,
 		b
 	];
-}, ar = function(e) {
-	let [t, n, r] = e, i = n * Gn + r * Kn, a = -n * Kn + r * Gn;
+}, ir = function(e) {
+	let [t, n, r] = e, i = n * Wn + r * Gn, a = -n * Gn + r * Wn;
 	n = i, r = a;
 	let o = Z(r, n);
-	t /= Qn(o), o = Z(r, n);
-	let s = Zn(o, t);
+	t /= Zn(o), o = Z(r, n);
+	let s = Xn(o, t);
 	n /= s, r /= s;
-	let c = Xn(t);
+	let c = Yn(t);
 	n /= c, r /= c, o = Z(r, n);
-	let l = Vt(n * n + r * r), u = $n(o), d = l > 0 ? Wt(l, 1 / u) : 0;
+	let l = Vt(n * n + r * r), u = Qn(o), d = l > 0 ? Wt(l, 1 / u) : 0;
 	n = d * Y(o), r = d * X(o), o = Z(r, n);
-	let f = Yn(o);
-	n /= f, r /= f, o = Z(r, n), t = rr(t, o), o = Z(r, n), t = tr(t, o);
-	let p = cn * Wt(Vt(n * n + r * r), A(.01, ln, 10)), m = Z(r, n), h = 1 + un * Y(m) + dn * X(m) + fn * Y(2 * m) + pn * X(2 * m);
+	let f = Jn(o);
+	n /= f, r /= f, o = Z(r, n), t = nr(t, o), o = Z(r, n), t = er(t, o);
+	let p = sn * Wt(Vt(n * n + r * r), A(.01, cn, 10)), m = Z(r, n), h = 1 + ln * Y(m) + un * X(m) + dn * Y(2 * m) + fn * X(2 * m);
 	t -= p * h;
 	let g = Z(r, n);
 	l = Vt(n * n + r * r);
 	let _ = g;
 	for (let e = 0; e < 8; e++) {
-		let e = _ + qn(_) - g, t = 1 + Jn(_);
+		let e = _ + Kn(_) - g, t = 1 + qn(_);
 		Ut(t) < 1e-10 && (t = 1), _ -= e / t;
 	}
 	n = l * Y(_), r = l * X(_);
@@ -8487,13 +8487,13 @@ var ir = function(e) {
 		t,
 		n,
 		r
-	], Qt.M2_INV);
+	], Q.M2_INV);
 	return x(x([
 		M(v, Zt[0]),
 		M(y, Zt[1]),
 		M(b, Zt[2])
-	], Qt.M1_INV), Qt.CAT_FROM_HELM);
-}, or = new B({
+	], Q.M1_INV), Q.CAT_FROM_HELM);
+}, ar = new B({
 	id: "helmlab-metric",
 	name: "Helmlab MetricSpace",
 	cssId: "--helmlab-metric",
@@ -8507,20 +8507,20 @@ var ir = function(e) {
 	},
 	white: "D65",
 	base: V,
-	M: Qt,
+	M: Q,
 	fromBase(e) {
-		return ir(e);
+		return rr(e);
 	},
 	toBase(e) {
-		return ar(e);
+		return ir(e);
 	}
-}), sr = -.9155125151657894, cr = 2.9268353744941558, lr = 3.966003089807536, ur = 1.9737081170404969, dr = 52.473130649294724, fr = .47897301074925214;
-function pr(e, t) {
+}), or = -.9155125151657894, sr = 2.9268353744941558, cr = 3.966003089807536, lr = 1.9737081170404969, ur = 52.473130649294724, dr = .47897301074925214;
+function fr(e, t) {
 	[e, t] = z([e, t]);
-	let [n, r, i] = or.from(e), [a, o, s] = or.from(t), c = n - a, l = r - o, u = i - s, d = 1 + sr * ((n + a) * .5 - .5) ** 2, f = 1 + cr * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + lr * (l ** 2 + u ** 2) / f ** 2) ** (ur / 2);
-	return (p / (1 + dr * p)) ** fr;
+	let [n, r, i] = ar.from(e), [a, o, s] = ar.from(t), c = n - a, l = r - o, u = i - s, d = 1 + or * ((n + a) * .5 - .5) ** 2, f = 1 + sr * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + cr * (l ** 2 + u ** 2) / f ** 2) ** (lr / 2);
+	return (p / (1 + ur * p)) ** dr;
 }
-var mr = {
+var pr = {
 	deltaE76: Pe,
 	deltaECMC: Ie,
 	deltaE2000: we,
@@ -8529,12 +8529,12 @@ var mr = {
 	deltaEOK: Ee,
 	deltaEOK2: dt,
 	deltaEHCT: Bt,
-	deltaEHelmlab: pr
+	deltaEHelmlab: fr
 };
-function hr(e) {
+function mr(e) {
 	return Math.max(parseFloat(`1e${(e ? Math.floor(Math.log10(Math.abs(e))) : 0) - 2}`), 1e-6);
 }
-var gr = {
+var hr = {
 	hct: {
 		method: "hct.c",
 		jnd: 2,
@@ -8552,23 +8552,23 @@ var gr = {
 		}
 	}
 };
-function _r(e, { method: t = ie.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
+function gr(e, { method: t = ie.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
 	if (e = z(e), S(arguments[1]) ? n = arguments[1] : n ||= e.space, n = B.get(n), G(e, n, { epsilon: 0 })) return e;
 	let o;
-	if (t === "css") o = yr(e, { space: n });
-	else if (t === "raytrace") o = xr(e, { space: n });
+	if (t === "css") o = vr(e, { space: n });
+	else if (t === "raytrace") o = br(e, { space: n });
 	else {
 		if (t !== "clip") {
-			Object.prototype.hasOwnProperty.call(gr, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = gr[t]);
+			Object.prototype.hasOwnProperty.call(hr, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = hr[t]);
 			let s = we;
 			if (r !== "") {
-				for (let e in mr) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
-					s = mr[e];
+				for (let e in pr) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
+					s = pr[e];
 					break;
 				}
 			}
 			i === 0 && (i = 1e-16);
-			let c = _r(K(e, n), {
+			let c = gr(K(e, n), {
 				method: "clip",
 				space: n
 			});
@@ -8592,10 +8592,10 @@ function _r(e, { method: t = ie.gamut_mapping, space: n = void 0, deltaEMethod: 
 				u.coords.forEach((e, t) => {
 					T(e) && (u.coords[t] = 0);
 				});
-				let d = (r.range || r.refRange)[0], f = hr(i), p = d, m = ke(u, l);
+				let d = (r.range || r.refRange)[0], f = mr(i), p = d, m = ke(u, l);
 				for (; m - p > f;) {
 					let e = Me(u);
-					e = _r(e, {
+					e = gr(e, {
 						space: n,
 						method: "clip"
 					}), s(u, e) - i < f ? p = ke(u, l) : m = ke(u, l), je(u, l, (p + m) / 2);
@@ -8613,8 +8613,8 @@ function _r(e, { method: t = ie.gamut_mapping, space: n = void 0, deltaEMethod: 
 	}
 	return n !== e.space && (o = K(o, e.space)), e.coords = o.coords, e;
 }
-_r.returns = "color";
-var vr = {
+gr.returns = "color";
+var _r = {
 	WHITE: {
 		space: W,
 		coords: [
@@ -8634,16 +8634,16 @@ var vr = {
 		alpha: 1
 	}
 };
-function yr(e, { space: t } = {}) {
+function vr(e, { space: t } = {}) {
 	let n = .02, r = 1e-4;
 	if (e = z(e), t ||= e.space, t = B.get(t), t.isUnbounded) return K(e, t);
 	let i = K(e, q), a = i.coords[0];
 	if (a >= 1) {
-		let n = K(vr.WHITE, t);
+		let n = K(_r.WHITE, t);
 		return n.alpha = e.alpha, K(n, t);
 	}
 	if (a <= 0) {
-		let n = K(vr.BLACK, t);
+		let n = K(_r.BLACK, t);
 		return n.alpha = e.alpha, K(n, t);
 	}
 	if (G(i, t, { epsilon: 0 })) return K(i, t);
@@ -8669,7 +8669,7 @@ function yr(e, { space: t } = {}) {
 	}
 	return d;
 }
-function br(e, t, n = [
+function yr(e, t, n = [
 	0,
 	0,
 	0
@@ -8692,15 +8692,15 @@ function br(e, t, n = [
 		e[2] + o[2] * a
 	];
 }
-function xr(e, { space: t } = {}) {
+function br(e, { space: t } = {}) {
 	if (e = z(e), t ||= e.space, t = B.get(t), t.isUnbounded) return K(e, t);
 	let n = K(e, q), [r, i, a] = n.coords;
 	if (r >= 1) {
-		let n = K(vr.WHITE, t);
+		let n = K(_r.WHITE, t);
 		return n.alpha = e.alpha, K(n, t);
 	}
 	if (r <= 0) {
-		let n = K(vr.BLACK, t);
+		let n = K(_r.BLACK, t);
 		return n.alpha = e.alpha, K(n, t);
 	}
 	let o = t, s = t.rgbGamut;
@@ -8738,7 +8738,7 @@ function xr(e, { space: t } = {}) {
 				let e = K(p, q);
 				e.coords[0] = r, e.coords[2] = a, p = K(e, t);
 			}
-			let c = br(e, p.coords, f, u);
+			let c = yr(e, p.coords, f, u);
 			if (c.length === 0) {
 				p.coords = [...o];
 				break;
@@ -8756,11 +8756,11 @@ function xr(e, { space: t } = {}) {
 		return e;
 	}), p;
 }
-function Sr(e, t = {}) {
+function xr(e, t = {}) {
 	let { precision: n = ie.precision, format: r, inGamut: i = !0, coords: a, alpha: o, commas: s } = t, c, l = z(e), u = r, d = l.parseMeta;
 	d && !r && (d.format.canSerialize() && (r = d.format, u = d.formatId), a ??= d.types, o ??= d.alphaType, s ??= d.commas), u && (r = l.space.getFormat(r) ?? B.findFormat(u)), r || (r = l.space.getFormat("default") ?? B.DEFAULT_FORMAT, u = r.name), r && r.space && r.space !== l.space && (l = K(l, r.space));
 	let f = l.coords.slice();
-	if (i ||= r.toGamut, i && !G(l) && (f = _r(Me(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
+	if (i ||= r.toGamut, i && !G(l) && (f = gr(Me(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
 		if (r.serialize) c = r.serialize(f, l.alpha, t);
 		else throw TypeError(`format ${u} can only be used to parse colors, not for serialization`);
 	} else {
@@ -8786,7 +8786,7 @@ function Sr(e, t = {}) {
 	}
 	return c;
 }
-var Cr = new fe({
+var Sr = new fe({
 	id: "srgb-linear",
 	name: "Linear sRGB",
 	white: "D65",
@@ -8826,7 +8826,7 @@ var Cr = new fe({
 			]
 		]
 	}
-}), wr = {
+}), Cr = {
 	aliceblue: [
 		240 / 255,
 		248 / 255,
@@ -9567,19 +9567,19 @@ var Cr = new fe({
 		205 / 255,
 		50 / 255
 	]
-}, Tr = [
+}, wr = [
 	,
 	,
 	,
-].fill("<percentage> | <number>[0, 255]"), Er = [
+].fill("<percentage> | <number>[0, 255]"), Tr = [
 	,
 	,
 	,
-].fill("<number>[0, 255]"), Dr = new fe({
+].fill("<number>[0, 255]"), $ = new fe({
 	id: "srgb",
 	name: "sRGB",
-	base: Cr,
-	linearGamut: Cr,
+	base: Sr,
+	linearGamut: Sr,
 	fromBase: (e) => e.map((e) => {
 		let t = e < 0 ? -1 : 1, n = e * t;
 		return n > .0031308 ? t * (1.055 * n ** (1 / 2.4) - .055) : 12.92 * e;
@@ -9589,23 +9589,23 @@ var Cr = new fe({
 		return n <= .04045 ? e / 12.92 : t * ((n + .055) / 1.055) ** 2.4;
 	}),
 	formats: {
-		rgb: { coords: Tr },
+		rgb: { coords: wr },
 		rgb_number: {
 			name: "rgb",
 			commas: !0,
-			coords: Er,
+			coords: Tr,
 			alpha: !1
 		},
 		color: {},
 		rgba: {
-			coords: Tr,
+			coords: wr,
 			commas: !0,
 			alpha: !0
 		},
 		rgba_number: {
 			name: "rgba",
 			commas: !0,
-			coords: Er
+			coords: Tr
 		},
 		hex: {
 			type: "custom",
@@ -9638,25 +9638,25 @@ var Cr = new fe({
 					coords: null,
 					alpha: 1
 				};
-				if (e === "transparent" ? (t.coords = wr.black, t.alpha = 0) : t.coords = wr[e], t.coords) return t;
+				if (e === "transparent" ? (t.coords = Cr.black, t.alpha = 0) : t.coords = Cr[e], t.coords) return t;
 			}
 		}
 	}
 });
-function Or(e) {
+function Er(e) {
 	return ke(e, [V, "y"]);
 }
-function kr(e, t) {
+function Dr(e, t) {
 	e = z(e), t = z(t);
-	let n = Math.max(Or(e), 0), r = Math.max(Or(t), 0);
+	let n = Math.max(Er(e), 0), r = Math.max(Er(t), 0);
 	return r > n && ([n, r] = [r, n]), (n + .05) / (r + .05);
 }
-var Ar = !1;
-function jr() {
-	Ar ||= (B.register(Dr), B.register(q), !0);
+var Or = !1;
+function kr() {
+	Or ||= (B.register($), B.register(q), !0);
 }
-function Mr(e) {
-	return jr(), {
+function Ar(e) {
+	return kr(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -9666,8 +9666,8 @@ function Mr(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function Nr(e) {
-	jr();
+function jr(e) {
+	kr();
 	let t = K(ae(e), q), [n, r, i] = t.coords;
 	return {
 		l: n ?? 0,
@@ -9676,8 +9676,8 @@ function Nr(e) {
 		alpha: t.alpha ?? 1
 	};
 }
-function Pr(e) {
-	if (typeof e == "string") return Nr(e);
+function Mr(e) {
+	if (typeof e == "string") return jr(e);
 	let [t, n, r] = e.components;
 	if (e.colorSpace === "oklch") return {
 		l: t,
@@ -9685,7 +9685,7 @@ function Pr(e) {
 		h: r,
 		alpha: e.alpha ?? 1
 	};
-	jr();
+	kr();
 	let i = K({
 		spaceId: "srgb",
 		coords: [
@@ -9702,21 +9702,21 @@ function Pr(e) {
 		alpha: i.alpha ?? 1
 	};
 }
+function Nr(e) {
+	return kr(), xr(Ar(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
+}
+function Pr(e) {
+	return kr(), xr(K(Ar(e), $), { format: "hex" });
+}
 function Fr(e) {
-	return jr(), Sr(Mr(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
+	return kr(), !!G(Ar(e), $);
 }
 function Ir(e) {
-	return jr(), Sr(K(Mr(e), Dr), { format: "hex" });
-}
-function Lr(e) {
-	return jr(), !!G(Mr(e), Dr);
-}
-function Rr(e) {
-	if (Lr(e)) return e;
+	if (Fr(e)) return e;
 	let t = 0, n = e.c;
 	for (let r = 0; r < 24; r++) {
 		let r = (t + n) / 2;
-		Lr({
+		Fr({
 			...e,
 			c: r
 		}) ? t = r : n = r;
@@ -9728,19 +9728,19 @@ function Rr(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-var zr = !1;
-function Br() {
-	zr ||= (B.register(Dr), B.register(q), !0);
+var Lr = !1;
+function Rr() {
+	Lr ||= (B.register($), B.register(q), !0);
 }
-function Vr(e) {
-	let t = Nr(e);
+function zr(e) {
+	let t = jr(e);
 	if (t.alpha !== 1) throw RangeError("Contrast requires opaque colors");
 	return t;
 }
-function Hr(e, t = "hex") {
+function Br(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = Nr(e);
-	return t === "hex" ? Ir(n) : t === "oklch" ? Fr(n) : Sr(K({
+	let n = jr(e);
+	return t === "hex" ? Pr(n) : t === "oklch" ? Nr(n) : xr(K({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -9748,16 +9748,16 @@ function Hr(e, t = "hex") {
 			n.h
 		],
 		alpha: n.alpha ?? 1
-	}, Dr), { format: "rgb" });
+	}, $), { format: "rgb" });
 }
-function Ur(e, t) {
+function Vr(e, t) {
 	let n = e.toFixed(t);
 	return n.includes(".") && (n = n.replace(/0+$/, "").replace(/\.$/, "")), Number(n) === 0 && (n = "0"), n;
 }
-function Wr(e, t = "hex") {
+function Hr(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = Nr(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${Ur(r * 100, 1)}%` : "";
-	if (t === "hex") return Ir(n).toUpperCase();
+	let n = jr(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${Vr(r * 100, 1)}%` : "";
+	if (t === "hex") return Pr(n).toUpperCase();
 	if (t === "rgb") {
 		let [e, t, a] = K({
 			spaceId: "oklch",
@@ -9767,15 +9767,15 @@ function Wr(e, t = "hex") {
 				n.h
 			],
 			alpha: r
-		}, Dr).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
+		}, $).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
 		return `${o(e)} ${o(t)} ${o(a)}${i}`;
 	}
-	let a = Ur(n.l * 100, 1), o = Ur(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
-	return Ur(s, 1) === "360" && (s = 0), `${a}% ${o} ${Ur(s, 1)}°${i}`;
+	let a = Vr(n.l * 100, 1), o = Vr(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
+	return Vr(s, 1) === "360" && (s = 0), `${a}% ${o} ${Vr(s, 1)}°${i}`;
 }
-function Gr(e, t) {
-	Br();
-	let n = Vr(e), r = Vr(t), i = kr({
+function Ur(e, t) {
+	Rr();
+	let n = zr(e), r = zr(t), i = Dr({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -9798,7 +9798,7 @@ function Gr(e, t) {
 		aaa: i >= 7
 	};
 }
-var Kr = [
+var Wr = [
 	50,
 	100,
 	200,
@@ -9811,8 +9811,8 @@ var Kr = [
 	900,
 	950
 ];
-function qr(e) {
-	return Br(), {
+function Gr(e) {
+	return Rr(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -9822,10 +9822,10 @@ function qr(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function Jr(e) {
-	return Br(), !!G(qr(e), Dr);
+function Kr(e) {
+	return Rr(), !!G(Gr(e), $);
 }
-function Yr(e, t) {
+function qr(e, t) {
 	let { lightnessMin: n, lightnessMax: r, clampSrgb: i, baseStep: a = 500 } = t, o = (e, t) => {
 		if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
 	};
@@ -9835,32 +9835,32 @@ function Yr(e, t) {
 	if (s < 0 || s > 1) throw RangeError("anchor.alpha must be between 0 and 1");
 	if (o(n, "lightnessMin"), o(r, "lightnessMax"), n < 0 || r > 1) throw RangeError("lightness endpoints must be between 0 and 1");
 	if (!(n < e.l && e.l < r)) throw RangeError("lightnessMin must be below anchor.l and lightnessMax above it");
-	if (!Kr.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
+	if (!Wr.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
 	if (a === 50 || a === 950) throw RangeError(`Boundary base step ${a} is unsupported for anchored ramps`);
-	let c = (e.h % 360 + 360) % 360, l = Kr.indexOf(a);
-	return Kr.map((t, a) => {
+	let c = (e.h % 360 + 360) % 360, l = Wr.indexOf(a);
+	return Wr.map((t, a) => {
 		let o;
-		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (Kr.length - 1 - l);
+		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (Wr.length - 1 - l);
 		let u = {
 			l: o,
 			c: e.c,
 			h: c,
 			alpha: s
-		}, d = i ? Rr(u) : { ...u }, f = i ? d : u;
+		}, d = i ? Ir(u) : { ...u }, f = i ? d : u;
 		return {
 			step: t,
 			source: u,
 			effective: d,
-			css: Fr(f),
-			hex: Ir(f).toUpperCase(),
+			css: Nr(f),
+			hex: Pr(f).toUpperCase(),
 			clamped: d.c < u.c - 1e-9,
-			inSrgb: Jr(f)
+			inSrgb: Kr(f)
 		};
 	});
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/font-trials.js
-var Xr = [
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/font-trials.js
+var Jr = [
 	{
 		id: "manrope-manrope",
 		name: "Manrope / Manrope",
@@ -9889,12 +9889,12 @@ var Xr = [
 		note: "Humanist sans with broad language coverage."
 	}
 ];
-function Zr(e) {
-	return Xr.find((t) => t.id === e) ?? null;
+function Yr(e) {
+	return Jr.find((t) => t.id === e) ?? null;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/type-trials.js
-var Qr = [
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/type-trials.js
+var Xr = [
 	"display",
 	"h1",
 	"h2",
@@ -9908,11 +9908,11 @@ var Qr = [
 	"label",
 	"note"
 ];
-function $r(e, t) {
+function Zr(e, t) {
 	if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
 }
-function ei({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
-	if ($r(e, "basePx"), $r(t, "ratio"), $r(n, "headingLeading"), $r(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
+function Qr({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
+	if (Zr(e, "basePx"), Zr(t, "ratio"), Zr(n, "headingLeading"), Zr(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
 	if (t < 1.067 || t > 1.333) throw RangeError("ratio must be 1.067..1.333");
 	if (n < 1.05 || n > 1.6) throw RangeError("headingLeading must be 1.05..1.6");
 	if (r < 1.3 || r > 2) throw RangeError("bodyLeading must be 1.3..2.0");
@@ -9929,7 +9929,7 @@ function ei({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeadi
 	}, s = Math.max(12, i / t);
 	o["body-sm"] = s, o.label = s, o.note = s;
 	let c = {};
-	for (let e of Qr) {
+	for (let e of Xr) {
 		let t = a(o[e]), i = [
 			"display",
 			"h1",
@@ -9946,7 +9946,7 @@ function ei({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeadi
 	}
 	return c;
 }
-function ti(e) {
+function $r(e) {
 	let t = [];
 	for (let [n, { sizePx: r, leadingPx: i }] of Object.entries(e)) t.push({
 		path: `primitive.type.size.${n}`,
@@ -9965,20 +9965,20 @@ function ti(e) {
 	});
 	return t;
 }
-function ni(e) {
+function ei(e) {
 	return Array.isArray(e) ? [...e] : String(e).split(",").map((e) => e.trim().replace(/^'|'$/g, "").replace(/^"|"$/g, "")).filter(Boolean);
 }
-function ri(e) {
+function ti(e) {
 	return [
 		{
 			path: "primitive.type.font.display",
 			$type: "fontFamily",
-			$value: ni(e.display)
+			$value: ei(e.display)
 		},
 		{
 			path: "primitive.type.font.body",
 			$type: "fontFamily",
-			$value: ni(e.body)
+			$value: ei(e.body)
 		},
 		{
 			path: "primitive.type.weight.semibold",
@@ -9988,8 +9988,8 @@ function ri(e) {
 	];
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/trials.js
-function ii({ root: e, dialog: t, model: n, session: r } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/trials.js
+function ni({ root: e, dialog: t, model: n, session: r } = {}) {
 	if (!e) throw Error("mountTrials requires a root element");
 	if (!t) throw Error("mountTrials requires a dialog element");
 	if (!n || typeof n.definitions != "function") throw Error("mountTrials requires a token model");
@@ -10018,7 +10018,7 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	function h() {
 		let e = i.querySelector("#font-comparison-grid");
 		e.replaceChildren();
-		for (let t of Xr) {
+		for (let t of Jr) {
 			let n = i.createElement("div");
 			n.className = "font-card";
 			let r = i.createElement("p");
@@ -10036,8 +10036,8 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 		}
 	}
 	function g(e) {
-		let t = Zr(e);
-		t && r.set("typography", ri(t), { pairing: e });
+		let t = Yr(e);
+		t && r.set("typography", ti(t), { pairing: e });
 	}
 	function _() {
 		r.clear("typography");
@@ -10053,11 +10053,11 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 		let e = i.querySelector("#type-pairing");
 		if (!e.options.length) {
 			e.append(new Option("No pairing (recorded fonts)", ""));
-			for (let t of Xr) e.append(new Option(t.name, t.id));
+			for (let t of Jr) e.append(new Option(t.name, t.id));
 		}
 		let t;
 		try {
-			t = ei({
+			t = Qr({
 				basePx: Number(i.querySelector("#type-base").value),
 				ratio: Number(i.querySelector("#type-ratio").value),
 				headingLeading: Number(i.querySelector("#type-heading-leading").value),
@@ -10074,7 +10074,7 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 			let t = i.createElement("tr");
 			t.append(f(e), p(`${r}px`), p(`${a}px`)), n.append(t);
 		}
-		let r = i.querySelector("#type-trial-preview"), a = e.value ? Zr(e.value) : null;
+		let r = i.querySelector("#type-trial-preview"), a = e.value ? Yr(e.value) : null;
 		r.replaceChildren(Object.assign(i.createElement("p"), {
 			className: "sample-display",
 			textContent: "Display",
@@ -10138,8 +10138,8 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	function w() {
 		if (!c) return;
 		let e = i.querySelector("#color-anchor-readout"), t = (c.alpha ?? 1) === 1 ? "" : `, opacity ${((c.alpha ?? 1) * 100).toFixed(2)}%`;
-		e.textContent = `${S(c)}${Jr(c) ? "" : " (sRGB fallback)"}${t}`;
-		let n = Hr(S({
+		e.textContent = `${S(c)}${Kr(c) ? "" : " (sRGB fallback)"}${t}`;
+		let n = Br(S({
 			...c,
 			alpha: 1
 		}), "hex");
@@ -10222,7 +10222,7 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	function j(e, t, i) {
 		let a = r.patches().find((n) => n.path === `primitive.color.${e}.${t}`), o = a ? a.$value : n.token(i)?.$value;
 		if (o == null) throw Error(`No stored value for ${i}; cannot load anchor`);
-		let s = Pr(o);
+		let s = Mr(o);
 		if (![
 			s.l,
 			s.c,
@@ -10267,7 +10267,7 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 		let e = { ...c };
 		return {
 			anchor: e,
-			ramp: Yr(e, {
+			ramp: qr(e, {
 				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
 				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
 				clampSrgb: i.querySelector("#color-guard").checked,
@@ -10309,13 +10309,13 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	]) d(i.querySelector(e), "input", b);
 	d(i.querySelector("#type-apply"), "click", () => {
 		try {
-			let e = ti(ei({
+			let e = $r(Qr({
 				basePx: Number(i.querySelector("#type-base").value),
 				ratio: Number(i.querySelector("#type-ratio").value),
 				headingLeading: Number(i.querySelector("#type-heading-leading").value),
 				bodyLeading: Number(i.querySelector("#type-body-leading").value)
 			})), t = i.querySelector("#type-pairing").value;
-			t && e.push(...ri(Zr(t))), r.set("typography", e, {
+			t && e.push(...ti(Yr(t))), r.set("typography", e, {
 				basePx: i.querySelector("#type-base").value,
 				ratio: i.querySelector("#type-ratio").value,
 				headingLeading: i.querySelector("#type-heading-leading").value,
@@ -10332,7 +10332,7 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	});
 	d(i.querySelector("#color-anchor-picker"), "input", (e) => {
 		if (!c) return;
-		let t = Pr(e.currentTarget.value);
+		let t = Mr(e.currentTarget.value);
 		c = {
 			l: t.l,
 			c: t.c,
@@ -10413,8 +10413,8 @@ function ii({ root: e, dialog: t, model: n, session: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/grid-guides.js
-function ai(e, t, n) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/grid-guides.js
+function ri(e, t, n) {
 	if (!Number.isFinite(e) || e <= 0 || !Number.isInteger(t) || t < 1 || !Number.isFinite(n) || n < 0) throw RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
 	let r = (e - (t - 1) * n) / t;
 	if (r <= 0) throw RangeError("Grid columns and gutters exceed the overall width");
@@ -10425,8 +10425,8 @@ function ai(e, t, n) {
 		gutterWidth: n
 	};
 }
-var oi = /* @__PURE__ */ new WeakMap(), si = /* @__PURE__ */ new WeakMap();
-function ci(e) {
+var ii = /* @__PURE__ */ new WeakMap(), ai = /* @__PURE__ */ new WeakMap();
+function oi(e) {
 	if (!e || e.getBoundingClientRect().width === 0) return null;
 	let t = getComputedStyle(e);
 	if (!["grid", "inline-grid"].includes(t.display)) return null;
@@ -10434,7 +10434,7 @@ function ci(e) {
 	if (!n.length) return null;
 	let r = e.getBoundingClientRect().width - (Number.parseFloat(t.paddingLeft) || 0) - (Number.parseFloat(t.paddingRight) || 0) - (Number.parseFloat(t.borderLeftWidth) || 0) - (Number.parseFloat(t.borderRightWidth) || 0), i = t.columnGap, a = i.endsWith("%") ? r * Number.parseFloat(i) / 100 : Number.parseFloat(i) || 0;
 	try {
-		ai(r, n.length, a);
+		ri(r, n.length, a);
 	} catch {
 		return null;
 	}
@@ -10444,7 +10444,7 @@ function ci(e) {
 		tracks: n
 	};
 }
-function li(e, t) {
+function si(e, t) {
 	e.replaceChildren();
 	let n = 0;
 	t.tracks.forEach((r) => {
@@ -10455,32 +10455,32 @@ function li(e, t) {
 		}
 	});
 }
-function ui(e, t) {
+function ci(e, t) {
 	t.overlay.remove(), t.position !== null && e.style.position === "relative" && (t.position ? e.style.setProperty("position", t.position, t.priority) : e.style.removeProperty("position"));
 }
-function di(e, t) {
-	let n = oi.get(e);
-	if (n && (ui(e, n), oi.delete(e)), !t) return null;
-	let r = ci(e);
+function li(e, t) {
+	let n = ii.get(e);
+	if (n && (ci(e, n), ii.delete(e)), !t) return null;
+	let r = oi(e);
 	if (!r) return null;
 	let i = getComputedStyle(e), a = i.position === "static" ? e.style.getPropertyValue("position") : null, o = e.style.getPropertyPriority("position");
 	a !== null && (e.style.position = "relative");
 	let s = document.createElement("div");
-	return s.className = "workbench-grid-guides", s.dataset.gridGuideOverlay = "", s.setAttribute("aria-hidden", "true"), s.style.insetInlineStart = i.paddingLeft, s.style.top = i.paddingTop, s.style.width = `${r.width}px`, s.style.height = `${Math.max(0, e.clientHeight - (Number.parseFloat(i.paddingTop) || 0) - (Number.parseFloat(i.paddingBottom) || 0))}px`, li(s, r), e.append(s), oi.set(e, {
+	return s.className = "workbench-grid-guides", s.dataset.gridGuideOverlay = "", s.setAttribute("aria-hidden", "true"), s.style.insetInlineStart = i.paddingLeft, s.style.top = i.paddingTop, s.style.width = `${r.width}px`, s.style.height = `${Math.max(0, e.clientHeight - (Number.parseFloat(i.paddingTop) || 0) - (Number.parseFloat(i.paddingBottom) || 0))}px`, si(s, r), e.append(s), ii.set(e, {
 		overlay: s,
 		position: a,
 		priority: o
 	}), r;
 }
-function fi(e, t) {
-	let n = si.get(e);
-	if (n && (ui(e, n), si.delete(e)), !t) return {
+function ui(e, t) {
+	let n = ai.get(e);
+	if (n && (ci(e, n), ai.delete(e)), !t) return {
 		available: !1,
 		grids: 0
 	};
 	let r = [...e.querySelectorAll("[data-page-grid]")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({
 		region: e,
-		geometry: ci(e)
+		geometry: oi(e)
 	})).filter((e) => e.geometry);
 	if (!r.length) return {
 		available: !1,
@@ -10503,7 +10503,7 @@ function fi(e, t) {
 	}, f = i.position === "static" ? e.style.getPropertyValue("position") : null, p = e.style.getPropertyPriority("position");
 	f !== null && (e.style.position = "relative");
 	let m = document.createElement("div");
-	return m.className = "workbench-grid-guides workbench-page-grid-guides", m.dataset.pageGridGuideOverlay = "", m.setAttribute("aria-hidden", "true"), m.style.left = `${l}px`, m.style.top = "0px", m.style.width = `${d.width}px`, m.style.height = `${e.scrollHeight}px`, li(m, d), e.append(m), si.set(e, {
+	return m.className = "workbench-grid-guides workbench-page-grid-guides", m.dataset.pageGridGuideOverlay = "", m.setAttribute("aria-hidden", "true"), m.style.left = `${l}px`, m.style.top = "0px", m.style.width = `${d.width}px`, m.style.height = `${e.scrollHeight}px`, si(m, d), e.append(m), ai.set(e, {
 		overlay: m,
 		position: f,
 		priority: p
@@ -10514,9 +10514,9 @@ function fi(e, t) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/spacing-evidence.js
-var pi = /* @__PURE__ */ new WeakMap();
-function mi(e, t) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/spacing-evidence.js
+var di = /* @__PURE__ */ new WeakMap();
+function fi(e, t) {
 	let n = String(e ?? "").trim();
 	if (n === "0") return 0;
 	if (n.endsWith("px")) {
@@ -10529,24 +10529,24 @@ function mi(e, t) {
 	}
 	return null;
 }
-function hi(e) {
+function pi(e) {
 	return `${Math.round(e * 100) / 100}px`;
 }
-function gi(e, t) {
+function mi(e, t) {
 	try {
 		return e.querySelector(t);
 	} catch {
 		return null;
 	}
 }
-function _i(e, t) {
+function hi(e, t) {
 	let n = t.ownerDocument ?? document;
 	if (e.kind === "property") {
-		let r = gi(t, e.target);
+		let r = mi(t, e.target);
 		if (!r) return { status: `Unavailable: no element matches ${e.target}` };
 		let i = n.defaultView?.getComputedStyle(r);
 		if (!i) return { status: "Unavailable: no computed style" };
-		let a = n.defaultView?.getComputedStyle(n.documentElement)?.fontSize, o = e.token ? mi(i.getPropertyValue(e.token), Number.parseFloat(a ?? "") || null) : null, s = mi(i.getPropertyValue(e.property), Number.parseFloat(a ?? "") || null);
+		let a = n.defaultView?.getComputedStyle(n.documentElement)?.fontSize, o = e.token ? fi(i.getPropertyValue(e.token), Number.parseFloat(a ?? "") || null) : null, s = fi(i.getPropertyValue(e.property), Number.parseFloat(a ?? "") || null);
 		return s === null ? { status: `Unavailable: cannot measure ${e.property}` } : e.token ? o === null ? {
 			status: `Unavailable: token ${e.token} is not a length`,
 			measured: s
@@ -10559,7 +10559,7 @@ function _i(e, t) {
 			measured: s
 		};
 	}
-	let r = gi(t, e.from), i = gi(t, e.to);
+	let r = mi(t, e.from), i = mi(t, e.to);
 	if (!r || !i) return { status: `Unavailable: missing ${r ? e.to : e.from}` };
 	if (r.parentElement !== i.parentElement) return { status: "Unavailable: relationship elements are not siblings" };
 	let a = r.getBoundingClientRect(), o = i.getBoundingClientRect();
@@ -10569,7 +10569,7 @@ function _i(e, t) {
 		status: "Unmapped",
 		measured: s
 	};
-	let c = r.parentElement, l = n.defaultView?.getComputedStyle(c), u = mi(l?.getPropertyValue(e.token), Number.parseFloat(n.defaultView?.getComputedStyle(n.documentElement)?.fontSize ?? "") || null);
+	let c = r.parentElement, l = n.defaultView?.getComputedStyle(c), u = fi(l?.getPropertyValue(e.token), Number.parseFloat(n.defaultView?.getComputedStyle(n.documentElement)?.fontSize ?? "") || null);
 	return u === null ? {
 		status: `Unavailable: token ${e.token} is not a length on the parent`,
 		measured: s
@@ -10579,17 +10579,17 @@ function _i(e, t) {
 		declared: u
 	};
 }
-function vi(e) {
+function gi(e) {
 	if (e && typeof e.querySelectorAll == "function") for (let t of e.querySelectorAll(".specimen-spacing-values")) {
-		let e = pi.get(t);
+		let e = di.get(t);
 		if (!e) continue;
-		let n = _i(e.binding, e.specimen);
-		e.measuredChip.textContent = n.measured === void 0 ? "measured n/a" : hi(n.measured), e.declaredChip.textContent = n.declared === void 0 ? (e.binding.token, "declared n/a") : hi(n.declared), e.status.textContent = n.status;
+		let n = hi(e.binding, e.specimen);
+		e.measuredChip.textContent = n.measured === void 0 ? "measured n/a" : pi(n.measured), e.declaredChip.textContent = n.declared === void 0 ? (e.binding.token, "declared n/a") : pi(n.declared), e.status.textContent = n.status;
 	}
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/inspector.js
-var yi = "--sandbox-semantic-color-", bi = [
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/inspector.js
+var _i = "--sandbox-semantic-color-", vi = [
 	[
 		"canvas",
 		"Canvas",
@@ -10716,7 +10716,7 @@ var yi = "--sandbox-semantic-color-", bi = [
 		"Read-only control text"
 	]
 ].map(([e, t, n]) => ({
-	token: yi + e,
+	token: _i + e,
 	label: t,
 	usedFor: n,
 	evidence: "Proposed",
@@ -10727,7 +10727,7 @@ var yi = "--sandbox-semantic-color-", bi = [
 		"info"
 	].includes(e) ? "feedback" : "regular"
 }));
-function xi({ root: e, model: t, session: n, copy: r } = {}) {
+function yi({ root: e, model: t, session: n, copy: r } = {}) {
 	if (!e) throw Error("mountInspector requires a root element");
 	if (!t || typeof t.definitions != "function") throw Error("mountInspector requires a token model");
 	if (!n) throw Error("mountInspector requires a trial session");
@@ -10762,7 +10762,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 		return d(s, n);
 	}
 	function f(e, t) {
-		let n = Hr(e, t);
+		let n = Br(e, t);
 		return /^#[0-9a-fA-F]{3,8}$/.test(n) ? n.toUpperCase() : n;
 	}
 	function p(e) {
@@ -10856,7 +10856,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 			e.style.width = t, e.style.display = t ? "" : "none";
 		}
 		let n = i.querySelector(".spacing-icon-control");
-		vi(e), n && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(n).columnGap}; field gap ${l("--sandbox-semantic-micro-field-gap")}; control inset ${l("--sandbox-semantic-micro-control-inset-block")} / ${l("--sandbox-semantic-micro-control-inset-inline")}`);
+		gi(e), n && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(n).columnGap}; field gap ${l("--sandbox-semantic-micro-field-gap")}; control inset ${l("--sandbox-semantic-micro-control-inset-block")} / ${l("--sandbox-semantic-micro-control-inset-inline")}`);
 		let r = i.querySelector("#spacing-macro");
 		if (r && r.children.length >= 2) {
 			let e = r.children, t = e[1].getBoundingClientRect().top - e[0].getBoundingClientRect().bottom;
@@ -10886,10 +10886,10 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 		} catch (e) {
 			c = /* @__PURE__ */ new Map(), s = e.message;
 		}
-		let l = new Set(bi.map((e) => e.token));
-		for (let e of c.keys()) e.startsWith(yi) && l.add(e);
+		let l = new Set(vi.map((e) => e.token));
+		for (let e of c.keys()) e.startsWith(_i) && l.add(e);
 		a = [...l].map((e) => {
-			let r = bi.find((t) => t.token === e), i = e.slice(25), a = {
+			let r = vi.find((t) => t.token === e), i = e.slice(25), a = {
 				token: e,
 				label: i.replaceAll("-", " "),
 				usedFor: "Consumer-defined",
@@ -11010,7 +11010,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 				l.className = "ramp-value";
 				let u = t.error || t.formatted, f = u;
 				if (!t.error && c !== "hex") try {
-					f = Wr(t.formatValue ?? t.value, c);
+					f = Hr(t.formatValue ?? t.value, c);
 				} catch {
 					f = u;
 				}
@@ -11067,7 +11067,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 				"info"
 			]
 		]) {
-			let o = a.find((e) => e.token === yi + n), s = a.find((e) => e.token === yi + r);
+			let o = a.find((e) => e.token === _i + n), s = a.find((e) => e.token === _i + r);
 			if (!s) continue;
 			let c = i.createElement("div");
 			c.className = "practical-color", c.append(y(s), i.createTextNode(t)), o && !o.error && !s.error ? (c.style.color = o.value, c.style.background = s.value, c.append(i.createTextNode(" · actual foreground / background"))) : c.append(i.createTextNode(" · foreground unspecified; no passing pair assumed")), e.append(c);
@@ -11076,7 +11076,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 	function O() {
 		let e = i.querySelector("#contrast-rows");
 		e.replaceChildren();
-		let t = (e) => a.find((t) => t.token === yi + e), n = [
+		let t = (e) => a.find((t) => t.token === _i + e), n = [
 			[
 				"Body text",
 				"text",
@@ -11163,7 +11163,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 			l.className = "contrast-sample";
 			try {
 				if (!n || !s || n.error || s.error) throw Error("Missing or invalid color token");
-				let e = Gr(n.formatValue ?? n.value, s.formatValue ?? s.value);
+				let e = Ur(n.formatValue ?? n.value, s.formatValue ?? s.value);
 				l.textContent = "Aa · Sample text", l.style.color = n.value, l.style.background = s.value, c.append(l, v(`${e.ratio.toFixed(2)}:1`), g(e.aa), g(e.aaa));
 			} catch (e) {
 				c.append(l, v(`Unavailable: ${e.message}`), g(null), g(null));
@@ -11185,8 +11185,8 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 		let t = i.querySelector("#grid-measurements tbody");
 		t.replaceChildren();
 		for (let e of i.querySelectorAll("[data-grid-specimen]")) {
-			di(e, i.querySelector("#grid-guides-toggle").getAttribute("aria-pressed") === "true");
-			let n = ci(e);
+			li(e, i.querySelector("#grid-guides-toggle").getAttribute("aria-pressed") === "true");
+			let n = oi(e);
 			if (!n) continue;
 			let { width: r, gutter: a, tracks: o } = n, s = Math.min(...o), c = Math.max(...o), l = i.createElement("tr");
 			l.append(v(e.dataset.gridName || "Grid"), m(k(r)), m(String(o.length)), m(s === c ? k(c) : `${k(s)} – ${k(c)}`), m(k(a))), t.append(l);
@@ -11220,7 +11220,7 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 			}
 			n.append(a, c), r.append(n);
 		}
-		let s = a.find((e) => e.token === yi + "canvas"), c = i.createElement("p");
+		let s = a.find((e) => e.token === _i + "canvas"), c = i.createElement("p");
 		c.append(y(s), i.createTextNode("Canvas · "), s?.formatted ? p(s.formatted) : i.createTextNode("Unavailable")), r.append(c);
 	}
 	let N = () => T(), P = () => {
@@ -11243,50 +11243,11 @@ function xi({ root: e, model: t, session: n, copy: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/website.js
-var Si = /^[a-z0-9]+(?:-[a-z0-9]+)*$/, Ci = /* @__PURE__ */ new Set(["style-trial", "website-overview"]);
-function Q(e) {
-	throw Error(`Invalid website: ${e}`);
-}
-function $(e) {
-	return typeof e == "string" && e.trim() !== "";
-}
-function wi(e) {
-	let t = /* @__PURE__ */ new Map();
-	for (let n of e.pages) (!n || typeof n != "object") && Q("every page must be an object"), $(n.id) || Q("every page requires a non-empty id"), Si.test(n.id) || Q(`page id "${n.id}" must be kebab-case (a-z, 0-9, hyphen)`), t.has(n.id) && Q(`duplicate page id "${n.id}"`), $(n.label) || Q(`page "${n.id}" requires a non-empty label`), $(n.type) || Q(`page "${n.id}" requires a non-empty type`), typeof n.required != "boolean" && Q(`page "${n.id}" requires a boolean required flag`), n.required && !$(n.reason) && Q(`required page "${n.id}" must state a reason`), n.render !== void 0 && typeof n.render != "function" && Q(`page "${n.id}" render must be a function when present`), n.external !== void 0 && !$(n.external) && Q(`page "${n.id}" external must be a non-empty boundary description when present`), n.render && n.external !== void 0 && Q(`page "${n.id}" cannot be both rendered and an external boundary`), t.set(n.id, n);
-	for (let n of e.pages) n.parentId !== void 0 && ($(n.parentId) || Q(`page "${n.id}" parentId must be a non-empty id`), t.has(n.parentId) || Q(`page "${n.id}" names unknown parent "${n.parentId}"`), n.parentId === n.id && Q(`page "${n.id}" cannot be its own parent`));
-	for (let n of e.pages) {
-		let e = /* @__PURE__ */ new Set(), r = n;
-		for (; r && r.parentId !== void 0;) e.has(r.id) && Q(`hierarchy cycle at page "${r.id}"`), e.add(r.id), r = t.get(r.parentId);
-	}
-	return t;
-}
-function Ti(e, t) {
-	Array.isArray(e.flows) || Q("flows must be an array");
-	let n = /* @__PURE__ */ new Set();
-	for (let r of e.flows) {
-		(!r || typeof r != "object") && Q("every flow must be an object"), $(r.id) || Q("every flow requires a non-empty id"), Si.test(r.id) || Q(`flow id "${r.id}" must be kebab-case (a-z, 0-9, hyphen)`), n.has(r.id) && Q(`duplicate flow id "${r.id}"`), n.add(r.id), $(r.label) || Q(`flow "${r.id}" requires a non-empty label`), $(r.success) || Q(`flow "${r.id}" requires a success condition`), (!Array.isArray(r.pageIds) || r.pageIds.length === 0) && Q(`flow "${r.id}" requires at least one page`);
-		for (let e of r.pageIds) t.has(e) || Q(`flow "${r.id}" names unknown page "${e}"`);
-	}
-}
-function Ei(e, t) {
-	for (let t of e.pages) t.required && !t.render && t.external === void 0 && Q(`required internal page "${t.id}" is neither rendered nor an external boundary`);
-	for (let n of e.flows) for (let e of n.pageIds) {
-		let r = t.get(e);
-		!r.render && r.external === void 0 && Q(`flow "${n.id}" includes unavailable page "${e}"`);
-	}
-}
-function Di(e) {
-	(!e || typeof e != "object") && Q("descriptor must be an object"), $(e.title) || Q("title must be a non-empty string"), Ci.has(e.stage) || Q(`stage must be "style-trial" or "website-overview", got ${JSON.stringify(e.stage)}`), (!Array.isArray(e.pages) || e.pages.length === 0) && Q("pages must be a non-empty array"), e.createState !== void 0 && typeof e.createState != "function" && Q("createState must be a function when present");
-	let t = wi(e);
-	Ti(e, t), $(e.entry) || Q("entry must name a page id");
-	let n = t.get(e.entry);
-	return n || Q(`entry names unknown page "${e.entry}"`), n.render || Q(`entry page "${n.id}" must be rendered`), e.stage === "website-overview" && Ei(e, t), e;
-}
-function Oi(e) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/website.js
+function bi(e) {
 	return e.render ? "available" : e.external === void 0 ? "planned" : "external";
 }
-function ki(e) {
+function xi(e) {
 	let t = String(e ?? "").replace(/^#/, "");
 	if (t === "" || t === "/") return {
 		id: null,
@@ -11303,7 +11264,7 @@ function ki(e) {
 		params: new URLSearchParams(a)
 	};
 }
-function Ai(e, t, n, r) {
+function Si(e, t, n, r) {
 	let i = e.createElement("section");
 	i.className = "site-page site-page-message", i.dataset.sitePageStatus = "message";
 	let a = e.createElement("h1");
@@ -11311,11 +11272,10 @@ function Ai(e, t, n, r) {
 	let o = e.createElement("p");
 	return o.className = "sample-body", o.textContent = n, i.append(o), r && i.append(r), i;
 }
-function ji({ root: e, website: t, onPageChange: n } = {}) {
+function Ci({ root: e, website: t, onPageChange: n } = {}) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("mountWebsitePreview requires an element root");
 	let r = e.ownerDocument ?? document, i = r.defaultView;
-	if (!t) throw Error("mountWebsitePreview requires a website descriptor");
-	Di(t);
+	if (!t || !Array.isArray(t.pages)) throw Error("mountWebsitePreview requires a bound website descriptor");
 	let a = new Map(t.pages.map((e) => [e.id, e])), o = typeof t.createState == "function" ? t.createState() : {}, s = null, c = !1, l = !0;
 	function u() {
 		s?.destroy?.(), s = null, e.replaceChildren();
@@ -11332,12 +11292,12 @@ function ji({ root: e, website: t, onPageChange: n } = {}) {
 	function p(t, n, i) {
 		let a = r.createElement("a");
 		a.href = `#/${i}`, a.textContent = "Go to the entry page";
-		let o = Ai(r, t, n, a);
+		let o = Si(r, t, n, a);
 		return e.replaceChildren(o), o;
 	}
 	function m() {
 		if (c) return;
-		let { id: m, params: h, malformed: g } = ki(i.location.hash);
+		let { id: m, params: h, malformed: g } = xi(i.location.hash);
 		u();
 		let _ = null, v = "available", y = null;
 		if (g !== void 0) v = "invalid", _ = p("Page not found", `This preview cannot open "${g}". Choose an available destination below.`, t.entry);
@@ -11380,13 +11340,12 @@ function ji({ root: e, website: t, onPageChange: n } = {}) {
 		}
 	};
 }
-function Mi(e) {
+function wi(e) {
 	return e === "available" ? "Available" : e === "external" ? "External boundary" : "Planned";
 }
-function Ni({ root: e, website: t, openPage: n } = {}) {
+function Ti({ root: e, website: t, openPage: n } = {}) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("mountWebsiteOverview requires an element root");
-	if (!t) throw Error("mountWebsiteOverview requires a website descriptor");
-	Di(t);
+	if (!t || !Array.isArray(t.pages)) throw Error("mountWebsiteOverview requires a bound website descriptor");
 	let r = e.ownerDocument ?? document, i = new Map(t.pages.map((e) => [e.id, e])), a = r.createElement("section");
 	a.id = "website-overview", a.className = "chapter", a.dataset.catalogSection = "", a.setAttribute("aria-labelledby", "website-overview-heading");
 	let o = r.createElement("h2");
@@ -11395,14 +11354,14 @@ function Ni({ root: e, website: t, openPage: n } = {}) {
 	s.className = "section-note", s.textContent = t.stage === "style-trial" ? "Representative style trial. Destinations marked Planned are part of the confirmed plan but have no prototype page yet." : "Confirmed coverage with every required internal destination available.", a.append(o, s);
 	let c = i.get(t.entry), l = t.pages.filter((e) => e.required && e.external === void 0), u = l.filter((e) => e.render), d = new Set(l.map((e) => e.type)), f = r.createElement("p");
 	f.className = "section-note", f.dataset.siteStage = t.stage, f.textContent = `Entry ${c?.label ?? t.entry} · ${u.length} of ${l.length} required internal destinations available · ${d.size} required page type${d.size === 1 ? "" : "s"} · ${t.flows.length} journey${t.flows.length === 1 ? "" : "s"}`, a.append(f);
-	function p(e, t) {
-		let i = r.createElement("a");
-		return i.href = `preview.html#/${e.id}${t ? `?${t}` : ""}`, i.dataset.sitePageLink = e.id, i.textContent = e.label, i.addEventListener("click", (r) => {
+	function p(e) {
+		let t = e.params ?? {}, i = new URLSearchParams(t).toString(), a = r.createElement("a");
+		return a.href = `preview.html#/${e.id}${i ? `?${i}` : ""}`, a.dataset.sitePageLink = e.id, a.textContent = e.label, a.addEventListener("click", (r) => {
 			r.metaKey || r.ctrlKey || r.shiftKey || r.altKey || r.button !== 0 || typeof n == "function" && (r.preventDefault(), n({
 				id: e.id,
 				params: t
 			}));
-		}), i;
+		}), a;
 	}
 	let m = r.createElement("div");
 	m.className = "site-overview-block";
@@ -11412,12 +11371,12 @@ function Ni({ root: e, website: t, openPage: n } = {}) {
 	g.className = "site-overview-tree";
 	let _ = (e) => t.pages.filter((t) => e === void 0 ? t.parentId === void 0 : t.parentId === e), v = (e, t) => {
 		for (let n of _(e)) {
-			let e = r.createElement("li"), i = Oi(n), a = r.createElement("span");
+			let e = r.createElement("li"), i = bi(n), a = r.createElement("span");
 			a.className = "site-overview-label", i === "available" ? a.append(p(n)) : a.textContent = n.label;
 			let o = r.createElement("code");
 			o.className = "technical-chip", o.textContent = n.type;
 			let s = r.createElement("span");
-			if (s.className = "evidence-badge", s.dataset.siteStatus = i, s.textContent = Mi(i), e.append(a, r.createTextNode(" "), o, r.createTextNode(" "), s), i !== "available") {
+			if (s.className = "evidence-badge", s.dataset.siteStatus = i, s.textContent = wi(i), e.append(a, r.createTextNode(" "), o, r.createTextNode(" "), s), i !== "available") {
 				let t = r.createElement("a");
 				t.href = `preview.html#/${n.id}`, t.className = "site-overview-direct", t.textContent = "direct", t.title = "Open this destination directly in Preview", e.append(r.createTextNode(" "), t);
 			}
@@ -11448,7 +11407,7 @@ function Ni({ root: e, website: t, openPage: n } = {}) {
 	C.append(w);
 	let T = r.createElement("tbody");
 	for (let e of t.pages) {
-		let t = Oi(e), n = r.createElement("tr"), i = r.createElement("td");
+		let t = bi(e), n = r.createElement("tr"), i = r.createElement("td");
 		i.append(t === "available" ? p(e) : r.createTextNode(e.label));
 		let a = r.createElement("td"), o = r.createElement("code");
 		o.className = "technical-chip", o.textContent = e.type, a.append(o);
@@ -11457,7 +11416,7 @@ function Ni({ root: e, website: t, openPage: n } = {}) {
 		let c = r.createElement("td");
 		c.textContent = e.reason ?? (e.external === void 0 ? "—" : e.external);
 		let l = r.createElement("td"), u = r.createElement("span");
-		u.className = "evidence-badge", u.dataset.siteStatus = t, u.textContent = Mi(t), l.append(u), n.append(i, a, s, c, l), T.append(n);
+		u.className = "evidence-badge", u.dataset.siteStatus = t, u.textContent = wi(t), l.append(u), n.append(i, a, s, c, l), T.append(n);
 	}
 	if (S.append(C, T), b.append(x, S), a.append(b), t.flows.length > 0) {
 		let e = r.createElement("div");
@@ -11482,8 +11441,8 @@ function Ni({ root: e, website: t, openPage: n } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/workbench.js
-function Pi({ document: e, project: t, model: n } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/workbench.js
+function Ei({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
 	if (!n) throw Error("mountWorkbench requires a token model");
@@ -11504,11 +11463,11 @@ function Pi({ document: e, project: t, model: n } = {}) {
 				return !1;
 			}
 		};
-		l = Ni({
+		l = Ti({
 			root: i,
 			website: t.website,
 			openPage: ({ id: t, params: r }) => {
-				let i = r ?? "", o = (a.getAttribute("src") ?? "./preview.html").split("#")[0], s = `#/${t}${i ? i.startsWith("?") ? i : `?${i}` : ""}`;
+				let i = r ? new URLSearchParams(r).toString() : "", o = (a.getAttribute("src") ?? "./preview.html").split("#")[0], s = `#/${t}${i ? `?${i}` : ""}`;
 				n() ? a.contentDocument.defaultView.location.hash = s : a.src = `${o}${s}`, e.location.hash !== "#preview" && (e.location.hash = "preview");
 			}
 		}), i.prepend(l.section);
@@ -11528,12 +11487,12 @@ function Pi({ document: e, project: t, model: n } = {}) {
 		model: n,
 		session: f
 	});
-	return d = ii({
+	return d = ni({
 		root: r,
 		dialog: o,
 		model: n,
 		session: f
-	}), u = xi({
+	}), u = yi({
 		root: r,
 		model: n,
 		session: f,
@@ -11543,8 +11502,8 @@ function Pi({ document: e, project: t, model: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/preview.js
-function Fi({ document: e, project: t } = {}) {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/preview.js
+function Di({ document: e, project: t } = {}) {
 	if (!e) throw Error("mountPreview requires a document");
 	let n = e.querySelector("#preview-root");
 	if (!n) throw Error("mountPreview: missing required root #preview-root");
@@ -11563,7 +11522,7 @@ function Fi({ document: e, project: t } = {}) {
 		for (let e of c) t.includes(e) || (m.unobserve(e), c.delete(e));
 		if (a) for (let e of t) c.has(e) || (c.add(e), m.observe(e));
 		else m.disconnect(), c.clear();
-		let r = fi(n, a);
+		let r = ui(n, a);
 		return e && d(r), r;
 	}
 	function p() {
@@ -11581,7 +11540,7 @@ function Fi({ document: e, project: t } = {}) {
 			e.addEventListener("load", t), h.push(() => e.removeEventListener("load", t));
 		}
 	}
-	return u(e.defaultView, "resize", p), u(e.defaultView, "load", p), e.fonts?.ready.then(p), i = r ? ji({
+	return u(e.defaultView, "resize", p), u(e.defaultView, "load", p), e.fonts?.ready.then(p), i = r ? Ci({
 		root: n,
 		website: t.website,
 		onPageChange: () => {
@@ -11596,21 +11555,21 @@ function Fi({ document: e, project: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/project.js
-var Ii = /* @__PURE__ */ t({
-	mountCatalog: () => Bi,
-	renderPreview: () => Vi,
-	typeAliases: () => Li
-}), Li = {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/project.js
+var Oi = /* @__PURE__ */ t({
+	mountCatalog: () => Mi,
+	renderPreview: () => Ni,
+	typeAliases: () => ki
+}), ki = {
 	small: "body-sm",
 	lead: "body-lg",
 	title: "h2",
 	heading: "h3",
 	price: "body-lg",
 	"card-title": "body"
-}, Ri = 0;
-function zi(e, t) {
-	let n = `foundations-demo-${++Ri}`, r = e.createElement("section");
+}, Ai = 0;
+function ji(e, t) {
+	let n = `foundations-demo-${++Ai}`, r = e.createElement("section");
 	r.id = `${n}-section`, r.className = "chapter", r.dataset.catalogSection = "", r.setAttribute("aria-labelledby", `${n}-heading`);
 	let i = e.createElement("h2");
 	i.id = `${n}-heading`, i.className = "section-heading", i.tabIndex = -1, i.textContent = "Foundations demo";
@@ -11625,14 +11584,14 @@ function zi(e, t) {
 		r.remove();
 	} };
 }
-function Bi(e) {
+function Mi(e) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("mountCatalog requires an HTMLElement root (#project-catalog)");
-	let t = zi(e.ownerDocument ?? document, e);
+	let t = ji(e.ownerDocument ?? document, e);
 	return { destroy() {
 		t.destroy();
 	} };
 }
-function Vi(e) {
+function Ni(e) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("renderPreview requires an HTMLElement root (#preview-root)");
 	let t = e.ownerDocument ?? document, n = t.createElement("h1");
 	n.className = "sample-h1", n.textContent = "Foundations preview";
@@ -11642,7 +11601,7 @@ function Vi(e) {
 	f(i);
 	let a = t.createElement("div");
 	a.append(p({
-		id: `preview-foundation-field-${++Ri}`,
+		id: `preview-foundation-field-${++Ai}`,
 		label: "Preview field",
 		help: "Local state only; nothing is sent or stored."
 	}));
@@ -11652,19 +11611,19 @@ function Vi(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-5Tr254/src/components/main.js
-var Hi = document.documentElement.dataset.workbenchView;
-if (Hi !== "catalog" && Hi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Hi ?? "none"})`);
-var Ui = a(n.namespaces.sandbox, {
+//#region ../../../../AppData/Local/Temp/workbench-template-FagVTr/src/components/main.js
+var Pi = document.documentElement.dataset.workbenchView;
+if (Pi !== "catalog" && Pi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Pi ?? "none"})`);
+var Fi = a(n.namespaces.sandbox, {
 	matches: (e) => window.matchMedia(e).matches,
 	query: "(width <= 767px)"
 });
-Hi === "catalog" ? Pi({
+Pi === "catalog" ? Ei({
 	document,
-	project: Ii,
-	model: Ui
-}) : Fi({
+	project: Oi,
+	model: Fi
+}) : Di({
 	document,
-	project: Ii
+	project: Oi
 });
 //#endregion

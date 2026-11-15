@@ -8,11 +8,13 @@ Use this route when the request is a whole website rather than one page, when a 
 
 If no confirmed plan exists, stop and reach `website-planning` first. This reference never derives coverage from a screenshot; a confirmed plan is the structural authority.
 
-A plan that cannot supply an entry page, a reason for each required destination, or a journey's success condition is not usable as confirmed structure. Ask for the missing decision, or route the plan back to `website-planning` for a revision; never fill the gap with invented coverage.
+A plan that cannot supply an entry page, a reason for each required destination, or a journey's success condition is not usable as confirmed structure. Ask for the missing decision, or send a scoped structural amendment back to `website-planning`; never fill the gap with invented coverage.
+
+The build reads the plan's typed `json` block, so page and journey facts exist once. A hand-maintained descriptor copy is an authoring error, not a fallback.
 
 ## Recording the plan in the workspace
 
-Keep the canonical plan where the planner put it, normally `<consumer-project>/docs/website-plan.md`. Do not copy or rewrite it into the workspace. In `reference-analysis.md` record:
+Keep the canonical plan where the planner put it, normally `<consumer-project>/design/site-plan.md` (or `design/plans/<brief>.md` for unrelated briefs) and listed in `design/workspace.md`. Do not copy or rewrite it into the workspace, and never place it under `src/assets` — that directory is published. In the experiment's `reference-analysis.md` record:
 
 - the plan path and its structural status;
 - the active style reference and whether the direction is proposed or accepted;
@@ -33,64 +35,37 @@ A style revision on an already-expanded overview keeps the `website-overview` st
 
 Confirm the style interpretation before building the trial. Review the trial before expanding. One active candidate at a time: revise the same prototype instead of adding a variant switcher or duplicated site copies.
 
-Structure discovered during design work is an amendment proposed to the human and then written into the plan; it is never added silently to the descriptor.
+Structure discovered during design work is an amendment sent back to `website-planning`, with the affected page and journey IDs. That skill edits the typed block after the human confirms the changed scope; the workbench then rebuilds. Never edit structure into the descriptor first and never rewrite the plan from this side.
 
-## Descriptor
+## Project wiring
 
-`src/components/project.js` exports `website` alongside `mountCatalog(root)`:
+`src/components/project.js` exports `website` alongside `mountCatalog(root)`. Build it from the plan metadata plus the browser-owned parts:
 
 ```js
-export const website = {
-  title: 'Laptop store',
-  stage: 'website-overview', // or 'style-trial'
-  entry: 'home',
-  createState: () => ({ cart: [], order: null }),
-  pages: [
-    {
-      id: 'home',
-      label: 'Home',
-      type: 'landing',
-      required: true,
-      reason: 'Start the browse journey',
-      render: renderHome,
-    },
-    {
-      id: 'listing',
-      label: 'Laptops',
-      type: 'listing',
-      parentId: 'home',
-      required: true,
-      reason: 'Compare models',
-      render: renderListing,
-    },
-    {
-      id: 'checkout',
-      label: 'Checkout',
-      type: 'checkout',
-      parentId: 'cart',
-      required: true,
-      reason: 'Complete the purchase',
-      external: 'Card payment happens on the provider side',
-    },
-  ],
-  flows: [
-    {
-      id: 'purchase',
-      label: 'Buy a laptop',
-      pageIds: ['home', 'listing', 'cart', 'checkout', 'confirmation'],
-      success: 'Confirmation shows the chosen model',
-    },
-  ],
+import sitePlan from 'virtual:workbench-site-plan';
+import { bindWebsitePlan } from './website.js';
+
+const renderers = {
+  home: mount(renderHome),
+  listing: mount(renderListing),
+  product: mount(renderProduct),
+  cart: mount(renderCart),
+  checkout: mount(renderCheckout),
+  confirmation: mount(renderConfirmation),
+  support: mount(renderSupport),
 };
+
+export const website = bindWebsitePlan(sitePlan, {
+  stage: 'website-overview', // or 'style-trial'
+  renderers,
+  createState: () => ({ cart: [], order: null }),
+});
 ```
 
-Page fields: `id`, `label`, `type`, `parentId?`, `required`, `reason`, `render?`, `external?`.
-
-- `id` and flow `id` are kebab-case and unique; the sitemap, journeys and the plan use the same IDs.
-- A `required` page states a `reason`. Optional pages are allowed when the request includes them.
-- `external` is a boundary description, not a link and not a renderer. Never model a checkout, auth or payment provider as an internal page.
-- During a style trial, non-entry pages may omit `render`; the overview shows them as planned. In `website-overview`, every required internal page and every internal flow destination must render, or validation refuses the descriptor.
-- A page never has both `render` and `external`.
+- Title, entry, pages, flows and trial IDs come from the plan. The project supplies only stage, renderer functions and the state factory.
+- A renderer key must name a page in the plan. An external boundary never has one.
+- A style trial may omit renderers for non-entry pages; `website-overview` requires every required internal page and every internal flow destination.
+- `stage` is implementation state, not an approval. Never infer acceptance from a stage, a passing build or a valid plan.
 
 ## Page render contract
 
@@ -107,7 +82,7 @@ function renderListing(container, { state, params, navigate }) {
 
 - `container` is a fresh element inside the existing Preview sandbox. Never replace the sandbox element itself; trial overrides live on it.
 - `state` is created once per document load by `createState()` and shared by every page. Use it for journey data such as a cart. A refresh starts again; there is no persistence, storage or backend.
-- `params` is a `URLSearchParams` from the route, e.g. `#/product?item=atlas-14`.
+- `params` is a `URLSearchParams` from the route, e.g. `#/product?item=atlas-14`. The overview derives representative links from each page's `params` map in the plan, so a page never hardcodes its own default instance.
 - `navigate(id, params)` changes route without a reload.
 - Return a destroy handle for anything the page owns.
 
@@ -129,7 +104,8 @@ The overview is developer documentation. It never appears inside consumer Previe
 
 ## Verify
 
-- Structure confirmed before any style work; the descriptor's page IDs match the plan.
+- Structure confirmed before any style work; the bundle contains the plan's page IDs and no second hand-written inventory.
+- The build was invoked with `--site-plan <path>`; a missing or malformed plan fails the build instead of producing a page-less or invented site, and the plan's narrative never appears in served output.
 - Style trial: only representative destinations available; the rest visibly planned.
 - Overview: every required internal destination available, every journey exerciseable, every external boundary named.
 - Journeys: complete the confirmed flows, including their blocking empty and error states.

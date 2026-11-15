@@ -12,11 +12,17 @@ A website is only as complete as its journeys. This skill turns a purpose and wh
 
 ## What this produces
 
-One plan document, default `<consumer-project>/docs/website-plan.md`, using [templates/website-plan.md](templates/website-plan.md) as the schema. It is readable without a tool, reviewable by a non-designer and reusable by any implementation step.
+One plan document, default `<consumer-project>/design/site-plan.md` (`design/plans/<brief>.md` when one project holds unrelated briefs), using [templates/website-plan.md](templates/website-plan.md) as the schema. It is readable without a tool, reviewable by a non-designer and reusable by any implementation step.
 
-A completed plan states the sitemap hierarchy, every required destination with a reason, the journeys those destinations must support, the states that decide whether a journey can succeed, and explicit open decisions. It deliberately contains no wireframes, colours or fonts.
+The reviewed Markdown owns the rationale, evidence and approval record. Its single fenced `json` block owns the structural facts: sitemap, page inventory, journeys and the representative style-trial set. Implementation reads that block at build time, so structure never needs a second hand-maintained copy.
+
+Read the project's `design/workspace.md` index first when it exists; it names the canonical plan and the experiment records. If the index is absent, propose the default location and record it once the plan is written.
+
+The plan contains no wireframes, colours or fonts. Visual decisions belong in the prototype's experiment record.
 
 Planning can succeed without a workbench. If the human only wanted the structure, stop there.
+
+Project workspace: read `design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
 
 ## 1. Inspect
 
@@ -54,7 +60,7 @@ Distinguish page types from page instances and from interaction states. A cart m
 
 Coverage is the minimum that makes the confirmed journeys completable, not the fewest screens and not every URL in the reference. Add alternate and error states where their absence would hide an uncompletable task; do not enumerate state combinations.
 
-See [references/planning-and-handoff.md](references/planning-and-handoff.md) for domain prompts, the evidence rules and the handoff contract to prototype-workbench.
+See [references/planning-and-handoff.md](references/planning-and-handoff.md) for domain prompts, the evidence rules, the typed-block fields and the handoff contract to prototype-workbench.
 
 ## 4. Confirm
 

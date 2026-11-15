@@ -9,7 +9,7 @@ The one reached recipe for turning a confirmed prompt into a workbench. Scaffold
 | `assets/scaffold/` | The editable foundation copied into a workspace's `src/` by `scaffold`. Start here for every workbench. |
 | `assets/examples/sample-library/` | A worked example of a sample component library (buttons, forms, cards, collections, page layouts). Copy or reference only when the prompt asks for a library specimen. |
 | `assets/examples/booking/` | A worked example of a prompt-specific booking flow (date/slot selection, local confirmation, reset). Copy or reference when the prompt asks for that flow or a similar task flow. |
-| `assets/examples/electronics-store/` | A worked example of a whole website: confirmed plan, navigable pages and local cart/checkout state. Copy or reference when the request is a multi-page site rather than one page. |
+| `assets/examples/electronics-store/` | A worked example of a whole website: a typed sample plan at its root, pages bound through `bindWebsitePlan`, and local cart/checkout state. Copy or reference when the request is a multi-page site rather than one page. Its plan is a standalone sample; a real project uses the hub's confirmed plan. |
 | `assets/templates/` (generated) | The prebuilt served output copied into a workspace's `public/`. Never edit, never author into it. |
 
 Examples are source overlays (`components/`, `styles/`) applied into `src/`; they never replace the scaffold shell controllers. If neither example matches the prompt, author the project modules from scratch using the scaffold contract below.
@@ -40,7 +40,7 @@ Author project content only through these scaffold exports and roots; never edit
 
 Project entry modules:
 
-- `src/components/project.js` exports `mountCatalog(root)` and one preview mode: either `renderPreview(root)` for a single page, or `website` for a multi-page site. Both receive an `HTMLElement` (respectively `#project-catalog` and `#preview-root`) and return `{ destroy() }` to release owned nodes and listeners. Use `website` when a confirmed website plan defines multiple destinations; its descriptor and page-render contract live in [website-preview.md](website-preview.md). A website project does not also need `renderPreview`.
+- `src/components/project.js` exports `mountCatalog(root)` and one preview mode: either `renderPreview(root)` for a single page, or `website` for a multi-page site. Both receive an `HTMLElement` (respectively `#project-catalog` and `#preview-root`) and return `{ destroy() }` to release owned nodes and listeners. Use `website` when a confirmed website plan defines multiple destinations: import `virtual:workbench-site-plan`, supply renderers through `bindWebsitePlan`, and rebuild with `--site-plan <path>`. Its contract lives in [website-preview.md](website-preview.md). A website project does not also need `renderPreview`, and it never restates page facts the plan already owns.
 - Project components live in `src/components/` and are imported by `project.js` so catalog specimens and Preview share the same implementation. `styles/project.css` (imported last) holds prompt-specific rules scoped to `.sandbox`; tokens stay under `src/tokens/`.
 - Each catalog section is a direct-child `section[id][data-catalog-section][aria-labelledby]` of `#project-catalog` whose referenced heading exists inside it with nonempty text. Empty inventory produces no project navigation links.
 
