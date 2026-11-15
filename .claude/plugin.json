@@ -12,6 +12,11 @@
   },
   "skills": [
     {
+      "name": "design-guide",
+      "path": "skills/design-guide",
+      "description": "Route design work to the right skill without owning its artifacts."
+    },
+    {
       "name": "design-tokens",
       "path": "skills/design-tokens",
       "description": "Design, audit, and refactor W3C design tokens."

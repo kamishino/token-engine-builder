@@ -6,12 +6,15 @@ Builds and packages self-contained AI agent skills and a unified CLI for 3-tier 
 
 ## Skills
 
-| Skill                                                    | Type               | What it does                                                                                                                                            |
-| -------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [design-tokens](src/skills/design-tokens/SKILL.md)       | **Flagship Skill** | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                |
-| [setup-pre-tokens](src/skills/setup-pre-tokens/SKILL.md) | Setup Skill        | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before design-tokens |
-| [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
-| [website-planning](src/skills/website-planning/SKILL.md) | Planning Skill | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `docs/website-plan.md` handed to prototype-workbench for visual exploration |
+| Skill                                                          | Type                 | What it does                                                                                                                                                                                                                                                                                                                       |
+| -------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [design-tokens](src/skills/design-tokens/SKILL.md)             | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
+| [setup-pre-tokens](src/skills/setup-pre-tokens/SKILL.md)       | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before design-tokens                                                                                                                                                                            |
+| [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
+| [website-planning](src/skills/website-planning/SKILL.md)       | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `design/site-plan.md` whose typed block the workbench reads                                                                                                              |
+| [design-guide](src/skills/design-guide/SKILL.md)               | Guide (user-invoked) | Optional entry point that reads `design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                          |
+
+Invocation splits the set, independently of purpose: `website-planning`, `prototype-workbench` and `design-tokens` are model-invoked; `setup-pre-tokens` and `design-guide` are hand-invoked (`disable-model-invocation: true` and a matching `allow_implicit_invocation: false`). No skill may invoke a hand-only one on the human's behalf.
 
 All deterministic pipeline operations (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) are driven by the unified `token-engine` CLI bundled directly inside `design-tokens` (`<skill-root>/scripts/token-engine.mjs`). Inside a checkout of this repo, `npx token-engine` resolves the repo-local `bin`; installed skills bundle the same CLI, and agents must invoke `<skill-root>/scripts/token-engine.mjs` — never `npx`.
 
@@ -66,10 +69,10 @@ Website work runs structure-first, then style:
 │ purpose → sitemap →        │ ───▶ │ style trial → all required pages │
 │ page types → journeys      │      │ → navigable overview prototype   │
 └────────────────────────────┘      └──────────────────────────────────┘
-        confirmed docs/website-plan.md ────────┘
+        confirmed design/site-plan.md ─────────┘
 ```
 
-A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions.
+A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions. One project-local hub (`design/`) holds the plan, experiment records and handoffs, and links the application's native token/compiler paths. The shared index and handoff shapes are authored once in `src/shared/templates/design-workspace/` and packaged into each skill's `templates/design-workspace/`.
 
 Raw values live only in `primitive/`; semantic (per-theme) and component tokens are `{alias}`-only. See `ARCHITECTURE.md` §3.
 
@@ -123,8 +126,14 @@ For greenfield or brownfield projects lacking styling tooling or token compilati
 For a whole website rather than one page, plan the structure first, then explore style against the confirmed plan:
 
 ```text
-website-planning   purpose, goals → sitemap → page types → journeys → docs/website-plan.md
+website-planning   purpose, goals → sitemap → page types → journeys → design/site-plan.md
 prototype-workbench  representative style trial → all required pages → navigable overview
+```
+
+The workbench build reads the plan's typed block, so rebuild with its explicit path:
+
+```bash
+node <skill-root>/scripts/workbench.mjs build --root design/prototypes/<name> --site-plan design/site-plan.md
 ```
 
 The planner justifies every required page from a goal or obligation and never treats a reference site's navigation as mandatory scope. The workbench records style decisions separately, so rejecting a candidate look leaves the confirmed structure intact.
