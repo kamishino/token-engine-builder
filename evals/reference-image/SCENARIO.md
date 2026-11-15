@@ -1,8 +1,12 @@
-# Smoke scenario: reference image (Dnipro-M storefront)
+# Evaluation scenario: reference image (Dnipro-M storefront)
 
-Canonical material for the `prototype-workbench` smoke test. Anyone can re-run it; the
-agent must follow the built `skills/prototype-workbench/SKILL.md` (4 steps) and its
-linked `references/reference-to-design-system.md`, and report skill behavior.
+Canonical material for the `kami-design-prototype` agent evaluation. Anyone can re-run it;
+the agent must follow the published `skills/kami-design-prototype/SKILL.md` and the
+references it discloses, then report skill behavior.
+
+`RESULTS.md` is a frozen historical receipt from an earlier run. It is not the result of a
+reorganization and does not describe the current published package; a new run adds a
+timestamped report beside it.
 
 ## Input
 
@@ -18,7 +22,7 @@ linked `references/reference-to-design-system.md`, and report skill behavior.
 ## Prompt to run
 
 > Use this reference image to build its Design System and full observed-homepage
-> Preview with prototype-workbench. Apply Atomic Design, show inventory/counts
+> Preview with kami-design-prototype. Apply Atomic Design, show inventory/counts
 > and replace contradictory defaults. Follow the reference guide. Do not change
 > the application; automatically open HTTP review and leave it running.
 
@@ -65,4 +69,4 @@ labeled representative prototype data.
 
 - 2026-11-13 (prior): recolor-only recoloring with generic cards and serif
   defaults — **insufficient**, did not demonstrate reference generation.
-- New verified run goes in `RESULTS.md`.
+- A new verified run adds `RESULTS-YYYYMMDDTHHmmssZ.md` in this directory; it never overwrites the historical `RESULTS.md`.
