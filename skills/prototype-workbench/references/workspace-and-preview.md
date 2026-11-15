@@ -11,7 +11,7 @@ Before writing, confirm with `git ls-files` that the chosen root has no tracked 
 Create a new workspace with the deterministic scaffold command (never by copying the whole `assets/templates/` tree or hand-assembling files). A revision skips this step and edits the existing `src/`:
 
 ```text
-node <skill-root>/scripts/workbench.mjs scaffold --root <workspace> [--example sample-library|booking]
+node <skill-root>/scripts/workbench.mjs scaffold --root <workspace> [--example sample-library|booking|electronics-store]
 ```
 
 It copies the editable foundation into `<workspace>/src/` and the prebuilt served output into `<workspace>/public/`. An `--example` applies only that worked-example overlay into `src/` and reports that a rebuild is required before reviewing `public/`. The only new layout is `<root>/src/{index.html,preview.html,components/,styles/,tokens/,assets/}` and `<root>/public/{index.html,preview.html,build/,assets/,.workbench-output.json}`; `src/assets/` and `public/assets/` are optional when unused. An old flat workspace is refused with migration guidance: scaffold a new workspace and transfer authored inputs into `src/`.

@@ -1483,3 +1483,60 @@ output,
 }
 
 }
+
+.site-overview-block {
+  margin-top: var(--shell-space-5);
+  min-width: 0;
+}
+
+.site-overview-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--shell-space-1);
+}
+
+.site-overview-tree ul {
+  list-style: none;
+  margin: 0 0 0 var(--shell-space-5);
+  padding: 0;
+  display: grid;
+  gap: var(--shell-space-1);
+}
+
+.site-overview-tree li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-overview-label {
+  font-weight: var(--shell-weight-500);
+}
+
+.site-overview-direct {
+  font-size: var(--shell-measure-39);
+  color: var(--shell-muted);
+}
+
+.site-overview-journeys {
+  margin: 0;
+  display: grid;
+  gap: var(--shell-space-1);
+}
+
+.site-overview-journeys dt {
+  font-weight: var(--shell-weight-500);
+}
+
+.site-overview-journeys dd {
+  margin: 0 0 var(--shell-space-2);
+  color: var(--shell-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 767px) {
+  .site-overview-block {
+    overflow-x: auto;
+  }
+}

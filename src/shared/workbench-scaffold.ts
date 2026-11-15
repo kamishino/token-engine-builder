@@ -49,13 +49,14 @@ export interface ScaffoldWorkbenchResult {
   needsBuild: boolean;
 }
 
-export const SCAFFOLD_EXAMPLES = ['sample-library', 'booking'] as const;
+export const SCAFFOLD_EXAMPLES = ['sample-library', 'booking', 'electronics-store'] as const;
 
 const REQUIRED_SCAFFOLD_FILES = [
   'index.html',
   'preview.html',
   'components/main.js',
   'components/project.js',
+  'components/website.js',
   'components/color-tools.mjs',
   'styles/main.css',
   'styles/project.css',

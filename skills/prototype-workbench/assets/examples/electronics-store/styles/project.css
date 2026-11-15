@@ -1,0 +1,314 @@
+/* Electronics-store example: prototype site and catalog styles, scoped to the sandbox. */
+
+.sandbox .site-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--sandbox-semantic-color-canvas);
+  color: var(--sandbox-semantic-color-text);
+}
+
+.sandbox .site-header {
+  border-block-end: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-border);
+}
+
+.sandbox .site-header-inner {
+  padding-block: var(--sandbox-semantic-spacing-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sandbox-semantic-spacing-4);
+}
+
+.sandbox .site-brand {
+  font-weight: var(--sandbox-semantic-weight-semibold);
+  color: inherit;
+  text-decoration: none;
+}
+
+.sandbox .site-nav {
+  display: flex;
+  gap: var(--sandbox-semantic-spacing-4);
+  margin-inline-start: auto;
+}
+
+.sandbox .site-nav-link,
+.sandbox .site-card-link,
+.sandbox .site-cart {
+  color: inherit;
+  text-decoration-thickness: var(--sandbox-semantic-border-width);
+  text-underline-offset: var(--sandbox-semantic-spacing-1);
+}
+
+.sandbox .site-cart {
+  font-weight: var(--sandbox-semantic-weight-semibold);
+}
+
+.sandbox .site-main {
+  flex: 1;
+  width: 100%;
+  padding-block: var(--sandbox-semantic-spacing-8);
+  row-gap: var(--sandbox-semantic-spacing-8);
+}
+
+.sandbox .site-footer {
+  border-block-start: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-border);
+  padding-block: var(--sandbox-semantic-spacing-6);
+  font-size: var(--sandbox-semantic-size-body-sm);
+  color: var(--sandbox-semantic-color-muted);
+  row-gap: var(--sandbox-semantic-spacing-2);
+}
+
+.sandbox .site-footer p {
+  margin: 0;
+  max-width: var(--sandbox-semantic-measure-body);
+}
+
+.sandbox .site-eyebrow {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-body-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sandbox-semantic-color-muted);
+}
+
+.sandbox .site-title {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-h1);
+  line-height: var(--sandbox-semantic-leading-h1);
+}
+
+.sandbox .site-h2 {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-h2);
+  line-height: var(--sandbox-semantic-leading-h2);
+}
+
+.sandbox .site-lead {
+  margin: 0;
+  max-width: var(--sandbox-semantic-measure-body);
+  color: var(--sandbox-semantic-color-muted);
+  line-height: var(--sandbox-semantic-leading-body);
+}
+
+.sandbox .site-hero {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-4);
+  padding-block: var(--sandbox-semantic-spacing-8);
+}
+
+.sandbox .site-section {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-4);
+}
+
+.sandbox .site-claims {
+  margin: 0;
+  padding-inline-start: var(--sandbox-semantic-spacing-6);
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-2);
+  max-width: var(--sandbox-semantic-measure-body);
+}
+
+.sandbox .site-button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--sandbox-component-button-height);
+  padding: var(--sandbox-component-button-padding-block)
+    var(--sandbox-component-button-padding-inline);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-component-button-border);
+  border-radius: var(--sandbox-component-button-radius);
+  background: var(--sandbox-component-button-bg);
+  color: var(--sandbox-component-button-text);
+  font: inherit;
+  font-weight: var(--sandbox-component-button-weight);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sandbox .site-button:hover {
+  border-color: var(--sandbox-semantic-color-text);
+}
+
+.sandbox .site-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  column-gap: var(--sandbox-semantic-spacing-6);
+  row-gap: var(--sandbox-semantic-spacing-6);
+}
+
+.sandbox .site-card {
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr;
+  gap: var(--sandbox-semantic-spacing-2);
+  padding: var(--sandbox-semantic-spacing-4);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-border);
+  border-radius: var(--sandbox-semantic-radius-lg);
+  background: var(--sandbox-semantic-color-surface);
+  align-content: start;
+}
+
+.sandbox .site-card-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--sandbox-semantic-radius-md);
+}
+
+.sandbox .site-card-title {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-h3);
+  line-height: var(--sandbox-semantic-leading-h3);
+}
+
+.sandbox .site-meta {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-body-sm);
+  color: var(--sandbox-semantic-color-muted);
+}
+
+.sandbox .site-price {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-body-lg);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+}
+
+.sandbox .site-card-link {
+  align-self: end;
+}
+
+.sandbox .site-product {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-6);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .sandbox .site-product {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.sandbox .site-product-image {
+  width: 100%;
+  height: auto;
+  border-radius: var(--sandbox-semantic-radius-lg);
+}
+
+.sandbox .site-product-details {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-3);
+  align-content: start;
+}
+
+.sandbox .site-status {
+  margin: 0;
+  min-height: var(--sandbox-semantic-size-body);
+  color: var(--sandbox-semantic-color-help-text);
+}
+
+.sandbox .site-cart-page,
+.sandbox .site-checkout,
+.sandbox .site-confirmation,
+.sandbox .site-support,
+.sandbox .site-listing,
+.sandbox .site-home {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-6);
+}
+
+.sandbox .site-cart-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-3);
+}
+
+.sandbox .site-cart-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sandbox-semantic-spacing-3);
+  padding-block: var(--sandbox-semantic-spacing-3);
+  border-block-end: var(--sandbox-semantic-border-width) solid
+    var(--sandbox-semantic-color-border);
+}
+
+.sandbox .site-total {
+  margin: 0;
+  font-size: var(--sandbox-semantic-size-body-lg);
+  font-weight: var(--sandbox-semantic-weight-semibold);
+}
+
+.sandbox .site-link-button {
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sandbox .site-form {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-4);
+  max-width: var(--sandbox-semantic-measure-body);
+}
+
+.sandbox .site-field {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-1);
+}
+
+.sandbox .site-field label {
+  font-weight: var(--sandbox-semantic-weight-semibold);
+}
+
+.sandbox .site-field input {
+  font: inherit;
+  min-height: var(--sandbox-component-field-height);
+  padding: var(--sandbox-component-field-padding-block)
+    var(--sandbox-component-field-padding-inline);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-component-field-border);
+  border-radius: var(--sandbox-component-field-radius);
+  background: var(--sandbox-component-field-bg);
+  color: var(--sandbox-component-field-text);
+}
+
+.sandbox .site-field input[aria-invalid='true'] {
+  border-color: var(--sandbox-semantic-color-feedback-error-text);
+}
+
+.sandbox .site-field-error {
+  margin: 0;
+  min-height: var(--sandbox-semantic-size-body-sm);
+  font-size: var(--sandbox-semantic-size-body-sm);
+  color: var(--sandbox-semantic-color-feedback-error-text);
+}
+
+/* Catalog specimens */
+
+.sandbox .store-action-demo,
+.sandbox .site-card-wrap,
+.sandbox .site-checkout-demo,
+.sandbox .site-listing-demo,
+.sandbox .site-header-demo {
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-3);
+  padding: var(--sandbox-semantic-spacing-4);
+  border: var(--sandbox-semantic-border-width) solid var(--sandbox-semantic-color-border);
+  border-radius: var(--sandbox-semantic-radius-lg);
+  background: var(--sandbox-semantic-color-surface);
+}
+
+.sandbox .store-page-list {
+  margin: 0;
+  padding-inline-start: var(--sandbox-semantic-spacing-6);
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-2);
+}

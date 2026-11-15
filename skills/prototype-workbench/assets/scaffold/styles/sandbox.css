@@ -209,3 +209,14 @@
   width: 100%;
 }
 
+.sandbox .site-page {
+  min-height: 100%;
+}
+
+.sandbox .site-page-message {
+  max-width: var(--sandbox-semantic-measure-body);
+  margin-inline: auto;
+  padding: var(--sandbox-semantic-spacing-8) var(--sandbox-semantic-spacing-6);
+  display: grid;
+  gap: var(--sandbox-semantic-spacing-4);
+}

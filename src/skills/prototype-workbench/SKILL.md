@@ -13,6 +13,7 @@ A design sandbox makes an idea visible so the human can react to it. Build the D
 ## Choose the route
 
 - **New workbench** — run Inspect → Confirm direction → Build → Verify → Review in order.
+- **Whole website** — a multi-page site, or a request whose coverage matters more than one page. Without a confirmed `docs/website-plan.md`, reach `website-planning` and stop at structural approval; with one, reuse it rather than rediscovering coverage. Then run the new-workbench sequence against that structure, with the stage rules in [references/website-preview.md](references/website-preview.md).
 - **Revision of an owned workspace** — inspect the owned workspace and the direction it already recorded, make the requested bounded change, rebuild, then check the affected catalog and Preview surfaces. Existing approval still holds: skip the direction interview unless the request introduces a new material design decision, and ask rather than guess when ownership or scope is unclear. Changing one default label does not authorize changing its pressed wording, sibling variants, or other occurrences. Update `reference-analysis.md` only where the change alters a recorded row.
 - **Review-only** — inspect the existing workspace against the contracts below and return findings. Do not author, rebuild, or start a server; inspect an already-running preview only when the human allows it. Each finding names its file or anchor, the consequence, and whether the evidence is observed, inferred, or unverified. Stop after the findings and their limits: findings are not a workspace.
 
@@ -38,6 +39,8 @@ Read [references/workspace-and-preview.md](references/workspace-and-preview.md) 
 
 When a visual reference is supplied, apply its foundation, Forms/interaction, token-ownership and later-adoption guidance in [reference-to-design-system.md](references/reference-to-design-system.md). For prompt-only requests, the component inventory and any form/interaction guidance come from [references/agent-authoring.md](references/agent-authoring.md) instead. Read [references/presentation-rules.md](references/presentation-rules.md) as the central catalog presentation contract and apply it everywhere without restating it. Preserve suitable existing conventions; the starter is an example, not a required framework.
 
+For a whole website, author pages through the descriptor and page-render contract in [references/website-preview.md](references/website-preview.md): `project.js` exports `website` instead of relying on a single `renderPreview`, and the catalog gains a developer-facing sitemap and coverage overview. A style trial may leave planned destinations unbuilt; the completed overview may not.
+
 Changing a generated ramp anchor, or applying/explaining a session trial, reaches [references/trials-and-feedback.md](references/trials-and-feedback.md); it is a proposal handoff, never design approval or a token save. Specimen evidence is measured on real components: micro validates internal relationships and macro validates page/region composition, never foundations examples alone.
 
 Keep imagery honest: use supplied, reference, or disclosed free-stock images matched for subject, lighting, and crop; missing originals never turn photography into text-only placeholders. Route token generation to design-tokens or the existing token owner.
@@ -51,6 +54,8 @@ Follow [references/workspace-and-preview.md](references/workspace-and-preview.md
 An initial delivery is checked against the full taste gate in [references/presentation-rules.md](references/presentation-rules.md), including measured specimen spacing. A revision checks what it changed plus the readiness and navigation it could disturb: rebuild, serve, and confirm the edited surfaces in catalog and Preview. Unrelated trial, ramp, fullscreen and page-grid regressions belong to the feature that changed them.
 
 Prove mechanics, not button states. For each feature the delivery includes or the revision touches, the observable behavior must hold: stored ramps stay coherent across the 5/9/11 subsets, trial picker/sliders/numbers synchronize as drafts before Apply/Reset, the page grid paints one measured continuous overlay across agreeing regions, and spacing readouts beside real specimens refresh from applied tokens. A toolbar or status alone never proves a guide works.
+
+For a confirmed website plan, exercise every agreed journey including blocking empty and error states, confirm that only the declared stage's coverage is available, and check direct page links, Back/Forward and refresh reset. State confirmed structure, style-trial review, pages available and journeys exercised as separate facts; an available page is neither a verified journey nor an accepted design.
 
 ## 5. Review
 

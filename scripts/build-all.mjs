@@ -144,6 +144,7 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
         'preview.html',
         'components/main.js',
         'components/project.js',
+        'components/website.js',
         'components/color-tools.mjs',
         'styles/main.css',
         'styles/project.css',

@@ -28,6 +28,7 @@ const SCAFFOLD_FILES = [
   'preview.html',
   'components/main.js',
   'components/project.js',
+  'components/website.js',
   'components/color-tools.mjs',
   'styles/main.css',
   'styles/project.css',

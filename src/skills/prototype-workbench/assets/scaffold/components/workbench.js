@@ -4,10 +4,11 @@ import { mountPreviewControls } from './preview-controls.js';
 import { createTrialSession } from './trial-session.js';
 import { mountTrials } from './trials.js';
 import { mountInspector } from './inspector.js';
+import { mountWebsiteOverview } from './website.js';
 
 // Catalog composition: single owner. Order: validate roots; foundations;
-// project mount into #project-catalog; session with onChange callbacks;
-// navigation; preview controls; trials; inspector; initial refresh.
+// project mount into #project-catalog; website overview; session with onChange
+// callbacks; navigation; preview controls; trials; inspector; initial refresh.
 export function mountWorkbench({ document: doc, project, model } = {}) {
   if (!doc) throw new Error('mountWorkbench requires a document');
   if (!project || typeof project.mountCatalog !== 'function') {
@@ -25,6 +26,32 @@ export function mountWorkbench({ document: doc, project, model } = {}) {
 
   const foundations = mountFoundations(doc);
   const projectMount = project.mountCatalog(projectRoot);
+
+  let overview = null;
+  if (project.website) {
+    const frameReady = () => {
+      try {
+        return Boolean(frame.contentDocument?.querySelector('#preview-root'));
+      } catch {
+        return false;
+      }
+    };
+    overview = mountWebsiteOverview({
+      root: projectRoot,
+      website: project.website,
+      openPage: ({ id, params }) => {
+        const query = params ?? '';
+        const base = (frame.getAttribute('src') ?? './preview.html').split('#')[0];
+        const hash = `#/${id}${query ? (query.startsWith('?') ? query : `?${query}`) : ''}`;
+        if (frameReady()) frame.contentDocument.defaultView.location.hash = hash;
+        else frame.src = `${base}${hash}`;
+        if (doc.location.hash !== '#preview') doc.location.hash = 'preview';
+      },
+    });
+    // Direct-child catalog section, discovered by the existing project navigation.
+    projectRoot.prepend(overview.section);
+  }
+
   let inspector;
   let trials;
   const session = createTrialSession({
@@ -50,6 +77,7 @@ export function mountWorkbench({ document: doc, project, model } = {}) {
       previewControls.destroy();
       trials.destroy();
       inspector.destroy();
+      overview?.destroy();
       projectMount?.destroy?.();
       foundations.destroy();
     },

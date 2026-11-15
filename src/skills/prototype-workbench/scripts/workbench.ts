@@ -21,7 +21,7 @@ export const WORKBENCH_USAGE = [
   '      resolved from --toolchain or the workspace/ancestor node_modules.',
   '  grid --width <number> --columns <integer> --gutter <number>',
   '      Print grid geometry JSON (W = N x C + (N-1) x G).',
-  '  scaffold --root <workspace> [--example sample-library|booking]',
+  '  scaffold --root <workspace> [--example sample-library|booking|electronics-store]',
   '      Copy the editable foundation into <workspace>/src/ and the prebuilt',
   '      served output into <workspace>/public/. --root is required.',
   '',

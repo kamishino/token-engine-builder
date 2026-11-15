@@ -37662,12 +37662,17 @@ var WorkbenchScaffoldError = class extends Error {
 		this.code = code;
 	}
 };
-var SCAFFOLD_EXAMPLES = ["sample-library", "booking"];
+var SCAFFOLD_EXAMPLES = [
+	"sample-library",
+	"booking",
+	"electronics-store"
+];
 var REQUIRED_SCAFFOLD_FILES = [
 	"index.html",
 	"preview.html",
 	"components/main.js",
 	"components/project.js",
+	"components/website.js",
 	"components/color-tools.mjs",
 	"styles/main.css",
 	"styles/project.css",
@@ -37882,7 +37887,7 @@ var WORKBENCH_USAGE = [
 	"      resolved from --toolchain or the workspace/ancestor node_modules.",
 	"  grid --width <number> --columns <integer> --gutter <number>",
 	"      Print grid geometry JSON (W = N x C + (N-1) x G).",
-	"  scaffold --root <workspace> [--example sample-library|booking]",
+	"  scaffold --root <workspace> [--example sample-library|booking|electronics-store]",
 	"      Copy the editable foundation into <workspace>/src/ and the prebuilt",
 	"      served output into <workspace>/public/. --root is required.",
 	"",
