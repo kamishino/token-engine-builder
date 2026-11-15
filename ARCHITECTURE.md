@@ -6,9 +6,9 @@ Deep design: module contracts, token discipline, and the three load-bearing buil
 
 The architecture decouples **cognitive agent reasoning** from **deterministic mathematics**:
 
-Website work adds a structure seam in front of visual exploration: `kami-design-site-plan` confirms purpose, sitemap, required page types and journeys in `design/site-plan.md`; `kami-design-prototype` then runs a representative style trial and expands to the confirmed coverage as a navigable overview. Application token adoption remains a separate, explicitly authorized step.
+Website work adds a structure seam in front of visual exploration: `kami-design-site-plan` confirms purpose, sitemap, required page types and journeys in `.kami-design/site-plan.md`; `kami-design-prototype` then runs a representative style trial and expands to the confirmed coverage as a navigable overview. Application token adoption remains a separate, explicitly authorized step.
 
-Durable design artifacts have one owner each: the reviewed plan (with exactly one typed `json` block) owns structure; the experiment's `reference-analysis.md` owns style evidence and reactions; the application's recorded spec owns adopted values; the generator owns derived output. `design/workspace.md` indexes those paths, including the application's native token/compiler locations, without duplicating their facts. Handoffs are scoped files whose inputs carry revisions or before-values, so a fresh agent resumes without the prior chat. Structural approval, style acceptance and adoption authorization stay separate human decisions, and `kami-design-guide` only routes to the owning skill.
+Durable design artifacts have one owner each: the reviewed plan (with exactly one typed `json` block) owns structure; the experiment's `reference-analysis.md` owns style evidence and reactions; authored token JSON owns adopted values; the engine owns derived output. `.kami-design/workspace.md` indexes those paths, including the application's native token/compiler locations, without duplicating their facts. Handoffs are scoped files whose inputs carry revisions or before-values, so a fresh agent resumes without the prior chat. Structural approval, style acceptance and adoption authorization stay separate human decisions, and `kami-design-guide` only routes to the owning skill.
 
 ```mermaid
 flowchart LR
@@ -38,7 +38,7 @@ graph TB
     subgraph CLIEngine ["⚙️ Deterministic CLI Engine (token-engine)"]
         direction TB
         CLI[🚀 token-engine CLI<br/>src/cli/index.ts → skills/kami-design-tokens/scripts/]
-        SyncCmd[⚡ token-engine sync<br/>Single-Pass Execution]
+        SyncCmd[⚡ token-engine sync<br/>audit + compile, never regenerates]
         SubCmds[🛠️ Subcommands<br/>init | audit | build | extract | generate | scaffold | route | diagnose | figma]
 
         CLI --> SyncCmd
@@ -48,13 +48,14 @@ graph TB
     subgraph Pipeline ["🔄 Core Processing Pipeline"]
         direction TB
         Extract[📝 extract<br/>CSS/TS Mining + Baseline Scan]
-        Math[📐 generate<br/>11-Step OKLCH Ramps + 4px Rhythm]
+        Math[📐 generate<br/>explicit fresh-tree bootstrap]
         Audit[🔐 audit<br/>WCAG 2.1 AA + APCA Dual Gate]
         Build[📦 build<br/>Style Dictionary v5 Programmatic Compiler]
 
         Extract -->|tokens.config.json| Math
         Math -->|tokens/ 3-tier tree| Audit
         Audit -->|passing stamp| Build
+        Math -.->|fresh destination only, never via sync| TokensJSON
     end
 
     subgraph Artifacts ["💾 Emitted Artifacts & Targets"]
@@ -188,7 +189,7 @@ graph LR
         Type["🔤 Typography Primitives<br/>font-size.base: 1rem<br/>font-family.sans: Inter"]
     end
 
-    subgraph Tier2 ["Tier 2: semantic/ (Aliases Only per Theme)"]
+    subgraph Tier2 ["Tier 2: semantic/ (Shared Baseline + Sparse themes/<name>/ Overlays)"]
         direction TB
         SemText["📝 Text Roles<br/>text.primary → {color.neutral.950}<br/>text.muted → {color.neutral.600}"]
         SemBg["🖼️ Surface Roles<br/>bg.canvas → {color.neutral.50}<br/>bg.surface → {color.neutral.100}"]
@@ -197,13 +198,13 @@ graph LR
 
     subgraph Tier3 ["Tier 3: component/ (Component Aliases)"]
         direction TB
-        Btn["🔘 Button Bindings<br/>button.bg → {semantic.color.action.primary}<br/>button.text → {semantic.color.action.primary-text}<br/>button.radius → {primitive.radius.md}"]
+        Btn["🔘 Button Bindings<br/>button.bg → {semantic.color.action.primary}<br/>button.text → {semantic.color.action.primary-text}<br/>button.radius → {semantic.radius.control}"]
         Card["🃏 Card Bindings<br/>card.bg → {semantic.color.bg.surface}<br/>card.border → {semantic.color.border.default}"]
         Input["⌨️ Input Bindings<br/>input.bg → {semantic.color.bg.canvas}<br/>input.focus → {semantic.color.border.focus}"]
     end
 
     subgraph Gate ["🔐 token-engine audit Gatekeeper"]
-        Enforce["Rules Enforced:<br/>1. Zero raw hex/px in Tier 2 & 3<br/>2. All aliases resolve (cycle depth ≤ 16)<br/>3. 42 role pairs pass WCAG ≥ 4.5:1 & APCA ≥ 60"]
+        Enforce["Rules Enforced:<br/>1. Primitive values raw; semantic → primitive; component → semantic<br/>2. All aliases resolve (cycle depth ≤ 16)<br/>3. 42 role pairs pass WCAG ≥ 4.5:1 & APCA ≥ 60<br/>4. Stamp covers every audited theme"]
     end
 
     Ramps --> SemText
@@ -230,17 +231,18 @@ graph LR
     class Enforce gate
 ```
 
-- `primitive/` — only raw values: OKLCH color ramps (`{colorSpace:'oklch', components:[l,c,h]}` + hex fallback), px dimensions, font stacks/weights.
-- `semantic/` — one file per theme (`light`/`dark`/`high-contrast`), identical paths, `{alias}` values only.
-- `component/` — 9 templates (`button`, `card`, `input`, `badge`, `alert`, `dialog`, `avatar`, `tooltip`, `table`), `{alias}` values only (color → semantic roles; spacing/radius → primitives).
-- `token-engine audit` checks the canonical audit contrast pairs matrix (text on surfaces, action, feedback, borders, components), every alias in the merged tree resolves (cycle depth ≤16), cross-theme semantic path parity, and zero raw values/hex above Tier 1. `--min-ratio` default 4.5; a negative probe such as `--min-ratio 21` exits 4 (`EXIT.AUDIT`).
+- `primitive/` — only raw values: structured OKLCH colors, px dimensions, font stacks/weights, raw grid gutters.
+- `semantic/` — the shared light/default baseline in category files (`color`, `spacing` for `layout.*`, `radius`, `typography`), alias-only.
+- `component/` — 9 component files, alias-only to semantic roles (including radius and font-size roles).
+- `themes/<name>/` — sparse alias patches of existing baseline paths; unchanged tokens inherit the baseline. Matching category filenames aid review, not override identity.
+- `token-engine audit` checks the canonical contrast matrix, dependency direction (primitive raw; semantic → primitive; component → semantic), alias resolution (cycle depth ≤16), and records the audited theme names in the stamp. `build` requires coverage for the themes it emits. `--min-ratio` default 4.5; a negative probe such as `--min-ratio 21` exits 4 (`EXIT.AUDIT`).
 
 ## 4. Build pipeline — six decisions that each fixed a real failure
 
 1. **One Vite pass per skill** (`scripts/build-all.mjs`, `scripts/build-engine.mjs`, `SKILL_ENTRY`, Rolldown `codeSplitting: false`). A single multi-entry build emits shared `_chunks/`, so a copied skill folder breaks. Per-skill passes inline shared code into each skill's standalone `.mjs`, staged into a temp dir and atomically published to `skills/`. Entry discovery, filtering, and freshness-cache verification are consolidated in `scripts/build-engine.mjs`. Full rationale: `ARCHITECTURE.md` §4 (Vite / Rolldown engine).
 2. **SSR/Node build on Vite 8 / Rolldown** (`node` export condition scoped via `ssr.resolve` + `environments.ssr.resolve`, `ssr: { target: 'node', noExternal: true }`, all Node builtins external, Oxc minify, `#!/usr/bin/env node` banner). Default client conditions resolve SD's `./fs` export to the browser memfs shim — outputs go to memory and zero files land on disk. Two Rolldown-specific guards: `treeshake.moduleSideEffects` is a predicate that keeps side effects only for SD's `fs-node.js` (its top-level `setFs()` call swaps memfs → node:fs; a blanket `false` drops it and silently restores memfs), and `prettier` is external (SD lazy-imports it only inside JS/TS output formats this engine never emits; Rolldown's inlining otherwise embeds ~450 kB of dead parser). Rolldown also retains colorjs.io's full color-space registry (+~65 kB per skill vs Vite 7) — accepted, documented here.
 3. **In-process token merge, inline `tokens`** (`loadTokenSources`/`expandSource` in `tokens.ts`). SD's bundled glob loader (`@bundled-es-modules/glob`) does not survive re-bundling into a standalone `.mjs`; build globs are cwd-relative with forward slashes, expanded here instead. `build.mjs` fails closed when an expected output file is missing.
-4. **Anti-Tampering Guard** (`src/shared/guard.ts`). Generated outputs carry provenance manifests (`.token-engine-tokens-manifest.json` in token trees, `.token-engine-css-manifest.json` in CSS out dirs) with per-file SHA-256 hashes and the input hash. `generate`/`build` refuse to overwrite changed or missing manifest files unless `--force` (extra user files never block); `audit` verifies the tokens manifest when present; output dirs equal to/ancestral to cwd or the home dir are refused. Full findings: `docs/security/architecture-audit.md`.
+4. **Anti-Tampering Guard** (`src/shared/guard.ts`). Generated outputs carry provenance manifests (`.token-engine-tokens-manifest.json` in token trees, `.token-engine-css-manifest.json` in CSS out dirs) with per-file SHA-256 hashes and the input hash. `generate` refuses any non-empty destination, so it can never rewrite a reviewed tree; `build` refuses to overwrite changed or missing manifest files unless `--force` (extra user files never block); `audit` reports provenance drift without failing on authored edits; output dirs equal to/ancestral to cwd or the home dir are refused. Full findings: `docs/security/architecture-audit.md`.
 5. **Unified zero-dependency CLI bundling** (`src/cli/index.ts` → `skills/kami-design-tokens/scripts/token-engine.mjs`). A dedicated Vite SSR pass inlines all shared modules, Style Dictionary v5, and color science into a single executable binary (`chmod 0o755`). Packaged as `"bin": { "token-engine": "skills/kami-design-tokens/scripts/token-engine.mjs" }` for checkout usage; installed skills bundle the binary at `<skill-root>/scripts/token-engine.mjs` for standalone agent execution with zero npm dependencies. Bundled templates are synced from `src/shared/templates` into each package at publish time.
 6. **skills.sh zero-build discovery** (`scripts/build-engine.mjs`). Coding agent package managers like `npx skills add` (skills.sh) clone git repositories and copy skill folders without invoking any build steps. Because `kami-design-tokens` requires its bundled CLI binary (`scripts/token-engine.mjs`) and shared templates, copying raw `src/skills/` produces a non-functional installation. `npm run build` publishes each built package directly into `skills/<skill>/`, while CI diff-gates verify zero drift.
 7. **Workbench browser pair and single CLI.** `kami-design-prototype/scripts/workbench.ts` exposes `scaffold --root <ws> [--example sample-library|booking|electronics-store]`, `build --root <ws> [--site-plan <plan.md>] [--toolchain <dir>]` and `grid` (one CLI; no separate grid/color-tools executables). Workspaces keep authored inputs under `src/` and serve generated output from `public/` (HTML + `build/workbench.js` + `build/workbench.css` + ownership marker). Sandbox and shell DTCG sources compile through the narrow `compileCssDictionary` seam (`src/shared/compiler.ts`) and `src/workbench/workbench-tokens.ts`; the browser `src/workbench/workbench-colors.ts` SDK is inlined into the final pair and also published internally as editable scaffold input at `assets/scaffold/components/color-tools.mjs` (ES2022, no Node shebang). `scripts/build-all.mjs` builds the staged scaffold to its `public/` tree with `--toolchain=<repoRoot>`, publishes that as `assets/templates/` before publish/stamp; browser/preview/scaffold/grid/help run with Node alone.

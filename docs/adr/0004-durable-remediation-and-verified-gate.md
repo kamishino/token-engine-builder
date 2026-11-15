@@ -2,6 +2,8 @@
 
 Status: accepted (2026-10-19)
 
+> **Current state (2026-11-15):** Token ownership moved to authored JSON. `generate` only bootstraps a fresh tree, `sync` never regenerates or retargets sources, and provenance drift is reported without failing an audit. The spec-override and durable-remediation decisions below remain historical context for the audit gate; see ADR-0006.
+
 > **Current state (2026-11-12):** Overrides may also target `layout.*`; the audit spec floor applies when `--spec` is supplied; and cluster-bounds mismatch is a spec-validation warning rather than generate failure. The verified audit stamp remains the build gate, with `--allow-unaudited` as the explicit bypass.
 
 ## Context

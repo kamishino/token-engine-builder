@@ -30,6 +30,21 @@ _Avoid_: Variant, version
 **Token Theme**: A coordinated presentation mode, such as light, dark, or high-contrast, supplied by the project's token system. A theme is not a design variant.
 _Avoid_: Variant, version
 
+**Primitive token**: A raw reusable design value (color, dimension, font, composite) that other tokens may reference and that itself never aliases another token.
+_Avoid_: Base token, raw token (when the tier matters)
+
+**Semantic token**: A purpose-named alias to a primitive token, such as a background role or an action color.
+_Avoid_: Global variable, theme token
+
+**Component token**: A component-property alias to a semantic token, such as a button surface or field radius.
+_Avoid_: Override, local variable
+
+**Theme overlay**: A sparse set of alias replacements over the shared token baseline, selected as one named appearance at a time.
+_Avoid_: Full theme copy, variant
+
+**Generation recipe**: Inputs for an explicit initial token proposal; it is not the live token authority and does not override authored token values.
+_Avoid_: Token source, brand contract
+
 **Revision**: A source-history identity, such as a commit. A revision is not the same as a current named variant.
 _Avoid_: Variant, version (for a current design)
 

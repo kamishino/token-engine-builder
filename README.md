@@ -9,7 +9,7 @@
 | Skill                                                                  | Type                 | What it does                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [kami-design-tokens](src/skills/kami-design-tokens/SKILL.md)           | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
-| [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before kami-design-tokens                                                                                                                                                                       |
+| [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, a project-local token engine, Sass 7-1 + BEM and 3-tier token seeds before kami-design-tokens                                                                                                                                                           |
 | [kami-design-prototype](src/skills/kami-design-prototype/SKILL.md)     | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
 | [kami-design-site-plan](src/skills/kami-design-site-plan/SKILL.md)     | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `.kami-design/site-plan.md` whose typed block the workbench reads                                                                                                        |
 | [kami-design-guide](src/skills/kami-design-guide/SKILL.md)             | Guide (user-invoked) | Optional entry point that reads `.kami-design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                    |
@@ -49,14 +49,14 @@ The suite decouples cognitive agent reasoning from deterministic mathematics. Pr
                            │ runs 1 command
                            ▼
 ┌────────────────────────────────────────────────────────┐
-│         UNIFIED CLI: token-engine sync (Single-Pass)   │
-│  Extract → OKLCH Math → WCAG/APCA Gate → Multi-Theme   │
+│   TOKEN ENGINE: explicit bootstrap, then compile       │
+│  generate (fresh tree) → audit gate → multi-theme build│
 └──────────────────────────┬─────────────────────────────┘
                            │
        ┌───────────────────┼───────────────────┐
        ▼                   ▼                   ▼
-tokens/ (DTCG JSON)    tokens.css          tokens.js + tokens.d.ts
-(3-tier ramps)         (:host / :root)     (typed ESM dictionary)
+tokens/ (authored DTCG) tokens.css         tokens.js + tokens.d.ts
+(3-tier tree)           (:host / :root)    (typed ESM dictionary)
 ```
 
 The legacy 7 micro-skills (`token-style`, `token-extract`, `token-math`, `token-audit`, `token-build`, `ask-kami`, `improve-design-system`) were retired in v2.0; their capabilities live in `token-engine` CLI subcommands and the current skills.
@@ -74,7 +74,7 @@ Website work runs structure-first, then style:
 
 A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions. One project-local hub (`design/`) holds the plan, experiment records and handoffs, and links the application's native token/compiler paths. The shared index and handoff shapes are authored once in `src/shared/templates/design-workspace/` and packaged into each skill's `templates/design-workspace/`.
 
-Raw values live only in `primitive/`; semantic (per-theme) and component tokens are `{alias}`-only. See `ARCHITECTURE.md` §3.
+Authored token JSON is the authority: raw values in `primitive/`, semantic aliases to primitives, component aliases to semantic roles, and sparse appearance overlays in `themes/<name>/`. See `ARCHITECTURE.md` §3.
 
 ## Install the skills
 
@@ -152,18 +152,19 @@ node <skill-root>/scripts/workbench.mjs build --root .kami-design/prototypes/<na
 
 The planner justifies every required page from a goal or obligation and never treats a reference site's navigation as mandatory scope. The workbench records style decisions separately, so rejecting a candidate look leaves the confirmed structure intact.
 
-### 1. Single-Pass Execution (Recommended)
+### 1. Bootstrap a fresh tree, then build it
 
-From a repo checkout, run the complete pipeline end-to-end with the unified CLI. Installed skills use the bundled invocation (`<skill-root>/scripts/token-engine.mjs`) instead — see the canonical scoped recipe in `src/skills/kami-design-tokens/references/engine-and-build.md`:
+`generate` is the only step that writes token JSON, and only into a fresh destination. `sync` audits and compiles the authored tree without rewriting it. Installed skills use the bundled invocation (`<skill-root>/scripts/token-engine.mjs`) instead — see the canonical scoped recipe in `src/skills/kami-design-tokens/references/engine-and-build.md`:
 
 ```bash
-# Batch compile all themes (light, dark, high-contrast) with Web Component Shadow DOM support:
-npx token-engine sync --spec tokens.config.json --out build/engine --force --theme all --selector ":host, :root"
+# Propose a starting tree once; review it, then build all themes:
+npx token-engine generate --spec tokens.config.json --out tokens
+npx token-engine sync --tokens tokens --out build --theme all --force --selector ":host, :root"
 ```
 
-Outputs generated in one pass:
+Outputs produced:
 
-- `tokens/`: 3-tier DTCG token JSON (`primitive/`, `semantic/`, `component/`).
+- `tokens/`: 3-tier DTCG token JSON (`primitive/`, `semantic/`, `component/`, sparse `themes/<name>/`).
 - `build/tokens.css`: CSS custom properties with automatic `@media (prefers-color-scheme: dark)` and `[data-theme="dark"]` switching.
 - `build/tokens.js` & `build/tokens.d.ts`: Strongly typed ESM dictionary for Canvas, WebGL, and runtime scripts.
 - `.token-engine-audit.json`: Dual-gate contrast stamp with live Before-vs-After delta scorecard.

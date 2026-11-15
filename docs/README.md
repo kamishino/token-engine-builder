@@ -18,7 +18,9 @@ For the current skill inventory and commands, use [`README.md`](../README.md), [
 - [ADR-0003: Configurable baseline and audit matrix](adr/0003-configurable-baseline-and-full-audit-matrix.md) — baseline, expanded roles, pair count, and contrast floors.
 - [ADR-0004: Durable remediation and verified gate](adr/0004-durable-remediation-and-verified-gate.md) — spec overrides, audit stamps, cluster bounds, and DESIGN.md ingestion.
 - [ADR-0005: Kami Design naming and workspace](adr/0005-kami-design-naming-and-workspace.md) — the five-skill namespace, the project-local hidden hub, and the identities that deliberately stay unchanged.
+- [ADR-0006: Authored token ownership](adr/0006-authored-token-ownership.md) — generated proposals, engine-only compilation, sparse theme overlays and the Sass bridge.
 - [Human, agent, and engine: kami-design-tokens interaction](diagrams/design-tokens-interaction.html) — Human decisions, agent orchestration, and deterministic engine handoffs. Open the HTML file in a browser; GitHub may display it as source.
+- [Five skills and the token workflow](diagrams/skill-workflow.html) — routing, authored-token ownership, the local engine, and derived output. Open the HTML file in a browser.
 
 ## Evaluations
 
