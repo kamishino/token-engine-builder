@@ -7,7 +7,17 @@ export default tseslint.config(
   { ignores: ['docs/archive/prototype-workbench/**'] },
   { ignores: ['dist/**', 'node_modules/**', 'smoke/**', 'smoke-*.mjs', 'skills/**'] },
   // Local, gitignored run artifacts: private prototype workspaces and smoke output.
-  { ignores: ['.prototype-workbench/**', '.smoke-run/**'] },
+  { ignores: ['.smoke-run/**'] },
+  // Design workspace: generated snapshots and preserved archives stay inert;
+  // authored prototype sources are browser code like the scaffold.
+  {
+    ignores: [
+      'design/archive/**',
+      'design/prototypes/*/public/**',
+      'design/prototypes/*/src/components/color-tools.mjs',
+      'design/reviews/**',
+    ],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -41,6 +51,7 @@ export default tseslint.config(
     files: [
       'src/skills/prototype-workbench/assets/scaffold/components/*.js',
       'src/skills/prototype-workbench/assets/examples/**/*.js',
+      'design/prototypes/*/src/**/*.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,

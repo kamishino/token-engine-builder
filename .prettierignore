@@ -18,3 +18,6 @@ src/skills/**/*.html
 
 # Frozen archive snapshots (byte-preserved, never reformatted)
 docs/archive/prototype-workbench/
+design/archive/
+design/prototypes/
+design/reviews/

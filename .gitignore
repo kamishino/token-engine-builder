@@ -6,5 +6,10 @@ release/
 *.log
 .release-key.json
 .DS_Store
-/.prototype-workbench
 /.smoke-run
+
+# Design workspace: authored sources are versioned; generated snapshots are not.
+/design/prototypes/*/public/
+/design/prototypes/*/staging/
+/design/archive/**/build/
+/design/.rollback/
