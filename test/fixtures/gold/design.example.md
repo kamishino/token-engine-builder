@@ -7,18 +7,16 @@ version: "1"
 name: "Example Brand"
 description: "Example Brand is a calm, trustworthy SaaS product."
 colors:
-  primary: "#2784d5"
-  secondary: "#7973c9"
+  primary: "#1c3f62"
+  secondary: "#f4f9ff"
 typography:
   fontSans: "Inter, system-ui, sans-serif"
-  scale: "1.25"
 rounded:
   sm: "0.25rem"
   md: "0.5rem"
   lg: "1rem"
 spacing:
   base: "0.25rem"
-  density: "comfortable"
 components: ["alert", "avatar", "badge", "button", "card", "dialog", "input", "table", "tooltip"]
 ---
 

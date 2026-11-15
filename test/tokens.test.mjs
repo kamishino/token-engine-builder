@@ -4,15 +4,60 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
+  DEFAULT_THEME,
   deepMerge,
   flattenTokens,
   loadTokenTree,
-  semanticThemeFile,
-  semanticThemeFileName,
-  semanticThemes,
-  tokenSourcePatterns,
+  setTokenLeaf,
+  tokenSourceFiles,
+  tokenThemes,
+  validateTierDependencies,
   walkTokenLeaves,
 } from '../src/shared/tokens.ts';
+
+const writeJson = (root, rel, data) => {
+  const path = join(root, rel);
+  mkdirSync(join(path, '..'), { recursive: true });
+  writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+};
+
+function makeAppearanceFixture() {
+  const dir = mkdtempSync(join(tmpdir(), 'tokens-appearance-'));
+  writeJson(dir, 'primitive/color.tokens.json', {
+    color: {
+      $type: 'color',
+      black: { $value: 'oklch(0% 0 0)', $type: 'color' },
+      white: { $value: 'oklch(100% 0 0)', $type: 'color' },
+    },
+  });
+  writeJson(dir, 'semantic/color.tokens.json', {
+    semantic: {
+      color: {
+        $type: 'color',
+        bg: { $value: '{color.white}', $type: 'color' },
+        text: { $value: '{color.black}', $type: 'color' },
+      },
+    },
+  });
+  writeJson(dir, 'component/button.tokens.json', {
+    component: {
+      button: {
+        bg: { $value: '{semantic.color.bg}', $type: 'color' },
+        text: { $value: '{semantic.color.text}', $type: 'color' },
+      },
+    },
+  });
+  writeJson(dir, 'themes/dark/semantic/color.tokens.json', {
+    semantic: { color: { bg: { $value: '{color.black}', $type: 'color' } } },
+  });
+  writeJson(dir, 'themes/dark/component/button.tokens.json', {
+    component: { button: { bg: { $value: '{semantic.color.text}', $type: 'color' } } },
+  });
+  writeJson(dir, 'themes/sepia/semantic/color.tokens.json', {
+    semantic: { color: { text: { $value: '{color.white}', $type: 'color' } } },
+  });
+  return dir;
+}
 
 test('deepMerge merges objects without mutating source', () => {
   const target = { a: { b: 1 }, c: 2 };
@@ -44,108 +89,137 @@ test('walkTokenLeaves visits leaves with custom separator', () => {
     slashPaths.push({ path, val: rec.$value });
   });
   assert.deepEqual(slashPaths, [{ path: 'color/brand/500', val: '#ffffff' }]);
-
-  const dotPaths = [];
-  walkTokenLeaves(tree, '.', (path, rec) => {
-    dotPaths.push({ path, val: rec.$value });
-  });
-  assert.deepEqual(dotPaths, [{ path: 'color.brand.500', val: '#ffffff' }]);
 });
 
-test('loadTokenTree loads tokens and resolves aliases with cycle detection', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'tokens-test-'));
+test('tokenThemes discovers the baseline plus nonempty appearance overrides', () => {
+  const dir = makeAppearanceFixture();
   try {
-    mkdirSync(join(dir, 'primitive'), { recursive: true });
-    mkdirSync(join(dir, 'semantic'), { recursive: true });
-    mkdirSync(join(dir, 'component'), { recursive: true });
-    writeFileSync(
-      join(dir, 'primitive', 'color.tokens.json'),
-      JSON.stringify({
-        color: { cerulean: { 500: { $value: 'oklch(60% 0.15 250)', $type: 'color' } } },
-      }),
-    );
-    writeFileSync(
-      join(dir, 'semantic', 'light.tokens.json'),
-      JSON.stringify({
-        semantic: {
-          color: { action: { primary: { $value: '{color.cerulean.500}', $type: 'color' } } },
-        },
-      }),
-    );
-    writeFileSync(
-      join(dir, 'component', 'button.tokens.json'),
-      JSON.stringify({
-        component: {
-          button: { bg: { $value: '{semantic.color.action.primary}', $type: 'color' } },
-        },
-      }),
-    );
-
-    const tree = loadTokenTree(dir, { theme: 'light' });
-    assert.equal(tree.files.length, 3);
-    assert.ok(tree.flat.size >= 3);
-
-    const unresolved = [];
-    const resolved = tree.resolveColor('component.button.bg', unresolved);
-    assert.ok(resolved !== undefined);
-    assert.equal(resolved.h, 250);
-
-    // Cycle and violation detection through real token files
-    writeFileSync(
-      join(dir, 'semantic', 'cycle.tokens.json'),
-      JSON.stringify({
-        semantic: {
-          cycleA: { $value: '{semantic.cycleB}', $type: 'color' },
-          cycleB: { $value: '{semantic.cycleA}', $type: 'color' },
-          rawHex: { $value: '#ff0000', $type: 'color' },
-        },
-      }),
-    );
-    const cycleTree = loadTokenTree(dir);
-    const cycleUnresolved = [];
-    const cycleColor = cycleTree.resolveColor('semantic.cycleA', cycleUnresolved);
-    assert.equal(cycleColor, undefined);
-    assert.ok(cycleUnresolved.some((u) => u.includes('alias cycle')));
-
-    const violations = cycleTree.checkRawValueViolations();
-    assert.ok(violations.some((v) => v.includes('raw hex forbidden')));
+    assert.deepEqual(tokenThemes(dir), [DEFAULT_THEME, 'dark', 'sepia']);
+    mkdirSync(join(dir, 'themes', 'empty', 'semantic'), { recursive: true });
+    assert.deepEqual(tokenThemes(dir), [DEFAULT_THEME, 'dark', 'sepia']);
+    assert.deepEqual(tokenThemes(join(dir, 'missing')), []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('tokenSourcePatterns normalizes separators and trailing slashes', () => {
-  assert.deepEqual(tokenSourcePatterns('C:\\tokens\\', 'light'), [
-    'C:/tokens/primitive/**/*.tokens.json',
-    'C:/tokens/semantic/light.tokens.json',
-    'C:/tokens/component/**/*.tokens.json',
-  ]);
-  assert.deepEqual(tokenSourcePatterns('', 'dark'), [
-    './primitive/**/*.tokens.json',
-    './semantic/dark.tokens.json',
-    './component/**/*.tokens.json',
-  ]);
-});
-
-test('semantic layout helpers agree with tokenSourcePatterns', () => {
-  assert.equal(semanticThemeFileName('light'), 'light.tokens.json');
-  assert.equal(
-    semanticThemeFile(join('tokens'), 'light'),
-    join('tokens', 'semantic', 'light.tokens.json'),
-  );
-  assert.equal(tokenSourcePatterns('tokens', 'light')[1], 'tokens/semantic/light.tokens.json');
-});
-
-test('semanticThemes lists theme names without the suffix', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'semantic-themes-'));
+test('tokenSourceFiles lists baseline tiers then the selected theme patches', () => {
+  const dir = makeAppearanceFixture();
   try {
-    mkdirSync(join(dir, 'semantic'), { recursive: true });
-    writeFileSync(join(dir, 'semantic', 'light.tokens.json'), '{}', 'utf8');
-    writeFileSync(join(dir, 'semantic', 'dark.tokens.json'), '{}', 'utf8');
-    writeFileSync(join(dir, 'semantic', 'notes.md'), '', 'utf8');
-    assert.deepEqual(semanticThemes(dir), ['dark', 'light']);
-    assert.deepEqual(semanticThemes(join(dir, 'missing')), []);
+    assert.deepEqual(
+      tokenSourceFiles(dir, DEFAULT_THEME).map((file) => file.tier),
+      ['primitive', 'semantic', 'component'],
+    );
+    assert.deepEqual(
+      tokenSourceFiles(dir, 'dark').map((file) => `${file.tier}:${file.path.includes('themes')}`),
+      ['primitive:false', 'semantic:false', 'component:false', 'semantic:true', 'component:true'],
+    );
+    assert.throws(() => tokenSourceFiles(dir, 'nope'), /theme "nope" not found/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('light resolves the baseline, dark applies semantic and component patches', () => {
+  const dir = makeAppearanceFixture();
+  try {
+    const light = loadTokenTree(dir);
+    assert.equal(light.flat.get('semantic.color.bg')?.value, '{color.white}');
+    assert.equal(light.flat.get('component.button.bg')?.value, '{semantic.color.bg}');
+
+    const dark = loadTokenTree(dir, { theme: 'dark' });
+    assert.equal(dark.flat.get('semantic.color.bg')?.value, '{color.black}');
+    assert.equal(dark.flat.get('component.button.bg')?.value, '{semantic.color.text}');
+    assert.deepEqual(dark.checkRawValueViolations(), []);
+    assert.deepEqual(dark.checkUnresolvedAliases(), []);
+
+    const sepia = loadTokenTree(dir, { theme: 'sepia' });
+    assert.equal(sepia.flat.get('semantic.color.bg')?.value, '{color.white}');
+    assert.equal(sepia.flat.get('semantic.color.text')?.value, '{color.white}');
+    assert.equal(sepia.flat.get('component.button.bg')?.value, '{semantic.color.bg}');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('composition never mutates cached documents or the baseline', () => {
+  const dir = makeAppearanceFixture();
+  try {
+    const cache = new Map();
+    const dark = loadTokenTree(dir, { theme: 'dark', cache });
+    const cachedBefore = JSON.stringify([...cache.entries()]);
+    const light = loadTokenTree(dir, { theme: DEFAULT_THEME, cache });
+    assert.equal(light.flat.get('semantic.color.bg')?.value, '{color.white}');
+    assert.equal(JSON.stringify([...cache.entries()]), cachedBefore);
+    assert.equal(
+      light.merged.semantic.color.bg.$value,
+      '{color.white}',
+    );
+
+    const reversed = loadTokenTree(dir, { theme: DEFAULT_THEME });
+    assert.equal(reversed.flat.get('semantic.color.bg')?.value, '{color.white}');
+    assert.equal(
+      dark.merged.semantic.color.bg.$value,
+      '{color.black}',
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('composition rejects unknown overrides, tier lies and duplicates', () => {
+  const dir = makeAppearanceFixture();
+  try {
+    writeJson(dir, 'themes/dark/semantic/bad.tokens.json', {
+      semantic: { color: { nope: { $value: '{color.black}', $type: 'color' } } },
+    });
+    assert.throws(() => loadTokenTree(dir, { theme: 'dark' }), /matches no baseline token/);
+    rmSync(join(dir, 'themes/dark/semantic/bad.tokens.json'));
+
+    writeJson(dir, 'themes/dark/component/bad.tokens.json', {
+      component: { button: { text: { $value: '{color.black}', $type: 'color' } } },
+    });
+    assert.throws(() => loadTokenTree(dir, { theme: 'dark' }), /must alias a semantic/);
+    rmSync(join(dir, 'themes/dark/component/bad.tokens.json'));
+
+    writeJson(dir, 'semantic/dup.tokens.json', {
+      semantic: { color: { bg: { $value: '{color.black}', $type: 'color' } } },
+    });
+    assert.throws(() => loadTokenTree(dir), /duplicate token "semantic.color.bg"/);
+    rmSync(join(dir, 'semantic/dup.tokens.json'));
+
+    writeJson(dir, 'themes/dark/primitive/color.tokens.json', {
+      color: { black: { $value: 'oklch(0% 0 0)', $type: 'color' } },
+    });
+    assert.throws(() => tokenThemes(dir), /themes may only override semantic\/ or component\//);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('strict tier dependencies reject bypasses and primitive aliases', () => {
+  const tokens = new Map([
+    ['color.black', { value: 'oklch(0% 0 0)', tier: 'primitive' }],
+    ['semantic.color.text', { value: '{color.black}', tier: 'semantic' }],
+    ['component.button.text', { value: '{semantic.color.text}', tier: 'component' }],
+  ]);
+  assert.deepEqual(validateTierDependencies(tokens), []);
+
+  const bypass = new Map(tokens);
+  bypass.set('component.button.bg', { value: '{color.black}', tier: 'component' });
+  assert.match(validateTierDependencies(bypass)[0], /must alias a semantic token/);
+
+  const sameTier = new Map(tokens);
+  sameTier.set('semantic.color.surface', { value: '{semantic.color.text}', tier: 'semantic' });
+  assert.match(validateTierDependencies(sameTier)[0], /must alias a primitive token/);
+
+  const primitiveAlias = new Map(tokens);
+  primitiveAlias.set('color.alias', { value: '{color.black}', tier: 'primitive' });
+  assert.match(validateTierDependencies(primitiveAlias)[0], /raw value required/);
+});
+
+test('setTokenLeaf inserts sparse overrides without cloning the whole tree', () => {
+  const tree = {};
+  setTokenLeaf(tree, ['semantic', 'color', 'bg'], { $value: '{color.black}' });
+  assert.deepEqual(tree, { semantic: { color: { bg: { $value: '{color.black}' } } } });
 });

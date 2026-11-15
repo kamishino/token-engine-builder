@@ -1,0 +1,89 @@
+{
+  "$description": "Theme overlay \u2014 high-contrast semantic color overrides. Sparse aliases over the shared baseline.",
+  "semantic": {
+    "color": {
+      "bg": {
+        "surface": {
+          "$value": "{color.neutral.50}",
+          "$type": "color"
+        },
+        "subtle": {
+          "$value": "{color.neutral.100}",
+          "$type": "color"
+        },
+        "raised": {
+          "$value": "{color.primary.100}",
+          "$type": "color"
+        }
+      },
+      "text": {
+        "primary": {
+          "$value": "{color.neutral.950}",
+          "$type": "color"
+        },
+        "secondary": {
+          "$value": "{color.neutral.900}",
+          "$type": "color"
+        },
+        "tertiary": {
+          "$value": "{color.neutral.800}",
+          "$type": "color"
+        },
+        "disabled": {
+          "$value": "{color.neutral.600}",
+          "$type": "color"
+        }
+      },
+      "border": {
+        "subtle": {
+          "$value": "{color.neutral.500}",
+          "$type": "color"
+        },
+        "default": {
+          "$value": "{color.neutral.700}",
+          "$type": "color"
+        },
+        "strong": {
+          "$value": "{color.neutral.900}",
+          "$type": "color"
+        },
+        "focus": {
+          "$value": "{color.primary.800}",
+          "$type": "color"
+        }
+      },
+      "feedback": {
+        "success": {
+          "text": {
+            "$value": "{color.feedback.success.900}",
+            "$type": "color"
+          }
+        },
+        "warning": {
+          "text": {
+            "$value": "{color.feedback.warning.900}",
+            "$type": "color"
+          }
+        },
+        "danger": {
+          "text": {
+            "$value": "{color.feedback.danger.900}",
+            "$type": "color"
+          }
+        },
+        "info": {
+          "text": {
+            "$value": "{color.feedback.info.900}",
+            "$type": "color"
+          }
+        },
+        "help": {
+          "text": {
+            "$value": "{color.feedback.help.900}",
+            "$type": "color"
+          }
+        }
+      }
+    }
+  }
+}

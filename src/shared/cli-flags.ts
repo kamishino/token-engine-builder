@@ -61,11 +61,12 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
   audit: {
     flags: [
       { flag: '--tokens', arg: '<dir>' },
-      { flag: '--theme', arg: 'light|dark|both' },
+      { flag: '--theme', arg: '<name>|all' },
       { flag: '--min-ratio', arg: '4.5' },
       { flag: '--min-apca', arg: '60' },
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--baseline', arg: '<pre-audit-baseline.json>' },
+      { flag: '--dry-run' },
       { flag: '--json' },
     ],
   },
@@ -102,7 +103,6 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     flags: [
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--out', arg: '<tokens-dir>' },
-      { flag: '--force' },
       { flag: '--dry-run' },
     ],
   },

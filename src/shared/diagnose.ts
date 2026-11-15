@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { evaluateAudit } from './audit-report.js';
 import { usageText } from './cli-flags.js';
 import { verifyGeneratedFiles } from './compiler.js';
-import type { SpecBinding } from './guard.js';
 import { fromCwd, getArg, hasFlag, isMainModule, resolveSkillPathPlaceholders } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
@@ -13,7 +12,7 @@ import {
   type SystemPaths,
   type SystemState,
 } from './system-state.js';
-import { findTokenFiles, semanticDir } from './tokens.js';
+import { findTokenFiles, TOKEN_TIER_DIRS } from './tokens.js';
 import type { ContrastResult } from './types.js';
 
 export interface Finding {
@@ -40,7 +39,6 @@ export interface Diagnosis {
     minRatio: number;
     minApca: number;
     themes: Record<string, { pass: boolean; totalPairs: number; failing: ContrastResult[] }>;
-    specBinding?: SpecBinding;
   };
 }
 
@@ -92,34 +90,34 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     });
   } else if (state.tokens.themes.length === 0) {
     findings.push({
-      id: 'no-semantic-themes',
+      id: 'no-token-themes',
       severity: 'error',
-      title: 'No semantic theme files found in tokens directory',
-      detail: 'The tokens directory exists but contains no semantic theme definitions.',
-      evidence: [semanticDir(paths.tokens)],
-      next: 'token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force',
+      title: 'No token themes found in tokens directory',
+      detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
+      evidence: [paths.tokens],
+      next: 'initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
     });
   }
 
-  // 3. Provenance findings
+  // 3. Bootstrap receipt findings (informational: authored edits are expected)
   if (state.provenance.status === 'tampered' || state.provenance.status === 'unreadable') {
     findings.push({
       id: `provenance-${state.provenance.status}`,
-      severity: 'error',
-      title: `Tokens directory provenance is ${state.provenance.status}`,
-      detail: 'Generated token files have been hand-edited or are unreadable.',
+      severity: 'info',
+      title: `Token sources differ from the bootstrap receipt (${state.provenance.status})`,
+      detail:
+        'Authored token edits are expected; audit the current tree instead of regenerating it.',
       evidence: [...state.provenance.changed, ...state.provenance.missing],
-      next: 'token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force',
+      next: 'token-engine audit: audit the authored token tree',
     });
   } else if (state.tokens.status === 'present' && state.provenance.status === 'absent') {
     findings.push({
       id: 'provenance-absent',
       severity: 'info',
-      title: 'Tokens directory has no provenance manifest',
-      detail:
-        'The token tree predates the anti-tampering guard or was imported from an external tool.',
+      title: 'No bootstrap generation receipt',
+      detail: 'The authored token tree was not created by token-engine generate.',
       evidence: [paths.tokens],
-      next: 'token-engine audit: audit to inspect contrast and verify integrity',
+      next: 'token-engine audit: audit the authored token tree',
     });
   }
 
@@ -129,12 +127,9 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     try {
       const minRatio = state.spec.minWcagRatio ?? 4.5;
       const auditRes = evaluateAudit(paths.tokens, {
-        theme: 'both',
+        theme: 'all',
         minRatio,
         minApca: 60,
-        ...(state.spec.status === 'valid' && state.spec.hash !== undefined
-          ? { specHash: state.spec.hash }
-          : {}),
       });
 
       const themesSummary: Record<
@@ -172,7 +167,6 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         minRatio: auditRes.minRatio,
         minApca: auditRes.minApca,
         themes: themesSummary,
-        ...(auditRes.specBinding !== undefined ? { specBinding: auditRes.specBinding } : {}),
       };
     } catch (err) {
       findings.push({
@@ -198,24 +192,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     });
   }
 
-  // 6. Spec binding finding
-  if (
-    state.spec.status === 'valid' &&
-    state.tokens.status === 'present' &&
-    state.binding !== 'match' &&
-    state.binding !== 'unverified'
-  ) {
-    findings.push({
-      id: `binding-${state.binding}`,
-      severity: 'error',
-      title: `Token tree does not match tokens.config.json (${state.binding})`,
-      detail: 'The tokens were generated from a different or stale tokens.config.json.',
-      evidence: [paths.spec, paths.tokens],
-      next: 'token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force',
-    });
-  }
-
-  // 7. Component coverage
+  // 6. Component coverage
   if (state.tokens.status === 'present') {
     const requiredComponents = new Set(
       AUDIT_PAIRS.flatMap(({ fg, bg }) => {
@@ -374,13 +351,6 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       skill: 'audit',
       command: 'node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --min-ratio 4.5',
       reason: 'verify WCAG 2.1 and APCA contrast floors and record passing audit stamp',
-    });
-  } else if (state.binding !== 'match' && state.binding !== 'unverified') {
-    nextActions.push({
-      skill: 'generate',
-      command:
-        'node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens --force',
-      reason: 're-generate tokens to match the updated tokens.config.json',
     });
   } else if (state.build.status === 'missing' || state.build.artifacts.length < 4) {
     const selectorFlag = state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';

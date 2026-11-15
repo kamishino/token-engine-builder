@@ -43,7 +43,7 @@ test('buildUiProfile emits distinct polarized radix blocks for root and dark', a
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -67,7 +67,7 @@ test('buildUiProfile builds fluent, antd, mui, chakra, and shadcn profiles succe
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -89,7 +89,7 @@ test('renderProfile returns content for all eight profiles without writing files
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);

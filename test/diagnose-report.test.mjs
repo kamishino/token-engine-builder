@@ -7,7 +7,7 @@ import test from 'node:test';
 import { runDiagnose } from '../src/shared/diagnose.ts';
 import { runGenerate } from '../src/shared/generate.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
 test('runDiagnose --help returns 0', () => {
   assert.equal(runDiagnose(['--help']), 0);

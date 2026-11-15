@@ -116,8 +116,10 @@ test('audit stamp write, check, and computeTreeHash cycle cleanly', () => {
     const treeHashBefore = computeTreeHash(dir);
     assert.ok(treeHashBefore.length === 64);
 
-    writeAuditStamp(dir, { minRatio: 4.5, minApca: 60 });
+    writeAuditStamp(dir, { minRatio: 4.5, minApca: 60, themes: ['light'] });
     assert.equal(checkAuditStamp(dir), 'pass');
+    assert.equal(checkAuditStamp(dir, ['light']), 'pass');
+    assert.equal(checkAuditStamp(dir, ['light', 'dark']), 'fail');
 
     // Modifying tokens invalidates stamp
     writeFileSync(join(dir, 'test.tokens.json'), '{"token":2}', 'utf8');

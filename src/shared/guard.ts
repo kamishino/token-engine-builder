@@ -159,45 +159,81 @@ export function checkSpecBinding(tokensDir: string, specHash: string): SpecBindi
   return manifest.inputHash === specHash ? 'match' : 'mismatch';
 }
 
-/** Check if the audit stamp exists, is fresh, stale, or failing for tokensDir. */
-export function checkAuditStamp(
+function readStamp(
   tokensDir: string,
-): 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable' {
+): { pass?: unknown; treeHash?: unknown; themes?: unknown } | 'missing' | 'unreadable' {
   const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
   if (!existsSync(stampPath)) return 'missing';
-  let stamp: { pass?: unknown; treeHash?: unknown };
   try {
-    stamp = JSON.parse(readFileSync(stampPath, 'utf8')) as { pass?: unknown; treeHash?: unknown };
+    return JSON.parse(readFileSync(stampPath, 'utf8')) as {
+      pass?: unknown;
+      treeHash?: unknown;
+      themes?: unknown;
+    };
   } catch {
     return 'unreadable';
   }
-  if (stamp.pass !== true || typeof stamp.treeHash !== 'string') return 'fail';
+}
+
+function stampCovers(stamp: { themes?: unknown }, requiredThemes?: readonly string[]): boolean {
+  const themes = stamp.themes;
+  if (!Array.isArray(themes) || themes.some((theme) => typeof theme !== 'string')) return false;
+  if (requiredThemes === undefined) return true;
+  return requiredThemes.every((theme) => (themes as string[]).includes(theme));
+}
+
+/** Check if the audit stamp exists, is fresh, and covers the required themes. */
+export function checkAuditStamp(
+  tokensDir: string,
+  requiredThemes?: readonly string[],
+): 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable' {
+  const stamp = readStamp(tokensDir);
+  if (stamp === 'missing') return 'missing';
+  if (stamp === 'unreadable') return 'unreadable';
+  if (stamp.pass !== true || typeof stamp.treeHash !== 'string' || !stampCovers(stamp, requiredThemes)) {
+    return 'fail';
+  }
   return computeTreeHash(tokensDir) === stamp.treeHash ? 'pass' : 'stale';
 }
 
 /** Check if the audit stamp exists and matches a known precomputed tree hash (without re-walking disk). */
-export function auditStampMatches(tokensDir: string, knownTreeHash: string): boolean {
-  const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
-  if (!existsSync(stampPath)) return false;
-  try {
-    const stamp = JSON.parse(readFileSync(stampPath, 'utf8')) as { pass?: unknown; treeHash?: unknown };
-    return stamp.pass === true && stamp.treeHash === knownTreeHash;
-  } catch {
-    return false;
-  }
+export function auditStampMatches(
+  tokensDir: string,
+  knownTreeHash: string,
+  requiredThemes?: readonly string[],
+): boolean {
+  const stamp = readStamp(tokensDir);
+  if (stamp === 'missing' || stamp === 'unreadable') return false;
+  return (
+    stamp.pass === true &&
+    stamp.treeHash === knownTreeHash &&
+    stampCovers(stamp, requiredThemes)
+  );
 }
 
-/** Record a passing audit stamp with the current tree hash (or precomputed hash). Returns the tree hash. */
+/** Record a passing audit stamp with the current tree hash and the themes it covered. */
 export function writeAuditStamp(
   tokensDir: string,
-  data: { minRatio: number; minApca: number },
+  data: { minRatio: number; minApca: number; themes: readonly string[] },
   knownTreeHash?: string,
 ): string {
   const treeHash = knownTreeHash ?? computeTreeHash(tokensDir);
   const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
   writeFileSync(
     stampPath,
-    `${JSON.stringify({ version: 1, pass: true, at: Date.now(), treeHash, ...data }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        version: 2,
+        pass: true,
+        at: Date.now(),
+        treeHash,
+        minRatio: data.minRatio,
+        minApca: data.minApca,
+        themes: [...data.themes].sort(),
+      },
+      null,
+      2,
+    )}\n`,
     'utf8',
   );
   return treeHash;

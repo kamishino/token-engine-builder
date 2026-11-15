@@ -5,6 +5,7 @@ import { ARTIFACT_NAMES, artifactNames, ARTIFACTS } from '../src/shared/compiler
 test('artifact manifest is the single source for emitted and guarded names', () => {
   assert.deepEqual(artifactNames({}), [
     'tokens.css',
+    'tokens.scss',
     'tokens.js',
     'tokens.d.ts',
     'theme.css',
@@ -13,6 +14,7 @@ test('artifact manifest is the single source for emitted and guarded names', () 
   ]);
   assert.deepEqual(artifactNames({ visualizer: true }), [
     'tokens.css',
+    'tokens.scss',
     'tokens.js',
     'tokens.d.ts',
     'theme.css',
@@ -22,6 +24,7 @@ test('artifact manifest is the single source for emitted and guarded names', () 
   ]);
   assert.deepEqual(artifactNames({ format: 'css' }), [
     'tokens.css',
+    'tokens.scss',
     'theme.css',
     'components.md',
     'DESIGN.md',
@@ -29,6 +32,7 @@ test('artifact manifest is the single source for emitted and guarded names', () 
   assert.deepEqual(artifactNames({ format: 'ts' }), ['tokens.js', 'tokens.d.ts']);
   assert.deepEqual(ARTIFACT_NAMES, [
     'tokens.css',
+    'tokens.scss',
     'tokens.js',
     'tokens.d.ts',
     'theme.css',

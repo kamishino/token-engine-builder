@@ -9,7 +9,7 @@ import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
 import { runGenerate } from '../src/shared/generate.ts';
 import { resolveSystemPaths } from '../src/shared/system-state.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
 test('diagnoseDesignSystem reports spec-missing and routing nextActions on empty directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'diag-empty-'));

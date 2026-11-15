@@ -9,6 +9,7 @@ import { evaluateAudit } from '../src/shared/audit-report.ts';
 import { auditTokens, runAudit } from '../src/shared/audit.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/shared/generate.ts';
+import { checkAuditStamp } from '../src/shared/guard.ts';
 
 test('runAudit fails closed on empty tokens directory and writes no stamp', () => {
   const dir = mkdtempSync(join(tmpdir(), 'audit-empty-'));
@@ -32,8 +33,8 @@ test('runAudit emits structured diagnostics when tokens directory is missing', (
     assert.equal(code, EXIT.USAGE);
     const output = messages.join('\n');
     assert.match(output, /state: missing-tokens/);
-    assert.match(output, /next: token-engine extract/);
-    assert.match(output, /why: token-engine audit requires/);
+    assert.match(output, /next: initialize tokens/);
+    assert.match(output, /why: authored token JSON is the audit input/);
   } finally {
     console.error = originalError;
   }
@@ -63,7 +64,7 @@ test('auditTokens returns a passing report for the generated example tree', () =
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -77,13 +78,13 @@ test('auditTokens returns a passing report for the generated example tree', () =
   }
 });
 
-test('runAudit with --spec checks spec binding and fails on mismatch', () => {
+test('runAudit treats an explicit recipe as optional metadata, never as token authority', () => {
   const dir = mkdtempSync(join(tmpdir(), 'audit-spec-'));
   try {
     const specPath = join(dir, 'tokens.config.json');
     const changedSpecPath = join(dir, 'tokens.config-changed.json');
     const specData = JSON.parse(
-      readFileSync('src/skills/kami-design-tokens/assets/tokens.config.example.json', 'utf8'),
+      readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'),
     );
     writeFileSync(specPath, JSON.stringify(specData, null, 2), 'utf8');
     specData.palette[0].anchor.l = 0.55;
@@ -91,14 +92,16 @@ test('runAudit with --spec checks spec binding and fails on mismatch', () => {
 
     const tokensDir = join(dir, 'tokens');
     assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
+    const colorPath = join(tokensDir, 'semantic', 'color.tokens.json');
+    const authored = readFileSync(colorPath, 'utf8');
 
-    // Matching spec -> pass, stamp written
     assert.equal(runAudit(['--tokens', tokensDir, '--spec', specPath]), 0);
     assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), true);
 
-    // Changed spec -> fail, stamp removed
-    assert.equal(runAudit(['--tokens', tokensDir, '--spec', changedSpecPath]), EXIT.AUDIT);
-    assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), false);
+    // A changed recipe does not invalidate or rewrite the authored tree.
+    assert.equal(runAudit(['--tokens', tokensDir, '--spec', changedSpecPath]), 0);
+    assert.equal(readFileSync(colorPath, 'utf8'), authored);
+    assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -109,7 +112,7 @@ test('auditTokens computes remedy suggestions for failed pairs and includes them
   try {
     const specPath = join(dir, 'tokens.config.json');
     const specData = JSON.parse(
-      readFileSync('src/skills/kami-design-tokens/assets/tokens.config.example.json', 'utf8'),
+      readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'),
     );
     specData.overrides = {
       light: {
@@ -143,7 +146,7 @@ test('auditTokens falls back to background suggestion when no foreground step pa
   try {
     const specPath = join(dir, 'tokens.config.json');
     const specData = JSON.parse(
-      readFileSync('src/skills/kami-design-tokens/assets/tokens.config.example.json', 'utf8'),
+      readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'),
     );
     specData.overrides = {
       light: {
@@ -177,7 +180,7 @@ test('runAudit with --baseline displays before-vs-after delta scorecard', () => 
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -260,7 +263,7 @@ test('auditTokens fails with code 4 when non-audit component tokens form an alia
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -286,25 +289,60 @@ test('auditTokens fails with code 4 when non-audit component tokens form an alia
   }
 });
 
-test('auditTokens fails with code 4 when themes have asymmetric semantic token paths', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'audit-parity-'));
+test('audit stamp records the audited themes and blocks unaudited dark builds', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-coverage-'));
   try {
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
 
-    // Add extra semantic token only to light theme
-    const lightPath = join(tokensDir, 'semantic', 'light.tokens.json');
-    const lightData = JSON.parse(readFileSync(lightPath, 'utf8'));
-    lightData.semantic.color.action.secondary = '{color.sky.500}';
-    writeFileSync(lightPath, JSON.stringify(lightData, null, 2), 'utf8');
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'light']), 0);
+    const stamp = JSON.parse(
+      readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'),
+    );
+    assert.equal(stamp.version, 2);
+    assert.deepEqual(stamp.themes, ['light']);
 
-    const result = runAudit(['--tokens', tokensDir, '--theme', 'both']);
-    assert.equal(result, EXIT.AUDIT);
+    // A light-only audit is stale for a dark/all compilation request.
+    assert.equal(
+      checkAuditStamp(tokensDir, ['dark']),
+      'fail',
+      'missing coverage is not a passing stamp',
+    );
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    const covered = JSON.parse(
+      readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'),
+    );
+    assert.deepEqual(covered.themes, ['dark', 'high-contrast', 'light']);
+    assert.equal(checkAuditStamp(tokensDir, ['dark', 'light']), 'pass');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('audit --dry-run computes results without creating or removing a stamp', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-dry-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    runGenerate([
+      '--spec',
+      'src/shared/assets/tokens.config.example.json',
+      '--out',
+      tokensDir,
+    ]);
+    assert.equal(runAudit(['--tokens', tokensDir, '--dry-run']), 0);
+    assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), false);
+
+    assert.equal(runAudit(['--tokens', tokensDir]), 0);
+    const before = readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8');
+    writeFileSync(join(tokensDir, 'primitive', 'color.tokens.json'), '{"broken":{}}', 'utf8');
+    assert.equal(runAudit(['--tokens', tokensDir, '--dry-run']), EXIT.AUDIT);
+    assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), true);
+    assert.equal(readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'), before);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -341,7 +379,7 @@ test('auditTokens without a baseline path never borrows a baseline from the work
     const tokensDir = join(projectDir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);

@@ -4,14 +4,12 @@ import { ARTIFACT_NAMES } from './compiler.js';
 import {
   checkAuditStamp,
   checkCssProvenance,
-  checkSpecBinding,
   checkTokensProvenance,
   specInputHash,
-  type SpecBinding,
   type TamperReport,
 } from './guard.js';
 import { loadStyleSpec } from './spec.js';
-import { semanticThemes } from './tokens.js';
+import { tokenThemes } from './tokens.js';
 
 export interface SystemPaths {
   spec: string;
@@ -45,7 +43,6 @@ export interface SystemState {
   auditStamp: 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable';
   build: { status: 'missing' | 'present'; path: string; artifacts: string[] };
   cssProvenance: TamperReport;
-  binding: SpecBinding | 'unverified';
 }
 
 export function detectCodebaseContext(root: string): CodebaseContext {
@@ -159,7 +156,7 @@ export function inspectSystem(root: string, paths: SystemPaths): SystemState {
   }
 
   const tokensExist = existsSync(paths.tokens);
-  const themes = tokensExist ? semanticThemes(paths.tokens) : [];
+  const themes = tokensExist ? tokenThemes(paths.tokens) : [];
   const tokensState = {
     status: tokensExist ? ('present' as const) : ('missing' as const),
     path: paths.tokens,
@@ -180,11 +177,6 @@ export function inspectSystem(root: string, paths: SystemPaths): SystemState {
   };
   const cssProvenance = checkCssProvenance(paths.build);
 
-  let binding: SpecBinding | 'unverified' = 'unverified';
-  if (specState.status === 'valid' && specState.hash !== undefined && tokensExist) {
-    binding = checkSpecBinding(paths.tokens, specState.hash);
-  }
-
   return {
     root,
     paths,
@@ -195,6 +187,5 @@ export function inspectSystem(root: string, paths: SystemPaths): SystemState {
     auditStamp,
     build: buildState,
     cssProvenance,
-    binding,
   };
 }

@@ -210,6 +210,16 @@
   --semantic-color-feedback-info-text: oklch(35% 0.0697 230deg);
   --semantic-color-feedback-help-bg: oklch(92% 0.0412 290deg);
   --semantic-color-feedback-help-text: oklch(32% 0.0971 290deg);
+  --semantic-radius-control: 0.5rem;
+  --semantic-radius-field: 0.25rem;
+  --semantic-radius-feedback: 0.5rem;
+  --semantic-radius-avatar: 624.9375rem;
+  --semantic-radius-badge: 624.9375rem;
+  --semantic-radius-surface: 1rem;
+  --semantic-radius-hint: 0.25rem;
+  --semantic-font-size-control: 1rem;
+  --semantic-font-size-detail: 0.8rem;
+  --semantic-font-size-label: 0.64rem;
   --layout-inset-none: 0;
   --layout-inset-xs: 0.25rem;
   --layout-inset-sm: 0.5rem;

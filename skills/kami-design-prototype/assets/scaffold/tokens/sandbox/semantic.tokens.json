@@ -575,11 +575,11 @@
     "page": {
       "grid": {
         "padding": {
-          "$value": "{semantic.spacing.3}",
+          "$value": "{primitive.spacing.3}",
           "$type": "dimension"
         },
         "gap": {
-          "$value": "{semantic.spacing.6}",
+          "$value": "{primitive.spacing.6}",
           "$type": "dimension"
         },
         "system": {
@@ -631,31 +631,31 @@
     "micro": {
       "icon": {
         "gap": {
-          "$value": "{semantic.spacing.2}",
+          "$value": "{primitive.spacing.2}",
           "$type": "dimension"
         }
       },
       "field": {
         "gap": {
-          "$value": "{semantic.spacing.1}",
+          "$value": "{primitive.spacing.1}",
           "$type": "dimension"
         }
       },
       "control": {
         "inset": {
           "block": {
-            "$value": "{semantic.spacing.2}",
+            "$value": "{primitive.spacing.2}",
             "$type": "dimension"
           },
           "inline": {
-            "$value": "{semantic.spacing.4}",
+            "$value": "{primitive.spacing.4}",
             "$type": "dimension"
           }
         }
       },
       "card": {
         "gap": {
-          "$value": "{semantic.spacing.4}",
+          "$value": "{primitive.spacing.4}",
           "$type": "dimension"
         }
       }
@@ -663,19 +663,19 @@
     "macro": {
       "container": {
         "gutter": {
-          "$value": "{semantic.spacing.6}",
+          "$value": "{primitive.spacing.6}",
           "$type": "dimension"
         }
       },
       "section": {
         "gap": {
-          "$value": "{semantic.spacing.8}",
+          "$value": "{primitive.spacing.8}",
           "$type": "dimension"
         }
       },
       "footer": {
         "gap": {
-          "$value": "{semantic.spacing.12}",
+          "$value": "{primitive.spacing.12}",
           "$type": "dimension"
         }
       }

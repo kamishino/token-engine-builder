@@ -3482,24 +3482,24 @@ var e = Object.defineProperty, t = (t, n) => {
 				path: "semantic.macro.container.gutter",
 				cssName: "--sandbox-semantic-macro-container-gutter",
 				$type: "dimension",
-				$value: "{semantic.spacing.6}",
-				cssValue: "var(--sandbox-semantic-spacing-6)",
+				$value: "{primitive.spacing.6}",
+				cssValue: "var(--sandbox-primitive-spacing-6)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.macro.footer.gap",
 				cssName: "--sandbox-semantic-macro-footer-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.12}",
-				cssValue: "var(--sandbox-semantic-spacing-12)",
+				$value: "{primitive.spacing.12}",
+				cssValue: "var(--sandbox-primitive-spacing-12)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.macro.section.gap",
 				cssName: "--sandbox-semantic-macro-section-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.8}",
-				cssValue: "var(--sandbox-semantic-spacing-8)",
+				$value: "{primitive.spacing.8}",
+				cssValue: "var(--sandbox-primitive-spacing-8)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
@@ -3530,40 +3530,40 @@ var e = Object.defineProperty, t = (t, n) => {
 				path: "semantic.micro.card.gap",
 				cssName: "--sandbox-semantic-micro-card-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.4}",
-				cssValue: "var(--sandbox-semantic-spacing-4)",
+				$value: "{primitive.spacing.4}",
+				cssValue: "var(--sandbox-primitive-spacing-4)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.control.inset.block",
 				cssName: "--sandbox-semantic-micro-control-inset-block",
 				$type: "dimension",
-				$value: "{semantic.spacing.2}",
-				cssValue: "var(--sandbox-semantic-spacing-2)",
+				$value: "{primitive.spacing.2}",
+				cssValue: "var(--sandbox-primitive-spacing-2)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.control.inset.inline",
 				cssName: "--sandbox-semantic-micro-control-inset-inline",
 				$type: "dimension",
-				$value: "{semantic.spacing.4}",
-				cssValue: "var(--sandbox-semantic-spacing-4)",
+				$value: "{primitive.spacing.4}",
+				cssValue: "var(--sandbox-primitive-spacing-4)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.field.gap",
 				cssName: "--sandbox-semantic-micro-field-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.1}",
-				cssValue: "var(--sandbox-semantic-spacing-1)",
+				$value: "{primitive.spacing.1}",
+				cssValue: "var(--sandbox-primitive-spacing-1)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
 				path: "semantic.micro.icon.gap",
 				cssName: "--sandbox-semantic-micro-icon-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.2}",
-				cssValue: "var(--sandbox-semantic-spacing-2)",
+				$value: "{primitive.spacing.2}",
+				cssValue: "var(--sandbox-primitive-spacing-2)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
@@ -3578,8 +3578,8 @@ var e = Object.defineProperty, t = (t, n) => {
 				path: "semantic.page.grid.gap",
 				cssName: "--sandbox-semantic-page-grid-gap",
 				$type: "dimension",
-				$value: "{semantic.spacing.6}",
-				cssValue: "var(--sandbox-semantic-spacing-6)",
+				$value: "{primitive.spacing.6}",
+				cssValue: "var(--sandbox-primitive-spacing-6)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
@@ -3626,8 +3626,8 @@ var e = Object.defineProperty, t = (t, n) => {
 				path: "semantic.page.grid.padding",
 				cssName: "--sandbox-semantic-page-grid-padding",
 				$type: "dimension",
-				$value: "{semantic.spacing.3}",
-				cssValue: "var(--sandbox-semantic-spacing-3)",
+				$value: "{primitive.spacing.3}",
+				cssValue: "var(--sandbox-primitive-spacing-3)",
 				source: "src/tokens/sandbox/semantic.tokens.json"
 			},
 			{
@@ -6210,7 +6210,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	}
 } };
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/grid-guides.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/grid-guides.js
 function r(e, t, n) {
 	if (!Number.isFinite(e) || e <= 0 || !Number.isInteger(t) || t < 1 || !Number.isFinite(n) || n < 0) throw RangeError("Grid geometry requires a positive width, at least one column, and a nonnegative gutter");
 	let r = (e - (t - 1) * n) / t;
@@ -6311,7 +6311,7 @@ function u(e, t) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/website.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/website.js
 function d(e) {
 	return e.render ? "available" : e.external === void 0 ? "planned" : "external";
 }
@@ -6509,7 +6509,7 @@ function g({ root: e, website: t, openPage: n } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/preview.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/preview.js
 function _({ document: e, project: t } = {}) {
 	if (!e) throw Error("mountPreview requires a document");
 	let n = e.querySelector("#preview-root");
@@ -6562,7 +6562,7 @@ function _({ document: e, project: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/icons.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/icons.js
 var v = {
 	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
 	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
@@ -6593,7 +6593,7 @@ function y(e, { label: t } = {}) {
 	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = v[e], n;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/foundations.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/foundations.js
 function b(e, t, n) {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
@@ -6747,7 +6747,7 @@ function D(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/project.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/project.js
 var O = /* @__PURE__ */ t({
 	mountCatalog: () => M,
 	renderPreview: () => ee,
@@ -6803,7 +6803,7 @@ function ee(e) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/token-model.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/token-model.js
 function N(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
@@ -6885,7 +6885,7 @@ function te(e, { matches: t = () => !1, query: n = null } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/color-tools.mjs
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/color-tools.mjs
 function ne(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
@@ -9954,7 +9954,7 @@ function ui(e, t) {
 	});
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/spacing-evidence.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/spacing-evidence.js
 var di = /* @__PURE__ */ new WeakMap();
 function fi(e, t) {
 	let n = String(e ?? "").trim();
@@ -10028,7 +10028,7 @@ function gi(e) {
 	}
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/inspector.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/inspector.js
 var _i = "--sandbox-semantic-color-", vi = [
 	[
 		"canvas",
@@ -10683,7 +10683,7 @@ function yi({ root: e, model: t, session: n, copy: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/navigation.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/navigation.js
 function bi({ document: e, onDesignVisible: t } = {}) {
 	if (!e) throw Error("mountNavigation requires a document");
 	let n = e.querySelector("#sidebar"), r = e.querySelector("#menu-button"), i = e.querySelector("#design-nav"), a = e.querySelector("#preview-nav"), o = e.querySelector("#design-system"), s = e.querySelector("#preview-panel"), c = e.querySelector("#mode-design"), l = e.querySelector("#mode-preview");
@@ -10784,7 +10784,7 @@ function bi({ document: e, onDesignVisible: t } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/preview-controls.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/preview-controls.js
 var xi = {
 	desktop: [1440, 900],
 	tablet: [768, 1024],
@@ -10878,7 +10878,7 @@ function Si({ frame: e, model: t, session: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/trial-session.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/trial-session.js
 function Ci({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
@@ -10996,7 +10996,7 @@ function Ci({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {})
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/font-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/font-trials.js
 var wi = [
 	{
 		id: "manrope-manrope",
@@ -11030,7 +11030,7 @@ function Ti(e) {
 	return wi.find((t) => t.id === e) ?? null;
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/type-trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/type-trials.js
 var Ei = [
 	"display",
 	"h1",
@@ -11125,7 +11125,7 @@ function ji(e) {
 	];
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/trials.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/trials.js
 function Mi({ root: e, dialog: t, model: n, session: r } = {}) {
 	if (!e) throw Error("mountTrials requires a root element");
 	if (!t) throw Error("mountTrials requires a dialog element");
@@ -11550,7 +11550,7 @@ function Mi({ root: e, dialog: t, model: n, session: r } = {}) {
 	};
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/workbench.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/workbench.js
 function Ni({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
@@ -11611,7 +11611,7 @@ function Ni({ document: e, project: t, model: n } = {}) {
 	} };
 }
 //#endregion
-//#region ../../../../AppData/Local/Temp/workbench-template-K4PJ0R/src/components/main.js
+//#region ../../../../AppData/Local/Temp/workbench-template-5LW8wS/src/components/main.js
 var Pi = document.documentElement.dataset.workbenchView;
 if (Pi !== "catalog" && Pi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Pi ?? "none"})`);
 var Fi = te(n.namespaces.sandbox, {

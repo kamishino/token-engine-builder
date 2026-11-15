@@ -11,7 +11,7 @@ test('shared templates/tokens provides a complete, audit-passing 3-tier DTCG tok
     const tokensDir = join(dir, 'tokens');
     cpSync('src/shared/templates/tokens', tokensDir, { recursive: true });
 
-    const result = evaluateAudit(tokensDir, { theme: 'both' });
+    const result = evaluateAudit(tokensDir, { theme: 'all' });
 
     assert.equal(result.pass, true, 'audit result should pass');
     assert.deepEqual(

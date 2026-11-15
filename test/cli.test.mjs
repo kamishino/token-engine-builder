@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { runCli, runSync } from '../src/cli/index.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
+import { runGenerate } from '../src/shared/generate.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
 test('scaffold help with force leaves the destination untouched', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-help-immutable-'));
@@ -75,6 +76,8 @@ test('runSync executes complete pipeline end-to-end in a single pass', async () 
     writeFileSync(specPath, readFileSync(exampleSpec, 'utf8'), 'utf8');
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'build');
+    assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
+    const authoredColor = readFileSync(join(tokensDir, 'semantic', 'color.tokens.json'), 'utf8');
 
     const code = await runSync([
       '--spec',
@@ -93,9 +96,14 @@ test('runSync executes complete pipeline end-to-end in a single pass', async () 
     ]);
     assert.equal(code, 0);
 
-    // Verify token-math outputs
+    // Verify authored tokens survive sync untouched
     assert.ok(existsSync(join(tokensDir, 'primitive', 'color.tokens.json')));
-    assert.ok(existsSync(join(tokensDir, 'semantic', 'light.tokens.json')));
+    assert.ok(existsSync(join(tokensDir, 'semantic', 'color.tokens.json')));
+    assert.ok(existsSync(join(tokensDir, 'themes', 'dark', 'semantic', 'color.tokens.json')));
+    assert.equal(
+      readFileSync(join(tokensDir, 'semantic', 'color.tokens.json'), 'utf8'),
+      authoredColor,
+    );
 
     // Verify token-audit stamp
     assert.ok(existsSync(join(tokensDir, '.token-engine-audit.json')));
@@ -126,25 +134,18 @@ test('runSync refuses overwrite without --force on existing targets, and succeed
     writeFileSync(specPath, readFileSync(exampleSpec, 'utf8'), 'utf8');
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'build');
+    assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
 
-    // Run 1: initial generation
-    const code1 = await runSync(['--spec', specPath, '--tokens', tokensDir, '--out', outDir]);
+    // Run 1: first build
+    const code1 = await runSync(['--tokens', tokensDir, '--out', outDir]);
     assert.equal(code1, 0);
 
-    // Run 2: without --force refuses existing targets
-    const code2 = await runSync(['--spec', specPath, '--tokens', tokensDir, '--out', outDir]);
+    // Run 2: without --force refuses existing derived outputs
+    const code2 = await runSync(['--tokens', tokensDir, '--out', outDir]);
     assert.equal(code2, 3);
 
-    // Run 3: with --force overwrites successfully
-    const code3 = await runSync([
-      '--spec',
-      specPath,
-      '--tokens',
-      tokensDir,
-      '--out',
-      outDir,
-      '--force',
-    ]);
+    // Run 3: with --force overwrites derived outputs successfully
+    const code3 = await runSync(['--tokens', tokensDir, '--out', outDir, '--force']);
     assert.equal(code3, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -154,16 +155,17 @@ test('runSync refuses overwrite without --force on existing targets, and succeed
 test('runSync --json outputs parseable JSON report', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-json-'));
   const originalLog = console.log;
-  let output = '';
-  console.log = (...args) => {
-    output += args.join(' ') + '\n';
-  };
   try {
     const specPath = join(dir, 'tokens.config.json');
     writeFileSync(specPath, readFileSync(exampleSpec, 'utf8'), 'utf8');
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'build');
+    assert.equal(runGenerate(['--spec', specPath, '--out', tokensDir]), 0);
 
+    let output = '';
+    console.log = (...args) => {
+      output += args.join(' ') + '\n';
+    };
     const code = await runSync([
       '--spec',
       specPath,
@@ -179,6 +181,8 @@ test('runSync --json outputs parseable JSON report', async () => {
     assert.equal(parsed.spec, specPath);
     assert.equal(parsed.tokensDir, tokensDir);
     assert.equal(parsed.outDir, outDir);
+    assert.deepEqual(parsed.themes, ['light', 'dark', 'high-contrast']);
+    assert.equal(parsed.audit.pass, true);
   } finally {
     console.log = originalLog;
     rmSync(dir, { recursive: true, force: true });

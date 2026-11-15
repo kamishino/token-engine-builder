@@ -9,7 +9,7 @@ import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/shared/generate.ts';
 import { runRoute } from '../src/shared/route.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
 test('runRoute returns 0 and prints missing spec state on empty directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'route-empty-'));

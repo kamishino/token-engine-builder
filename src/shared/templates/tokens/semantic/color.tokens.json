@@ -1,5 +1,5 @@
 {
-  "$description": "Tier 2 — semantic roles, HIGH-CONTRAST theme (canonical defaults; kami-design-tokens regenerates this tier from tokens.config.json).",
+  "$description": "Tier 2 \u2014 semantic color roles (shared light baseline). Aliases only.",
   "semantic": {
     "color": {
       "$type": "color",
@@ -9,33 +9,33 @@
           "$type": "color"
         },
         "surface": {
-          "$value": "{color.neutral.50}",
-          "$type": "color"
-        },
-        "subtle": {
           "$value": "{color.neutral.100}",
           "$type": "color"
         },
+        "subtle": {
+          "$value": "{color.neutral.200}",
+          "$type": "color"
+        },
         "raised": {
-          "$value": "{color.primary.100}",
+          "$value": "{color.primary.50}",
           "$type": "color"
         }
       },
       "text": {
         "primary": {
-          "$value": "{color.neutral.950}",
-          "$type": "color"
-        },
-        "secondary": {
           "$value": "{color.neutral.900}",
           "$type": "color"
         },
+        "secondary": {
+          "$value": "{color.neutral.700}",
+          "$type": "color"
+        },
         "tertiary": {
-          "$value": "{color.neutral.800}",
+          "$value": "{color.neutral.600}",
           "$type": "color"
         },
         "disabled": {
-          "$value": "{color.neutral.600}",
+          "$value": "{color.neutral.400}",
           "$type": "color"
         },
         "inverse": {
@@ -63,19 +63,19 @@
       },
       "border": {
         "subtle": {
-          "$value": "{color.neutral.500}",
+          "$value": "{color.neutral.200}",
           "$type": "color"
         },
         "default": {
-          "$value": "{color.neutral.700}",
+          "$value": "{color.neutral.300}",
           "$type": "color"
         },
         "strong": {
-          "$value": "{color.neutral.900}",
+          "$value": "{color.neutral.500}",
           "$type": "color"
         },
         "focus": {
-          "$value": "{color.primary.800}",
+          "$value": "{color.primary.700}",
           "$type": "color"
         }
       },
@@ -86,7 +86,7 @@
             "$type": "color"
           },
           "text": {
-            "$value": "{color.feedback.success.900}",
+            "$value": "{color.feedback.success.800}",
             "$type": "color"
           }
         },
@@ -96,7 +96,7 @@
             "$type": "color"
           },
           "text": {
-            "$value": "{color.feedback.warning.900}",
+            "$value": "{color.feedback.warning.800}",
             "$type": "color"
           }
         },
@@ -106,7 +106,7 @@
             "$type": "color"
           },
           "text": {
-            "$value": "{color.feedback.danger.900}",
+            "$value": "{color.feedback.danger.800}",
             "$type": "color"
           }
         },
@@ -116,7 +116,7 @@
             "$type": "color"
           },
           "text": {
-            "$value": "{color.feedback.info.900}",
+            "$value": "{color.feedback.info.800}",
             "$type": "color"
           }
         },
@@ -126,70 +126,11 @@
             "$type": "color"
           },
           "text": {
-            "$value": "{color.feedback.help.900}",
+            "$value": "{color.feedback.help.800}",
             "$type": "color"
           }
         }
       }
-    }
-  },
-  "layout": {
-    "$type": "dimension",
-    "inset": {
-      "none": {
-        "$value": "{spacing.0}",
-        "$type": "dimension"
-      },
-      "xs": {
-        "$value": "{spacing.1}",
-        "$type": "dimension"
-      },
-      "sm": {
-        "$value": "{spacing.2}",
-        "$type": "dimension"
-      },
-      "base": {
-        "$value": "{spacing.3}",
-        "$type": "dimension"
-      },
-      "md": {
-        "$value": "{spacing.4}",
-        "$type": "dimension"
-      },
-      "lg": {
-        "$value": "{spacing.6}",
-        "$type": "dimension"
-      },
-      "xl": {
-        "$value": "{spacing.8}",
-        "$type": "dimension"
-      }
-    },
-    "gap": {
-      "tight": {
-        "$value": "{spacing.2}",
-        "$type": "dimension"
-      },
-      "related": {
-        "$value": "{spacing.3}",
-        "$type": "dimension"
-      },
-      "default": {
-        "$value": "{spacing.4}",
-        "$type": "dimension"
-      },
-      "loose": {
-        "$value": "{spacing.6}",
-        "$type": "dimension"
-      }
-    },
-    "section": {
-      "$value": "{rhythm.2}",
-      "$type": "dimension"
-    },
-    "page": {
-      "$value": "{spacing.16}",
-      "$type": "dimension"
     }
   }
 }

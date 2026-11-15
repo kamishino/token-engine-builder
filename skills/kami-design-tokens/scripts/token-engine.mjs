@@ -4797,49 +4797,47 @@ function canonicalJson(value) {
 function specInputHash(spec) {
 	return sha256Hex(canonicalJson(spec));
 }
-/** Compare a spec hash against the tokens manifest's recorded inputHash. */
-function checkSpecBinding(tokensDir, specHash) {
-	const manifestPath = join(tokensDir, TOKENS_MANIFEST_NAME);
-	if (!existsSync(manifestPath)) return "absent";
-	const manifest = readManifest(manifestPath);
-	if (manifest === null) return "unreadable";
-	if (typeof manifest.inputHash !== "string" || manifest.inputHash === "") return "absent";
-	return manifest.inputHash === specHash ? "match" : "mismatch";
-}
-/** Check if the audit stamp exists, is fresh, stale, or failing for tokensDir. */
-function checkAuditStamp(tokensDir) {
+function readStamp(tokensDir) {
 	const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
 	if (!existsSync(stampPath)) return "missing";
-	let stamp;
 	try {
-		stamp = JSON.parse(readFileSync(stampPath, "utf8"));
+		return JSON.parse(readFileSync(stampPath, "utf8"));
 	} catch {
 		return "unreadable";
 	}
-	if (stamp.pass !== true || typeof stamp.treeHash !== "string") return "fail";
+}
+function stampCovers(stamp, requiredThemes) {
+	const themes = stamp.themes;
+	if (!Array.isArray(themes) || themes.some((theme) => typeof theme !== "string")) return false;
+	if (requiredThemes === void 0) return true;
+	return requiredThemes.every((theme) => themes.includes(theme));
+}
+/** Check if the audit stamp exists, is fresh, and covers the required themes. */
+function checkAuditStamp(tokensDir, requiredThemes) {
+	const stamp = readStamp(tokensDir);
+	if (stamp === "missing") return "missing";
+	if (stamp === "unreadable") return "unreadable";
+	if (stamp.pass !== true || typeof stamp.treeHash !== "string" || !stampCovers(stamp, requiredThemes)) return "fail";
 	return computeTreeHash(tokensDir) === stamp.treeHash ? "pass" : "stale";
 }
 /** Check if the audit stamp exists and matches a known precomputed tree hash (without re-walking disk). */
-function auditStampMatches(tokensDir, knownTreeHash) {
-	const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
-	if (!existsSync(stampPath)) return false;
-	try {
-		const stamp = JSON.parse(readFileSync(stampPath, "utf8"));
-		return stamp.pass === true && stamp.treeHash === knownTreeHash;
-	} catch {
-		return false;
-	}
+function auditStampMatches(tokensDir, knownTreeHash, requiredThemes) {
+	const stamp = readStamp(tokensDir);
+	if (stamp === "missing" || stamp === "unreadable") return false;
+	return stamp.pass === true && stamp.treeHash === knownTreeHash && stampCovers(stamp, requiredThemes);
 }
-/** Record a passing audit stamp with the current tree hash (or precomputed hash). Returns the tree hash. */
+/** Record a passing audit stamp with the current tree hash and the themes it covered. */
 function writeAuditStamp(tokensDir, data, knownTreeHash) {
 	const treeHash = knownTreeHash ?? computeTreeHash(tokensDir);
 	const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
 	writeFileSync(stampPath, `${JSON.stringify({
-		version: 1,
+		version: 2,
 		pass: true,
 		at: Date.now(),
 		treeHash,
-		...data
+		minRatio: data.minRatio,
+		minApca: data.minApca,
+		themes: [...data.themes].sort()
 	}, null, 2)}\n`, "utf8");
 	return treeHash;
 }
@@ -5121,74 +5119,73 @@ var AUDIT_PAIRS = [
 //#endregion
 //#region src/shared/tokens.ts
 var ALIAS = /^\{([^}]+)\}$/;
+var THEME_TOKEN_SUFFIX = ".tokens.json";
+var THEME_NAME$1 = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** 3-tier tree layout: the only definition of tier directory names. */
 var TOKEN_TIER_DIRS = {
 	primitive: "primitive",
 	semantic: "semantic",
 	component: "component"
 };
-var THEME_TOKEN_SUFFIX = ".tokens.json";
-function semanticThemeFileName(theme) {
-	return `${theme}${THEME_TOKEN_SUFFIX}`;
-}
-function semanticDir(tokensDir) {
-	return join(tokensDir, TOKEN_TIER_DIRS.semantic);
-}
-/** `<tokensDir>/semantic/<theme>.tokens.json` — the only definition of the theme file path. */
-function semanticThemeFile(tokensDir, theme) {
-	return join(semanticDir(tokensDir), semanticThemeFileName(theme));
-}
-/** Theme names present under `<tokensDir>/semantic`, sorted. */
-function semanticThemes(tokensDir) {
-	const dir = semanticDir(tokensDir);
-	if (!existsSync(dir)) return [];
-	return readdirSync(dir).filter((file) => file.endsWith(THEME_TOKEN_SUFFIX)).map((file) => file.slice(0, -12)).sort();
-}
-function tokenSourcePatterns(base, theme) {
-	const normalized = base.replaceAll("\\", "/").replace(/\/+$/, "");
-	const prefix = normalized === "" ? "." : normalized;
-	return [
-		`${prefix}/${TOKEN_TIER_DIRS.primitive}/**/*.tokens.json`,
-		`${prefix}/${TOKEN_TIER_DIRS.semantic}/${semanticThemeFileName(theme)}`,
-		`${prefix}/${TOKEN_TIER_DIRS.component}/**/*.tokens.json`
-	];
-}
-/** Expand one source entry: literal file, or a `**` / `*` glob ending in `.tokens.json`. */
-function expandSource(pattern) {
-	const normalized = pattern.replaceAll("\\", "/");
-	const recursive = normalized.indexOf("/**/");
-	if (recursive !== -1) {
-		const base = normalized.slice(0, recursive);
-		const suffix = normalized.slice(recursive + 5).replace("*", "");
-		if (!existsSync(base)) return [];
-		const found = [];
-		const walk = (dir) => {
-			for (const entry of readdirSync(dir, { withFileTypes: true })) {
-				const path = join(dir, entry.name);
-				if (entry.isDirectory()) walk(path);
-				else if (entry.name.endsWith(suffix)) found.push(path);
-			}
-		};
-		walk(base);
-		return found.sort();
-	}
-	if (normalized.includes("*")) {
-		const slash = normalized.lastIndexOf("/");
-		const dir = slash === -1 ? "." : normalized.slice(0, slash);
-		const suffix = normalized.slice(slash + 1).replace("*", "");
-		if (!existsSync(dir)) return [];
-		return readdirSync(dir).filter((name) => name.endsWith(suffix)).sort().map((name) => join(dir, name));
-	}
-	return existsSync(normalized) ? [normalized] : [];
-}
-/** Recursively discover all `.tokens.json` files in a directory. */
+/** Contextual overrides live outside the three abstraction tiers. */
+var THEME_DIR = "themes";
+/** Shared semantic/component tokens are the default (light) appearance. */
+var DEFAULT_THEME = "light";
+/** Recursively discover all `.tokens.json` files in a directory, sorted. */
 function findTokenFiles(dir) {
 	if (!existsSync(dir)) return [];
 	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = join(dir, entry.name);
 		if (entry.isDirectory()) return findTokenFiles(path);
-		return entry.name.endsWith(".tokens.json") ? [path] : [];
+		return entry.name.endsWith(THEME_TOKEN_SUFFIX) ? [path] : [];
+	}).sort();
+}
+/**
+* Discovery order: the shared baseline (`light`) plus every appearance directory
+* under `themes/` that actually contains token overrides. An unbootstrapped tree
+* yields no themes so callers can report the missing input.
+*/
+function tokenThemes(tokensDir) {
+	if (!Object.values(TOKEN_TIER_DIRS).some((tier) => findTokenFiles(join(tokensDir, tier)).length > 0)) return [];
+	const themesDir = join(tokensDir, THEME_DIR);
+	if (!existsSync(themesDir)) return [DEFAULT_THEME];
+	const names = [];
+	for (const entry of readdirSync(themesDir, { withFileTypes: true })) {
+		const rel = `${THEME_DIR}/${entry.name}`;
+		if (!entry.isDirectory()) {
+			if (entry.name.endsWith(THEME_TOKEN_SUFFIX)) throw new Error(`${rel}: theme tokens belong under ${THEME_DIR}/<name>/semantic|component`);
+			continue;
+		}
+		if (entry.name === "light") throw new Error(`${rel}: "${DEFAULT_THEME}" is reserved for the shared baseline tokens`);
+		if (!THEME_NAME$1.test(entry.name)) throw new Error(`${rel}: theme names must be kebab-case`);
+		const themeRoot = join(themesDir, entry.name);
+		for (const child of readdirSync(themeRoot, { withFileTypes: true })) {
+			if (!child.isDirectory()) {
+				if (child.name.endsWith(THEME_TOKEN_SUFFIX)) throw new Error(`${rel}/${child.name}: theme tokens belong under semantic/ or component/`);
+				continue;
+			}
+			if (child.name !== TOKEN_TIER_DIRS.semantic && child.name !== TOKEN_TIER_DIRS.component) throw new Error(`${rel}/${child.name}: themes may only override ${TOKEN_TIER_DIRS.semantic}/ or ${TOKEN_TIER_DIRS.component}/ tokens`);
+		}
+		if (findTokenFiles(join(themeRoot, TOKEN_TIER_DIRS.semantic)).length > 0 || findTokenFiles(join(themeRoot, TOKEN_TIER_DIRS.component)).length > 0) names.push(entry.name);
+	}
+	return [DEFAULT_THEME, ...names.sort()];
+}
+/** Source files for one appearance: baseline tiers, then that theme's overrides. */
+function tokenSourceFiles(tokensDir, theme = DEFAULT_THEME) {
+	if (theme !== "light" && !tokenThemes(tokensDir).includes(theme)) throw new Error(`theme "${theme}" not found: expected ${join(tokensDir, THEME_DIR, theme)}/{semantic,component}/**/*.tokens.json`);
+	const files = [];
+	for (const tier of Object.values(TOKEN_TIER_DIRS)) for (const path of findTokenFiles(join(tokensDir, tier))) files.push({
+		path,
+		tier
 	});
+	if (theme !== "light") {
+		const themeRoot = join(tokensDir, THEME_DIR, theme);
+		for (const tier of [TOKEN_TIER_DIRS.semantic, TOKEN_TIER_DIRS.component]) for (const path of findTokenFiles(join(themeRoot, tier))) files.push({
+			path,
+			tier
+		});
+	}
+	return files;
 }
 /** Deep merge two JSON objects in place without mutation to source. */
 function deepMerge(target, source) {
@@ -5198,13 +5195,6 @@ function deepMerge(target, source) {
 		else target[key] = value;
 	}
 	return target;
-}
-/** Load + deep-merge every source file matching patterns into one DTCG token tree. */
-function loadTokenSources(sources) {
-	const merged = {};
-	for (const pattern of sources) for (const file of expandSource(pattern)) deepMerge(merged, JSON.parse(readFileSync(file, "utf8")));
-	if (Object.keys(merged).length === 0) throw new Error(`no token files matched sources: ${sources.join(", ")}`);
-	return merged;
 }
 /** Walk a DTCG tree, visiting every leaf that carries `$value` with its joined path. */
 function walkTokenLeaves(node, separator, visit, prefix = "") {
@@ -5217,53 +5207,109 @@ function walkTokenLeaves(node, separator, visit, prefix = "") {
 		else walkTokenLeaves(record, separator, visit, path);
 	}
 }
-/** Flatten a token tree to dotted paths → raw `$value`, recording the owning tier. */
-function flattenTokens$1(node, prefix = "", tier = "unknown", out = /* @__PURE__ */ new Map()) {
-	walkTokenLeaves(node, ".", (path, record) => {
-		out.set(path, {
-			value: record["$value"],
-			tier
-		});
-	}, prefix);
-	return out;
+function containsAlias(value) {
+	if (typeof value === "string") return ALIAS.test(value.trim());
+	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
+	return false;
 }
 /**
-* Load a full 3-tier token tree (primitive, semantic, component), merge,
-* flatten with tier tags, and provide alias and color resolution.
+* Strict abstraction policy: primitives hold raw values, semantic tokens alias
+* primitives, and component tokens alias semantic tokens. Missing or cyclic
+* targets are reported separately by `checkUnresolvedAliases`.
+*/
+function validateTierDependencies(tokens) {
+	const violations = [];
+	for (const [path, entry] of tokens) {
+		const target = typeof entry.value === "string" ? ALIAS.exec(entry.value.trim())?.[1] ?? void 0 : void 0;
+		if (entry.tier === TOKEN_TIER_DIRS.primitive) {
+			if (containsAlias(entry.value)) violations.push(`${path} (primitive: raw value required, alias is not allowed)`);
+			continue;
+		}
+		if (target === void 0) {
+			violations.push(`${path} (${entry.tier}: alias value required)`);
+			continue;
+		}
+		const targetEntry = tokens.get(target);
+		if (targetEntry === void 0) continue;
+		const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : "semantic";
+		if (targetEntry.tier !== expected) violations.push(`${path} (${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`);
+	}
+	return violations;
+}
+/** Set a token leaf record at a dotted path, preserving its group metadata. */
+function setTokenLeaf(tree, segments, record) {
+	let node = tree;
+	for (const segment of segments.slice(0, -1)) {
+		const next = node[segment];
+		if (next === null || typeof next !== "object") node[segment] = {};
+		node = node[segment];
+	}
+	const last = segments[segments.length - 1];
+	const existing = node[last];
+	node[last] = {
+		...existing !== null && typeof existing === "object" ? existing : {},
+		...record
+	};
+}
+/**
+* Compose one appearance: shared primitive/semantic/component sources, then the
+* selected theme's sparse alias patches. Parsed/cache documents are never mutated.
 */
 function loadTokenTree(tokensDir, options) {
-	const files = [];
-	for (const path of findTokenFiles(join(tokensDir, TOKEN_TIER_DIRS.primitive))) files.push({
-		path,
-		tier: TOKEN_TIER_DIRS.primitive
-	});
-	if (options?.theme !== void 0) {
-		const semanticFile = semanticThemeFile(tokensDir, options.theme);
-		if (existsSync(semanticFile)) files.push({
-			path: semanticFile,
-			tier: TOKEN_TIER_DIRS.semantic
-		});
-		else throw new Error(`semantic theme file not found: ${semanticFile}`);
-	} else for (const path of findTokenFiles(semanticDir(tokensDir))) files.push({
-		path,
-		tier: TOKEN_TIER_DIRS.semantic
-	});
-	for (const path of findTokenFiles(join(tokensDir, TOKEN_TIER_DIRS.component))) files.push({
-		path,
-		tier: TOKEN_TIER_DIRS.component
-	});
-	const flat = /* @__PURE__ */ new Map();
+	const theme = options?.theme ?? "light";
+	const files = tokenSourceFiles(tokensDir, theme);
+	if (files.length === 0) throw new Error(`no token sources found under ${tokensDir}: expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/`);
+	const read = (path) => {
+		const cached = options?.cache?.get(path);
+		if (cached !== void 0) return cached;
+		const parsed = JSON.parse(readFileSync(path, "utf8"));
+		options?.cache?.set(path, parsed);
+		return parsed;
+	};
+	const themeRoot = join(tokensDir, THEME_DIR, theme);
+	const records = /* @__PURE__ */ new Map();
+	const tiers = /* @__PURE__ */ new Map();
 	const merged = {};
 	for (const file of files) {
-		let json;
-		if (options?.cache?.has(file.path)) json = options.cache.get(file.path);
-		else {
-			json = JSON.parse(readFileSync(file.path, "utf8"));
-			if (options?.cache) options.cache.set(file.path, json);
+		const json = read(file.path);
+		const isOverlay = theme !== "light" && file.path.startsWith(themeRoot);
+		const leaves = [];
+		walkTokenLeaves(json, ".", (path, record) => {
+			leaves.push({
+				path,
+				segments: path.split("."),
+				record
+			});
+		});
+		for (const leaf of leaves) {
+			const base = records.get(leaf.path);
+			if (!isOverlay) {
+				if (base !== void 0) throw new Error(`${file.path}: duplicate token "${leaf.path}" in baseline sources`);
+				records.set(leaf.path, leaf.record);
+				tiers.set(leaf.path, file.tier);
+				continue;
+			}
+			if (base === void 0) throw new Error(`${file.path}: override "${leaf.path}" matches no baseline token`);
+			const ownerTier = tiers.get(leaf.path);
+			if (ownerTier !== file.tier) throw new Error(`${file.path}: override "${leaf.path}" belongs to ${ownerTier} but is declared under ${file.tier}`);
+			const baseType = base["$type"];
+			const overlayType = leaf.record["$type"];
+			if (typeof baseType === "string" && typeof overlayType === "string" && baseType !== overlayType) throw new Error(`${file.path}: override "${leaf.path}" changes type from "${baseType}" to "${overlayType}"`);
+			records.set(leaf.path, {
+				...base,
+				...leaf.record
+			});
 		}
-		deepMerge(merged, json);
-		flattenTokens$1(json, "", file.tier, flat);
+		if (isOverlay) for (const leaf of leaves) setTokenLeaf(merged, leaf.segments, leaf.record);
+		else deepMerge(merged, structuredClone(json));
 	}
+	const flat = /* @__PURE__ */ new Map();
+	for (const [path, record] of records) flat.set(path, {
+		value: record["$value"],
+		tier: tiers.get(path)
+	});
+	const violations = validateTierDependencies(flat);
+	if (violations.length > 0) throw new Error(`token dependency violations:\n${violations.join("\n")}`);
 	const resolveColor = (path, unresolved = [], depth = 0) => {
 		if (depth > 16) {
 			unresolved.push(`${path} (alias cycle)`);
@@ -5283,10 +5329,9 @@ function loadTokenTree(tokensDir, options) {
 		if (val !== null && typeof val === "object" && "colorSpace" in val) return dtcgToOklch(val);
 	};
 	const checkRawValueViolations = () => {
-		const violations = [];
+		const violations = validateTierDependencies(flat);
 		for (const [path, entry] of flat) {
-			if (entry.tier === "primitive") continue;
-			if (typeof entry.value !== "string" || !ALIAS.test(entry.value.trim())) violations.push(`${path} (${entry.tier}: raw value, alias required)`);
+			if (entry.tier === TOKEN_TIER_DIRS.primitive) continue;
 			if (typeof entry.value === "string" && entry.value.includes("#")) violations.push(`${path} (${entry.tier}: raw hex forbidden)`);
 		}
 		return violations;
@@ -5464,10 +5509,9 @@ function evaluateAudit(tokensDir, options = {}) {
 	const minRatio = options.minRatio ?? 4.5;
 	const minApca = options.minApca ?? 60;
 	const floors = floorTable(minRatio, minApca);
-	const discovered = semanticThemes(tokensDir);
-	const themes = options.theme === void 0 || options.theme === "both" || options.theme === "all" ? discovered : [options.theme];
+	const discovered = tokenThemes(tokensDir);
+	const themes = options.theme === void 0 || options.theme === "all" ? discovered : [options.theme];
 	const reports = /* @__PURE__ */ new Map();
-	const semanticPathsByTheme = /* @__PURE__ */ new Map();
 	for (const themeName of themes) {
 		let tree;
 		try {
@@ -5484,35 +5528,14 @@ function evaluateAudit(tokensDir, options = {}) {
 			});
 			continue;
 		}
-		const semanticPaths = /* @__PURE__ */ new Set();
-		for (const [path, entry] of tree.flat) if (entry.tier === "semantic" || path.startsWith("semantic.")) semanticPaths.add(path);
-		semanticPathsByTheme.set(themeName, semanticPaths);
 		reports.set(themeName, evaluateTheme(tree, floors));
 	}
-	if (themes.length > 1 && semanticPathsByTheme.size > 1) {
-		const allSemanticPaths = /* @__PURE__ */ new Set();
-		for (const paths of semanticPathsByTheme.values()) for (const p of paths) allSemanticPaths.add(p);
-		for (const [themeName, paths] of semanticPathsByTheme) {
-			const missing = [];
-			for (const p of allSemanticPaths) if (!paths.has(p)) missing.push(`missing semantic token in theme "${themeName}": ${p}`);
-			if (missing.length > 0) {
-				const report = reports.get(themeName);
-				if (report) {
-					report.unresolvedAliases.push(...missing);
-					report.pass = false;
-				}
-			}
-		}
-	}
 	const provenance = checkTokensProvenance(tokensDir);
-	const provenanceFails = provenance.status === "tampered" || provenance.status === "unreadable";
-	const specBinding = options.specHash === void 0 ? void 0 : checkSpecBinding(tokensDir, options.specHash);
 	return {
-		pass: !(themes.length === 0) && [...reports.values()].every((report) => report.pass) && !provenanceFails && (specBinding === void 0 || specBinding === "match"),
+		pass: !(themes.length === 0) && [...reports.values()].every((report) => report.pass),
 		minRatio,
 		minApca,
 		provenance,
-		...specBinding === void 0 ? {} : { specBinding },
 		themes: Object.fromEntries(reports)
 	};
 }
@@ -5647,7 +5670,7 @@ var COMMANDS = {
 		},
 		{
 			flag: "--theme",
-			arg: "light|dark|both"
+			arg: "<name>|all"
 		},
 		{
 			flag: "--min-ratio",
@@ -5665,6 +5688,7 @@ var COMMANDS = {
 			flag: "--baseline",
 			arg: "<pre-audit-baseline.json>"
 		},
+		{ flag: "--dry-run" },
 		{ flag: "--json" }
 	] },
 	build: { flags: [
@@ -5743,7 +5767,6 @@ var COMMANDS = {
 			flag: "--out",
 			arg: "<tokens-dir>"
 		},
-		{ flag: "--force" },
 		{ flag: "--dry-run" }
 	] },
 	scaffold: { flags: [
@@ -7083,9 +7106,8 @@ function readBaseline(path) {
 	}
 }
 function auditTokens(opts) {
-	const { tokensDir, specPath, minApca = 60, theme = "both", baselinePath, treeCache, log = console.log } = opts;
+	const { tokensDir, specPath, minApca = 60, theme = "all", baselinePath, treeCache, dryRun = false, log = console.log } = opts;
 	let minRatio = opts.minRatio ?? 4.5;
-	let specHash;
 	if (specPath !== void 0) {
 		const loaded = loadSpecOrError(specPath);
 		if (!loaded.ok) return {
@@ -7094,15 +7116,14 @@ function auditTokens(opts) {
 		};
 		const spec = loaded.spec;
 		if (opts.minRatio === void 0 && typeof spec.targets?.minWcagRatio === "number") minRatio = spec.targets.minWcagRatio;
-		specHash = specInputHash(spec);
 	}
 	if (!existsSync(tokensDir)) {
 		const lines = [
 			`tokens dir not found: ${tokensDir}`,
 			"state: missing-tokens",
-			`evidence: tokens directory not found at ${tokensDir}`,
-			"next: token-engine extract --root . --out tokens.config.json (or kami-design-tokens for greenfield)",
-			"why: token-engine audit requires 3-tier DTCG tokens generated by token-engine generate"
+			`evidence: no authored token tree at ${tokensDir}`,
+			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			"why: authored token JSON is the audit input"
 		];
 		return {
 			code: EXIT.USAGE,
@@ -7113,10 +7134,8 @@ function auditTokens(opts) {
 		theme,
 		minRatio,
 		minApca,
-		specHash,
 		cache: treeCache
 	});
-	const semanticDirectory = semanticDir(tokensDir);
 	const baseline = readBaseline(baselinePath);
 	const primaryReport = result.themes[theme] ?? result.themes["light"] ?? Object.values(result.themes)[0];
 	const deltaScorecard = baseline && primaryReport ? computeDeltaScorecard(baseline, primaryReport) : void 0;
@@ -7148,28 +7167,23 @@ function auditTokens(opts) {
 			errorLines.push(line);
 		}
 	}
-	if (result.provenance.status === "tampered" || result.provenance.status === "unreadable") {
-		const line = `  FAIL  provenance: ${[...result.provenance.changed.map((path) => `changed: ${path}`), ...result.provenance.missing.map((path) => `missing: ${path}`)].join("; ") || result.provenance.status}`;
-		log(line);
-		errorLines.push(line);
-	} else if (result.provenance.status === "absent") log("  note: no provenance manifest (tree predates the guard)");
-	if (result.specBinding !== void 0 && result.specBinding !== "match") {
-		const line = `  FAIL  spec binding: ${result.specBinding} (tokens were generated from a different spec)`;
-		log(line);
-		errorLines.push(line);
-	}
+	if (result.provenance.status === "tampered" || result.provenance.status === "unreadable") log("  note: token sources differ from the bootstrap generation receipt (authored edits are expected)");
+	else if (result.provenance.status === "absent") log("  note: no bootstrap generation receipt (authored tree)");
 	if (Object.keys(result.themes).length === 0) {
-		const line = `  FAIL  no semantic themes found under ${semanticDirectory}`;
+		const line = `  FAIL  no token themes found under ${tokensDir} (expected primitive/, semantic/ and component/)`;
 		log(line);
 		errorLines.push(line);
 	}
 	log(`\naudit ${result.pass ? "PASS" : "FAIL"}`);
+	const auditedThemes = Object.keys(result.themes);
 	let treeHash;
-	if (result.pass) treeHash = writeAuditStamp(tokensDir, {
+	if (dryRun) log("  note: dry run — audit stamp not written");
+	else if (result.pass) treeHash = writeAuditStamp(tokensDir, {
 		minRatio: result.minRatio,
-		minApca: result.minApca
+		minApca: result.minApca,
+		themes: auditedThemes
 	});
-	else if (result.specBinding === "mismatch" || checkAuditStamp(tokensDir) !== "pass") removeAuditStamp(tokensDir);
+	else if (checkAuditStamp(tokensDir) !== "pass") removeAuditStamp(tokensDir);
 	return {
 		code: result.pass ? EXIT.OK : EXIT.AUDIT,
 		report: result,
@@ -7184,11 +7198,12 @@ function runAudit(argv = process.argv.slice(2)) {
 		return 0;
 	}
 	const tokensDir = fromCwd(getArg(argv, "--tokens", "tokens"));
-	const theme = getArg(argv, "--theme", "both");
+	const theme = getArg(argv, "--theme", "all");
 	const specArg = getArg(argv, "--spec");
 	const specPath = specArg !== void 0 ? fromCwd(specArg) : void 0;
 	const minRatio = argv.includes("--min-ratio") ? Number(getArg(argv, "--min-ratio")) : void 0;
 	const minApca = Number(getArg(argv, "--min-apca", "60"));
+	const dryRun = hasFlag$1(argv, "--dry-run");
 	const baselineArg = getArg(argv, "--baseline");
 	const baselinePath = baselineArg ? fromCwd(baselineArg) : existsSync(fromCwd(".pre-audit-baseline.json")) ? fromCwd(".pre-audit-baseline.json") : void 0;
 	const asJson = hasFlag$1(argv, "--json");
@@ -7196,8 +7211,8 @@ function runAudit(argv = process.argv.slice(2)) {
 		console.log(JSON.stringify({
 			state: "missing-tokens",
 			evidence: [`tokens directory not found: ${tokensDir}`],
-			next: "token-engine extract --root . --out tokens.config.json (or kami-design-tokens for greenfield)",
-			why: "token-engine audit requires 3-tier DTCG tokens generated by token-engine generate"
+			next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			why: "token-engine audit reads the authored token tree"
 		}, null, 2));
 		return EXIT.USAGE;
 	}
@@ -7208,6 +7223,7 @@ function runAudit(argv = process.argv.slice(2)) {
 		minApca,
 		theme,
 		baselinePath,
+		dryRun,
 		log: asJson ? () => {} : console.log
 	});
 	if (asJson && result.report) {
@@ -7217,7 +7233,7 @@ function runAudit(argv = process.argv.slice(2)) {
 			minRatio: result.report.minRatio,
 			minApca: result.report.minApca,
 			provenance: result.report.provenance,
-			...result.report.specBinding === void 0 ? {} : { specBinding: result.report.specBinding },
+			auditedThemes: Object.keys(result.report.themes),
 			...deltaScorecard === void 0 ? {} : { deltaScorecard },
 			themes: result.report.themes
 		}, null, 2));
@@ -39640,6 +39656,36 @@ async function cssVariablesFormat(args) {
 	});
 	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
 }
+var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
+	"semantic",
+	"component",
+	"layout"
+]);
+var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
+	"spacing",
+	"font-size",
+	"radius",
+	"rhythm"
+]);
+/**
+* Sass bridge: semantic/component/layout variables forward their CSS variables,
+* while primitive scale literals keep the authored unit (px), so existing
+* `$spacing-*` arithmetic keeps working.
+*/
+async function scssAliasesFormat(args) {
+	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
+	for (const token of extractAllTokens(args.dictionary)) {
+		const root = token.path[0];
+		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
+		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
+			const original = token.original;
+			const raw = original?.$value ?? original?.value ?? tokenValue(token);
+			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
+		}
+	}
+	lines.push("");
+	return lines.join("\n");
+}
 async function javascriptEsmFormat(args) {
 	const header = await fileHeader({
 		file: args.file,
@@ -39729,6 +39775,7 @@ function engineHooks() {
 		] },
 		formats: {
 			"token-engine/css-variables": cssVariablesFormat,
+			"token-engine/scss-aliases": scssAliasesFormat,
 			"token-engine/javascript-esm": javascriptEsmFormat,
 			"token-engine/typescript-declarations": typescriptDeclarationsFormat,
 			"tailwind/v4-theme": tailwindV4ThemeFormat,
@@ -39744,6 +39791,11 @@ var ARTIFACTS = [
 		format: "token-engine/css-variables",
 		category: "css",
 		options: (options) => ({ selector: options.selector ?? ":root" })
+	},
+	{
+		name: "tokens.scss",
+		format: "token-engine/scss-aliases",
+		category: "css"
 	},
 	{
 		name: "tokens.js",
@@ -39808,23 +39860,10 @@ function createEngine(tokens, files, options = {}) {
 			transformGroup: "token-engine/css",
 			buildPath: options.buildPath ?? "",
 			...options.prefix === void 0 ? {} : { prefix: options.prefix },
+			...options.silent === true ? { log: { verbosity: "silent" } } : {},
 			files
 		} }
 	});
-}
-function guideFromSpec(spec) {
-	const primary = spec.palette.find((entry) => entry.role === "primary");
-	const secondary = spec.palette.find((entry) => entry.role === "secondary");
-	return {
-		name: spec.name,
-		...spec.guide?.overview === void 0 ? {} : { overview: spec.guide.overview },
-		...spec.guide?.dos === void 0 ? {} : { dos: spec.guide.dos },
-		...spec.guide?.donts === void 0 ? {} : { donts: spec.guide.donts },
-		...primary === void 0 ? {} : { primaryHex: oklchToHex(clampToSrgb(primary.anchor)) },
-		...secondary === void 0 ? {} : { secondaryHex: oklchToHex(clampToSrgb(secondary.anchor)) },
-		scale: spec.typography.ratio,
-		density: spec.density
-	};
 }
 function verifyGeneratedFiles(input) {
 	const problems = [];
@@ -39839,7 +39878,7 @@ function verifyGeneratedFiles(input) {
 }
 async function buildTokens(options) {
 	const buildPath = options.outDir.endsWith("/") ? options.outDir : `${options.outDir}/`;
-	await createEngine(loadTokenSources(options.source), ARTIFACTS.filter((artifact) => {
+	await createEngine(options.tokens, ARTIFACTS.filter((artifact) => {
 		if (artifact.optional === true && options.visualizer !== true) return false;
 		if (options.format && options.format !== "all" && artifact.category !== options.format) return false;
 		return true;
@@ -39868,8 +39907,16 @@ async function buildMultiThemeTokens(options) {
 	const themeDictionaries = {};
 	const themeRawTokens = {};
 	const perThemeArtifacts = {};
+	const trees = /* @__PURE__ */ new Map();
+	const cache = /* @__PURE__ */ new Map();
 	for (const t of options.themes) {
-		const themeEngine = createEngine(loadTokenSources(tokenSourcePatterns(options.tokensDir, t)), [{
+		const tree = loadTokenTree(options.tokensDir, {
+			theme: t,
+			cache
+		});
+		trees.set(t, tree);
+		const merged = tree.merged;
+		const themeEngine = createEngine(merged, [{
 			destination: `tokens.${t}.css`,
 			format: "token-engine/css-variables",
 			options: { selector: options.selector ?? ":root" }
@@ -39891,7 +39938,10 @@ async function buildMultiThemeTokens(options) {
 		themeDictionaries[t] = dictMap;
 	}
 	const defaultOutputs = await buildTokens({
-		source: tokenSourcePatterns(options.tokensDir, defaultTheme),
+		tokens: (trees.get(defaultTheme) ?? loadTokenTree(options.tokensDir, {
+			theme: defaultTheme,
+			cache
+		})).merged,
 		outDir: options.outDir,
 		label: defaultTheme,
 		themeDictionaries,
@@ -39899,7 +39949,8 @@ async function buildMultiThemeTokens(options) {
 		...options.selector === void 0 ? {} : { selector: options.selector },
 		...options.format === void 0 ? {} : { format: options.format },
 		...options.guide === void 0 ? {} : { guide: options.guide },
-		...options.visualizer === void 0 ? {} : { visualizer: options.visualizer }
+		...options.visualizer === void 0 ? {} : { visualizer: options.visualizer },
+		...options.silent === void 0 ? {} : { silent: options.silent }
 	});
 	const tokensCssPath = `${buildPath}tokens.css`;
 	if (existsSync(tokensCssPath)) {
@@ -39937,9 +39988,8 @@ async function buildMultiThemeTokens(options) {
 }
 /** Load one theme's resolved tokens (UI profiles): raw tokens + path → value map. */
 async function loadThemeTokens(tokensDir, theme) {
-	const semanticFile = semanticThemeFile(tokensDir, theme);
-	if (!existsSync(semanticFile)) throw new Error(`semantic theme file not found: ${semanticFile}`);
-	return new ResolvedDictionary((await createEngine(loadTokenSources(tokenSourcePatterns(tokensDir, theme)), [{
+	const merged = loadTokenTree(tokensDir, { theme }).merged;
+	return new ResolvedDictionary((await createEngine(merged, [{
 		destination: "tokens.css",
 		format: "token-engine/css-variables"
 	}]).getPlatformTokens("css")).allTokens);
@@ -40369,7 +40419,6 @@ async function compileTokens(opts) {
 		error: `unknown format "${formatArg}" (valid: all, css, ts)`
 	};
 	let guide;
-	let specHash;
 	if (specPath !== void 0) {
 		if (!existsSync(specPath)) return {
 			code: EXIT.USAGE,
@@ -40380,58 +40429,45 @@ async function compileTokens(opts) {
 			code: EXIT.VALIDATION,
 			error: `tokens config not readable: ${loaded.error}`
 		};
-		specHash = specInputHash(loaded.spec);
-		guide = guideFromSpec(loaded.spec);
+		guide = {
+			name: loaded.spec.name,
+			...loaded.spec.guide?.overview === void 0 ? {} : { overview: loaded.spec.guide.overview },
+			...loaded.spec.guide?.dos === void 0 ? {} : { dos: loaded.spec.guide.dos },
+			...loaded.spec.guide?.donts === void 0 ? {} : { donts: loaded.spec.guide.donts }
+		};
 	}
 	if (!existsSync(tokensDir)) {
 		const lines = [
-			`tokens dir not found: ${tokensDir} (run token-engine generate or token-engine sync first)`,
+			`tokens dir not found: ${tokensDir}`,
 			"state: missing-tokens",
-			`evidence: tokens directory not found at ${tokensDir}`,
-			"next: token-engine extract --root . --out tokens.config.json (or kami-design-tokens for greenfield)",
-			"why: token-engine build requires 3-tier DTCG tokens generated by token-engine generate"
+			`evidence: no authored token tree at ${tokensDir}`,
+			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			"why: authored token JSON is the compilation input"
 		];
 		return {
 			code: EXIT.USAGE,
 			error: lines.join("\n")
 		};
 	}
-	let specBindingStatus;
-	if (specHash !== void 0 && specPath !== void 0) {
-		const binding = checkSpecBinding(tokensDir, specHash);
-		specBindingStatus = binding;
-		if (!dryRun && binding !== "match") return {
-			code: EXIT.REFUSAL,
-			error: `refusing to build: tokens do not match ${specPath} (binding: ${binding}); re-run token-engine generate`
-		};
-	}
+	const availableThemes = tokenThemes(tokensDir);
+	if (availableThemes.length === 0) return {
+		code: EXIT.USAGE,
+		error: `no token themes found under ${tokensDir}: expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/`
+	};
 	const isAllThemes = theme === "all";
-	let allThemes = [];
-	const sDir = semanticDir(tokensDir);
-	if (isAllThemes) {
-		if (!existsSync(sDir)) return {
-			code: EXIT.USAGE,
-			error: `semantic directory not found: ${sDir}`
-		};
-		allThemes = readdirSync(sDir).filter((f) => f.endsWith(".tokens.json")).map((f) => f.replace(".tokens.json", ""));
-		if (allThemes.length === 0) return {
-			code: EXIT.USAGE,
-			error: `no semantic themes found in ${sDir}`
-		};
-	} else {
-		const semanticFile = semanticThemeFile(tokensDir, theme);
-		if (!existsSync(semanticFile)) return {
-			code: EXIT.USAGE,
-			error: `theme not found: ${semanticFile}`
-		};
-	}
+	if (!isAllThemes && !availableThemes.includes(theme)) return {
+		code: EXIT.USAGE,
+		error: `theme not found: "${theme}" (available: ${availableThemes.join(", ")})`
+	};
 	if (profileArg !== void 0 && !UI_PROFILE_IDS.includes(profileArg)) return {
 		code: EXIT.USAGE,
 		error: `unknown profile "${profileArg}" (valid: ${UI_PROFILE_IDS.join(", ")})`
 	};
 	const profile = profileArg;
-	const isPassingStamp = knownTreeHash ? auditStampMatches(tokensDir, knownTreeHash) : checkAuditStamp(tokensDir) === "pass";
-	const auditStamp = isPassingStamp ? "pass" : checkAuditStamp(tokensDir);
+	const requiredThemes = (profile !== void 0 ? ["light", "dark"] : isAllThemes ? availableThemes : [theme]).sort();
+	const stampStatus = knownTreeHash ? auditStampMatches(tokensDir, knownTreeHash, requiredThemes) ? "pass" : checkAuditStamp(tokensDir, requiredThemes) : checkAuditStamp(tokensDir, requiredThemes);
+	const isPassingStamp = stampStatus === "pass";
+	const auditStamp = stampStatus;
 	const outputNames = [];
 	if (profile !== void 0) outputNames.push(profileFileName(profile));
 	else if (isAllThemes) {
@@ -40439,7 +40475,7 @@ async function compileTokens(opts) {
 			visualizer,
 			format: formatArg
 		}));
-		for (const t of allThemes) outputNames.push(`tokens.${t}.css`, `theme.${t}.css`);
+		for (const t of availableThemes) outputNames.push(`tokens.${t}.css`, `theme.${t}.css`);
 	} else outputNames.push(...artifactNames({
 		visualizer,
 		format: formatArg
@@ -40456,7 +40492,6 @@ async function compileTokens(opts) {
 		log(profile === void 0 ? `would build (${theme}) → ${outDir}` : `would build profile ${profile} (light + dark) → ${outDir}`);
 		if (decision.replaces) log(`provenance: ${tamper.status}`);
 		log(`audit stamp: ${auditStamp}`);
-		if (specBindingStatus !== void 0) log(`spec binding: ${specBindingStatus}`);
 		return {
 			code: EXIT.OK,
 			artifacts: outputPaths
@@ -40495,7 +40530,7 @@ async function compileTokens(opts) {
 	if (isAllThemes) {
 		const built = await buildMultiThemeTokens({
 			tokensDir,
-			themes: allThemes,
+			themes: availableThemes,
 			outDir,
 			prefix,
 			selector,
@@ -40508,7 +40543,7 @@ async function compileTokens(opts) {
 		emittedFiles.push(...Object.values(built.artifacts));
 	} else {
 		const built = await buildTokens({
-			source: tokenSourcePatterns(tokensDir, theme),
+			tokens: loadTokenTree(tokensDir, { theme }).merged,
 			outDir: outDir.replaceAll("\\", "/"),
 			prefix,
 			selector,
@@ -40696,7 +40731,7 @@ function inspectSystem(root, paths) {
 		};
 	}
 	const tokensExist = existsSync(paths.tokens);
-	const themes = tokensExist ? semanticThemes(paths.tokens) : [];
+	const themes = tokensExist ? tokenThemes(paths.tokens) : [];
 	const tokensState = {
 		status: tokensExist ? "present" : "missing",
 		path: paths.tokens,
@@ -40712,8 +40747,6 @@ function inspectSystem(root, paths) {
 		artifacts
 	};
 	const cssProvenance = checkCssProvenance(paths.build);
-	let binding = "unverified";
-	if (specState.status === "valid" && specState.hash !== void 0 && tokensExist) binding = checkSpecBinding(paths.tokens, specState.hash);
 	return {
 		root,
 		paths,
@@ -40723,8 +40756,7 @@ function inspectSystem(root, paths) {
 		provenance,
 		auditStamp,
 		build: buildState,
-		cssProvenance,
-		binding
+		cssProvenance
 	};
 }
 //#endregion
@@ -40771,37 +40803,36 @@ function diagnoseDesignSystem(root, paths) {
 		next: "token-engine generate: run token-engine generate --spec tokens.config.json --out tokens"
 	});
 	else if (state.tokens.themes.length === 0) findings.push({
-		id: "no-semantic-themes",
+		id: "no-token-themes",
 		severity: "error",
-		title: "No semantic theme files found in tokens directory",
-		detail: "The tokens directory exists but contains no semantic theme definitions.",
-		evidence: [semanticDir(paths.tokens)],
-		next: "token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force"
+		title: "No token themes found in tokens directory",
+		detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
+		evidence: [paths.tokens],
+		next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal"
 	});
 	if (state.provenance.status === "tampered" || state.provenance.status === "unreadable") findings.push({
 		id: `provenance-${state.provenance.status}`,
-		severity: "error",
-		title: `Tokens directory provenance is ${state.provenance.status}`,
-		detail: "Generated token files have been hand-edited or are unreadable.",
+		severity: "info",
+		title: `Token sources differ from the bootstrap receipt (${state.provenance.status})`,
+		detail: "Authored token edits are expected; audit the current tree instead of regenerating it.",
 		evidence: [...state.provenance.changed, ...state.provenance.missing],
-		next: "token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force"
+		next: "token-engine audit: audit the authored token tree"
 	});
 	else if (state.tokens.status === "present" && state.provenance.status === "absent") findings.push({
 		id: "provenance-absent",
 		severity: "info",
-		title: "Tokens directory has no provenance manifest",
-		detail: "The token tree predates the anti-tampering guard or was imported from an external tool.",
+		title: "No bootstrap generation receipt",
+		detail: "The authored token tree was not created by token-engine generate.",
 		evidence: [paths.tokens],
-		next: "token-engine audit: audit to inspect contrast and verify integrity"
+		next: "token-engine audit: audit the authored token tree"
 	});
 	let auditSummary;
 	if (state.tokens.status === "present" && state.tokens.themes.length > 0) try {
 		const minRatio = state.spec.minWcagRatio ?? 4.5;
 		const auditRes = evaluateAudit(paths.tokens, {
-			theme: "both",
+			theme: "all",
 			minRatio,
-			minApca: 60,
-			...state.spec.status === "valid" && state.spec.hash !== void 0 ? { specHash: state.spec.hash } : {}
+			minApca: 60
 		});
 		const themesSummary = {};
 		for (const [tName, tReport] of Object.entries(auditRes.themes)) {
@@ -40828,8 +40859,7 @@ function diagnoseDesignSystem(root, paths) {
 			pass: auditRes.pass,
 			minRatio: auditRes.minRatio,
 			minApca: auditRes.minApca,
-			themes: themesSummary,
-			...auditRes.specBinding !== void 0 ? { specBinding: auditRes.specBinding } : {}
+			themes: themesSummary
 		};
 	} catch (err) {
 		findings.push({
@@ -40848,14 +40878,6 @@ function diagnoseDesignSystem(root, paths) {
 		detail: "No fresh passing audit stamp for this exact token tree.",
 		evidence: [paths.tokens],
 		next: "token-engine audit: run token-engine audit --tokens tokens --min-ratio 4.5"
-	});
-	if (state.spec.status === "valid" && state.tokens.status === "present" && state.binding !== "match" && state.binding !== "unverified") findings.push({
-		id: `binding-${state.binding}`,
-		severity: "error",
-		title: `Token tree does not match tokens.config.json (${state.binding})`,
-		detail: "The tokens were generated from a different or stale tokens.config.json.",
-		evidence: [paths.spec, paths.tokens],
-		next: "token-engine generate: run token-engine generate --spec tokens.config.json --out tokens --force"
 	});
 	if (state.tokens.status === "present") {
 		const requiredComponents = new Set(AUDIT_PAIRS.flatMap(({ fg, bg }) => {
@@ -40978,11 +41000,6 @@ function diagnoseDesignSystem(root, paths) {
 		skill: "audit",
 		command: "node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --min-ratio 4.5",
 		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit stamp"
-	});
-	else if (state.binding !== "match" && state.binding !== "unverified") nextActions.push({
-		skill: "generate",
-		command: "node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens --force",
-		reason: "re-generate tokens to match the updated tokens.config.json"
 	});
 	else if (state.build.status === "missing" || state.build.artifacts.length < 4) {
 		const selectorFlag = state.context.runtime === "shadow-dom" ? " --selector \":host, :root\"" : "";
@@ -42182,6 +42199,7 @@ function applyOverrides(data, overrides, theme) {
 }
 //#endregion
 //#region src/shared/token-plan.ts
+var THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function rampGroup(ramp, description, role) {
 	const group = {};
 	for (const [step, color] of Object.entries(ramp)) group[step] = {
@@ -42192,15 +42210,26 @@ function rampGroup(ramp, description, role) {
 	};
 	return group;
 }
+/** Leaves the theme proposal changes relative to the shared baseline. */
+function diffTheme(theme, base) {
+	const baseValues = /* @__PURE__ */ new Map();
+	walkTokenLeaves(base, ".", (path, record) => baseValues.set(path, record["$value"]));
+	const diff = {};
+	walkTokenLeaves(theme, ".", (path, record) => {
+		if (JSON.stringify(baseValues.get(path)) === JSON.stringify(record["$value"])) return;
+		setTokenLeaf(diff, path.split("."), record);
+	});
+	return diff;
+}
 function planTokenFiles(spec) {
 	const stepCount = spec.rampSteps ?? 11;
 	const baseLineHeight = spec.typography.baseLineHeight ?? 1.5;
 	const planned = [];
 	planned.push({
-		segments: ["primitive", "color.tokens.json"],
+		segments: [TOKEN_TIER_DIRS.primitive, "color.tokens.json"],
 		note: "palette ramps, anchors on step 500",
 		data: {
-			$description: `Tier 1 — palette ramps for "${spec.name}" (${stepCount} steps, anchors on step 500). Generated; do not hand-edit hex.`,
+			$description: `Tier 1 — palette ramps for "${spec.name}" (${stepCount} steps, anchors on step 500). Generated.`,
 			color: {
 				$type: "color",
 				white: {
@@ -42231,12 +42260,8 @@ function planTokenFiles(spec) {
 			}
 		}
 	});
-	for (const { theme, data } of planThemes(spec)) planned.push({
-		segments: [TOKEN_TIER_DIRS.semantic, semanticThemeFileName(theme)],
-		data
-	});
 	planned.push({
-		segments: ["primitive", "typography.tokens.json"],
+		segments: [TOKEN_TIER_DIRS.primitive, "typography.tokens.json"],
 		data: {
 			$description: `Tier 1 — modular type scale (base ${spec.typography.baseSizePx}px, ratio ${spec.typography.ratio}). Generated.`,
 			"font-family": {
@@ -42255,29 +42280,180 @@ function planTokenFiles(spec) {
 			rhythm: rhythmScale(baselinePx(spec.typography.baseSizePx, baseLineHeight))
 		}
 	});
+	const spacing = spacingScale(spec.spacingBasePx, spec.density);
 	planned.push({
-		segments: ["primitive", "spacing.tokens.json"],
+		segments: [TOKEN_TIER_DIRS.primitive, "spacing.tokens.json"],
 		data: {
 			$description: `Tier 1 — ${spec.spacingBasePx}px-base spacing (${spec.density}). Generated.`,
-			spacing: spacingScale(spec.spacingBasePx, spec.density)
+			spacing
+		}
+	});
+	const gutter = (level) => {
+		const token = spacing[level];
+		if (token === void 0) throw new Error(`spacing scale has no level "${level}"`);
+		return token.$value;
+	};
+	planned.push({
+		segments: [TOKEN_TIER_DIRS.primitive, "grid.tokens.json"],
+		note: "raw gutters derived from the generated spacing scale",
+		data: {
+			$description: "Tier 1 — horizontal rhythm grid: breakpoints, container widths, raw gutters. Generated.",
+			breakpoint: {
+				$type: "dimension",
+				sm: {
+					$value: {
+						value: 640,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				md: {
+					$value: {
+						value: 768,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				lg: {
+					$value: {
+						value: 1024,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				xl: {
+					$value: {
+						value: 1280,
+						unit: "px"
+					},
+					$type: "dimension"
+				}
+			},
+			container: {
+				$type: "dimension",
+				sm: {
+					$value: {
+						value: 640,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				md: {
+					$value: {
+						value: 768,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				lg: {
+					$value: {
+						value: 1024,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				xl: {
+					$value: {
+						value: 1280,
+						unit: "px"
+					},
+					$type: "dimension"
+				},
+				"2xl": {
+					$value: {
+						value: 1536,
+						unit: "px"
+					},
+					$type: "dimension"
+				}
+			},
+			grid: { gutter: {
+				$type: "dimension",
+				sm: {
+					$value: gutter("4"),
+					$type: "dimension"
+				},
+				md: {
+					$value: gutter("6"),
+					$type: "dimension"
+				},
+				lg: {
+					$value: gutter("8"),
+					$type: "dimension"
+				}
+			} }
 		}
 	});
 	planned.push({
-		segments: ["primitive", "radius.tokens.json"],
+		segments: [TOKEN_TIER_DIRS.primitive, "radius.tokens.json"],
 		data: {
 			$description: "Tier 1 — corner radii. Generated.",
 			radius: radiusScale(spec.radius)
 		}
 	});
+	const proposals = planThemes(spec);
+	const light = proposals.find((proposal) => proposal.theme === DEFAULT_THEME);
+	if (light === void 0) throw new Error("generated themes are missing the light baseline");
+	const lightData = light.data;
+	planned.push({
+		segments: [TOKEN_TIER_DIRS.semantic, "color.tokens.json"],
+		note: "shared light baseline",
+		data: {
+			$description: "Tier 2 — semantic color roles (shared light baseline). Aliases only; generated.",
+			semantic: lightData["semantic"]
+		}
+	});
+	planned.push({
+		segments: [TOKEN_TIER_DIRS.semantic, "spacing.tokens.json"],
+		note: "shared layout baseline",
+		data: {
+			$description: "Tier 2 — semantic layout roles (shared baseline). Aliases only; generated.",
+			layout: lightData["layout"]
+		}
+	});
+	for (const proposal of proposals) {
+		if (proposal.theme === "light") continue;
+		if (!THEME_NAME.test(proposal.theme) || proposal.theme === "all") throw new Error(`theme name "${proposal.theme}" must be kebab-case and cannot be "light" or "all"`);
+		const diff = diffTheme(proposal.data, lightData);
+		const semanticDiff = diff["semantic"];
+		const layoutDiff = diff["layout"];
+		if (semanticDiff !== void 0) planned.push({
+			segments: [
+				THEME_DIR,
+				proposal.theme,
+				TOKEN_TIER_DIRS.semantic,
+				"color.tokens.json"
+			],
+			note: `${proposal.theme} color overrides`,
+			data: {
+				$description: `Theme overlay — ${proposal.theme} semantic color overrides. Sparse aliases only; generated.`,
+				semantic: semanticDiff
+			}
+		});
+		if (layoutDiff !== void 0) planned.push({
+			segments: [
+				THEME_DIR,
+				proposal.theme,
+				TOKEN_TIER_DIRS.semantic,
+				"spacing.tokens.json"
+			],
+			note: `${proposal.theme} layout overrides`,
+			data: {
+				$description: `Theme overlay — ${proposal.theme} semantic layout overrides. Sparse aliases only; generated.`,
+				layout: layoutDiff
+			}
+		});
+	}
 	return planned;
 }
 //#endregion
 //#region src/shared/generate.ts
 /**
-* generate — Core 3-tier token tree generator from a StyleSpec.
+* Explicit bootstrap/proposal generation. Writes one new token tree and a receipt;
+* it never replaces an existing authored tree, so proposals use a fresh destination.
 */
 function generateTokens(opts) {
-	const { specPath, outDir, force = false, dryRun = false, log = console.log } = opts;
+	const { specPath, outDir, dryRun = false, log = console.log } = opts;
 	if (!existsSync(specPath)) return {
 		code: EXIT.USAGE,
 		error: `tokens config not found: ${specPath} (run skill kami-design-tokens or token-engine init first)`
@@ -42298,16 +42474,12 @@ function generateTokens(opts) {
 			error: error instanceof Error ? error.message : String(error)
 		};
 	}
-	const tamper = existsSync(outDir) ? checkTokensProvenance(outDir) : null;
+	const occupied = existsSync(outDir) && readdirSync(outDir).length > 0;
 	if (dryRun) {
 		log(`would generate 3-tier tokens for "${spec.name}" → ${outDir}`);
-		log("would copy: templates/tokens/** (3-tier canonical templates)");
+		log("would copy: templates/tokens/** (canonical token templates)");
 		for (const { segments, note } of planned) log(`would write: ${segments.join("/")}${note === void 0 ? "" : ` (${note})`}`);
-		if (tamper !== null && tamper.status !== "absent") {
-			log(`provenance: ${tamper.status}`);
-			for (const path of tamper.changed) log(`  changed: ${path}`);
-			for (const path of tamper.missing) log(`  missing: ${path}`);
-		}
+		if (occupied) log(`destination is not empty: ${outDir} (generation would refuse)`);
 		return {
 			code: EXIT.OK,
 			specName: spec.name
@@ -42318,16 +42490,10 @@ function generateTokens(opts) {
 		code: EXIT.REFUSAL,
 		error: safeError
 	};
-	const decision = decideWrite({
-		paths: [outDir],
-		tamper,
-		force
-	});
-	if (decision.kind === "refuse") return {
+	if (occupied) return {
 		code: EXIT.REFUSAL,
-		error: reportWriteRefusal(decision, outDir, "tokens")
+		error: `refusing to bootstrap into non-empty ${outDir}; choose a fresh destination for a new proposal`
 	};
-	if (decision.replaces && force && tamper?.status === "absent") log("adopting existing tree: no manifest found, one will be created");
 	log(`writing tokens → ${outDir}`);
 	mkdirSync(outDir, { recursive: true });
 	cpSync(templatePath(import.meta.url, "tokens"), outDir, {
@@ -42354,12 +42520,10 @@ function runGenerate(argv = process.argv.slice(2)) {
 	}
 	const specPath = fromCwd(getArg(argv, "--spec", "tokens.config.json"));
 	const outDir = fromCwd(getArg(argv, "--out", "tokens"));
-	const force = hasFlag$1(argv, "--force");
 	const dryRun = hasFlag$1(argv, "--dry-run");
 	const result = generateTokens({
 		specPath,
 		outDir,
-		force,
 		dryRun,
 		log: console.log
 	});
@@ -42500,7 +42664,7 @@ function runRoute(argv = process.argv.slice(2)) {
 *   audit       Verify WCAG 2.1 & APCA contrast floors and check audit stamps
 *   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
 *   extract     Extract color and typography signals from existing CSS/code
-*   generate    Scaffold 3-tier token tree and populate primitives from spec
+*   generate    Bootstrap a new 3-tier token tree from an explicit recipe
 *   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
 *   diagnose    Evaluate design system health, find holes, and report next actions
 *   figma       Import from or export to Figma Variables REST format
@@ -42529,7 +42693,7 @@ Options:
   --spec <path>         Path to tokens.config.json (default: tokens.config.json)
   --tokens <dir>        Tokens directory (default: tokens)
   --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: light (default), dark, or all (request all explicitly)
+  --theme <name>        Appearance theme to compile: all (default) or a specific theme name
   --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
   --package [name]      Scaffold a monorepo workspace package.json
   --root <dir>          Target project root directory (default: current working directory)
@@ -42552,13 +42716,13 @@ Exit codes:
 async function runSync(argv) {
 	const rootArg = getArg(argv, "--root");
 	const root = rootArg !== void 0 ? fromCwd(rootArg) : process.cwd();
-	const specArg = resolveSpecArg(argv);
-	const specPath = resolve(root, specArg);
+	const specArg = getArg(argv, "--spec");
+	const specPath = specArg !== void 0 ? resolve(root, specArg) : void 0;
 	const tokensArg = getArg(argv, "--tokens", "tokens");
 	const tokensDir = resolve(root, tokensArg);
 	const outArg = getArg(argv, "--out", "build");
 	const outDir = resolve(root, outArg);
-	const themeArg = getArg(argv, "--theme", "light");
+	const theme = getArg(argv, "--theme", "all");
 	const selectorArg = getArg(argv, "--selector");
 	const packageArg = getArg(argv, "--package");
 	const packageName = hasFlag$1(argv, "--package") ? packageArg || "tokens" : void 0;
@@ -42571,92 +42735,40 @@ async function runSync(argv) {
 	const log = hasFlag$1(argv, "--quiet") || asJson ? () => {} : console.log;
 	const context = detectCodebaseContext(root);
 	log(`[token-engine sync] context: ${context.maturity}, runtime: ${context.runtime}, pkg: ${context.packageManager}`);
-	if (!existsSync(specPath)) {
-		if (context.maturity === "brownfield") {
-			log(`[token-engine sync] ${specArg} missing; auto-extracting from codebase styling...`);
-			const extractFlags = [
-				"--root",
-				root,
-				"--out",
-				specPath,
-				"--audit-baseline"
-			];
-			if (force) extractFlags.push("--force");
-			if (dryRun) extractFlags.push("--dry-run");
-			const extractRes = await runExtract(extractFlags);
-			if (extractRes !== 0) {
-				const error = `[token-engine sync] extraction failed; please create ${specArg} first.`;
-				if (asJson) console.error(JSON.stringify({
-					error,
-					code: extractRes
-				}));
-				else console.error(error);
-				return extractRes;
-			}
-		} else {
-			const error = `[token-engine sync] ${specArg} not found. Run "token-engine init" first.`;
-			if (asJson) console.error(JSON.stringify({
-				error,
-				code: EXIT.USAGE
-			}));
-			else console.error(error);
-			return EXIT.USAGE;
-		}
-	}
-	log(`[token-engine sync] generating 3-tier DTCG tokens → ${tokensDir}...`);
-	const genResult = generateTokens({
-		specPath,
-		outDir: tokensDir,
-		force,
+	log(`[token-engine sync] auditing authored tokens in ${tokensDir} (theme: ${theme})...`);
+	const treeCache = /* @__PURE__ */ new Map();
+	const auditResult = auditTokens({
+		tokensDir,
+		...specPath === void 0 ? {} : { specPath },
+		theme,
+		...baselinePath === void 0 ? {} : { baselinePath },
+		treeCache,
 		dryRun,
 		log
 	});
-	if (genResult.code !== EXIT.OK) {
-		const error = `[token-engine sync] token generation failed: ${genResult.error ?? "unknown error"}`;
+	if (auditResult.code !== EXIT.OK && !allowUnaudited) {
+		const error = `[token-engine sync] audit failed. Fix the reported contrast or token errors, or pass --allow-unaudited.`;
 		if (asJson) console.error(JSON.stringify({
 			error,
-			code: genResult.code
-		}));
+			code: auditResult.code,
+			audit: auditResult.report
+		}, null, 2));
 		else console.error(error);
-		return genResult.code;
+		return auditResult.code;
 	}
-	if (dryRun) {
-		log(`[token-engine sync] dry-run complete.`);
-		return EXIT.OK;
-	}
-	log(`[token-engine sync] auditing contrast floors (WCAG 2.1 & APCA)...`);
-	const auditResult = auditTokens({
-		tokensDir,
-		specPath,
-		theme: themeArg === "all" ? "both" : themeArg,
-		baselinePath,
-		treeCache: /* @__PURE__ */ new Map(),
-		log
-	});
-	if (auditResult.code !== EXIT.OK) {
-		if (allowUnaudited) log(`[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)`);
-		else {
-			const error = `[token-engine sync] audit failed. Fix contrast shortfalls in ${specArg} or pass --allow-unaudited.`;
-			if (asJson) console.error(JSON.stringify({
-				error,
-				code: auditResult.code,
-				audit: auditResult.report
-			}));
-			else console.error(error);
-			return auditResult.code;
-		}
-	}
-	log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${themeArg})...`);
+	if (auditResult.code !== EXIT.OK) log("[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)");
+	log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${theme})...`);
 	const buildResult = await compileTokens({
 		tokensDir,
 		outDir,
-		theme: themeArg,
-		specPath,
+		theme,
+		...specPath === void 0 ? {} : { specPath },
 		selector: selectorArg ?? (context.runtime === "shadow-dom" ? ":host, :root" : ":root"),
-		packageName,
+		...packageName === void 0 ? {} : { packageName },
 		force,
 		allowUnaudited,
-		knownTreeHash: auditResult.treeHash,
+		...auditResult.treeHash === void 0 ? {} : { knownTreeHash: auditResult.treeHash },
+		dryRun,
 		silent: asJson,
 		log
 	});
@@ -42669,16 +42781,13 @@ async function runSync(argv) {
 		else console.error(error);
 		return buildResult.code;
 	}
+	const themes = auditResult.report === void 0 ? [] : Object.keys(auditResult.report.themes);
 	if (asJson) console.log(JSON.stringify({
-		status: "success",
-		spec: specArg,
+		status: dryRun ? "dry-run" : "success",
+		...specArg === void 0 ? {} : { spec: specArg },
 		tokensDir,
 		outDir,
-		themes: themeArg === "all" ? [
-			"light",
-			"dark",
-			"high-contrast"
-		] : [themeArg],
+		themes: themes.length > 0 ? themes : [theme],
 		audit: {
 			pass: auditResult.code === EXIT.OK,
 			minRatio: auditResult.report?.minRatio ?? 4.5,
@@ -42686,7 +42795,8 @@ async function runSync(argv) {
 		},
 		artifacts: buildResult.artifacts ?? []
 	}, null, 2));
-	else log(`\n✔ [token-engine sync] pipeline complete! All tokens compiled and verified.`);
+	else if (dryRun) log("\n[token-engine sync] dry-run complete; no files were written.");
+	else log("\n✔ [token-engine sync] pipeline complete! Authored tokens audited and compiled.");
 	return EXIT.OK;
 }
 async function runCli(argv = process.argv.slice(2)) {
@@ -42738,4 +42848,4 @@ async function runCli(argv = process.argv.slice(2)) {
 }
 if (isMainModule(import.meta.url, "token-engine.mjs", "token-engine.ts", "index.ts", "index.mjs")) runCli().then((code) => process.exit(code));
 //#endregion
-export { runCli, runSync, usage };
+export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, runCli, runSync, spacingScale, typographyScale, usage };

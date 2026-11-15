@@ -106,7 +106,9 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
       }
     });
 
-    const shouldBuildCli = selectedPackages.includes('kami-design-tokens');
+    const shouldBuildCli =
+      selectedPackages.includes('kami-design-tokens') ||
+      selectedPackages.includes('kami-design-token-setup');
     if (shouldBuildCli && !plan.scriptEntries.some((e) => e.skill === 'kami-design-tokens')) {
       console.log('\n[build] cli/token-engine');
       const cliOutput = join(stageDir, 'kami-design-tokens', 'scripts', 'token-engine.mjs');
@@ -124,9 +126,31 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
         throw new Error('missing staged bundle: kami-design-tokens/scripts/token-engine.mjs');
       }
       chmodSync(cliOutput, 0o755);
+      if (selectedPackages.includes('kami-design-token-setup')) {
+        const setupScripts = join(stageDir, 'kami-design-token-setup', 'scripts');
+        mkdirSync(setupScripts, { recursive: true });
+        cpSync(cliOutput, join(setupScripts, 'token-engine.mjs'));
+        chmodSync(join(setupScripts, 'token-engine.mjs'), 0o755);
+      }
     }
 
     syncSkillPackages(skillsDir, stageDir, selectedPackages);
+
+    // Both token skills ship the same engine and bootstrap resources; a partial
+    // package would be unusable, so fail before publication.
+    for (const skill of ['kami-design-tokens', 'kami-design-token-setup']) {
+      if (!selectedPackages.includes(skill)) continue;
+      const staged = join(stageDir, skill);
+      for (const rel of [
+        'scripts/token-engine.mjs',
+        'assets/tokens.config.example.json',
+        'templates/tokens',
+      ]) {
+        if (!existsSync(join(staged, ...rel.split('/')))) {
+          throw new Error(`missing staged engine resource: ${skill}/${rel}`);
+        }
+      }
+    }
     if (selectedPackages.includes('kami-design-prototype')) {
       const stagedSkill = join(stageDir, 'kami-design-prototype');
       // Internal portable browser helper, built into the staged scaffold.

@@ -60,6 +60,16 @@ export function syncSkillPackages(
       }
     }
   }
+  // The example bootstrap recipe ships once; both token skills carry it.
+  const sharedAssets = join(sourceSkillsDir, '..', 'shared', 'assets');
+  if (existsSync(sharedAssets)) {
+    for (const skillName of ['kami-design-tokens', 'kami-design-token-setup']) {
+      if (!skillNames.includes(skillName)) continue;
+      const dest = join(outputDir, skillName, 'assets');
+      mkdirSync(dest, { recursive: true });
+      cpSync(sharedAssets, dest, { recursive: true });
+    }
+  }
   // One authored copy of the design-workspace protocol ships to every skill.
   // kami-design-tokens already receives the full shared templates tree above.
   const designWorkspace = join(sharedTemplates, 'design-workspace');

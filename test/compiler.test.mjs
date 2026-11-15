@@ -13,6 +13,7 @@ import {
   verifyGeneratedFiles,
 } from '../src/shared/compiler.ts';
 import { runGenerate } from '../src/shared/generate.ts';
+import { loadTokenTree } from '../src/shared/tokens.ts';
 
 test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visualizer', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'compiler-test-'));
@@ -21,19 +22,15 @@ test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visual
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
 
-    const source = [
-      `${tokensDir.replaceAll('\\', '/')}/primitive/**/*.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/semantic/light.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/component/**/*.tokens.json`,
-    ];
+    const tokens = loadTokenTree(tokensDir, { theme: 'light' }).merged;
 
     const emitted = await buildTokens({
-      source,
+      tokens,
       outDir,
       visualizer: true,
       guide: {
@@ -86,19 +83,15 @@ test('buildTokens supports custom CSS selector scoping', async () => {
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
 
-    const source = [
-      `${tokensDir.replaceAll('\\', '/')}/primitive/**/*.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/semantic/light.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/component/**/*.tokens.json`,
-    ];
+    const tokens = loadTokenTree(tokensDir, { theme: 'light' }).merged;
 
     await buildTokens({
-      source,
+      tokens,
       outDir,
       selector: ':host, :root',
     });
@@ -130,7 +123,7 @@ test('buildMultiThemeTokens emits consolidated CSS and per-theme files', async (
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -188,23 +181,19 @@ test('buildTokens fails closed when required token is missing', async () => {
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
 
     rmSync(join(tokensDir, 'primitive', 'radius.tokens.json'));
 
-    const source = [
-      `${tokensDir.replaceAll('\\', '/')}/primitive/**/*.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/semantic/light.tokens.json`,
-      `${tokensDir.replaceAll('\\', '/')}/component/**/*.tokens.json`,
-    ];
+    const tokens = loadTokenTree(tokensDir, { theme: 'light' }).merged;
 
     await assert.rejects(
       () =>
         buildTokens({
-          source,
+          tokens,
           outDir,
         }),
       /missing required token|Some token references/,
@@ -214,10 +203,17 @@ test('buildTokens fails closed when required token is missing', async () => {
   }
 });
 
-test('loadThemeTokens fails closed on a missing theme file', async () => {
+test('loadThemeTokens fails closed on a missing theme', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'theme-missing-'));
   try {
-    await assert.rejects(() => loadThemeTokens(dir, 'light'), /semantic theme file not found/);
+    const tokensDir = join(dir, 'tokens');
+    runGenerate([
+      '--spec',
+      'src/shared/assets/tokens.config.example.json',
+      '--out',
+      tokensDir,
+    ]);
+    await assert.rejects(() => loadThemeTokens(tokensDir, 'nope'), /theme "nope" not found/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

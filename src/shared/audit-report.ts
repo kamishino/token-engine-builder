@@ -1,12 +1,7 @@
 import { checkContrast } from './colors.js';
-import {
-  checkSpecBinding,
-  checkTokensProvenance,
-  type SpecBinding,
-  type TamperReport,
-} from './guard.js';
+import { checkTokensProvenance, type TamperReport } from './guard.js';
 import { AUDIT_PAIRS } from './roles.js';
-import { loadTokenTree, semanticThemes, type LoadedTokenTree } from './tokens.js';
+import { loadTokenTree, tokenThemes, type LoadedTokenTree } from './tokens.js';
 import type { AuditReport, ContrastKind, OklchColor, RemedySuggestion } from './types.js';
 
 export interface AuditFloors {
@@ -176,7 +171,6 @@ export interface AuditResult {
   minRatio: number;
   minApca: number;
   provenance: TamperReport;
-  specBinding?: SpecBinding;
   themes: Record<string, AuditReport>;
 }
 
@@ -186,20 +180,18 @@ export function evaluateAudit(
     theme?: string | undefined;
     minRatio?: number | undefined;
     minApca?: number | undefined;
-    specHash?: string | undefined;
     cache?: Map<string, unknown> | undefined;
   } = {},
 ): AuditResult {
   const minRatio = options.minRatio ?? 4.5;
   const minApca = options.minApca ?? 60;
   const floors = floorTable(minRatio, minApca);
-  const discovered = semanticThemes(tokensDir);
+  const discovered = tokenThemes(tokensDir);
   const themes =
-    options.theme === undefined || options.theme === 'both' || options.theme === 'all'
+    options.theme === undefined || options.theme === 'all'
       ? discovered
       : [options.theme];
   const reports = new Map<string, AuditReport>();
-  const semanticPathsByTheme = new Map<string, Set<string>>();
 
   for (const themeName of themes) {
     let tree: LoadedTokenTree;
@@ -216,54 +208,17 @@ export function evaluateAudit(
       });
       continue;
     }
-    const semanticPaths = new Set<string>();
-    for (const [path, entry] of tree.flat) {
-      if (entry.tier === 'semantic' || path.startsWith('semantic.')) {
-        semanticPaths.add(path);
-      }
-    }
-    semanticPathsByTheme.set(themeName, semanticPaths);
     reports.set(themeName, evaluateTheme(tree, floors));
   }
 
-  if (themes.length > 1 && semanticPathsByTheme.size > 1) {
-    const allSemanticPaths = new Set<string>();
-    for (const paths of semanticPathsByTheme.values()) {
-      for (const p of paths) allSemanticPaths.add(p);
-    }
-    for (const [themeName, paths] of semanticPathsByTheme) {
-      const missing: string[] = [];
-      for (const p of allSemanticPaths) {
-        if (!paths.has(p)) {
-          missing.push(`missing semantic token in theme "${themeName}": ${p}`);
-        }
-      }
-      if (missing.length > 0) {
-        const report = reports.get(themeName);
-        if (report) {
-          report.unresolvedAliases.push(...missing);
-          report.pass = false;
-        }
-      }
-    }
-  }
-
   const provenance = checkTokensProvenance(tokensDir);
-  const provenanceFails = provenance.status === 'tampered' || provenance.status === 'unreadable';
-  const specBinding =
-    options.specHash === undefined ? undefined : checkSpecBinding(tokensDir, options.specHash);
   const noThemes = themes.length === 0;
-  const pass =
-    !noThemes &&
-    [...reports.values()].every((report) => report.pass) &&
-    !provenanceFails &&
-    (specBinding === undefined || specBinding === 'match');
+  const pass = !noThemes && [...reports.values()].every((report) => report.pass);
   return {
     pass,
     minRatio,
     minApca,
     provenance,
-    ...(specBinding === undefined ? {} : { specBinding }),
     themes: Object.fromEntries(reports),
   };
 }

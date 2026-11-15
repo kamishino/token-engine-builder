@@ -12,7 +12,7 @@ test('every subcommand is declared in COMMANDS', () => {
 test('usageText renders required, optional, and boolean flags', () => {
   assert.equal(
     usageText('generate'),
-    'Usage: token-engine generate [--spec <tokens.config.json>] [--out <tokens-dir>] [--force] [--dry-run]',
+    'Usage: token-engine generate [--spec <tokens.config.json>] [--out <tokens-dir>] [--dry-run]',
   );
   assert.equal(
     usageText('extract'),
@@ -20,7 +20,7 @@ test('usageText renders required, optional, and boolean flags', () => {
   );
   assert.equal(
     usageText('audit'),
-    'Usage: token-engine audit [--tokens <dir>] [--theme light|dark|both] [--min-ratio 4.5] [--min-apca 60] [--spec <tokens.config.json>] [--baseline <pre-audit-baseline.json>] [--json]',
+    'Usage: token-engine audit [--tokens <dir>] [--theme <name>|all] [--min-ratio 4.5] [--min-apca 60] [--spec <tokens.config.json>] [--baseline <pre-audit-baseline.json>] [--dry-run] [--json]',
   );
   assert.ok(usageText('figma').includes('--from-figma'));
 });

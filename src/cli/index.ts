@@ -7,7 +7,7 @@
  *   audit       Verify WCAG 2.1 & APCA contrast floors and check audit stamps
  *   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
  *   extract     Extract color and typography signals from existing CSS/code
- *   generate    Scaffold 3-tier token tree and populate primitives from spec
+ *   generate    Bootstrap a new 3-tier token tree from an explicit recipe
  *   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
  *   diagnose    Evaluate design system health, find holes, and report next actions
  *   figma       Import from or export to Figma Variables REST format
@@ -21,7 +21,7 @@ import { runDiagnose } from '../shared/diagnose.js';
 import { EXIT } from '../shared/exit-codes.js';
 import { runExtract } from '../shared/extract.js';
 import { runFigma } from '../shared/figma.js';
-import { generateTokens, runGenerate } from '../shared/generate.js';
+import { runGenerate } from '../shared/generate.js';
 import { fromCwd, getArg, hasFlag, isMainModule } from '../shared/paths.js';
 import { runRoute } from '../shared/route.js';
 import { detectCodebaseContext } from '../shared/system-state.js';
@@ -52,7 +52,7 @@ Options:
   --spec <path>         Path to tokens.config.json (default: tokens.config.json)
   --tokens <dir>        Tokens directory (default: tokens)
   --out <dir>           Build output directory (default: build)
-  --theme <name>        Theme to compile: light (default), dark, or all (request all explicitly)
+  --theme <name>        Appearance theme to compile: all (default) or a specific theme name
   --selector <sel>      Custom CSS scope selector (e.g. ":host, :root", default: :root)
   --package [name]      Scaffold a monorepo workspace package.json
   --root <dir>          Target project root directory (default: current working directory)
@@ -77,13 +77,13 @@ Exit codes:
 export async function runSync(argv: string[]): Promise<number> {
   const rootArg = getArg(argv, '--root');
   const root = rootArg !== undefined ? fromCwd(rootArg) : process.cwd();
-  const specArg = resolveSpecArg(argv);
-  const specPath = resolve(root, specArg);
+  const specArg = getArg(argv, '--spec');
+  const specPath = specArg !== undefined ? resolve(root, specArg) : undefined;
   const tokensArg = getArg(argv, '--tokens', 'tokens');
   const tokensDir = resolve(root, tokensArg);
   const outArg = getArg(argv, '--out', 'build');
   const outDir = resolve(root, outArg);
-  const themeArg = getArg(argv, '--theme', 'light');
+  const theme = getArg(argv, '--theme', 'all');
   const selectorArg = getArg(argv, '--selector');
   const packageArg = getArg(argv, '--package');
   const hasPackage = hasFlag(argv, '--package');
@@ -102,86 +102,50 @@ export async function runSync(argv: string[]): Promise<number> {
   const log: Logger = quiet ? () => {} : console.log;
 
   const context = detectCodebaseContext(root);
-  log(`[token-engine sync] context: ${context.maturity}, runtime: ${context.runtime}, pkg: ${context.packageManager}`);
+  log(
+    `[token-engine sync] context: ${context.maturity}, runtime: ${context.runtime}, pkg: ${context.packageManager}`,
+  );
 
-  // Step 1: Ensure spec exists
-  if (!existsSync(specPath)) {
-    if (context.maturity === 'brownfield') {
-      log(`[token-engine sync] ${specArg} missing; auto-extracting from codebase styling...`);
-      const extractFlags = ['--root', root, '--out', specPath, '--audit-baseline'];
-      if (force) extractFlags.push('--force');
-      if (dryRun) extractFlags.push('--dry-run');
-      const extractRes = await runExtract(extractFlags);
-      if (extractRes !== 0) {
-        const error = `[token-engine sync] extraction failed; please create ${specArg} first.`;
-        if (asJson) console.error(JSON.stringify({ error, code: extractRes }));
-        else console.error(error);
-        return extractRes;
-      }
-    } else {
-      const error = `[token-engine sync] ${specArg} not found. Run "token-engine init" first.`;
-      if (asJson) console.error(JSON.stringify({ error, code: EXIT.USAGE }));
-      else console.error(error);
-      return EXIT.USAGE;
-    }
-  }
-
-  // Step 2: Mathematical generation (generateTokens core)
-  log(`[token-engine sync] generating 3-tier DTCG tokens → ${tokensDir}...`);
-  const genResult = generateTokens({
-    specPath,
-    outDir: tokensDir,
-    force,
-    dryRun,
-    log,
-  });
-  if (genResult.code !== EXIT.OK) {
-    const error = `[token-engine sync] token generation failed: ${genResult.error ?? 'unknown error'}`;
-    if (asJson) console.error(JSON.stringify({ error, code: genResult.code }));
-    else console.error(error);
-    return genResult.code;
-  }
-
-  if (dryRun) {
-    log(`[token-engine sync] dry-run complete.`);
-    return EXIT.OK;
-  }
-
-  // Step 3: Accessibility & contrast gatekeeper (auditTokens core with cache)
-  log(`[token-engine sync] auditing contrast floors (WCAG 2.1 & APCA)...`);
+  // Authored token JSON is the input; sync never extracts or regenerates it.
+  log(`[token-engine sync] auditing authored tokens in ${tokensDir} (theme: ${theme})...`);
   const treeCache = new Map<string, unknown>();
   const auditResult = auditTokens({
     tokensDir,
-    specPath,
-    theme: themeArg === 'all' ? 'both' : themeArg,
-    baselinePath,
+    ...(specPath === undefined ? {} : { specPath }),
+    theme,
+    ...(baselinePath === undefined ? {} : { baselinePath }),
     treeCache,
+    dryRun,
     log,
   });
 
-  if (auditResult.code !== EXIT.OK) {
-    if (allowUnaudited) {
-      log(`[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)`);
+  if (auditResult.code !== EXIT.OK && !allowUnaudited) {
+    const error = `[token-engine sync] audit failed. Fix the reported contrast or token errors, or pass --allow-unaudited.`;
+    if (asJson) {
+      console.error(
+        JSON.stringify({ error, code: auditResult.code, audit: auditResult.report }, null, 2),
+      );
     } else {
-      const error = `[token-engine sync] audit failed. Fix contrast shortfalls in ${specArg} or pass --allow-unaudited.`;
-      if (asJson) console.error(JSON.stringify({ error, code: auditResult.code, audit: auditResult.report }));
-      else console.error(error);
-      return auditResult.code;
+      console.error(error);
     }
+    return auditResult.code;
+  }
+  if (auditResult.code !== EXIT.OK) {
+    log('[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)');
   }
 
-  // Step 4: Zero-dependency compilation (compileTokens core with knownTreeHash)
-  log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${themeArg})...`);
+  log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${theme})...`);
   const buildResult = await compileTokens({
     tokensDir,
     outDir,
-    theme: themeArg,
-    specPath,
+    theme,
+    ...(specPath === undefined ? {} : { specPath }),
     selector: selectorArg ?? (context.runtime === 'shadow-dom' ? ':host, :root' : ':root'),
-    packageName,
+    ...(packageName === undefined ? {} : { packageName }),
     force,
     allowUnaudited,
-    knownTreeHash: auditResult.treeHash,
+    ...(auditResult.treeHash === undefined ? {} : { knownTreeHash: auditResult.treeHash }),
+    dryRun,
     silent: asJson,
     log,
   });
@@ -193,15 +157,16 @@ export async function runSync(argv: string[]): Promise<number> {
     return buildResult.code;
   }
 
+  const themes = auditResult.report === undefined ? [] : Object.keys(auditResult.report.themes);
   if (asJson) {
     console.log(
       JSON.stringify(
         {
-          status: 'success',
-          spec: specArg,
+          status: dryRun ? 'dry-run' : 'success',
+          ...(specArg === undefined ? {} : { spec: specArg }),
           tokensDir,
           outDir,
-          themes: themeArg === 'all' ? ['light', 'dark', 'high-contrast'] : [themeArg],
+          themes: themes.length > 0 ? themes : [theme],
           audit: {
             pass: auditResult.code === EXIT.OK,
             minRatio: auditResult.report?.minRatio ?? 4.5,
@@ -213,8 +178,10 @@ export async function runSync(argv: string[]): Promise<number> {
         2,
       ),
     );
+  } else if (dryRun) {
+    log('\n[token-engine sync] dry-run complete; no files were written.');
   } else {
-    log(`\n✔ [token-engine sync] pipeline complete! All tokens compiled and verified.`);
+    log('\n✔ [token-engine sync] pipeline complete! Authored tokens audited and compiled.');
   }
 
   return EXIT.OK;
@@ -285,3 +252,19 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
 if (isMainModule(import.meta.url, 'token-engine.mjs', 'token-engine.ts', 'index.ts', 'index.mjs')) {
   runCli().then((code) => process.exit(code));
 }
+
+// Pure calculation/validation helpers for agent proposals. Importing this module
+// performs no writes; the direct-invocation guard above owns CLI execution.
+export {
+  buildRamp,
+  checkContrast,
+  dtcgColorValue,
+  dtcgToOklch,
+  parseToOklch,
+} from '../shared/colors.js';
+export {
+  pairedLineHeights,
+  radiusScale,
+  spacingScale,
+  typographyScale,
+} from '../shared/scales.js';

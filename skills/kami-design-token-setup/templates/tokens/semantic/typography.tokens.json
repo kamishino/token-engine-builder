@@ -1,0 +1,20 @@
+{
+  "$description": "Tier 2 \u2014 semantic type-size roles. Aliases to the primitive type scale.",
+  "semantic": {
+    "font-size": {
+      "$type": "dimension",
+      "control": {
+        "$value": "{font-size.base}",
+        "$type": "dimension"
+      },
+      "detail": {
+        "$value": "{font-size.sm}",
+        "$type": "dimension"
+      },
+      "label": {
+        "$value": "{font-size.xs}",
+        "$type": "dimension"
+      }
+    }
+  }
+}

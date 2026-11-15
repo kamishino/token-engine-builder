@@ -6,7 +6,7 @@ import test from 'node:test';
 import { runGenerate } from '../src/shared/generate.ts';
 import { inspectSystem, resolveSystemPaths } from '../src/shared/system-state.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
 test('inspectSystem correctly classifies missing system in empty directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'system-empty-'));
@@ -17,7 +17,6 @@ test('inspectSystem correctly classifies missing system in empty directory', () 
     assert.equal(state.tokens.status, 'missing');
     assert.equal(state.build.status, 'missing');
     assert.equal(state.auditStamp, 'missing');
-    assert.equal(state.binding, 'unverified');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -35,7 +34,6 @@ test('inspectSystem reflects generated token tree and detects tampered provenanc
     assert.equal(stateClean.tokens.status, 'present');
     assert.equal(stateClean.tokens.themes.length, 3);
     assert.equal(stateClean.provenance.status, 'clean');
-    assert.equal(stateClean.binding, 'match');
 
     // Tamper a token file
     writeFileSync(join(tokensDir, 'primitive', 'color.tokens.json'), '{"tampered":true}', 'utf8');

@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { compileCssDictionary, tokenValue, type ResolvedToken } from '../shared/compiler.js';
-import { deepMerge, type JsonObject } from '../shared/tokens.js';
+import { deepMerge, validateTierDependencies, type FlattenedToken, type JsonObject } from '../shared/tokens.js';
 import type { DtcgValue } from '../shared/types.js';
 
 export const WORKBENCH_NAMESPACES = ['sandbox', 'shell'] as const;
@@ -187,18 +187,17 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
   const byPath = new Map<string, LeafInfo>();
   for (const leaf of leaves) byPath.set(leaf.path, leaf);
 
-  // Tier discipline: primitives are raw, semantic/component are aliases.
-  for (const leaf of leaves) {
-    if (leaf.tier === 'primitive' && isAlias(leaf.$value)) {
-      throw new Error(
-        `${leaf.file}: token "${leaf.path}" (primitive): raw value required, alias ${JSON.stringify(leaf.$value)} is not allowed`,
-      );
-    }
-    if (leaf.tier !== 'primitive' && !isAlias(leaf.$value)) {
-      throw new Error(
-        `${leaf.file}: token "${leaf.path}" (${leaf.tier}): alias value required, got ${JSON.stringify(leaf.$value)}`,
-      );
-    }
+  // One shared dependency policy: raw primitives, semantic -> primitive,
+  // component -> semantic. The workbench adds namespace/type/cycle checks below.
+  const flat = new Map<string, FlattenedToken>(
+    leaves.map((leaf) => [leaf.path, { value: leaf.$value, tier: leaf.tier }]),
+  );
+  const dependencyIssues = validateTierDependencies(flat);
+  if (dependencyIssues.length > 0) {
+    const first = dependencyIssues[0] ?? '';
+    const path = first.split(' ')[0] as string;
+    const leaf = leaves.find((entry) => entry.path === path);
+    throw new Error(`${leaf?.file ?? files[0]}: token "${path}" ${first.slice(path.length)}`);
   }
 
   // Aliases resolve within the namespace; cycles and dangling targets refuse.
@@ -251,7 +250,35 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
   let overridesFile: string | null = null;
   if (existsSync(overridesAbs)) {
     const json = readJson(overridesAbs, overridesRel);
-    if (Object.keys(json).filter((key) => !key.startsWith('$')).length > 0) {
+    const overrideKeys = Object.keys(json).filter((key) => !key.startsWith('$'));
+    if (overrideKeys.length > 0) {
+      for (const key of overrideKeys) {
+        if (!(WORKBENCH_TIERS as readonly string[]).includes(key)) {
+          throw new Error(`${overridesRel}: expected a ${WORKBENCH_TIERS.join('/')} root, found "${key}"`);
+        }
+      }
+      const overrideLeaves: LeafInfo[] = [];
+      for (const key of overrideKeys) {
+        collectLeaves({ [key]: json[key] as JsonObject }, key as WorkbenchTier, overridesRel, '', undefined, overrideLeaves);
+      }
+      const effective = new Map(flat);
+      for (const leaf of overrideLeaves) {
+        const base = byPath.get(leaf.path);
+        if (base === undefined) {
+          throw new Error(`${overridesRel}: override "${leaf.path}" matches no baseline token`);
+        }
+        if (base.tier !== leaf.tier) {
+          throw new Error(`${overridesRel}: override "${leaf.path}" belongs to ${base.tier} but is declared under ${leaf.tier}`);
+        }
+        if (base.$type !== undefined && leaf.$type !== undefined && base.$type !== leaf.$type) {
+          throw new Error(`${overridesRel}: override "${leaf.path}" changes type from "${base.$type}" to "${leaf.$type}"`);
+        }
+        effective.set(leaf.path, { value: leaf.$value, tier: leaf.tier });
+      }
+      const overrideIssues = validateTierDependencies(effective);
+      if (overrideIssues.length > 0) {
+        throw new Error(`${overridesRel}: ${overrideIssues[0] ?? 'invalid override'}`);
+      }
       overrides = json;
       overridesFile = overridesRel;
     }

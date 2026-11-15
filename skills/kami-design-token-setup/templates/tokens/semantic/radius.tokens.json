@@ -1,0 +1,36 @@
+{
+  "$description": "Tier 2 \u2014 semantic radius roles. Aliases to primitive radii.",
+  "semantic": {
+    "radius": {
+      "$type": "dimension",
+      "control": {
+        "$value": "{radius.md}",
+        "$type": "dimension"
+      },
+      "field": {
+        "$value": "{radius.sm}",
+        "$type": "dimension"
+      },
+      "feedback": {
+        "$value": "{radius.md}",
+        "$type": "dimension"
+      },
+      "avatar": {
+        "$value": "{radius.full}",
+        "$type": "dimension"
+      },
+      "badge": {
+        "$value": "{radius.full}",
+        "$type": "dimension"
+      },
+      "surface": {
+        "$value": "{radius.lg}",
+        "$type": "dimension"
+      },
+      "hint": {
+        "$value": "{radius.sm}",
+        "$type": "dimension"
+      }
+    }
+  }
+}

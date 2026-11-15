@@ -197,7 +197,7 @@ test('cross-namespace and cyclic aliases are refused', () => {
         b: { $value: '{semantic.a}', $type: 'color' },
       },
     });
-    assert.throws(() => loadWorkbenchTokenSources(cyclic), /alias cycle/);
+    assert.throws(() => loadWorkbenchTokenSources(cyclic), /alias cycle|must alias a primitive token/);
   } finally {
     rmSync(cyclic, { recursive: true, force: true });
   }
@@ -229,5 +229,45 @@ test('duplicate css names and missing sources are refused', () => {
     );
   } finally {
     rmSync(empty, { recursive: true, force: true });
+  }
+});
+
+test('mobile overrides must target existing paths and keep the baseline tier', () => {
+  const unknown = makeWorkspace({
+    mobile: { semantic: { action: { $value: '{primitive.color.brand.500}' }, ghost: { $value: '{primitive.color.brand.500}' } } },
+  });
+  try {
+    assert.throws(() => loadWorkbenchTokenSources(unknown), /matches no baseline token/);
+  } finally {
+    rmSync(unknown, { recursive: true, force: true });
+  }
+
+  const wrongTier = makeWorkspace({
+    mobile: { semantic: { 'primitive.color.brand.500': { $value: COLOR, $type: 'color' } } },
+  });
+  try {
+    assert.throws(() => loadWorkbenchTokenSources(wrongTier), /matches no baseline token|belongs to primitive/);
+  } finally {
+    rmSync(wrongTier, { recursive: true, force: true });
+  }
+
+  const badRoot = makeWorkspace({
+    mobile: { theme: { action: { $value: '{primitive.color.brand.500}' } } },
+  });
+  try {
+    assert.throws(() => loadWorkbenchTokenSources(badRoot), /expected a primitive\/semantic\/component root/);
+  } finally {
+    rmSync(badRoot, { recursive: true, force: true });
+  }
+});
+
+test('mobile overrides cannot bypass the tier chain', () => {
+  const root = makeWorkspace({
+    mobile: { semantic: { action: { $value: COLOR, $type: 'color' } } },
+  });
+  try {
+    assert.throws(() => loadWorkbenchTokenSources(root), /alias value required/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

@@ -13,7 +13,7 @@ import { loadStyleSpec } from '../src/shared/spec.ts';
 
 test('guideFromSpec maps palette roles and typography to DESIGN.md guide data', () => {
   const spec = loadStyleSpec(
-    'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+    'src/shared/assets/tokens.config.example.json',
   ).spec;
   const guide = guideFromSpec(spec);
   const primary = spec.palette.find((entry) => entry.role === 'primary');
@@ -59,8 +59,8 @@ test('runBuild emits structured diagnostics when tokens directory is missing', a
     assert.equal(code, EXIT.USAGE);
     const output = messages.join('\n');
     assert.match(output, /state: missing-tokens/);
-    assert.match(output, /next: token-engine extract/);
-    assert.match(output, /why: token-engine build requires/);
+    assert.match(output, /next: initialize tokens/);
+    assert.match(output, /why: authored token JSON is the compilation input/);
   } finally {
     console.error = originalError;
   }
@@ -74,7 +74,7 @@ test('runBuild supports --theme all, --selector, --package, and emits typed TS/J
     const { runGenerate } = await import('../src/shared/generate.ts');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -130,7 +130,7 @@ test('runBuild single theme succeeds from tokens directory outside process.cwd()
     const { runGenerate } = await import('../src/shared/generate.ts');
     runGenerate([
       '--spec',
-      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
+      'src/shared/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);

@@ -8,9 +8,9 @@ import { runGenerate } from '../src/shared/generate.ts';
 import { specInputHash, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
 import { loadStyleSpec } from '../src/shared/spec.ts';
 
-const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 
-test('runGenerate succeeds on clean re-run and refuses tampered write without --force', () => {
+test('runGenerate writes a fresh tree and refuses a nonempty destination', () => {
   const dir = mkdtempSync(join(tmpdir(), 'generate-refusal-'));
   try {
     const specPath = join(dir, 'tokens.config.json');
@@ -18,9 +18,9 @@ test('runGenerate succeeds on clean re-run and refuses tampered write without --
     const outDir = join(dir, 'tokens');
     assert.equal(runGenerate(['--spec', specPath, '--out', outDir]), 0);
     assert.equal(runGenerate(['--spec', specPath, '--out', outDir]), EXIT.REFUSAL);
-    writeFileSync(join(outDir, 'primitive', 'color.tokens.json'), 'tampered', 'utf8');
+    writeFileSync(join(outDir, 'primitive', 'color.tokens.json'), 'authored', 'utf8');
     assert.equal(runGenerate(['--spec', specPath, '--out', outDir]), EXIT.REFUSAL);
-    assert.equal(runGenerate(['--spec', specPath, '--out', outDir, '--force']), 0);
+    assert.equal(readFileSync(join(outDir, 'primitive', 'color.tokens.json'), 'utf8'), 'authored');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -166,8 +166,8 @@ export interface AuditReport {
 }
 
 export interface BuildTokensOptions {
-  /** Token source globs, e.g. `tokens/**\/*.tokens.json`. */
-  source: string[];
+  /** Composed DTCG token dictionary for the appearance being emitted. */
+  tokens: Record<string, unknown>;
   /** Output directory; trailing slash added. */
   outDir: string;
   prefix?: string | undefined;
