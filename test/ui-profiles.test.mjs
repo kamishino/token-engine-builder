@@ -6,10 +6,10 @@ import test from 'node:test';
 import { GOLD_PAIRS } from '../scripts/sample-css.mjs';
 import { oklchToHex, parseToOklch } from '../src/shared/colors.ts';
 import { loadThemeTokens, ResolvedDictionary } from '../src/shared/compiler.ts';
+import { runGenerate } from '../src/shared/generate.ts';
 import { profileFileName, UI_PROFILE_IDS } from '../src/shared/profile-registry.ts';
 import { SEMANTIC_ROLE_PATHS } from '../src/shared/roles.ts';
 import { buildUiProfile, renderProfile } from '../src/shared/ui-profiles.ts';
-import { runGenerate } from '../src/shared/generate.ts';
 
 test('UI_PROFILE_IDS lists all 8 supported UI profiles', () => {
   assert.equal(UI_PROFILE_IDS.length, 8);
@@ -43,7 +43,7 @@ test('buildUiProfile emits distinct polarized radix blocks for root and dark', a
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -67,7 +67,7 @@ test('buildUiProfile builds fluent, antd, mui, chakra, and shadcn profiles succe
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -89,7 +89,7 @@ test('renderProfile returns content for all eight profiles without writing files
     const tokensDir = join(dir, 'tokens');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);

@@ -14,10 +14,10 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, parse, sep } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import test from 'node:test';
-import { WorkbenchScaffoldError, scaffoldWorkbench } from '../src/shared/workbench-scaffold.ts';
-import { runWorkbench } from '../src/skills/prototype-workbench/scripts/workbench.ts';
+import { pathToFileURL } from 'node:url';
+import { runWorkbench } from '../src/skills/kami-design-prototype/scripts/workbench.ts';
+import { scaffoldWorkbench, WorkbenchScaffoldError } from '../src/workbench/workbench-scaffold.ts';
 
 const repoRoot = process.cwd();
 const loader = pathToFileURL(join(repoRoot, 'test', 'loader.mjs')).href;
@@ -86,12 +86,20 @@ function makeSkill() {
 function makeCopiedCli(skillRoot) {
   const tree = mkdtempSync(join(tmpdir(), 'workbench-scaffold-cli-'));
   const sharedDest = join(tree, 'src', 'shared');
-  const scriptsDest = join(tree, 'src', 'skills', 'prototype-workbench', 'scripts');
+  const workbenchDest = join(tree, 'src', 'workbench');
+  const scriptsDest = join(tree, 'src', 'skills', 'kami-design-prototype', 'scripts');
   cpSync(join(repoRoot, 'src', 'shared'), sharedDest, { recursive: true });
-  cpSync(join(repoRoot, 'src', 'skills', 'prototype-workbench', 'scripts'), scriptsDest, { recursive: true });
-  cpSync(join(skillRoot, 'assets'), join(tree, 'src', 'skills', 'prototype-workbench', 'assets'), {
+  cpSync(join(repoRoot, 'src', 'workbench'), workbenchDest, { recursive: true });
+  cpSync(join(repoRoot, 'src', 'skills', 'kami-design-prototype', 'scripts'), scriptsDest, {
     recursive: true,
   });
+  cpSync(
+    join(skillRoot, 'assets'),
+    join(tree, 'src', 'skills', 'kami-design-prototype', 'assets'),
+    {
+      recursive: true,
+    },
+  );
   // The copied tree lives outside the checkout; link the repo's installed
   // dependencies so the CLI's transitive imports resolve as they would
   // for an installed skill next to a toolchain.
@@ -113,7 +121,8 @@ function snapshotTree(dir, base = dir) {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const abs = join(current, entry.name);
       if (entry.isDirectory()) walk(abs);
-      else if (entry.isFile()) out.set(abs.slice(base.length).split(sep).join('/'), readFileSync(abs));
+      else if (entry.isFile())
+        out.set(abs.slice(base.length).split(sep).join('/'), readFileSync(abs));
     }
   };
   if (existsSync(dir)) walk(dir);
@@ -139,9 +148,18 @@ test('base scaffold creates src/ + public/ with needsBuild=false', () => {
     assert.equal(result.root, dest);
     assert.equal(result.sourceDir, join(dest, 'src'));
     assert.equal(result.publicDir, join(dest, 'public'));
-    assert.equal(readFileSync(join(dest, 'src', 'components', 'main.js'), 'utf8'), 'scaffold:components/main.js\n');
-    assert.equal(readFileSync(join(dest, 'src', 'tokens', 'shell', 'overrides', 'mobile.tokens.json'), 'utf8'), 'scaffold:tokens/shell/overrides/mobile.tokens.json\n');
-    assert.equal(readFileSync(join(dest, 'public', 'index.html'), 'utf8'), '<!doctype html><html></html>\n');
+    assert.equal(
+      readFileSync(join(dest, 'src', 'components', 'main.js'), 'utf8'),
+      'scaffold:components/main.js\n',
+    );
+    assert.equal(
+      readFileSync(join(dest, 'src', 'tokens', 'shell', 'overrides', 'mobile.tokens.json'), 'utf8'),
+      'scaffold:tokens/shell/overrides/mobile.tokens.json\n',
+    );
+    assert.equal(
+      readFileSync(join(dest, 'public', 'index.html'), 'utf8'),
+      '<!doctype html><html></html>\n',
+    );
     assert.ok(existsSync(join(dest, 'public', 'build', 'workbench.js')));
     assert.ok(existsSync(join(dest, 'public', '.workbench-output.json')));
     assert.deepEqual(dirNames(parent), ['ws']);
@@ -174,10 +192,22 @@ test('example overlay applies onto src/ and sets needsBuild', () => {
   try {
     const result = scaffoldWorkbench({ root: dest, skillRoot, example: 'booking' });
     assert.equal(result.needsBuild, true);
-    assert.equal(readFileSync(join(dest, 'src', 'components', 'project.js'), 'utf8'), 'booking project\n');
-    assert.equal(readFileSync(join(dest, 'src', 'components', 'booking.js'), 'utf8'), 'booking component\n');
-    assert.equal(readFileSync(join(dest, 'src', 'components', 'main.js'), 'utf8'), 'scaffold:components/main.js\n');
-    assert.equal(readFileSync(join(dest, 'public', 'index.html'), 'utf8'), '<!doctype html><html></html>\n');
+    assert.equal(
+      readFileSync(join(dest, 'src', 'components', 'project.js'), 'utf8'),
+      'booking project\n',
+    );
+    assert.equal(
+      readFileSync(join(dest, 'src', 'components', 'booking.js'), 'utf8'),
+      'booking component\n',
+    );
+    assert.equal(
+      readFileSync(join(dest, 'src', 'components', 'main.js'), 'utf8'),
+      'scaffold:components/main.js\n',
+    );
+    assert.equal(
+      readFileSync(join(dest, 'public', 'index.html'), 'utf8'),
+      '<!doctype html><html></html>\n',
+    );
   } finally {
     rmSync(skillRoot, { recursive: true, force: true });
     rmSync(parent, { recursive: true, force: true });
@@ -219,7 +249,10 @@ test('nonempty, file and symlink destinations are refused with byte-for-byte pre
       );
       assertSnapshotEqual(before, snapshotTree(nonempty));
     }
-    assert.deepEqual(dirNames(parent), ['afile', 'nonempty', ...(symlinked ? ['linkdest'] : [])].sort());
+    assert.deepEqual(
+      dirNames(parent),
+      ['afile', 'nonempty', ...(symlinked ? ['linkdest'] : [])].sort(),
+    );
   } finally {
     rmSync(skillRoot, { recursive: true, force: true });
     rmSync(parent, { recursive: true, force: true });
@@ -293,7 +326,9 @@ test('incomplete copied skill (missing scaffold file) fails with code 1', () => 
       (error) =>
         error instanceof WorkbenchScaffoldError &&
         error.code === 1 &&
-        error.message.includes(join(skillRoot, 'assets', 'scaffold', 'components', 'color-tools.mjs')),
+        error.message.includes(
+          join(skillRoot, 'assets', 'scaffold', 'components', 'color-tools.mjs'),
+        ),
     );
     assert.equal(existsSync(dest), false);
     assert.deepEqual(dirNames(parent), []);
@@ -362,7 +397,10 @@ test('CLI copied-skill success exits 0 and prints the example line only with an 
     const withExample = runCopiedCli(cli, ['--root', join(parent, 'ex'), '--example', 'booking']);
     assert.equal(withExample.status, 0, withExample.stderr);
     assert.ok(withExample.stdout.includes(EXAMPLE_LINE));
-    assert.equal(readFileSync(join(parent, 'ex', 'src', 'components', 'project.js'), 'utf8'), 'booking project\n');
+    assert.equal(
+      readFileSync(join(parent, 'ex', 'src', 'components', 'project.js'), 'utf8'),
+      'booking project\n',
+    );
   } finally {
     rmSync(skillRoot, { recursive: true, force: true });
     rmSync(tree, { recursive: true, force: true });
@@ -382,10 +420,17 @@ test('CLI copied-skill refusal and resource failures exit 3 and 1 preserving tre
     assert.equal(refused.status, 3, refused.stderr);
     assertSnapshotEqual(before, snapshotTree(occupied));
 
-    rmSync(join(tree, 'src', 'skills', 'prototype-workbench', 'assets', 'templates'), { recursive: true, force: true });
+    rmSync(join(tree, 'src', 'skills', 'kami-design-prototype', 'assets', 'templates'), {
+      recursive: true,
+      force: true,
+    });
     const missing = runCopiedCli(cli, ['--root', join(parent, 'fresh')]);
     assert.equal(missing.status, 1, missing.stderr);
-    assert.ok(missing.stderr.includes(join(tree, 'src', 'skills', 'prototype-workbench', 'assets', 'templates')));
+    assert.ok(
+      missing.stderr.includes(
+        join(tree, 'src', 'skills', 'kami-design-prototype', 'assets', 'templates'),
+      ),
+    );
     assert.equal(existsSync(join(parent, 'fresh')), false);
   } finally {
     rmSync(skillRoot, { recursive: true, force: true });

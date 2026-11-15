@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindWebsitePlan } from '../src/skills/prototype-workbench/assets/scaffold/components/website.js';
+import { bindWebsitePlan } from '../src/skills/kami-design-prototype/assets/scaffold/components/website.js';
 
 const render = () => ({ destroy() {} });
 
@@ -108,7 +108,14 @@ test('an overview also requires flow destinations to render', () => {
   const site = plan({
     pages: [
       { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
-      { id: 'cart', label: 'Cart', type: 'cart', parentId: 'home', required: false, reason: 'Optional' },
+      {
+        id: 'cart',
+        label: 'Cart',
+        type: 'cart',
+        parentId: 'home',
+        required: false,
+        reason: 'Optional',
+      },
       {
         id: 'pay',
         label: 'Pay',

@@ -1,0 +1,5 @@
+interface:
+  display_name: 'Kami Design Token Setup'
+  short_description: 'Install and configure token/CSS prerequisites before kami-design-tokens'
+policy:
+  allow_implicit_invocation: false

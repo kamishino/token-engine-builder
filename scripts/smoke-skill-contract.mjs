@@ -7,7 +7,13 @@ import { fileURLToPath } from 'node:url';
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(rootDir, 'skills');
 
-const SKILLS = ['design-tokens', 'setup-pre-tokens', 'prototype-workbench'];
+const SKILLS = [
+  'kami-design-guide',
+  'kami-design-site-plan',
+  'kami-design-prototype',
+  'kami-design-tokens',
+  'kami-design-token-setup',
+];
 
 if (!existsSync(distDir)) {
   console.error('skills/ directory missing; run npm run build first');
@@ -64,10 +70,10 @@ for (const skill of SKILLS) {
   }
 
   // 4. reference commands verification
-  if (skill === 'design-tokens') {
+  if (skill === 'kami-design-tokens') {
     const refsDir = join(skillDir, 'references');
     if (!existsSync(refsDir)) {
-      fail('design-tokens: missing references/ directory');
+      fail('kami-design-tokens: missing references/ directory');
     } else {
       const refFiles = readdirSync(refsDir).filter((f) => f.endsWith('.md'));
       const routeCmds = new Set();
@@ -84,7 +90,7 @@ for (const skill of SKILLS) {
         const targetRoot = target === 'skill' ? skillDir : join(distDir, target);
         const scriptPath = join(targetRoot, 'scripts', script);
         if (!existsSync(scriptPath)) {
-          fail(`design-tokens references point to missing script: ${scriptPath}`);
+          fail(`kami-design-tokens references point to missing script: ${scriptPath}`);
           continue;
         }
         const res = spawnSync(process.execPath, [scriptPath, '--help'], {
@@ -92,9 +98,11 @@ for (const skill of SKILLS) {
           cwd: distDir,
         });
         if (res.status !== 0 || !res.stdout.includes('Usage:')) {
-          fail(`design-tokens script reference ${target}/${script} failed (exit ${res.status})`);
+          fail(
+            `kami-design-tokens script reference ${target}/${script} failed (exit ${res.status})`,
+          );
         } else {
-          pass(`design-tokens script reference -> ${target}/${script} --help`);
+          pass(`kami-design-tokens script reference -> ${target}/${script} --help`);
         }
       }
     }

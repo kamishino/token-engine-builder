@@ -292,7 +292,7 @@ export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}
       console.log(`[package] ${item.skill} → release/${item.name}`);
     } else if (item.kind === 'bundle') {
       const entries = plan.skills.flatMap((skill) => skillEntries.get(skill) ?? []);
-      const cliEntry = join(currentDistDir, 'design-tokens', 'scripts', 'token-engine.mjs');
+      const cliEntry = join(currentDistDir, 'kami-design-tokens', 'scripts', 'token-engine.mjs');
       if (existsSync(cliEntry)) {
         entries.push({ path: cliEntry, arc: 'cli/token-engine.mjs' });
       }

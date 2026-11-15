@@ -23,7 +23,7 @@ export function templatePath(importMetaUrl: string, ...segments: string[]): stri
   const root = skillRoot(importMetaUrl);
   const direct = resolve(root, 'templates', ...segments);
   if (existsSync(direct)) return direct;
-  const bundleLocal = resolve(root, 'design-tokens', 'templates', ...segments);
+  const bundleLocal = resolve(root, 'kami-design-tokens', 'templates', ...segments);
   if (existsSync(bundleLocal)) return bundleLocal;
   const fromShared = resolve(root, 'shared', 'templates', ...segments);
   if (existsSync(fromShared)) return fromShared;

@@ -1,5 +1,0 @@
-interface:
-  display_name: 'Website Planning'
-  short_description: 'Plan sitemap, page types and journeys before design'
-policy:
-  allow_implicit_invocation: true

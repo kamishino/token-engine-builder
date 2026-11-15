@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { calculateGrid } from '../src/shared/workbench-grid.ts';
 import { dtcgToOklch } from '../src/shared/colors.ts';
 import {
   calculateOklchRamp,
@@ -9,7 +8,8 @@ import {
   formatColor,
   formatRampLabel,
   inspectColor,
-} from '../src/shared/workbench-colors.ts';
+} from '../src/workbench/workbench-colors.ts';
+import { calculateGrid } from '../src/workbench/workbench-grid.ts';
 
 test('calculateGrid solves the overall-width equation', () => {
   assert.deepEqual(calculateGrid(1140, 12, 24), {
@@ -106,21 +106,34 @@ test('formatRampLabel rejects invalid colors and formats like formatColor', () =
   assert.throws(() => formatColor('#ff0000', 'hsl'), RangeError);
 });
 test('calculateOklchRamp is monotonic with exact anchor', () => {
-  const ramp = calculateOklchRamp({ l: 0.6, c: 0.1, h: 250, alpha: 1 }, { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: false });
+  const ramp = calculateOklchRamp(
+    { l: 0.6, c: 0.1, h: 250, alpha: 1 },
+    { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: false },
+  );
   assert.equal(ramp.length, 11);
-  assert.deepEqual(ramp.map((s) => s.step), [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
-  for (let i = 1; i < ramp.length; i += 1) assert.ok(ramp[i - 1].source.l > ramp[i].source.l, 'L must decrease');
+  assert.deepEqual(
+    ramp.map((s) => s.step),
+    [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+  );
+  for (let i = 1; i < ramp.length; i += 1)
+    assert.ok(ramp[i - 1].source.l > ramp[i].source.l, 'L must decrease');
   const anchor = ramp.find((s) => s.step === 500);
   assert.equal(anchor.source.l, 0.6);
   assert.equal(anchor.source.c, 0.1);
   assert.equal(anchor.css, 'oklch(60% 0.1 250deg)');
-  for (const stop of ramp) { assert.equal(stop.source.c, 0.1); assert.equal(stop.source.h, 250); }
+  for (const stop of ramp) {
+    assert.equal(stop.source.c, 0.1);
+    assert.equal(stop.source.h, 250);
+  }
   assert.ok(Math.abs(ramp[0].source.l - 0.98) < 1e-9);
   assert.ok(Math.abs(ramp[10].source.l - 0.05) < 1e-9);
   assert.match(anchor.hex, /^#[0-9A-F]{6}$/);
 });
 test('calculateOklchRamp clamp reduces chroma only', () => {
-  const ramp = calculateOklchRamp({ l: 0.7, c: 0.35, h: 30, alpha: 1 }, { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: true });
+  const ramp = calculateOklchRamp(
+    { l: 0.7, c: 0.35, h: 30, alpha: 1 },
+    { lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: true },
+  );
   const anchor = ramp.find((s) => s.step === 500);
   assert.equal(anchor.clamped, true);
   assert.ok(anchor.effective.c < anchor.source.c);
@@ -150,19 +163,38 @@ test('calculateOklchRamp off/on is idempotent from source', () => {
   assert.ok(off1.every((s) => !s.clamped));
 });
 test('scaffold brand tokens follow the generator policy from the 500 anchor', () => {
-  const tokens = JSON.parse(readFileSync('src/skills/prototype-workbench/assets/scaffold/tokens/sandbox/primitive.tokens.json', 'utf8'));
+  const tokens = JSON.parse(
+    readFileSync(
+      'src/skills/kami-design-prototype/assets/scaffold/tokens/sandbox/primitive.tokens.json',
+      'utf8',
+    ),
+  );
   const brand = tokens.primitive.color.brand;
   const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-  const expected = calculateOklchRamp(dtcgToOklch(brand['500'].$value), { baseStep: 500, lightnessMin: 0.05, lightnessMax: 0.98, clampSrgb: true });
+  const expected = calculateOklchRamp(dtcgToOklch(brand['500'].$value), {
+    baseStep: 500,
+    lightnessMin: 0.05,
+    lightnessMax: 0.98,
+    clampSrgb: true,
+  });
   let previousL = Number.POSITIVE_INFINITY;
   const hexes = new Set();
   for (let i = 0; i < steps.length; i += 1) {
     const stored = dtcgToOklch(brand[String(steps[i])].$value);
     assert.ok(stored.l < previousL, `step ${steps[i]} L decreases`);
     previousL = stored.l;
-    assert.ok(Math.abs(stored.l - expected[i].effective.l) < 1e-6, `step ${steps[i]} L matches generator`);
-    assert.ok(Math.abs(stored.c - expected[i].effective.c) < 1e-6, `step ${steps[i]} C matches generator`);
-    assert.ok(Math.abs(stored.h - expected[i].effective.h) < 1e-4, `step ${steps[i]} H matches generator`);
+    assert.ok(
+      Math.abs(stored.l - expected[i].effective.l) < 1e-6,
+      `step ${steps[i]} L matches generator`,
+    );
+    assert.ok(
+      Math.abs(stored.c - expected[i].effective.c) < 1e-6,
+      `step ${steps[i]} C matches generator`,
+    );
+    assert.ok(
+      Math.abs(stored.h - expected[i].effective.h) < 1e-4,
+      `step ${steps[i]} H matches generator`,
+    );
     hexes.add(expected[i].hex);
   }
   assert.equal(hexes.size, 11, 'all displayed brand stops are distinct');

@@ -1,0 +1,5 @@
+interface:
+  display_name: 'Kami Design Guide'
+  short_description: 'Choose the right design skill for the next step'
+policy:
+  allow_implicit_invocation: false

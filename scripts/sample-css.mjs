@@ -55,10 +55,10 @@ export function runSampleCss({ root = rootDir } = {}) {
     });
   }
 
-  const cliScript = 'skills/design-tokens/scripts/token-engine.mjs';
+  const cliScript = 'skills/kami-design-tokens/scripts/token-engine.mjs';
   const exampleSpec = join(
     rootDir,
-    'skills/design-tokens/assets/tokens.config.example.json',
+    'skills/kami-design-tokens/assets/tokens.config.example.json',
   ).replaceAll('\\', '/');
 
   try {

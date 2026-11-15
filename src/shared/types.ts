@@ -98,10 +98,10 @@ export interface CustomThemeConfig {
   /** Optional primary action step override. */
   actionStep?: number;
 }
-/** Output of design-tokens interview / token-engine init; input to token-engine generate. */
+/** Output of kami-design-tokens interview / token-engine init; input to token-engine generate. */
 export interface StyleSpec {
   name: string;
-  /** Kobayashi style cluster id the anchor was picked from, when resolved (see references/palette.md in the design-tokens skill). */
+  /** Kobayashi style cluster id the anchor was picked from, when resolved (see references/palette.md in the kami-design-tokens skill). */
   cluster?: string;
   /** Provenance only: guidance method the agent used when picking the palette. Generate does not derive colors from it. */
   harmony?: HarmonyMethod;

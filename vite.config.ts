@@ -19,15 +19,15 @@ const onlySkill = process.env['SKILL_ENTRY'];
 const cliEntry = resolve(rootDir, 'src/cli/index.ts');
 // Internal portable browser helper: built from the shared color SDK into
 // staged scaffold/components/color-tools.mjs (not a public script entry).
-const portableHelperEntry = 'prototype-workbench/assets/scaffold/components/color-tools';
-const portableHelperSource = resolve(rootDir, 'src/shared/workbench-colors.ts');
+const portableHelperEntry = 'kami-design-prototype/assets/scaffold/components/color-tools';
+const portableHelperSource = resolve(rootDir, 'src/workbench/workbench-colors.ts');
 const allEntries: Record<string, string> = {
   ...discoverSkillEntries(skillsDir),
-  'design-tokens/scripts/token-engine': cliEntry,
+  'kami-design-tokens/scripts/token-engine': cliEntry,
   [portableHelperEntry]: portableHelperSource,
 };
 // The helper is internal: never emit it as a public scripts/*.mjs entry.
-delete allEntries['prototype-workbench/scripts/color-tools'];
+delete allEntries['kami-design-prototype/scripts/color-tools'];
 const entries =
   onlySkill === undefined
     ? allEntries

@@ -108,7 +108,9 @@ test('runLint reports disallowed frontmatter key', () => {
       'utf8',
     );
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('frontmatter key "deprecated" is not in the allowed keys')));
+    assert.ok(
+      failures.some((f) => f.includes('frontmatter key "deprecated" is not in the allowed keys')),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -178,7 +180,11 @@ test('runLint reports missing checkboxes in Pre-Yield Checklist', () => {
       'utf8',
     );
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('Pre-Yield Checklist must contain at least one "- [ ]" item')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('Pre-Yield Checklist must contain at least one "- [ ]" item'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -195,7 +201,11 @@ test('runLint reports broken relative link target', () => {
       'utf8',
     );
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('relative link target "references/nonexistent.md" does not exist on disk')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('relative link target "references/nonexistent.md" does not exist on disk'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -246,7 +256,11 @@ test('runLint reports orphan reference file not linked in SKILL.md', () => {
     writeFileSync(join(refsDir, 'extra.md'), '# Extra reference\n', 'utf8');
 
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('orphan reference file not linked in SKILL.md: "references/extra.md"')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('orphan reference file not linked in SKILL.md: "references/extra.md"'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -265,22 +279,29 @@ test('runLint reports linked reference containing forbidden style-spec literal',
     const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
     writeFileSync(
       join(skillDir, 'SKILL.md'),
-      skillContent.replace('Interface and implementation.', 'See [references/doc.md](references/doc.md).'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'See [references/doc.md](references/doc.md).',
+      ),
       'utf8',
     );
 
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('references/doc.md contains forbidden stale literal "style-spec"')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('references/doc.md contains forbidden stale literal "style-spec"'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('runLint reports invalid CLI flag documented for command in design-tokens', () => {
+test('runLint reports invalid CLI flag documented for command in kami-design-tokens', () => {
   const dir = mkdtempSync(join(tmpdir(), 'lint-rev-parity-'));
   try {
-    const skillDir = join(dir, 'src', 'skills', 'design-tokens');
-    makeValidSkill(skillDir, 'design-tokens');
+    const skillDir = join(dir, 'src', 'skills', 'kami-design-tokens');
+    makeValidSkill(skillDir, 'kami-design-tokens');
     const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
     writeFileSync(
       join(skillDir, 'SKILL.md'),
@@ -289,12 +310,15 @@ test('runLint reports invalid CLI flag documented for command in design-tokens',
     );
 
     const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('invalid flag "--bogus-flag" documented for command "audit"')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('invalid flag "--bogus-flag" documented for command "audit"'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
 
 test('runLint reports a Silent process step heading', () => {
   const dir = mkdtempSync(join(tmpdir(), 'lint-silent-step-'));
@@ -355,7 +379,11 @@ test('runLint accepts an ordinary four-step skill with template resources and a 
     const skillDir = join(dir, 'src', 'skills', 'demo');
     mkdirSync(join(skillDir, 'agents'), { recursive: true });
     mkdirSync(join(skillDir, 'assets', 'templates'), { recursive: true });
-    writeFileSync(join(skillDir, 'agents', 'openai.yaml'), 'interface:\n  display_name: Demo\n', 'utf8');
+    writeFileSync(
+      join(skillDir, 'agents', 'openai.yaml'),
+      'interface:\n  display_name: Demo\n',
+      'utf8',
+    );
     writeFileSync(join(skillDir, 'assets', 'templates', 'index.html'), '<!doctype html>\n', 'utf8');
     writeFileSync(
       join(skillDir, 'SKILL.md'),
@@ -393,7 +421,11 @@ test('runLint still fails malformed frontmatter and broken links for an ordinary
     const skillDir = join(dir, 'src', 'skills', 'demo');
     mkdirSync(join(skillDir, 'agents'), { recursive: true });
     mkdirSync(join(skillDir, 'assets', 'templates'), { recursive: true });
-    writeFileSync(join(skillDir, 'agents', 'openai.yaml'), 'interface:\n  display_name: Demo\n', 'utf8');
+    writeFileSync(
+      join(skillDir, 'agents', 'openai.yaml'),
+      'interface:\n  display_name: Demo\n',
+      'utf8',
+    );
     writeFileSync(join(skillDir, 'assets', 'templates', 'index.html'), '<!doctype html>\n', 'utf8');
     writeFileSync(
       join(skillDir, 'SKILL.md'),
@@ -415,7 +447,11 @@ See [missing](assets/templates/missing.html).
     );
     const failures = runLint({ root: dir });
     assert.ok(failures.some((f) => f.includes('license must be "MIT"')));
-    assert.ok(failures.some((f) => f.includes('relative link target "assets/templates/missing.html" does not exist on disk')));
+    assert.ok(
+      failures.some((f) =>
+        f.includes('relative link target "assets/templates/missing.html" does not exist on disk'),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

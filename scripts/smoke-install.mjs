@@ -13,17 +13,28 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMainModule } from '../src/shared/paths.ts';
+import { listSkills } from './build-engine.mjs';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const EXCLUDED_TOP_LEVEL = new Set(['.git', 'node_modules', 'release']);
+// The install fixture must contain only the published distribution surface: the generated
+// skill packages plus install metadata. Copying the repository root would sweep in source,
+// the consumer hub, evaluation assets, run output and signing material.
+const DISTRIBUTION_PATHS = [
+  'skills',
+  '.claude/plugin.json',
+  'package.json',
+  'README.md',
+  'LICENSE',
+];
 
 function copyCleanSource(sourceRoot, destRoot) {
   mkdirSync(destRoot, { recursive: true });
-  for (const entry of readdirSync(sourceRoot, { withFileTypes: true })) {
-    if (EXCLUDED_TOP_LEVEL.has(entry.name)) continue;
-    const src = join(sourceRoot, entry.name);
-    const dest = join(destRoot, entry.name);
+  for (const rel of DISTRIBUTION_PATHS) {
+    const src = join(sourceRoot, rel);
+    if (!existsSync(src)) continue;
+    const dest = join(destRoot, rel);
+    mkdirSync(dirname(dest), { recursive: true });
     cpSync(src, dest, { recursive: true });
   }
 }
@@ -57,12 +68,13 @@ export function runSmokeInstall({ root = rootDir } = {}) {
   }
 
   const mirrorDir = join(root, 'skills');
-  if (
-    !existsSync(join(mirrorDir, 'design-tokens', 'scripts', 'token-engine.mjs')) ||
-    !existsSync(join(mirrorDir, 'design-tokens', 'SKILL.md')) ||
-    !existsSync(join(mirrorDir, 'setup-pre-tokens', 'SKILL.md'))
-  ) {
+  const expectedSkills = listSkills(mirrorDir);
+  if (!existsSync(join(mirrorDir, 'kami-design-tokens', 'scripts', 'token-engine.mjs'))) {
     console.error(`FAIL: committed skills/ mirror is missing or incomplete. Run npm run build.`);
+    return 1;
+  }
+  if (expectedSkills.length === 0) {
+    console.error(`FAIL: committed skills/ mirror contains no skill packages. Run npm run build.`);
     return 1;
   }
 
@@ -100,21 +112,21 @@ export function runSmokeInstall({ root = rootDir } = {}) {
       { cwd: tempProject, env: sharedEnv, stdio: 'inherit' },
     );
 
-    // Assert project installations
-    const projDtSkill = findFileRecursive(tempProject, 'design-tokens/SKILL.md');
-    const projDtScript = findFileRecursive(tempProject, 'design-tokens/scripts/token-engine.mjs');
-    const projSetupSkill = findFileRecursive(tempProject, 'setup-pre-tokens/SKILL.md');
-
-    if (!projDtSkill) {
-      console.error('FAIL: design-tokens/SKILL.md not found in project install.');
-      return 1;
+    // Assert project installations: every published package must expose its SKILL.md.
+    for (const skill of expectedSkills) {
+      if (!findFileRecursive(tempProject, `${skill}/SKILL.md`)) {
+        console.error(`FAIL: ${skill}/SKILL.md not found in project install.`);
+        return 1;
+      }
     }
+    const projDtScript = findFileRecursive(
+      tempProject,
+      'kami-design-tokens/scripts/token-engine.mjs',
+    );
     if (!projDtScript) {
-      console.error('FAIL: design-tokens/scripts/token-engine.mjs not found in project install.');
-      return 1;
-    }
-    if (!projSetupSkill) {
-      console.error('FAIL: setup-pre-tokens/SKILL.md not found in project install.');
+      console.error(
+        'FAIL: kami-design-tokens/scripts/token-engine.mjs not found in project install.',
+      );
       return 1;
     }
 
@@ -139,15 +151,20 @@ export function runSmokeInstall({ root = rootDir } = {}) {
       { cwd: tempProject, env: sharedEnv, stdio: 'inherit' },
     );
 
-    const globalDtScript = findFileRecursive(tempHome, 'design-tokens/scripts/token-engine.mjs');
-    const globalSetupSkill = findFileRecursive(tempHome, 'setup-pre-tokens/SKILL.md');
-
-    if (!globalDtScript) {
-      console.error('FAIL: global design-tokens/scripts/token-engine.mjs not found in temp home.');
-      return 1;
+    for (const skill of expectedSkills) {
+      if (!findFileRecursive(tempHome, `${skill}/SKILL.md`)) {
+        console.error(`FAIL: global ${skill}/SKILL.md not found in temp home.`);
+        return 1;
+      }
     }
-    if (!globalSetupSkill) {
-      console.error('FAIL: global setup-pre-tokens/SKILL.md not found in temp home.');
+    const globalDtScript = findFileRecursive(
+      tempHome,
+      'kami-design-tokens/scripts/token-engine.mjs',
+    );
+    if (!globalDtScript) {
+      console.error(
+        'FAIL: global kami-design-tokens/scripts/token-engine.mjs not found in temp home.',
+      );
       return 1;
     }
 

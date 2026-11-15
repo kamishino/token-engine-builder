@@ -6,7 +6,7 @@ import test from 'node:test';
 import {
   buildWorkbenchTokenCss,
   loadWorkbenchTokenSources,
-} from '../src/shared/workbench-tokens.ts';
+} from '../src/workbench/workbench-tokens.ts';
 
 const COLOR = { colorSpace: 'oklch', components: [0.6, 0.15, 250] };
 
@@ -22,7 +22,7 @@ function makeWorkspace(overrides = {}) {
     primitive: {
       primitive: {
         $type: 'color',
-        color: { brand: { '500': { $value: COLOR } } },
+        color: { brand: { 500: { $value: COLOR } } },
         space: { a: { $value: { value: 16, unit: 'px' }, $type: 'dimension' } },
       },
     },
@@ -181,7 +181,10 @@ test('cross-namespace and cyclic aliases are refused', () => {
     writeJson(cross, 'tokens/sandbox/semantic.tokens.json', {
       semantic: { action: { $value: '{primitive.bg}', $type: 'color' } },
     });
-    assert.throws(() => loadWorkbenchTokenSources(cross), /references unknown path "primitive\.bg"/);
+    assert.throws(
+      () => loadWorkbenchTokenSources(cross),
+      /references unknown path "primitive\.bg"/,
+    );
   } finally {
     rmSync(cross, { recursive: true, force: true });
   }

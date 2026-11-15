@@ -22,16 +22,24 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = join(root, 'skills');
-const SKILLS = ['design-tokens', 'setup-pre-tokens', 'prototype-workbench'];
+const SKILLS = [
+  'kami-design-guide',
+  'kami-design-site-plan',
+  'kami-design-prototype',
+  'kami-design-tokens',
+  'kami-design-token-setup',
+];
 
 if (!existsSync(distDir)) {
   console.error('skills/ directory missing; run npm run build first');
   process.exit(1);
 }
 
-const cliEntry = join(distDir, 'design-tokens', 'scripts', 'token-engine.mjs');
+const cliEntry = join(distDir, 'kami-design-tokens', 'scripts', 'token-engine.mjs');
 if (!existsSync(cliEntry)) {
-  console.error('skills/design-tokens/scripts/token-engine.mjs missing; run npm run build first');
+  console.error(
+    'skills/kami-design-tokens/scripts/token-engine.mjs missing; run npm run build first',
+  );
   process.exit(1);
 }
 
@@ -54,7 +62,7 @@ for (const skill of SKILLS) {
   cpSync(join(distDir, skill), join(skillsRoot, skill), { recursive: true });
 }
 
-const dtEngineEntry = join(skillsRoot, 'design-tokens', 'scripts', 'token-engine.mjs');
+const dtEngineEntry = join(skillsRoot, 'kami-design-tokens', 'scripts', 'token-engine.mjs');
 
 // 2. Link Playwright packages so copied token-extract can resolve its dynamic import
 const tempNodeModules = join(tempRoot, 'node_modules');
@@ -191,7 +199,7 @@ const CASES = [
   // --- Packaging & Help ---
   {
     id: 'P1',
-    title: 'packaging: all subcommands --help via CLI and bundled design-tokens engine',
+    title: 'packaging: all subcommands --help via CLI and bundled kami-design-tokens engine',
     run: async () => {
       const subcommands = [
         'sync',
@@ -241,9 +249,9 @@ const CASES = [
   },
   {
     id: 'P2',
-    title: 'packaging: design-tokens assets, references, and bundled engine',
+    title: 'packaging: kami-design-tokens assets, references, and bundled engine',
     run: async () => {
-      const sDir = join(skillsRoot, 'design-tokens');
+      const sDir = join(skillsRoot, 'kami-design-tokens');
       expectFile(join(sDir, 'SKILL.md'), 'SKILL.md');
       const example = readJson(join(sDir, 'assets/tokens.config.example.json'));
       const primaries = example.palette.filter((p) => p.role === 'primary');
@@ -268,8 +276,8 @@ const CASES = [
     title: 'packaging: static directories across surviving skills',
     run: async () => {
       const expectedDirs = {
-        'design-tokens': ['assets', 'references', 'templates', 'scripts'],
-        'setup-pre-tokens': ['references', 'templates'],
+        'kami-design-tokens': ['assets', 'references', 'templates', 'scripts'],
+        'kami-design-token-setup': ['references', 'templates'],
       };
 
       for (const [skill, dirs] of Object.entries(expectedDirs)) {
@@ -310,7 +318,7 @@ const CASES = [
         'semantic/light.tokens.json',
       ];
 
-      for (const skill of ['design-tokens', 'setup-pre-tokens']) {
+      for (const skill of ['kami-design-tokens', 'kami-design-token-setup']) {
         const tokensDir = join(skillsRoot, skill, 'templates', 'tokens');
         if (!existsSync(tokensDir)) {
           throw new Error(`expected templates/tokens missing in ${skill}`);
@@ -328,11 +336,11 @@ const CASES = [
 
       for (const relPath of expectedTemplateTokens) {
         const dtFile = readFileSync(
-          join(skillsRoot, 'design-tokens', 'templates', 'tokens', relPath),
+          join(skillsRoot, 'kami-design-tokens', 'templates', 'tokens', relPath),
           'utf8',
         );
         const setupFile = readFileSync(
-          join(skillsRoot, 'setup-pre-tokens', 'templates', 'tokens', relPath),
+          join(skillsRoot, 'kami-design-token-setup', 'templates', 'tokens', relPath),
           'utf8',
         );
         if (dtFile !== setupFile) {
@@ -341,11 +349,11 @@ const CASES = [
       }
 
       expectFile(
-        join(skillsRoot, 'setup-pre-tokens', 'templates', 'configs', 'sd.config.mjs'),
+        join(skillsRoot, 'kami-design-token-setup', 'templates', 'configs', 'sd.config.mjs'),
         'setup sd.config.mjs',
       );
       expectFile(
-        join(skillsRoot, 'setup-pre-tokens', 'templates', 'styles', 'main.scss'),
+        join(skillsRoot, 'kami-design-token-setup', 'templates', 'styles', 'main.scss'),
         'setup main.scss',
       );
     },
@@ -354,11 +362,11 @@ const CASES = [
   // --- Bundled Engine & Pipeline Seed ---
   {
     id: 'S0',
-    title: 'bundled engine sync end-to-end via skills/design-tokens',
+    title: 'bundled engine sync end-to-end via skills/kami-design-tokens',
     run: async () => {
       const dir = work('S0');
       cpSync(
-        join(skillsRoot, 'design-tokens/assets/tokens.config.example.json'),
+        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
         join(dir, 'tokens.config.json'),
       );
       const res = runBundled(
@@ -380,7 +388,7 @@ const CASES = [
     run: async () => {
       const dir = work('seed');
       cpSync(
-        join(skillsRoot, 'design-tokens/assets/tokens.config.example.json'),
+        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
         join(dir, 'tokens.config.json'),
       );
 
@@ -492,7 +500,7 @@ const CASES = [
     run: async () => {
       const dir = work('S2');
       cpSync(
-        join(skillsRoot, 'design-tokens/assets/tokens.config.example.json'),
+        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
         join(dir, 'tokens.config.json'),
       );
       if (existsSync(join(dir, 'sd.config.mjs'))) {
@@ -528,7 +536,7 @@ const CASES = [
       expectExit(res, 1, 'empty extract');
       expectContains(
         res.stderr,
-        'no color signals found — fall back to the design-tokens interview',
+        'no color signals found — fall back to the kami-design-tokens interview',
         'empty extract stderr',
       );
       if (existsSync(join(dir, 'tokens.config.json'))) {
@@ -1009,7 +1017,9 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
     title: 'audit: low contrast override',
     run: async () => {
       const dir = work('A3');
-      const spec = readJson(join(skillsRoot, 'design-tokens/assets/tokens.config.example.json'));
+      const spec = readJson(
+        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
+      );
       spec.overrides = {
         light: {
           'semantic.color.text.tertiary': '{color.neutral.200}',
@@ -1119,7 +1129,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
     title: 'audit: shipped canonical seed templates pass standalone',
     run: async () => {
       const dir = work('A7');
-      cpSync(join(skillsRoot, 'setup-pre-tokens/templates/tokens'), join(dir, 'tokens'), {
+      cpSync(join(skillsRoot, 'kami-design-token-setup/templates/tokens'), join(dir, 'tokens'), {
         recursive: true,
       });
       const res = run('token-audit', 'audit.mjs', ['--tokens', 'tokens', '--theme', 'both'], dir);
@@ -1586,12 +1596,12 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
         'token-engine.mjs extract --root . --out tokens.config.json',
         'extract command line',
       );
-      expectContains(res.stdout, 'next: design-tokens', 'design-tokens next line');
-      // Must not propose generate for design-tokens
-      const styleLine = lines.find((l) => l.startsWith('next: design-tokens'));
-      if (!styleLine) throw new Error('missing next: design-tokens line');
+      expectContains(res.stdout, 'next: kami-design-tokens', 'kami-design-tokens next line');
+      // Must not propose generate for kami-design-tokens
+      const styleLine = lines.find((l) => l.startsWith('next: kami-design-tokens'));
+      if (!styleLine) throw new Error('missing next: kami-design-tokens line');
       if (styleLine.includes('generate') || styleLine.includes(' — ')) {
-        throw new Error(`design-tokens line should not have script command: "${styleLine}"`);
+        throw new Error(`kami-design-tokens line should not have script command: "${styleLine}"`);
       }
     },
   },
@@ -1668,10 +1678,10 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       const resBad = run('ask-kami', 'route.mjs', ['--root', '.'], badDir);
       expectContains(resBad.stdout, 'spec=invalid', 'invalid spec state');
       const lines = resBad.stdout.split('\n');
-      const styleLine = lines.find((l) => l.startsWith('next: design-tokens'));
-      if (!styleLine) throw new Error('missing next: design-tokens line on invalid spec');
+      const styleLine = lines.find((l) => l.startsWith('next: kami-design-tokens'));
+      if (!styleLine) throw new Error('missing next: kami-design-tokens line on invalid spec');
       if (styleLine.includes('generate') || styleLine.includes(' — ')) {
-        throw new Error(`design-tokens line should not have command: "${styleLine}"`);
+        throw new Error(`kami-design-tokens line should not have command: "${styleLine}"`);
       }
     },
   },
@@ -1692,12 +1702,14 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
         throw new Error('expected spec-missing error finding');
       }
       const skills = json.nextActions.map((a) => a.skill);
-      if (!skills.includes('extract') || !skills.includes('design-tokens')) {
-        throw new Error(`expected [extract, design-tokens], got ${skills}`);
+      if (!skills.includes('extract') || !skills.includes('kami-design-tokens')) {
+        throw new Error(`expected [extract, kami-design-tokens], got ${skills}`);
       }
-      const styleAction = json.nextActions.find((a) => a.skill === 'design-tokens');
+      const styleAction = json.nextActions.find((a) => a.skill === 'kami-design-tokens');
       if (styleAction.command !== undefined) {
-        throw new Error(`expected design-tokens command undefined, got "${styleAction.command}"`);
+        throw new Error(
+          `expected kami-design-tokens command undefined, got "${styleAction.command}"`,
+        );
       }
       const extractAction = json.nextActions.find((a) => a.skill === 'extract');
       expectContains(
@@ -1744,7 +1756,9 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       const dir = work('D3');
 
       // 1. low contrast
-      const spec = readJson(join(skillsRoot, 'design-tokens/assets/tokens.config.example.json'));
+      const spec = readJson(
+        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
+      );
       spec.overrides = { light: { 'semantic.color.text.tertiary': '{color.neutral.200}' } };
       writeJson(join(dir, 'low.json'), spec);
 

@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { EXIT } from '../src/shared/exit-codes.ts';
+import { runGenerate } from '../src/shared/generate.ts';
 import { specInputHash, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
 import { loadStyleSpec } from '../src/shared/spec.ts';
-import { runGenerate } from '../src/shared/generate.ts';
 
-const exampleSpec = 'src/skills/design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
 
 test('runGenerate succeeds on clean re-run and refuses tampered write without --force', () => {
   const dir = mkdtempSync(join(tmpdir(), 'generate-refusal-'));

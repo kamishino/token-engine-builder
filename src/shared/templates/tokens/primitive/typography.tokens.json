@@ -1,5 +1,5 @@
 {
-  "$description": "Tier 1 — primitive typography scale (canonical defaults; design-tokens regenerates this tier from tokens.config.json).",
+  "$description": "Tier 1 — primitive typography scale (canonical defaults; kami-design-tokens regenerates this tier from tokens.config.json).",
   "font-family": {
     "$type": "fontFamily",
     "sans": {

@@ -19,15 +19,15 @@ Replace the `none` values with the project's native paths when adoption is autho
 
 ## Prototypes
 
-| Name | Source | Record | Status |
-| ---- | ------ | ------ | ------ |
-| — | design/prototypes/&lt;name&gt;/src/ | design/prototypes/&lt;name&gt;/reference-analysis.md | — |
+| Name | Source                              | Record                                               | Status |
+| ---- | ----------------------------------- | ---------------------------------------------------- | ------ |
+| —    | design/prototypes/&lt;name&gt;/src/ | design/prototypes/&lt;name&gt;/reference-analysis.md | —      |
 
 ## Handoffs
 
-| Handoff | From | To | Outcome |
-| ------- | ---- | -- | ------- |
-| — | — | — | — |
+| Handoff | From | To  | Outcome |
+| ------- | ---- | --- | ------- |
+| —       | —    | —   | —       |
 
 ## Archive
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: 'Kami Design Site Plan'
+  short_description: 'Plan sitemap, page types and journeys before design'
+policy:
+  allow_implicit_invocation: true

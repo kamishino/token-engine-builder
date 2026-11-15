@@ -9,7 +9,17 @@
  * skills build (others are published untouched).
  */
 import { execFileSync } from 'node:child_process';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +48,7 @@ export function planBuildPasses(skillsDir, only = []) {
   // The browser color helper is internal (staged scaffold/components), not
   // a public scripts/*.mjs entry.
   const scriptEntries = discovered.filter(
-    (entry) => !(entry.skill === 'prototype-workbench' && entry.script === 'color-tools'),
+    (entry) => !(entry.skill === 'kami-design-prototype' && entry.script === 'color-tools'),
   );
   const builtSkills = [...new Set(scriptEntries.map((entry) => entry.skill))].sort();
   const staticSkills = allSkills
@@ -96,45 +106,45 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
       }
     });
 
-    const shouldBuildCli = selectedPackages.includes('design-tokens');
-    if (shouldBuildCli && !plan.scriptEntries.some((e) => e.skill === 'design-tokens')) {
+    const shouldBuildCli = selectedPackages.includes('kami-design-tokens');
+    if (shouldBuildCli && !plan.scriptEntries.some((e) => e.skill === 'kami-design-tokens')) {
       console.log('\n[build] cli/token-engine');
-      const cliOutput = join(stageDir, 'design-tokens', 'scripts', 'token-engine.mjs');
+      const cliOutput = join(stageDir, 'kami-design-tokens', 'scripts', 'token-engine.mjs');
       runner({
-        skill: 'design-tokens',
+        skill: 'kami-design-tokens',
         script: 'token-engine',
-        entry: 'design-tokens/scripts/token-engine',
+        entry: 'kami-design-tokens/scripts/token-engine',
         output: cliOutput,
         env: {
-          SKILL_ENTRY: 'design-tokens/scripts/token-engine',
+          SKILL_ENTRY: 'kami-design-tokens/scripts/token-engine',
           SKILL_BUILD_DIR: stageDir,
         },
       });
       if (!existsSync(cliOutput)) {
-        throw new Error('missing staged bundle: design-tokens/scripts/token-engine.mjs');
+        throw new Error('missing staged bundle: kami-design-tokens/scripts/token-engine.mjs');
       }
       chmodSync(cliOutput, 0o755);
     }
 
     syncSkillPackages(skillsDir, stageDir, selectedPackages);
-    if (selectedPackages.includes('prototype-workbench')) {
-      const stagedSkill = join(stageDir, 'prototype-workbench');
+    if (selectedPackages.includes('kami-design-prototype')) {
+      const stagedSkill = join(stageDir, 'kami-design-prototype');
       // Internal portable browser helper, built into the staged scaffold.
       const stagedHelper = join(stagedSkill, 'assets', 'scaffold', 'components', 'color-tools.mjs');
-      console.log('\n[build] prototype-workbench/scaffold/components/color-tools');
+      console.log('\n[build] kami-design-prototype/scaffold/components/color-tools');
       runner({
-        skill: 'prototype-workbench',
+        skill: 'kami-design-prototype',
         script: 'color-tools',
-        entry: 'prototype-workbench/assets/scaffold/components/color-tools',
+        entry: 'kami-design-prototype/assets/scaffold/components/color-tools',
         output: stagedHelper,
         env: {
-          SKILL_ENTRY: 'prototype-workbench/assets/scaffold/components/color-tools',
+          SKILL_ENTRY: 'kami-design-prototype/assets/scaffold/components/color-tools',
           SKILL_BUILD_DIR: stageDir,
         },
       });
       if (!existsSync(stagedHelper)) {
         throw new Error(
-          'missing staged bundle: prototype-workbench/scaffold/components/color-tools.mjs',
+          'missing staged bundle: kami-design-prototype/scaffold/components/color-tools.mjs',
         );
       }
       // Required scaffold sources: failure stops publication (no skip).
@@ -159,7 +169,9 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
       ];
       for (const rel of requiredScaffold) {
         if (!existsSync(join(stagedScaffold, ...rel.split('/')))) {
-          throw new Error(`missing required scaffold file: ${join(stagedScaffold, ...rel.split('/'))}`);
+          throw new Error(
+            `missing required scaffold file: ${join(stagedScaffold, ...rel.split('/'))}`,
+          );
         }
       }
       // Build served templates from a disposable workspace: scaffold -> src/,
@@ -169,10 +181,10 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
         const tempSrc = join(tempRoot, 'src');
         mkdirSync(tempSrc, { recursive: true });
         cpSync(stagedScaffold, tempSrc, { recursive: true });
-        console.log('\n[build] prototype-workbench template workbench pair');
+        console.log('\n[build] kami-design-prototype template workbench pair');
         const workbenchEntry = join(stagedSkill, 'scripts', 'workbench.mjs');
         if (!existsSync(workbenchEntry)) {
-          throw new Error('missing staged bundle: prototype-workbench/scripts/workbench.mjs');
+          throw new Error('missing staged bundle: kami-design-prototype/scripts/workbench.mjs');
         }
         execFileSync(process.execPath, [
           workbenchEntry,
@@ -183,7 +195,13 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
           root,
         ]);
         const tempPublic = join(tempRoot, 'public');
-        for (const rel of ['index.html', 'preview.html', 'build/workbench.js', 'build/workbench.css', '.workbench-output.json']) {
+        for (const rel of [
+          'index.html',
+          'preview.html',
+          'build/workbench.js',
+          'build/workbench.css',
+          '.workbench-output.json',
+        ]) {
           if (!existsSync(join(tempPublic, ...rel.split('/')))) {
             throw new Error(`missing staged workbench output: public/${rel}`);
           }
@@ -193,9 +211,11 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
           const out = [];
           for (const entry of readdirSync(dir, { withFileTypes: true })) {
             const abs = join(dir, entry.name);
-            if (entry.isSymbolicLink()) throw new Error(`staged workbench output contains symlink: ${abs}`);
+            if (entry.isSymbolicLink())
+              throw new Error(`staged workbench output contains symlink: ${abs}`);
             if (entry.isDirectory()) out.push(...listAll(abs, base));
-            else if (entry.isFile()) out.push(abs.slice(base.length).split(sep).join('/').replace(/^\//, ''));
+            else if (entry.isFile())
+              out.push(abs.slice(base.length).split(sep).join('/').replace(/^\//, ''));
           }
           return out.sort();
         };
@@ -207,7 +227,9 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
           marker.files.length !== actualFiles.length ||
           [...marker.files].sort().some((f, i) => f !== actualFiles[i])
         ) {
-          throw new Error('staged workbench output marker does not match the generated file inventory');
+          throw new Error(
+            'staged workbench output marker does not match the generated file inventory',
+          );
         }
         // Replace templates/ wholesale so no stale editable source dirs remain.
         const stagedTemplates = join(stagedSkill, 'assets', 'templates');

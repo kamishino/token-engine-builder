@@ -21,7 +21,7 @@ test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visual
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -86,7 +86,7 @@ test('buildTokens supports custom CSS selector scoping', async () => {
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -113,8 +113,14 @@ test('buildTokens supports custom CSS selector scoping', async () => {
 test('themeSelector generates proper scoped overrides for standard, host, and class selectors', () => {
   assert.equal(themeSelector('dark', ':root'), '[data-theme="dark"]');
   assert.equal(themeSelector('dark', ':host'), ':host([data-theme="dark"])');
-  assert.equal(themeSelector('dark', ':host, :root'), ':host([data-theme="dark"]), [data-theme="dark"]');
-  assert.equal(themeSelector('dark', '.bento-hud'), '[data-theme="dark"] .bento-hud, .bento-hud[data-theme="dark"]');
+  assert.equal(
+    themeSelector('dark', ':host, :root'),
+    ':host([data-theme="dark"]), [data-theme="dark"]',
+  );
+  assert.equal(
+    themeSelector('dark', '.bento-hud'),
+    '[data-theme="dark"] .bento-hud, .bento-hud[data-theme="dark"]',
+  );
 });
 
 test('buildMultiThemeTokens emits consolidated CSS and per-theme files', async () => {
@@ -124,7 +130,7 @@ test('buildMultiThemeTokens emits consolidated CSS and per-theme files', async (
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -147,7 +153,9 @@ test('buildMultiThemeTokens emits consolidated CSS and per-theme files', async (
     assert.ok(tokensCss.includes(':host, :root {'));
     assert.ok(tokensCss.includes('@media (prefers-color-scheme: dark) {'));
     assert.ok(tokensCss.includes(':host([data-theme="dark"]), [data-theme="dark"] {'));
-    assert.ok(tokensCss.includes(':host([data-theme="high-contrast"]), [data-theme="high-contrast"] {'));
+    assert.ok(
+      tokensCss.includes(':host([data-theme="high-contrast"]), [data-theme="high-contrast"] {'),
+    );
 
     const tokensJs = readFileSync(join(outDir, 'tokens.js'), 'utf8');
     assert.ok(tokensJs.includes('export const themes ='));
@@ -180,7 +188,7 @@ test('buildTokens fails closed when required token is missing', async () => {
     const outDir = join(dir, 'out');
     runGenerate([
       '--spec',
-      'src/skills/design-tokens/assets/tokens.config.example.json',
+      'src/skills/kami-design-tokens/assets/tokens.config.example.json',
       '--out',
       tokensDir,
     ]);
@@ -245,7 +253,7 @@ test('compileCssDictionary preserves aliases as var(), scopes selectors, and map
         $type: 'color',
         color: {
           brand: {
-            '500': { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } },
+            500: { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } },
           },
         },
       },

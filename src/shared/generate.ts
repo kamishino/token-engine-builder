@@ -3,6 +3,7 @@
  */
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { usageText } from './cli-flags.js';
 import { EXIT } from './exit-codes.js';
 import {
   assertSafeOutDir,
@@ -13,7 +14,6 @@ import {
   writeTokensProvenance,
 } from './guard.js';
 import { fromCwd, getArg, hasFlag, isMainModule, templatePath } from './paths.js';
-import { usageText } from './cli-flags.js';
 import { loadSpecOrError } from './spec.js';
 import { planTokenFiles, type PlannedTokenFile } from './token-plan.js';
 import type { Logger } from './types.js';
@@ -38,7 +38,7 @@ export function generateTokens(opts: GenerateTokensOptions): GenerateTokensResul
   if (!existsSync(specPath)) {
     return {
       code: EXIT.USAGE,
-      error: `tokens config not found: ${specPath} (run skill design-tokens or token-engine init first)`,
+      error: `tokens config not found: ${specPath} (run skill kami-design-tokens or token-engine init first)`,
     };
   }
 

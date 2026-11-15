@@ -4,11 +4,12 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { EXIT } from '../src/shared/exit-codes.ts';
-import { runRoute } from '../src/shared/route.ts';
 import { runAudit } from '../src/shared/audit.ts';
+import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/shared/generate.ts';
-const exampleSpec = 'src/skills/design-tokens/assets/tokens.config.example.json';
+import { runRoute } from '../src/shared/route.ts';
+
+const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
 
 test('runRoute returns 0 and prints missing spec state on empty directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'route-empty-'));
@@ -23,7 +24,7 @@ test('runRoute returns 0 and prints missing spec state on empty directory', () =
     } finally {
       console.log = originalLog;
     }
-    assert.match(output, /^next: design-tokens$/m);
+    assert.match(output, /^next: kami-design-tokens$/m);
     assert.match(
       output,
       /next: extract — node .*token-engine\.mjs extract --root \. --out tokens\.config\.json/,

@@ -13,7 +13,7 @@
  *   - Process steps must not be titled Silent (state evidence aloud).
  *   - Named skills must contain their human-engagement anchors (ENGAGEMENT_ANCHORS).
  * - Plugin.json skills match src/skills directories.
- * - Flags documented in CLI COMMANDS appear in design-tokens documentation.
+ * - Flags documented in CLI COMMANDS appear in kami-design-tokens documentation.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -28,11 +28,11 @@ const FORBIDDEN_LITERALS = [
   '{color.brand.500}',
   'Respect the tiers in any manual edit',
   '7 fg/bg role pairs',
-   'style-spec',
+  'style-spec',
   'Silent Context Triage',
   'Silent Triage',
   'Single-Touch Plan',
- ];
+];
 
 const ALLOWED_FRONTMATTER_KEYS = new Set([
   'name',
@@ -60,7 +60,7 @@ const ALLOWED_SKILL_SUBDIRS = new Set([
 ]);
 
 const ENGAGEMENT_ANCHORS = {
-  'setup-pre-tokens': [
+  'kami-design-token-setup': [
     'zero-decision, not zero-visibility',
     '**Gate (plan confirmation)**',
     '**Handoff context**',
@@ -221,7 +221,6 @@ export function runLint({ root = rootDir } = {}) {
         }
       }
 
-
       // Process steps and Done when validation
       const processStart = skillContent.indexOf('## Process');
       const processEnd = skillContent.indexOf('## Pre-Yield Checklist');
@@ -274,9 +273,9 @@ export function runLint({ root = rootDir } = {}) {
     }
   }
 
-  // Flag parity: every declared CLI flag must appear in design-tokens SKILL.md or references/engine-and-build.md
-  const dtSkillMd = join(skillsDir, 'design-tokens', 'SKILL.md');
-  const dtEngineRef = join(skillsDir, 'design-tokens', 'references', 'engine-and-build.md');
+  // Flag parity: every declared CLI flag must appear in kami-design-tokens SKILL.md or references/engine-and-build.md
+  const dtSkillMd = join(skillsDir, 'kami-design-tokens', 'SKILL.md');
+  const dtEngineRef = join(skillsDir, 'kami-design-tokens', 'references', 'engine-and-build.md');
   if (existsSync(dtSkillMd)) {
     const combinedDocs = [
       readFileSync(dtSkillMd, 'utf8'),
@@ -287,15 +286,15 @@ export function runLint({ root = rootDir } = {}) {
       for (const { flag } of spec.flags) {
         if (!new RegExp(`${flag}(?![\\w-])`).test(combinedDocs)) {
           failures.push(
-            `design-tokens: missing documentation for CLI flag "${flag}" (command "${command}")`,
+            `kami-design-tokens: missing documentation for CLI flag "${flag}" (command "${command}")`,
           );
         }
       }
     }
   }
 
-  // Reverse flag parity: every flag documented on a token-engine invocation in design-tokens docs must exist in COMMANDS
-  const dtSkillDir = join(skillsDir, 'design-tokens');
+  // Reverse flag parity: every flag documented on a token-engine invocation in kami-design-tokens docs must exist in COMMANDS
+  const dtSkillDir = join(skillsDir, 'kami-design-tokens');
   if (existsSync(dtSkillDir)) {
     const docPaths = [join(dtSkillDir, 'SKILL.md')];
     const dtRefsDir = join(dtSkillDir, 'references');
@@ -324,7 +323,7 @@ export function runLint({ root = rootDir } = {}) {
         for (const [flag] of flagMatches) {
           if (!validFlags.has(flag)) {
             failures.push(
-              `design-tokens: invalid flag "${flag}" documented for command "${cmd}" in ${relDoc}`,
+              `kami-design-tokens: invalid flag "${flag}" documented for command "${cmd}" in ${relDoc}`,
             );
           }
         }

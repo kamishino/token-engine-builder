@@ -1,5 +1,5 @@
 {
-  "$description": "Tier 1 — primitive spacing scale (canonical defaults; design-tokens regenerates this tier from tokens.config.json).",
+  "$description": "Tier 1 — primitive spacing scale (canonical defaults; kami-design-tokens regenerates this tier from tokens.config.json).",
   "spacing": {
     "0": {
       "$value": {

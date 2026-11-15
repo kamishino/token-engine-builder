@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import console from 'node:console';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { EXIT } from '../src/shared/exit-codes.ts';
 import { runCli, runSync } from '../src/cli/index.ts';
+import { EXIT } from '../src/shared/exit-codes.ts';
 
-const exampleSpec = 'src/skills/design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
 
 test('scaffold help with force leaves the destination untouched', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-help-immutable-'));
@@ -16,7 +16,15 @@ test('scaffold help with force leaves the destination untouched', async () => {
     const before = readdirSync(dir)
       .map((name) => [name, readFileSync(join(dir, name), 'utf8')])
       .sort(([a], [b]) => a.localeCompare(b));
-    const code = await runCli(['scaffold', '--root', dir, '--formatter', 'prettier', '--force', '--help']);
+    const code = await runCli([
+      'scaffold',
+      '--root',
+      dir,
+      '--formatter',
+      'prettier',
+      '--force',
+      '--help',
+    ]);
     assert.equal(code, 0);
     const after = readdirSync(dir)
       .map((name) => [name, readFileSync(join(dir, name), 'utf8')])
@@ -26,7 +34,6 @@ test('scaffold help with force leaves the destination untouched', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
 
 test('runCli init detects context and routes appropriately', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-init-'));
@@ -112,7 +119,6 @@ test('runSync executes complete pipeline end-to-end in a single pass', async () 
   }
 });
 
-
 test('runSync refuses overwrite without --force on existing targets, and succeeds with --force', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-refusal-'));
   try {
@@ -122,25 +128,11 @@ test('runSync refuses overwrite without --force on existing targets, and succeed
     const outDir = join(dir, 'build');
 
     // Run 1: initial generation
-    const code1 = await runSync([
-      '--spec',
-      specPath,
-      '--tokens',
-      tokensDir,
-      '--out',
-      outDir,
-    ]);
+    const code1 = await runSync(['--spec', specPath, '--tokens', tokensDir, '--out', outDir]);
     assert.equal(code1, 0);
 
     // Run 2: without --force refuses existing targets
-    const code2 = await runSync([
-      '--spec',
-      specPath,
-      '--tokens',
-      tokensDir,
-      '--out',
-      outDir,
-    ]);
+    const code2 = await runSync(['--spec', specPath, '--tokens', tokensDir, '--out', outDir]);
     assert.equal(code2, 3);
 
     // Run 3: with --force overwrites successfully
@@ -203,7 +195,12 @@ test('runCli propagates EXIT taxonomy exit codes', async () => {
     // 2. runSync on syntactically invalid spec file -> EXIT.VALIDATION (5)
     const invalidSpecPath = join(dir, 'invalid-spec.json');
     writeFileSync(invalidSpecPath, '{ "name": "Broken", "palette": [] }', 'utf8');
-    const codeValidation = await runSync(['--spec', invalidSpecPath, '--tokens', join(dir, 'tokens')]);
+    const codeValidation = await runSync([
+      '--spec',
+      invalidSpecPath,
+      '--tokens',
+      join(dir, 'tokens'),
+    ]);
     assert.equal(codeValidation, EXIT.VALIDATION);
 
     // 3. runCli(['audit']) against failing-contrast fixture -> EXIT.AUDIT (4)

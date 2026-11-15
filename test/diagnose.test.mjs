@@ -3,13 +3,13 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
-import { resolveSystemPaths } from '../src/shared/system-state.ts';
 import { runAudit } from '../src/shared/audit.ts';
 import { runBuild } from '../src/shared/build.ts';
+import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
 import { runGenerate } from '../src/shared/generate.ts';
+import { resolveSystemPaths } from '../src/shared/system-state.ts';
 
-const exampleSpec = 'src/skills/design-tokens/assets/tokens.config.example.json';
+const exampleSpec = 'src/skills/kami-design-tokens/assets/tokens.config.example.json';
 
 test('diagnoseDesignSystem reports spec-missing and routing nextActions on empty directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'diag-empty-'));
@@ -23,7 +23,7 @@ test('diagnoseDesignSystem reports spec-missing and routing nextActions on empty
     assert.ok(extractAction.command.includes('token-engine.mjs extract'));
     assert.ok(extractAction.command.includes('<skill-root>'));
     assert.doesNotMatch(extractAction.command, /~\/\.agents/);
-    const styleAction = diagnosis.nextActions.find((a) => a.skill === 'design-tokens');
+    const styleAction = diagnosis.nextActions.find((a) => a.skill === 'kami-design-tokens');
     assert.ok(styleAction !== undefined);
     assert.equal(styleAction.command, undefined);
   } finally {
@@ -46,7 +46,7 @@ test('diagnoseDesignSystem reports spec-invalid with scriptless token-style next
     const diagnosis = diagnoseDesignSystem(dir, paths);
     assert.equal(diagnosis.state.spec.status, 'invalid');
     assert.ok(diagnosis.findings.some((f) => f.id === 'spec-invalid'));
-    const styleAction = diagnosis.nextActions.find((a) => a.skill === 'design-tokens');
+    const styleAction = diagnosis.nextActions.find((a) => a.skill === 'kami-design-tokens');
     assert.ok(styleAction !== undefined);
     assert.equal(styleAction.command, undefined);
   } finally {

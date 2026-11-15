@@ -1,17 +1,25 @@
 import assert from 'node:assert/strict';
 /* global process, console */
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import test from 'node:test';
+import { runWorkbench } from '../src/skills/kami-design-prototype/scripts/workbench.ts';
 import {
-  WorkbenchBuildError,
   buildWorkbench,
   resolveViteToolchain,
   validateWorkbenchOutput,
-} from '../src/shared/workbench-build.ts';
-import { runWorkbench } from '../src/skills/prototype-workbench/scripts/workbench.ts';
-import { formatColor } from '../src/shared/workbench-colors.ts';
+  WorkbenchBuildError,
+} from '../src/workbench/workbench-build.ts';
+import { formatColor } from '../src/workbench/workbench-colors.ts';
 
 const repoRoot = process.cwd();
 const COLOR = { colorSpace: 'oklch', components: [0.6, 0.15, 250] };
@@ -42,7 +50,11 @@ function makeWorkspace() {
     writeJson(root, `src/tokens/${ns}/component.tokens.json`, { component: {} });
   }
   writeText(root, 'src/index.html', '<!doctype html><html data-workbench-view="catalog"></html>\n');
-  writeText(root, 'src/preview.html', '<!doctype html><html data-workbench-view="preview"></html>\n');
+  writeText(
+    root,
+    'src/preview.html',
+    '<!doctype html><html data-workbench-view="preview"></html>\n',
+  );
   writeText(
     root,
     'src/components/main.js',
@@ -62,7 +74,8 @@ function snapshotTree(dir, base = dir) {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       const abs = join(current, entry.name);
       if (entry.isDirectory()) walk(abs);
-      else if (entry.isFile()) out.set(abs.slice(base.length).split(sep).join('/'), readFileSync(abs));
+      else if (entry.isFile())
+        out.set(abs.slice(base.length).split(sep).join('/'), readFileSync(abs));
     }
   };
   if (existsSync(dir)) walk(dir);
@@ -111,7 +124,11 @@ const PLAN_BLOCK = JSON.stringify(
 );
 
 function writePlan(root, rel = 'design/site-plan.md') {
-  writeText(root, rel, `# Website Plan\n\nNarrative stays private.\n\n\`\`\`json\n${PLAN_BLOCK}\n\`\`\`\n`);
+  writeText(
+    root,
+    rel,
+    `# Website Plan\n\nNarrative stays private.\n\n\`\`\`json\n${PLAN_BLOCK}\n\`\`\`\n`,
+  );
   return join(root, rel);
 }
 
@@ -183,7 +200,11 @@ test('a malformed plan leaves the previous published tree untouched', async () =
     const goodPlan = writePlan(root);
     await buildWorkbench({ root, toolchain: repoRoot, sitePlan: goodPlan });
     const before = snapshotTree(join(root, 'public'));
-    writeText(root, 'design/site-plan.md', `# Plan\n\n\`\`\`json\n{ "kind": "website-plan" }\n\`\`\`\n`);
+    writeText(
+      root,
+      'design/site-plan.md',
+      `# Plan\n\n\`\`\`json\n{ "kind": "website-plan" }\n\`\`\`\n`,
+    );
     await buildWorkbench({ root, toolchain: repoRoot, sitePlan: goodPlan }).then(
       () => assert.fail('expected a validation error'),
       (error) =>
@@ -223,9 +244,18 @@ test('buildWorkbench publishes HTML, assets and the pair together under public/'
     assert.ok(!js.includes(root));
     assert.ok(/\.sandbox\s*\{/.test(css));
     assert.ok(!css.includes(root));
-    assert.equal(readFileSync(join(root, 'public', 'index.html'), 'utf8'), '<!doctype html><html data-workbench-view="catalog"></html>\n');
-    assert.equal(readFileSync(join(root, 'public', 'preview.html'), 'utf8'), '<!doctype html><html data-workbench-view="preview"></html>\n');
-    assert.equal(readFileSync(join(root, 'public', 'assets', 'icons', 'logo.svg'), 'utf8'), '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
+    assert.equal(
+      readFileSync(join(root, 'public', 'index.html'), 'utf8'),
+      '<!doctype html><html data-workbench-view="catalog"></html>\n',
+    );
+    assert.equal(
+      readFileSync(join(root, 'public', 'preview.html'), 'utf8'),
+      '<!doctype html><html data-workbench-view="preview"></html>\n',
+    );
+    assert.equal(
+      readFileSync(join(root, 'public', 'assets', 'icons', 'logo.svg'), 'utf8'),
+      '<svg xmlns="http://www.w3.org/2000/svg"/>\n',
+    );
     // Editable sources never publish.
     assert.ok(!existsSync(join(root, 'public', 'tokens')));
     assert.ok(!existsSync(join(root, 'public', 'components')));
@@ -236,10 +266,18 @@ test('buildWorkbench publishes HTML, assets and the pair together under public/'
     assert.deepEqual(marker.files, result.files);
     assert.deepEqual(validateWorkbenchOutput(join(root, 'public')), result.files);
     assert.ok(!js.includes('node:') && !js.includes('#!/usr/bin/env'));
-    const primitiveDeclarations = [...css.matchAll(/--sandbox-primitive-bg\s*:\s*([^;}]+)/g)].map((m) => m[1].trim());
+    const primitiveDeclarations = [...css.matchAll(/--sandbox-primitive-bg\s*:\s*([^;}]+)/g)].map(
+      (m) => m[1].trim(),
+    );
     assert.ok(primitiveDeclarations.length >= 1);
     for (const declaration of primitiveDeclarations) {
-      assert.equal(formatColor(declaration, 'hex'), formatColor(`oklch(${COLOR.components[0] * 100}% ${COLOR.components[1]} ${COLOR.components[2]}deg)`, 'hex'));
+      assert.equal(
+        formatColor(declaration, 'hex'),
+        formatColor(
+          `oklch(${COLOR.components[0] * 100}% ${COLOR.components[1]} ${COLOR.components[2]}deg)`,
+          'hex',
+        ),
+      );
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -320,7 +358,9 @@ test('buildWorkbench rejects the old flat layout with the migration message', as
     await assert.rejects(
       () => buildWorkbench({ root, toolchain: repoRoot }),
       (error) =>
-        error instanceof WorkbenchBuildError && error.code === 2 && error.message === OLD_LAYOUT_MESSAGE,
+        error instanceof WorkbenchBuildError &&
+        error.code === 2 &&
+        error.message === OLD_LAYOUT_MESSAGE,
     );
     assert.ok(!existsSync(join(root, 'public')));
   } finally {
@@ -383,7 +423,10 @@ test('workbench CLI grid and help work without a toolchain', async () => {
   console.error = () => {};
   try {
     assert.equal(await runWorkbench(['--help']), 0);
-    assert.equal(await runWorkbench(['grid', '--width', '1080', '--columns', '3', '--gutter', '24']), 0);
+    assert.equal(
+      await runWorkbench(['grid', '--width', '1080', '--columns', '3', '--gutter', '24']),
+      0,
+    );
     const geometry = JSON.parse(logs[logs.length - 1]);
     assert.equal(geometry.columnWidth, 344);
     assert.equal(await runWorkbench(['grid', '--width', 'nope']), 2);
@@ -399,7 +442,9 @@ test('workbench CLI build surfaces token errors as exit 5', async () => {
   const originalError = console.error;
   console.error = () => {};
   try {
-    writeJson(root, 'src/tokens/shell/primitive.tokens.json', { primitive: { bg: { $value: '{primitive.missing}', $type: 'color' } } });
+    writeJson(root, 'src/tokens/shell/primitive.tokens.json', {
+      primitive: { bg: { $value: '{primitive.missing}', $type: 'color' } },
+    });
     const code = await runWorkbench(['build', '--root', root, '--toolchain', repoRoot]);
     assert.equal(code, 5);
     assert.ok(!existsSync(join(root, 'public')));

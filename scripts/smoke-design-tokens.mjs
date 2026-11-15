@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Standalone smoke test: simulates an autonomous AI Agent using the
- * flagship `design-tokens` skill in an isolated brownfield monorepo workspace.
+ * flagship `kami-design-tokens` skill in an isolated brownfield monorepo workspace.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -21,7 +21,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const startTime = Date.now();
 
 // 1. Locate the canonical bundled token-engine binary (no installed fallback)
-const localCli = join(root, 'skills', 'design-tokens', 'scripts', 'token-engine.mjs');
+const localCli = join(root, 'skills', 'kami-design-tokens', 'scripts', 'token-engine.mjs');
 const cliPath = localCli;
 
 if (!existsSync(cliPath)) {
@@ -213,13 +213,13 @@ try {
   assert(pkgJson.name === '@tokens', 'package.json has name @tokens');
   assert(pkgJson.exports['./css'] === './tokens.css', 'package.json maps ./css export');
 
-  // Phase 5: setup-pre-tokens Seam & Standalone Engine Lane Verification
-  console.log('\n[Phase 5] setup-pre-tokens Seam & Standalone Engine Lane');
+  // Phase 5: kami-design-token-setup Seam & Standalone Engine Lane Verification
+  console.log('\n[Phase 5] kami-design-token-setup Seam & Standalone Engine Lane');
   const setupTempDir = mkdtempSync(join(tmpdir(), 'smoke-setup-seam-'));
   const standaloneSkillDir = mkdtempSync(join(tmpdir(), 'smoke-dt-standalone-'));
   try {
-    // 1. Copy skills/design-tokens to standalone dir (no sibling skills)
-    const distDt = join(root, 'skills', 'design-tokens');
+    // 1. Copy skills/kami-design-tokens to standalone dir (no sibling skills)
+    const distDt = join(root, 'skills', 'kami-design-tokens');
     cpSync(distDt, standaloneSkillDir, { recursive: true });
     const standaloneCli = join(standaloneSkillDir, 'scripts', 'token-engine.mjs');
     assert(existsSync(standaloneCli), 'standalone skill contains scripts/token-engine.mjs');
@@ -228,8 +228,8 @@ try {
       'standalone skill contains templates/tokens',
     );
 
-    // 2. Scaffold setup-pre-tokens seeded project
-    const templatesDir = join(root, 'src', 'skills', 'setup-pre-tokens', 'templates');
+    // 2. Scaffold kami-design-token-setup seeded project
+    const templatesDir = join(root, 'src', 'skills', 'kami-design-token-setup', 'templates');
     writeFileSync(
       join(setupTempDir, 'package.json'),
       JSON.stringify(
@@ -278,9 +278,11 @@ try {
       readFileSync(join(templatesDir, 'configs/sd.dark.config.mjs'), 'utf8'),
     );
 
-    const setupTokensDist = join(root, 'skills', 'setup-pre-tokens', 'templates', 'tokens');
+    const setupTokensDist = join(root, 'skills', 'kami-design-token-setup', 'templates', 'tokens');
     if (!existsSync(setupTokensDist)) {
-      console.error('skills/setup-pre-tokens/templates/tokens missing; run npm run build first');
+      console.error(
+        'skills/kami-design-token-setup/templates/tokens missing; run npm run build first',
+      );
       process.exit(1);
     }
     cpSync(setupTokensDist, join(setupTempDir, 'tokens'), { recursive: true });

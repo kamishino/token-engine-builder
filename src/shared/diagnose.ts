@@ -2,15 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evaluateAudit } from './audit-report.js';
 import { usageText } from './cli-flags.js';
-import {
-  fromCwd,
-  getArg,
-  hasFlag,
-  isMainModule,
-  resolveSkillPathPlaceholders,
-} from './paths.js';
 import { verifyGeneratedFiles } from './compiler.js';
 import type { SpecBinding } from './guard.js';
+import { fromCwd, getArg, hasFlag, isMainModule, resolveSkillPathPlaceholders } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
 import {
@@ -32,13 +26,7 @@ export interface Finding {
 }
 
 export interface NextAction {
-  skill:
-    | 'extract'
-    | 'design-tokens'
-    | 'generate'
-    | 'audit'
-    | 'build'
-    | 'diagnose';
+  skill: 'extract' | 'kami-design-tokens' | 'generate' | 'audit' | 'build' | 'diagnose';
   command?: string;
   reason: string;
 }
@@ -70,7 +58,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'Missing tokens.config.json',
       detail: 'No design token specification was found in the project.',
       evidence: [paths.spec],
-      next: 'design-tokens: interview for brand aesthetic or token-engine extract from existing CSS',
+      next: 'kami-design-tokens: interview for brand aesthetic or token-engine extract from existing CSS',
     });
   } else if (state.spec.status === 'invalid') {
     findings.push({
@@ -79,7 +67,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'Invalid tokens.config.json',
       detail: state.spec.error ?? 'tokens.config.json failed validation',
       evidence: [state.spec.error ?? paths.spec],
-      next: 'design-tokens: review and correct tokens.config.json schema errors',
+      next: 'kami-design-tokens: review and correct tokens.config.json schema errors',
     });
   } else if (state.spec.warnings.length > 0) {
     findings.push({
@@ -356,11 +344,12 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
   if (state.spec.status === 'missing') {
     const extractAction: NextAction = {
       skill: 'extract',
-      command: 'node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json',
+      command:
+        'node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json',
       reason: 'existing project with colors or fonts in code: extract a candidate spec',
     };
     const styleAction: NextAction = {
-      skill: 'design-tokens',
+      skill: 'kami-design-tokens',
       reason: 'greenfield project: interview for brand personality and choose palette',
     };
     if (state.context.maturity === 'brownfield') {
@@ -370,13 +359,14 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     }
   } else if (state.spec.status === 'invalid') {
     nextActions.push({
-      skill: 'design-tokens',
+      skill: 'kami-design-tokens',
       reason: `tokens.config.json is invalid: ${state.spec.error ?? 'validation error'}`,
     });
   } else if (state.tokens.status === 'missing' || state.tokens.themes.length === 0) {
     nextActions.push({
       skill: 'generate',
-      command: 'node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens',
+      command:
+        'node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens',
       reason: 'generate the 3-tier DTCG token tree from tokens.config.json',
     });
   } else if (state.auditStamp !== 'pass' || (auditSummary && !auditSummary.pass)) {
@@ -393,12 +383,10 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       reason: 're-generate tokens to match the updated tokens.config.json',
     });
   } else if (state.build.status === 'missing' || state.build.artifacts.length < 4) {
-    const selectorFlag =
-      state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
+    const selectorFlag = state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
     nextActions.push({
       skill: 'build',
-      command:
-        `node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build --theme light --spec tokens.config.json${selectorFlag}`,
+      command: `node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build --theme light --spec tokens.config.json${selectorFlag}`,
       reason: 'compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md',
     });
   } else {

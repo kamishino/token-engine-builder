@@ -69,7 +69,7 @@ test('runPackage packages per-skill zips, bundle, SBOM, and checksums into isola
     mkdirSync(join(dir, '.claude'), { recursive: true });
     writeFileSync(join(dir, '.claude', 'plugin.json'), '{"name":"test"}', 'utf8');
 
-    const skills = ['design-tokens', 'setup-pre-tokens'];
+    const skills = ['kami-design-tokens', 'kami-design-token-setup'];
     for (const s of skills) {
       const sDir = join(dir, 'skills', s);
       mkdirSync(join(sDir, 'scripts'), { recursive: true });
@@ -80,8 +80,8 @@ test('runPackage packages per-skill zips, bundle, SBOM, and checksums into isola
     const code = runPackage(['--skip-build'], { root: dir });
     assert.equal(code, 0);
 
-    assert.ok(existsSync(join(dir, 'release', 'token-engine-design-tokens-v2.0.0.zip')));
-    assert.ok(existsSync(join(dir, 'release', 'token-engine-setup-pre-tokens-v2.0.0.zip')));
+    assert.ok(existsSync(join(dir, 'release', 'token-engine-kami-design-tokens-v2.0.0.zip')));
+    assert.ok(existsSync(join(dir, 'release', 'token-engine-kami-design-token-setup-v2.0.0.zip')));
     assert.ok(existsSync(join(dir, 'release', 'token-engine-builder-v2.0.0.zip')));
     assert.ok(existsSync(join(dir, 'release', 'token-engine-builder-v2.0.0.cyclonedx.json')));
     assert.ok(existsSync(join(dir, 'release', 'SHA256SUMS.txt')));
@@ -98,7 +98,7 @@ test('planRelease returns complete release plan and respects keyPresent', () => 
   const dir = mkdtempSync(join(tmpdir(), 'release-plan-test-'));
   try {
     writeFileSync(join(dir, 'package-lock.json'), '{}', 'utf8');
-    const skills = ['design-tokens', 'setup-pre-tokens'];
+    const skills = ['kami-design-tokens', 'kami-design-token-setup'];
     for (const s of skills) {
       mkdirSync(join(dir, 'src', 'skills', s), { recursive: true });
     }

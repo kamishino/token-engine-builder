@@ -50,9 +50,9 @@ export function syncSkillPackages(
   if (existsSync(sharedTemplates)) {
     for (const skillName of skillNames) {
       const dest = join(outputDir, skillName);
-      if (skillName === 'design-tokens') {
+      if (skillName === 'kami-design-tokens') {
         cpSync(sharedTemplates, join(dest, 'templates'), { recursive: true });
-      } else if (skillName === 'setup-pre-tokens') {
+      } else if (skillName === 'kami-design-token-setup') {
         mkdirSync(join(dest, 'templates'), { recursive: true });
         cpSync(join(sharedTemplates, 'tokens'), join(dest, 'templates', 'tokens'), {
           recursive: true,
@@ -61,11 +61,11 @@ export function syncSkillPackages(
     }
   }
   // One authored copy of the design-workspace protocol ships to every skill.
-  // design-tokens already receives the full shared templates tree above.
+  // kami-design-tokens already receives the full shared templates tree above.
   const designWorkspace = join(sharedTemplates, 'design-workspace');
   if (existsSync(designWorkspace)) {
     for (const skillName of skillNames) {
-      if (skillName === 'design-tokens') continue;
+      if (skillName === 'kami-design-tokens') continue;
       const dest = join(outputDir, skillName, 'templates', 'design-workspace');
       mkdirSync(dest, { recursive: true });
       cpSync(designWorkspace, dest, { recursive: true });
@@ -235,7 +235,17 @@ export function isSkillStale(skill, { root }) {
       return existsSync(path) ? lstatSync(path).mtimeMs : Number.NEGATIVE_INFINITY;
     }),
   );
-  const sources = Math.max(newestMtime(join(root, 'src', 'skills', skill)), sharedNewest);
+  // Prototype-only runtime sources invalidate the prototype package alone.
+  // A missing directory keeps newestMtime's negative-infinity sentinel.
+  const workbenchNewest =
+    skill === 'kami-design-prototype'
+      ? newestMtime(join(root, 'src', 'workbench'))
+      : Number.NEGATIVE_INFINITY;
+  const sources = Math.max(
+    newestMtime(join(root, 'src', 'skills', skill)),
+    sharedNewest,
+    workbenchNewest,
+  );
   const currentArtifactHash = computePackageHash(join(root, 'skills', skill));
   return sources > stamp.builtAt || currentArtifactHash !== stamp.artifactHash;
 }

@@ -12,28 +12,28 @@
   },
   "skills": [
     {
-      "name": "design-guide",
-      "path": "skills/design-guide",
+      "name": "kami-design-guide",
+      "path": "skills/kami-design-guide",
       "description": "Route design work to the right skill without owning its artifacts."
     },
     {
-      "name": "design-tokens",
-      "path": "skills/design-tokens",
+      "name": "kami-design-tokens",
+      "path": "skills/kami-design-tokens",
       "description": "Design, audit, and refactor W3C design tokens."
     },
     {
-      "name": "setup-pre-tokens",
-      "path": "skills/setup-pre-tokens",
+      "name": "kami-design-token-setup",
+      "path": "skills/kami-design-token-setup",
       "description": "Set up a project's token/CSS prerequisites: formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM, and 3-tier token seeds."
     },
     {
-      "name": "prototype-workbench",
-      "path": "skills/prototype-workbench",
+      "name": "kami-design-prototype",
+      "path": "skills/kami-design-prototype",
       "description": "Build a design sandbox for exploring components in a real page."
     },
     {
-      "name": "website-planning",
-      "path": "skills/website-planning",
+      "name": "kami-design-site-plan",
+      "path": "skills/kami-design-site-plan",
       "description": "Plan a website's sitemap, required page types and user journeys before visual design."
     }
   ]

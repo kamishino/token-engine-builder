@@ -1,5 +1,5 @@
 {
-  "$description": "Tier 2 — semantic roles, LIGHT theme (canonical defaults; design-tokens regenerates this tier from tokens.config.json).",
+  "$description": "Tier 2 — semantic roles, LIGHT theme (canonical defaults; kami-design-tokens regenerates this tier from tokens.config.json).",
   "semantic": {
     "color": {
       "$type": "color",

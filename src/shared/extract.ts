@@ -3,7 +3,7 @@
  * font, and radius signals and write a candidate tokens.config.json.
  *
  * Extraction is evidence, not migration: nothing scanned is modified, and
- * the candidate must pass design-tokens read-back before generation runs.
+ * the candidate must pass kami-design-tokens read-back before generation runs.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
@@ -18,10 +18,10 @@ import {
   oklchToHex,
   parseToOklch,
 } from './colors.js';
+import { EXIT } from './exit-codes.js';
 import { decideWrite } from './guard.js';
 import { fromCwd, getArg, hasFlag } from './paths.js';
 import { validateStyleSpec } from './spec.js';
-import { EXIT } from './exit-codes.js';
 import type { Logger, OklchColor, StyleSpec } from './types.js';
 
 export interface DesignFrontmatter {
@@ -467,7 +467,10 @@ export async function captureWithPlaywright(target: {
     chromium = mod.chromium;
   } catch (error) {
     const msg = (error as Error).message;
-    if (msg.includes('Cannot find module') || (error as { code?: string }).code === 'ERR_MODULE_NOT_FOUND') {
+    if (
+      msg.includes('Cannot find module') ||
+      (error as { code?: string }).code === 'ERR_MODULE_NOT_FOUND'
+    ) {
       throw new Error(
         'URL extraction requires Playwright in the target project: npm i -D playwright (then re-run), or pass local files instead of --url',
         { cause: error },
@@ -553,8 +556,12 @@ export async function scanRenderedTarget(
 
 export function extractColorPairs(files: Array<{ text: string; file: string }>): PreAuditBaseline {
   const pairs: RawColorPair[] = [];
-  const standaloneFg: Array<{ selector: string; file: string; color: OklchColor; roleTag: string }> =
-    [];
+  const standaloneFg: Array<{
+    selector: string;
+    file: string;
+    color: OklchColor;
+    roleTag: string;
+  }> = [];
   const detectedBg: OklchColor[] = [];
 
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
@@ -653,9 +660,7 @@ export function extractColorPairs(files: Array<{ text: string; file: string }>):
   const passApca = pairs.filter((p) => p.passApca).length;
   const failApca = total - passApca;
   const avgRatio =
-    total > 0
-      ? Number((pairs.reduce((sum, p) => sum + p.wcagRatio, 0) / total).toFixed(2))
-      : 0;
+    total > 0 ? Number((pairs.reduce((sum, p) => sum + p.wcagRatio, 0) / total).toFixed(2)) : 0;
 
   return {
     timestamp: new Date().toISOString(),
@@ -794,7 +799,7 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
   if (composed === null) {
     return {
       code: EXIT.GENERIC,
-      error: 'no color signals found — fall back to the design-tokens interview',
+      error: 'no color signals found — fall back to the kami-design-tokens interview',
     };
   }
   const { spec, notes: frontmatterNotes } = composed;
@@ -810,9 +815,7 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
     log(`warning: ${warning}`);
   }
   if (dryRun) {
-    log(
-      JSON.stringify({ spec, evidence: evidenceSummary, notes: frontmatterNotes }, null, 2),
-    );
+    log(JSON.stringify({ spec, evidence: evidenceSummary, notes: frontmatterNotes }, null, 2));
     return { code: EXIT.OK, spec };
   }
 
@@ -839,13 +842,11 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
         `pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`,
       );
     } else {
-      log(
-        JSON.stringify({ baseline: baseline.summary, pairs: baseline.pairs.length }, null, 2),
-      );
+      log(JSON.stringify({ baseline: baseline.summary, pairs: baseline.pairs.length }, null, 2));
     }
   }
 
-  log('next: design-tokens read-back (confirm or veto), then token-engine generate');
+  log('next: kami-design-tokens read-back (confirm or veto), then token-engine generate');
   return { code: EXIT.OK, spec };
 }
 
