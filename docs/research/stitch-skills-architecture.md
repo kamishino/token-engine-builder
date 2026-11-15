@@ -2,7 +2,7 @@
 
 Research on the architecture of [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (Google Labs Stitch skills repo), read from primary sources on 2026-10-17. Every factual claim links the source file that owns it. Intended as a reference for maintaining skills in this repo (token-engine-builder), which builds colocated `src/skills/<skill>` packages into Vite-bundled `dist/<skill>` folders.
 
-> **Current state (2026-11-12):** Upstream study is preserved. Local comparisons that said “four skills,” package 0.1.0, `dist/` installation, or absent sidecars/manifests/versioning are superseded: there are two skills, generated `skills/` packages, whole-set changesets, Claude/OpenAI manifests, and the recorded contract is `tokens.config.json`. Token flow is spec → audit → generated token tree → CSS/Tailwind/DESIGN.md; see `src/skills/design-tokens/SKILL.md`.
+> **Current state:** Upstream study is preserved. Local comparisons that said “four skills,” package 0.1.0, `dist/` installation, or absent sidecars/manifests/versioning are superseded. For the current inventory, invocation split and package layout see [README](../../README.md) and [ARCHITECTURE.md](../../ARCHITECTURE.md); the recorded token contract remains `tokens.config.json`.
 
 ## 1. Repo layout: how skills are organized
 

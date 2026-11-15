@@ -6,9 +6,12 @@
 
 TypeScript + Vite (SSR/Node lib mode) builder that packages colocated AI agent skills. `src/skills/<skill>/` → `skills/<skill>/`, 1:1. Each skill is standalone after copy into an agent's skills directory (for example `~/.agents/skills/<skill>/`; node only, no install).
 
-- `src/shared/` — bundled engine: `colors.ts` (OKLCH), `scales.ts` (type/spacing), `compiler.ts` (Style Dictionary v5), `paths.ts` (portable resolution), `types.ts` (DTCG types).
-- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `skills/design-tokens/scripts/token-engine.mjs`): single-pass `sync`, `init`, `audit`, `build`, `extract`, `scaffold`.
-- `src/skills/` — flagship cognitive skill `design-tokens` (Matt Pocock model: discovery, Socratic palette, single-pass sync, framework wiring) and prerequisite setup skill `setup-pre-tokens`.
+- `src/shared/` — bundled engine every skill imports: `colors.ts` (OKLCH), `scales.ts` (type/spacing), `compiler.ts` (Style Dictionary v5), `paths.ts` (portable resolution), `types.ts` (DTCG types), `website-plan.ts` (structural contract).
+- `src/workbench/` — prototype-owned runtime (`workbench-*.ts`), imported only by `kami-design-prototype`. It is not shared engine code, and only that skill's freshness depends on it.
+- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `skills/kami-design-tokens/scripts/token-engine.mjs`): single-pass `sync`, `init`, `audit`, `build`, `extract`, `scaffold`.
+- `src/skills/` — the five Kami Design skills; `README.md` owns the inventory, invocation split and per-skill descriptions. Do not restate them here.
+- `evals/` — manual agent evaluation cases (behavioral acceptance, graded against written criteria, reported with evidence). Not a CI runner.
+- `.kami-design/` — consumer design hub for this checkout (plan, experiment records, handoffs). It is ignored by a repo-local `.gitignore` rule because it is local verification scaffolding derived from the shipped worked example; shipped guidance still treats authored hub files as versionable in consumer projects.
 - `scripts/build-all.mjs` — one Vite pass per skill/CLI staged into a temp dir, then atomically published to `skills/` so no shared chunk leaks into published packages.
 - `scripts/build-engine.mjs` — staged publishing, per-skill freshness cache under `node_modules/.cache/token-engine-builder/`, resource syncing, `chmod 0o755` on bundles.
 - `skills/` — committed built output (1:1 installable packages) for `npx skills add` and release archives; never hand-edit, CI diff-gates it.
@@ -24,10 +27,10 @@ npm install        # all deps are devDependencies — Vite inlines them
 npm run check      # typecheck + lint + lint:skills + test + build + lint:css
 npm run build      # → skills/<skill>/ via scripts/build-all.mjs (staged, atomic)
 npm run deploy     # link skills/* into ~/.agents/skills (default; --dir <path> for others; rebuilds stale, prunes owned dead links)
-npx token-engine   # repo-local bin (checkout only); skills bundle skills/design-tokens/scripts/token-engine.mjs
+npx token-engine   # repo-local bin (checkout only); skills bundle skills/kami-design-tokens/scripts/token-engine.mjs
 ```
 
-Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests in `test/`); portable smoke (`lint:css`) proves `skills/*` generation and gold parity.
+Node `>=22.12`. Verification layers, none substituting for another: pure contracts via `npm test` (`node:test` unit tests in `test/`); portable smoke (`lint:css`) proves `skills/*` generation and gold parity; packaged CLI smoke via `scripts/smoke-*.mjs`; behavioral acceptance via the manual cases in `evals/`.
 
 ## Hard invariants (never violate; ESLint enforces #1)
 
@@ -40,7 +43,7 @@ Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests i
 ## Working rules
 
 - Edit source, not output: engine code in `src/shared/` + `src/cli/`, skill content in `src/skills/<skill>/` (`SKILL.md`, `references/`, `assets/`; token templates live in `src/shared/templates/tokens/` and mirror into both skills at build). Never hand-edit `skills/`; commit regenerated output.
-- Shared code goes in `src/shared/`; skills import it — Rollup inlines it per skill at build time.
+- Shared engine code goes in `src/shared/`; skills import it — Rollup inlines it per skill at build time. Prototype-only runtime goes in `src/workbench/`; do not widen `src/shared/` for one skill's internals.
 - New CLI flag → update that skill's `SKILL.md` usage line in the same commit.
 - Token schema move → update `src/shared/templates` + `compiler.ts` + audit expectations together.
 - Build pipeline move → update `vite.config.ts` + `scripts/build-all.mjs` + `ARCHITECTURE.md` §4 together.
@@ -61,3 +64,5 @@ Node `>=22.12`. Pure contracts verified via `npm test` (`node:test` unit tests i
 - Skill runtime contract (entry conditions, exit codes): each `src/skills/<skill>/SKILL.md`.
 - Token input contract: `src/shared/types.ts` (`StyleSpec`), enforced by `src/shared/spec.ts`.
 - Product priorities and deferred register: `docs/ROADMAP.md`.
+- Documentation status taxonomy (maintained / dated / frozen): `docs/README.md`.
+- Agent evaluation contract: `evals/README.md`.

@@ -2,7 +2,7 @@
 
 Status: accepted (2026-10-19)
 
-> **Current state (2026-11-12):** Palette decisions and ramp rules remain; `other` is also a valid role. Offline color naming now uses the vendored catalog in `src/shared/color-names.ts`. Retired skill names map to `src/skills/design-tokens/` and token-engine subcommands, not compatibility aliases.
+> **Current state (2026-11-12, paths updated 2026-11-15):** Palette decisions and ramp rules remain; `other` is also a valid role. Offline color naming now uses the vendored catalog in `src/shared/color-names.ts`. Retired skill names map to `src/skills/kami-design-tokens/` and token-engine subcommands, not compatibility aliases.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 Status: accepted (2026-10-17)
 
-> **Current state (2026-11-12):** The original pipeline and reference names are historical. The cluster work now lives in `src/skills/design-tokens/references/palette.md`, the contract is `tokens.config.json`, and the following previously deferred items now ship: APCA+WCAG dual audit, derived `DESIGN.md`, optional `visualizer.html`, and the shadcn UI profile. An available preview does not itself prove human acceptance.
+> **Current state (2026-11-12, paths updated 2026-11-15):** The original pipeline and reference names are historical. The cluster work now lives in `src/skills/kami-design-tokens/references/palette.md`, the contract is `tokens.config.json`, and the following previously deferred items now ship: APCA+WCAG dual audit, derived `DESIGN.md`, optional `visualizer.html`, and the shadcn UI profile. An available preview does not itself prove human acceptance.
 
 ## Context
 

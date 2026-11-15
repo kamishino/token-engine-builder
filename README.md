@@ -2,21 +2,21 @@
 
 ![check](https://github.com/kamishino/token-engine-builder/actions/workflows/check.yml/badge.svg) ![release](https://img.shields.io/github/v/release/kamishino/token-engine-builder) ![license](https://img.shields.io/github/license/kamishino/token-engine-builder)
 
-Builds and packages self-contained AI agent skills and a unified CLI for 3-tier W3C DTCG design tokens. The flagship cognitive skill `design-tokens` guides autonomous agents through context detection, design/audit decisions, and application integration, while `token-engine` executes the deterministic math, contrast gates, and multi-theme compilation.
+**Kami Design** builds and packages five self-contained AI agent skills plus a unified CLI for 3-tier W3C DTCG design tokens. The flagship cognitive skill `kami-design-tokens` guides autonomous agents through context detection, design/audit decisions, and application integration, while `token-engine` executes the deterministic math, contrast gates, and multi-theme compilation.
 
 ## Skills
 
-| Skill                                                          | Type                 | What it does                                                                                                                                                                                                                                                                                                                       |
-| -------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [design-tokens](src/skills/design-tokens/SKILL.md)             | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
-| [setup-pre-tokens](src/skills/setup-pre-tokens/SKILL.md)       | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before design-tokens                                                                                                                                                                            |
-| [prototype-workbench](src/skills/prototype-workbench/SKILL.md) | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
-| [website-planning](src/skills/website-planning/SKILL.md)       | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `design/site-plan.md` whose typed block the workbench reads                                                                                                              |
-| [design-guide](src/skills/design-guide/SKILL.md)               | Guide (user-invoked) | Optional entry point that reads `design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                          |
+| Skill                                                                  | Type                 | What it does                                                                                                                                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [kami-design-tokens](src/skills/kami-design-tokens/SKILL.md)           | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
+| [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM and 3-tier token seeds before kami-design-tokens                                                                                                                                                                       |
+| [kami-design-prototype](src/skills/kami-design-prototype/SKILL.md)     | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
+| [kami-design-site-plan](src/skills/kami-design-site-plan/SKILL.md)     | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `.kami-design/site-plan.md` whose typed block the workbench reads                                                                                                        |
+| [kami-design-guide](src/skills/kami-design-guide/SKILL.md)             | Guide (user-invoked) | Optional entry point that reads `.kami-design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                    |
 
-Invocation splits the set, independently of purpose: `website-planning`, `prototype-workbench` and `design-tokens` are model-invoked; `setup-pre-tokens` and `design-guide` are hand-invoked (`disable-model-invocation: true` and a matching `allow_implicit_invocation: false`). No skill may invoke a hand-only one on the human's behalf.
+Invocation splits the set, independently of purpose: `kami-design-site-plan`, `kami-design-prototype` and `kami-design-tokens` are model-invoked; `kami-design-token-setup` and `kami-design-guide` are hand-invoked (`disable-model-invocation: true` and a matching `allow_implicit_invocation: false`). No skill may invoke a hand-only one on the human's behalf.
 
-All deterministic pipeline operations (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) are driven by the unified `token-engine` CLI bundled directly inside `design-tokens` (`<skill-root>/scripts/token-engine.mjs`). Inside a checkout of this repo, `npx token-engine` resolves the repo-local `bin`; installed skills bundle the same CLI, and agents must invoke `<skill-root>/scripts/token-engine.mjs` — never `npx`.
+All deterministic pipeline operations (`sync`, `init`, `audit`, `build`, `extract`, `generate`, `scaffold`, `route`, `diagnose`, `figma`) are driven by the unified `token-engine` CLI bundled directly inside `kami-design-tokens` (`<skill-root>/scripts/token-engine.mjs`). Inside a checkout of this repo, `npx token-engine` resolves the repo-local `bin`; installed skills bundle the same CLI, and agents must invoke `<skill-root>/scripts/token-engine.mjs` — never `npx`.
 
 ## Where skills install
 
@@ -33,17 +33,17 @@ Agent tools read skills from different folders. Common locations (check your age
 
 Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one recorded spec through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships it as portable skills with their dependencies inlined at build time.
 
-`prototype-workbench` owns a private design sandbox: canonical DTCG token sources compile (Style Dictionary) to scoped CSS and a single browser bundle, and the agent uses session-only trials (Apply/Reset) whose DTCG revision briefs are evidence, not adoption. Application tokens still adopt only through `design-tokens`. See the skill's `references/build-and-tokens.md`.
+`kami-design-prototype` owns a private design sandbox: canonical DTCG token sources compile (Style Dictionary) to scoped CSS and a single browser bundle, and the agent uses session-only trials (Apply/Reset) whose DTCG revision briefs are evidence, not adoption. Application tokens still adopt only through `kami-design-tokens`. See the skill's `references/build-and-tokens.md`.
 
 Built with TypeScript, Vite (SSR/Node lib mode), `colorjs.io/fn` partial imports (only `sRGB` + `OKLCH` registered), and Style Dictionary v5 driven programmatically.
 
 ## Pipeline
 
-The suite decouples cognitive agent reasoning from deterministic mathematics. Projects without an existing token/styling toolchain can run `setup-pre-tokens` as an optional step 0 to install and configure prerequisites:
+The suite decouples cognitive agent reasoning from deterministic mathematics. Projects without an existing token/styling toolchain can run `kami-design-token-setup` as an optional step 0 to install and configure prerequisites:
 
 ```text
 ┌────────────────────────────────────────────────────────┐
-│        FLAGSHIP SKILL: design-tokens (Cognitive)       │
+│        FLAGSHIP SKILL: kami-design-tokens (Cognitive)       │
 │  Context Discovery → Socratic Palette → Framework Wire │
 └──────────────────────────┬─────────────────────────────┘
                            │ runs 1 command
@@ -65,11 +65,11 @@ Website work runs structure-first, then style:
 
 ```text
 ┌────────────────────────────┐      ┌──────────────────────────────────┐
-│ website-planning           │      │ prototype-workbench              │
+│ kami-design-site-plan           │      │ kami-design-prototype              │
 │ purpose → sitemap →        │ ───▶ │ style trial → all required pages │
 │ page types → journeys      │      │ → navigable overview prototype   │
 └────────────────────────────┘      └──────────────────────────────────┘
-        confirmed design/site-plan.md ─────────┘
+        confirmed .kami-design/site-plan.md ─────────┘
 ```
 
 A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions. One project-local hub (`design/`) holds the plan, experiment records and handoffs, and links the application's native token/compiler paths. The shared index and handoff shapes are authored once in `src/shared/templates/design-workspace/` and packaged into each skill's `templates/design-workspace/`.
@@ -87,7 +87,7 @@ Install directly to your coding agents across machines using the [`skills`](http
 npx skills add kamishino/token-engine-builder -g
 
 # One-shot global install for a specific agent:
-npx skills add kamishino/token-engine-builder --skill design-tokens -g -a claude-code -y
+npx skills add kamishino/token-engine-builder --skill kami-design-tokens -g -a claude-code -y
 
 # Project-scoped install (saved into ./.agents/skills or ./.claude/skills and committed with your repo):
 npx skills add kamishino/token-engine-builder --skill '*' -a claude-code -y
@@ -103,9 +103,23 @@ npx skills remove kamishino/token-engine-builder -g
 >
 > **Contributor warning**: If you work on this repo locally and use `npm run deploy` (which links `skills/` directly via junctions into `~/.agents/skills`), do not run `npx skills add -g` into the same directory to avoid overwriting live dev symlinks.
 
+### Upgrading from the pre-Kami Design names
+
+The installable skills were renamed as a set:
+
+| Former name           | Current name              |
+| --------------------- | ------------------------- |
+| `design-guide`        | `kami-design-guide`       |
+| `website-planning`    | `kami-design-site-plan`   |
+| `prototype-workbench` | `kami-design-prototype`   |
+| `design-tokens`       | `kami-design-tokens`      |
+| `setup-pre-tokens`    | `kami-design-token-setup` |
+
+`npx skills update` refreshes skills under their current names; it does not delete an old-name installation. Remove those explicitly (or reinstall into a clean skills directory). `npm run deploy` links `skills/` into place and prunes the links it owns, so a deploy replaces the renamed links; copied installs (for example `--copy` on Windows) must be removed and reinstalled by hand.
+
 ### Offline / manual install (release zips)
 
-Download a per-skill zip (`token-engine-design-tokens-v*.zip`, `token-engine-setup-pre-tokens-v*.zip`) or the full bundle (`token-engine-builder-v*.zip`) from the [latest release](https://github.com/kamishino/token-engine-builder/releases/latest), extract into your agent's skills directory (see [Where skills install](#where-skills-install)) — done. Requires Node `>=22.12`; no install step, dependencies are inlined in each bundle.
+Download a per-skill zip (`token-engine-kami-design-tokens-v*.zip`, `token-engine-kami-design-token-setup-v*.zip`) or the full bundle (`token-engine-builder-v*.zip`) from the [latest release](https://github.com/kamishino/token-engine-builder/releases/latest), extract into your agent's skills directory (see [Where skills install](#where-skills-install)) — done. Requires Node `>=22.12`; no install step, dependencies are inlined in each bundle.
 
 ## Build from source
 
@@ -115,10 +129,10 @@ Requires Node `>=22.12` (see `package.json` `engines`). Install dependencies, th
 
 ### 0. Project Prerequisites Setup (Optional)
 
-For greenfield or brownfield projects lacking styling tooling or token compilation, invoke `setup-pre-tokens` to install pinned dependencies, configure Sass 7-1 + BEM, and scaffold 3-tier seed tokens:
+For greenfield or brownfield projects lacking styling tooling or token compilation, invoke `kami-design-token-setup` to install pinned dependencies, configure Sass 7-1 + BEM, and scaffold 3-tier seed tokens:
 
 ```bash
-/setup-pre-tokens
+/kami-design-token-setup
 ```
 
 ### 0b. Website Structure, Then Visual Prototype
@@ -126,21 +140,21 @@ For greenfield or brownfield projects lacking styling tooling or token compilati
 For a whole website rather than one page, plan the structure first, then explore style against the confirmed plan:
 
 ```text
-website-planning   purpose, goals → sitemap → page types → journeys → design/site-plan.md
-prototype-workbench  representative style trial → all required pages → navigable overview
+kami-design-site-plan   purpose, goals → sitemap → page types → journeys → .kami-design/site-plan.md
+kami-design-prototype  representative style trial → all required pages → navigable overview
 ```
 
 The workbench build reads the plan's typed block, so rebuild with its explicit path:
 
 ```bash
-node <skill-root>/scripts/workbench.mjs build --root design/prototypes/<name> --site-plan design/site-plan.md
+node <skill-root>/scripts/workbench.mjs build --root .kami-design/prototypes/<name> --site-plan .kami-design/site-plan.md
 ```
 
 The planner justifies every required page from a goal or obligation and never treats a reference site's navigation as mandatory scope. The workbench records style decisions separately, so rejecting a candidate look leaves the confirmed structure intact.
 
 ### 1. Single-Pass Execution (Recommended)
 
-From a repo checkout, run the complete pipeline end-to-end with the unified CLI. Installed skills use the bundled invocation (`<skill-root>/scripts/token-engine.mjs`) instead — see the canonical scoped recipe in `src/skills/design-tokens/references/engine-and-build.md`:
+From a repo checkout, run the complete pipeline end-to-end with the unified CLI. Installed skills use the bundled invocation (`<skill-root>/scripts/token-engine.mjs`) instead — see the canonical scoped recipe in `src/skills/kami-design-tokens/references/engine-and-build.md`:
 
 ```bash
 # Batch compile all themes (light, dark, high-contrast) with Web Component Shadow DOM support:

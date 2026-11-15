@@ -157,5 +157,14 @@ _Avoid_: Design approval, implementation approval
 **Style acceptance**: The human decision that a visual direction is accepted for the prototype; it does not authorize adoption into the application.
 _Avoid_: Token adoption, structural approval
 
+**Smoke check**: A deterministic check that proves packaging, wiring or integration behavior by executing a real path; it never proves judgment, fidelity or human acceptance.
+_Avoid_: Evaluation, visual review
+
+**Agent evaluation scenario**: A reproducible task statement with reference inputs and acceptance criteria used to judge agent behavior; its evidence is the recorded run, not an automated assertion.
+_Avoid_: Smoke test, unit test
+
+**Kami Design**: The five-skill family shipped from this package — guide, site plan, prototype, tokens and token setup. A family name, not a skill: each member keeps its own artifact ownership and invocation permission.
+_Avoid_: Suite (when precision matters), design system
+
 **Adoption authorization**: The human decision permitting accepted design evidence to become application token values through the owning token workflow.
 _Avoid_: Compilation, build success

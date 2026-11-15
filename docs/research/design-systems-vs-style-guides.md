@@ -2,7 +2,7 @@
 
 Research mapping the NN/g taxonomy onto this repo, read from the primary source on 2026-10-19. Article claims cite the article; repo claims cite files. Observations in the implications section are labeled as such and commit the project to nothing.
 
-> **Current state (2026-11-12):** NN/g taxonomy is preserved. Current local mapping: nine component templates live in `src/shared/templates/tokens/component/` and generated components documentation exists; component tokens are not executable library code. Generated Stitch-format `DESIGN.md` exists, but there is still no complete usage guide. Palette guidance lives in `src/skills/design-tokens/references/palette.md`. These exports do not establish a complete design system.
+> **Current state:** NN/g taxonomy is preserved. Locally, component token templates ship in `src/shared/templates/tokens/component/` and generated components documentation exists, but component tokens are not executable library code; generated Stitch-format `DESIGN.md` exists without a complete usage guide. Palette guidance lives in the token skill's `references/palette.md`. These exports do not establish a complete design system. Current skill names and paths: [README](../../README.md).
 
 ## The article's taxonomy
 

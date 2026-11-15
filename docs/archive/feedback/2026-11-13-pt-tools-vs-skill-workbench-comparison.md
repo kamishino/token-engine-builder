@@ -16,17 +16,17 @@ Browser evidence: matching 1440×900 and 390×844 host sizes, exercised navigati
 
 ## Summary
 
-| Dimension | PT Tools A | Skill-native B | Assessment |
-|---|---|---|---|
-| Component-first navigation | Persistent themed rail, Explore hierarchy, active selected item, grouped Components/Patterns/Templates | Search plus flat Alpha/Beta list and specimen select; usable but sparse | **A stronger product surface** |
-| Definition clarity | Purpose under selected title; panel h2 18px/600, subsections 14px/600; typed props, slots, states, tokens, source | Complete metadata but h1/h2 both 16px/400 in a long field/input stack | **A stronger guidance surface** |
-| Preview prominence | Preview/Definition split; preview high in desktop flow | Preview below specimen, docs, all conditions, numeric fields and Fit | **A wins primary-task density** |
-| Controlled comparison | Supported states; viewport/zoom/mode, source-default comparison, session token/radius/type/density overrides | True baseline/candidate variants with shared fixture/state/theme and equal Fit scale | **B stronger comparison semantics** |
-| Foundations | Real swatches, computed token values, type samples, media ratios, registered-component evidence | No foundations view; token sheet is explicitly static fixture data | **A stronger reference surface** |
-| Applied continuation | Real `/retail/` pages and specimen-to-retail handoff | Valid selection-aware applied URL; generic example | **A stronger context, B adequate mechanism** |
-| Review/durable learning | Verdict/note and export remain session-only with retention labelled | Draft export/import, validated schema, existing saved-record Reopen | **B stronger durability model** |
-| Responsive behavior | No document overflow at desktop/mobile; structured mobile controls | No document overflow; controls collapse cleanly | **Rough parity in overflow** |
-| Shell/project isolation | Shell imports emitted project tokens and dashboard assets | Shell loads CDN only; preview/applied zones import project artifacts | **B stronger stated isolation** |
+| Dimension                  | PT Tools A                                                                                                        | Skill-native B                                                                       | Assessment                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | -------------------------------------------- |
+| Component-first navigation | Persistent themed rail, Explore hierarchy, active selected item, grouped Components/Patterns/Templates            | Search plus flat Alpha/Beta list and specimen select; usable but sparse              | **A stronger product surface**               |
+| Definition clarity         | Purpose under selected title; panel h2 18px/600, subsections 14px/600; typed props, slots, states, tokens, source | Complete metadata but h1/h2 both 16px/400 in a long field/input stack                | **A stronger guidance surface**              |
+| Preview prominence         | Preview/Definition split; preview high in desktop flow                                                            | Preview below specimen, docs, all conditions, numeric fields and Fit                 | **A wins primary-task density**              |
+| Controlled comparison      | Supported states; viewport/zoom/mode, source-default comparison, session token/radius/type/density overrides      | True baseline/candidate variants with shared fixture/state/theme and equal Fit scale | **B stronger comparison semantics**          |
+| Foundations                | Real swatches, computed token values, type samples, media ratios, registered-component evidence                   | No foundations view; token sheet is explicitly static fixture data                   | **A stronger reference surface**             |
+| Applied continuation       | Real `/retail/` pages and specimen-to-retail handoff                                                              | Valid selection-aware applied URL; generic example                                   | **A stronger context, B adequate mechanism** |
+| Review/durable learning    | Verdict/note and export remain session-only with retention labelled                                               | Draft export/import, validated schema, existing saved-record Reopen                  | **B stronger durability model**              |
+| Responsive behavior        | No document overflow at desktop/mobile; structured mobile controls                                                | No document overflow; controls collapse cleanly                                      | **Rough parity in overflow**                 |
+| Shell/project isolation    | Shell imports emitted project tokens and dashboard assets                                                         | Shell loads CDN only; preview/applied zones import project artifacts                 | **B stronger stated isolation**              |
 
 The skill should not average these into a generic pass. Its experiment semantics are valuable, but the current generated example is less comfortable and less instructive than A's developer experience.
 
@@ -70,15 +70,15 @@ Runtime resource evidence confirms A loads `/design-system/tokens.css` in the sh
 
 ## What diagram-design contributes
 
-| Upstream concept | Workbench requirement | Observed gap |
-|---|---|---|
-| Semantic pattern before visual type (§3) | Choose the user's job first—explore, compare, inspect or review—then derive catalogue, preview and controls from it. | B exposes nearly every axis during a basic specimen question. |
-| Progressive disclosure (§3 and reference routing) | Keep the entry skill/readable workbench focused; load reference detail and expose audit/history tools by need. | B puts docs, all conditions and draft audit fields on the initial path. |
-| One style authority (§5) | Define neutral shell roles for type, spacing, borders, focus and control density. Project tokens govern previews/prototypes, not shell brand adoption. | B has a limited static role implementation but h1/h2 are identical and lacks A-like page/panel hierarchy. |
-| Bounded density and remove-test (§1, §7, §9; layout-budget.md) | Give the primary specimen the most signal; group/disclose secondary detail; use a 4px spacing discipline without importing diagram budgets. | B's first view spends more space on metadata/controls than on the component being evaluated. |
-| Complete example families (§10) | Ship finished form/collection examples with real styles, long content and visibly different variants. | Fixture data is valid, but the collection preview presentation is unfinished. |
-| Project-owned profiles/data (profiles.md) | Keep reusable templates in the skill and tokens/experiments in the consumer project. No diagram profile environment is needed. | B correctly keeps these separate; A is an example of project-owned data, not a packaging model. |
-| Visual plus mechanical gates (§9) | Inspect rendered fidelity, screenshot evidence, overflow, source links and honest scope—not only no-exception completion. | Valid DOM/metadata mounted, but computed styles and screenshots expose an incomplete preview. |
+| Upstream concept                                               | Workbench requirement                                                                                                                                  | Observed gap                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Semantic pattern before visual type (§3)                       | Choose the user's job first—explore, compare, inspect or review—then derive catalogue, preview and controls from it.                                   | B exposes nearly every axis during a basic specimen question.                                             |
+| Progressive disclosure (§3 and reference routing)              | Keep the entry skill/readable workbench focused; load reference detail and expose audit/history tools by need.                                         | B puts docs, all conditions and draft audit fields on the initial path.                                   |
+| One style authority (§5)                                       | Define neutral shell roles for type, spacing, borders, focus and control density. Project tokens govern previews/prototypes, not shell brand adoption. | B has a limited static role implementation but h1/h2 are identical and lacks A-like page/panel hierarchy. |
+| Bounded density and remove-test (§1, §7, §9; layout-budget.md) | Give the primary specimen the most signal; group/disclose secondary detail; use a 4px spacing discipline without importing diagram budgets.            | B's first view spends more space on metadata/controls than on the component being evaluated.              |
+| Complete example families (§10)                                | Ship finished form/collection examples with real styles, long content and visibly different variants.                                                  | Fixture data is valid, but the collection preview presentation is unfinished.                             |
+| Project-owned profiles/data (profiles.md)                      | Keep reusable templates in the skill and tokens/experiments in the consumer project. No diagram profile environment is needed.                         | B correctly keeps these separate; A is an example of project-owned data, not a packaging model.           |
+| Visual plus mechanical gates (§9)                              | Inspect rendered fidelity, screenshot evidence, overflow, source links and honest scope—not only no-exception completion.                              | Valid DOM/metadata mounted, but computed styles and screenshots expose an incomplete preview.             |
 
 Do not transplant coral palettes, serif/Geist font requirements, diagram connector rules, node budgets, shadow bans or compulsory variants. The transferable contract is intentional pattern choice, controlled detail, coherent styling authority, complete examples and evidence-based output.
 

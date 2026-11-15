@@ -36,9 +36,9 @@ The skill is not primarily a token gallery, a screenshot viewer, a Storybook rep
 
 Use these terms consistently in the future skill, code, examples, and documentation.
 
-**Developer Design System Workbench**: The developer-facing environment for exploring the project's reusable interface parts, contracts, supported states, and design alternatives. *Avoid:* “Storybook” when no Storybook integration exists; “Visualizer” for the whole environment.
+**Developer Design System Workbench**: The developer-facing environment for exploring the project's reusable interface parts, contracts, supported states, and design alternatives. _Avoid:_ “Storybook” when no Storybook integration exists; “Visualizer” for the whole environment.
 
-**Applied Prototype**: Representative pages and connected flows assembled from the same design-system components explored in the workbench. It must be usable without developer controls. *Avoid:* Calling it merely a “preview” when it is intended to test a page or flow.
+**Applied Prototype**: Representative pages and connected flows assembled from the same design-system components explored in the workbench. It must be usable without developer controls. _Avoid:_ Calling it merely a “preview” when it is intended to test a page or flow.
 
 **Specimen**: A reproducible example of one component or composition under stated content, state, theme, and viewport conditions.
 
@@ -83,14 +83,14 @@ The workbench is recognizably similar to Storybook. Storybook's own introduction
 
 Borrow those contracts conceptually:
 
-| Storybook concept | Workbench requirement |
-|---|---|
-| Isolated story | A specimen rendered in an isolated preview document from a real shared component, not a CSS lookalike. |
-| Args / controls | Declared, serializable inputs for props, slots, content fixtures, states, and token overrides. Unsupported controls must be absent or disabled with an explanation. |
-| Named stories | Named variants and supported states; changing one does not rewrite the component implementation. |
-| Docs / Autodocs-like tables | Purpose, props, slots, states, token bindings, source, and composition generated from one metadata source. |
-| `postMessage` shell/preview communication | A small, origin- and payload-validated protocol, only when the target renderer needs it. |
-| Static build / hosted review | Git-versioned source is sufficient for durable history. Hosted review, version endpoints, and visual-history services are optional additions, not a prerequisite ([Publish Storybook](https://storybook.js.org/docs/sharing/publish-storybook)). |
+| Storybook concept                         | Workbench requirement                                                                                                                                                                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Isolated story                            | A specimen rendered in an isolated preview document from a real shared component, not a CSS lookalike.                                                                                                                                           |
+| Args / controls                           | Declared, serializable inputs for props, slots, content fixtures, states, and token overrides. Unsupported controls must be absent or disabled with an explanation.                                                                              |
+| Named stories                             | Named variants and supported states; changing one does not rewrite the component implementation.                                                                                                                                                 |
+| Docs / Autodocs-like tables               | Purpose, props, slots, states, token bindings, source, and composition generated from one metadata source.                                                                                                                                       |
+| `postMessage` shell/preview communication | A small, origin- and payload-validated protocol, only when the target renderer needs it.                                                                                                                                                         |
+| Static build / hosted review              | Git-versioned source is sufficient for durable history. Hosted review, version endpoints, and visual-history services are optional additions, not a prerequisite ([Publish Storybook](https://storybook.js.org/docs/sharing/publish-storybook)). |
 
 An existing suitable Storybook setup should be reused instead of adding a competing explorer. In that case, keep the project's story/rendering conventions, and add the independent Applied Prototype route plus experiment records around it. Do not layer a second developer UI over Storybook's manager. A new neutral workbench may use the smaller custom shell described below; “Storybook-inspired” must not be presented as “implements Storybook.”
 
@@ -98,7 +98,7 @@ An existing suitable Storybook setup should be reused instead of adding a compet
 
 ### Developer Design System Workbench
 
-The workbench answers: *What exists, what contract does it expose, what state/content conditions are supported, and what alternative is being tested?*
+The workbench answers: _What exists, what contract does it expose, what state/content conditions are supported, and what alternative is being tested?_
 
 Its baseline scope is the complete loop:
 
@@ -122,7 +122,7 @@ Advanced DOM-tree or instance-level inspection is optional. Implement it only wh
 
 ### Applied Prototype
 
-The Applied Prototype answers: *Does this design work as a page or connected user flow with representative content?*
+The Applied Prototype answers: _Does this design work as a page or connected user flow with representative content?_
 
 It must:
 
@@ -142,11 +142,11 @@ The existing Token Visualizer is a ramps/semantics/typography token inspector, n
 
 Isolation is first a styling and document-ownership rule, not a vague promise of “no leakage.”
 
-| Surface | May import | Must not import merely because the shell does |
-|---|---|---|
-| Workbench shell | Shell UI library, shell layout CSS, workbench metadata/scripts | Project token CSS, prototype CSS, brand fonts, global project resets |
-| Specimen preview | Real component implementation, prototype/component CSS, emitted project tokens, representative content | Shell UI library, workbench navigation CSS, developer controls |
-| Applied Prototype | Real components, representative pages/flows, emitted project tokens, prototype styles | Workbench navigation, comparison controls, inspector styles |
+| Surface           | May import                                                                                             | Must not import merely because the shell does                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Workbench shell   | Shell UI library, shell layout CSS, workbench metadata/scripts                                         | Project token CSS, prototype CSS, brand fonts, global project resets |
+| Specimen preview  | Real component implementation, prototype/component CSS, emitted project tokens, representative content | Shell UI library, workbench navigation CSS, developer controls       |
+| Applied Prototype | Real components, representative pages/flows, emitted project tokens, prototype styles                  | Workbench navigation, comparison controls, inspector styles          |
 
 Additional rules:
 
@@ -163,12 +163,12 @@ Additional rules:
 
 ### Researched comparison
 
-| Option | Documented model | Fit for this skill |
-|---|---|---|
+| Option                                          | Documented model                                                                                                                                                                                                                                                                                                                                                                        | Fit for this skill                                                                                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Basecoat + Lucide (default for a new shell)** | Basecoat provides framework-independent semantic-HTML components through CDN or npm; JavaScript components initialize through a documented lifecycle ([Installation](https://basecoatui.com/installation/)). Lucide provides framework-independent SVG icons and recommends pinned versions rather than `@latest` ([Getting started](https://lucide.dev/guide/lucide/getting-started)). | Smallest neutral fit for a new developer shell: accessible/native controls, sidebar/cards/dialogs, no framework renderer required, and no need to restyle prototype components. |
-| Bootstrap | CDN CSS/JS, utilities, many native components, and integrity examples ([Introduction](https://getbootstrap.com/docs/5.3/getting-started/introduction/)). | Viable when the existing project already uses Bootstrap or its as-is component vocabulary is desired. Do not migrate it solely to match this brief. |
-| Web Awesome | CDN theme plus module autoloader and custom elements ([Installation](https://webawesome.com/docs/)). | Viable when custom-element architecture and its component set fit the existing project. It is a different component model, not a drop-in HTML swap. |
-| Pico | The maintenance page says v2.1.1 is final and repositories are archived ([Maintenance](https://picocss.com/docs/maintenance)). | Do not choose it for a new long-lived shell. |
+| Bootstrap                                       | CDN CSS/JS, utilities, many native components, and integrity examples ([Introduction](https://getbootstrap.com/docs/5.3/getting-started/introduction/)).                                                                                                                                                                                                                                | Viable when the existing project already uses Bootstrap or its as-is component vocabulary is desired. Do not migrate it solely to match this brief.                             |
+| Web Awesome                                     | CDN theme plus module autoloader and custom elements ([Installation](https://webawesome.com/docs/)).                                                                                                                                                                                                                                                                                    | Viable when custom-element architecture and its component set fit the existing project. It is a different component model, not a drop-in HTML swap.                             |
+| Pico                                            | The maintenance page says v2.1.1 is final and repositories are archived ([Maintenance](https://picocss.com/docs/maintenance)).                                                                                                                                                                                                                                                          | Do not choose it for a new long-lived shell.                                                                                                                                    |
 
 This is a **documented-fit judgement for this use case**, not an exhaustive market ranking or a measured performance/accessibility benchmark. Reuse an existing suitable shell instead of forcing a migration.
 
@@ -181,14 +181,8 @@ The PT Tools case study supplied a verified starting profile on 2026-11-13:
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css"
 />
-<script
-  src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/all.min.js"
-  defer
-></script>
-<script
-  src="https://cdn.jsdelivr.net/npm/lucide@1.72.0/dist/umd/lucide.min.js"
-  defer
-></script>
+<script src="https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/all.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@1.72.0/dist/umd/lucide.min.js" defer></script>
 ```
 
 Treat this as an example profile, not a timeless latest-version promise. Before implementation, verify the exact files exist in the chosen release, follow each library's documented initialization, and pin asset versions together in one shell profile.
@@ -270,6 +264,7 @@ A dark theme, a loading state, and a compact product card are not interchangeabl
 Default new consumer storage is the consumer project's `prototype-workbench/experiments/<experiment-id>.json`. It is **not** this skill repository's `docs/` and not the installed skill folder. Reuse an existing equivalent store when one already exists. Keep candidate source changes beside existing source conventions and reuse common components; do not duplicate an entire application per variant.
 
 The following is a proposed workbench record, not a Token Engine schema:
+
 > **Archived contract (2026-11-13, historical):** the archived skill used `schemaVersion: 2` with an explicit, required `specimenId` (this brief's version-1 example below is historical and is not read by the archived shell). The archived record and migration-only policy live in `docs/archive/prototype-workbench/source/references/experiments-and-promotion.md`.
 
 ```json
@@ -304,13 +299,13 @@ The following is a proposed workbench record, not a Token Engine schema:
 
 ### Save, commit, promote: five distinct operations
 
-| Operation | Meaning |
-|---|---|
-| **Browser tweak** | Temporary, in-memory draft. Changing a dropdown, range, or token override does not persist anything. |
-| **Export/import** | Portable transfer of a draft record. Import validates shape and IDs, never executes imported content, and preserves existing files on collision. |
-| **Save** | The AI agent validates the record and writes the experiment definition plus any agreed candidate source changes to the project. A browser download alone is not project persistence. |
-| **Commit** | Only on an explicit user request. Saving must not create a branch, checkout, commit, tag, or push automatically. |
-| **Promote** | Only on an explicit human decision and authorization. The accepted design becomes the shared implementation; token changes go back to `design-tokens` and its compiler of record. |
+| Operation         | Meaning                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Browser tweak** | Temporary, in-memory draft. Changing a dropdown, range, or token override does not persist anything.                                                                                 |
+| **Export/import** | Portable transfer of a draft record. Import validates shape and IDs, never executes imported content, and preserves existing files on collision.                                     |
+| **Save**          | The AI agent validates the record and writes the experiment definition plus any agreed candidate source changes to the project. A browser download alone is not project persistence. |
+| **Commit**        | Only on an explicit user request. Saving must not create a branch, checkout, commit, tag, or push automatically.                                                                     |
+| **Promote**       | Only on an explicit human decision and authorization. The accepted design becomes the shared implementation; token changes go back to `design-tokens` and its compiler of record.    |
 
 `decision.status` is `draft`, `reviewed`, `accepted`, or `rejected`. `chosenVariantId` is `null` until a choice is made, and `rationale` records why. Either baseline or candidate may win. Acceptance alone does not mutate production source; promotion is a separate, scoped action. Promotion must rebuild the compiler of record only when token outputs change, and then verify the representative pages. Preserve rejected alternatives and their learning; do not silently delete them.
 
@@ -349,20 +344,20 @@ src/skills/prototype-workbench/
 
 ### How each file earns its place
 
-| File | Required content |
-|---|---|
-| `SKILL.md` | Trigger-oriented frontmatter (`name: prototype-workbench`, quoted trigger-style `description`, `license`, `compatibility`; resolve the actual compatibility value when implementing), ordered workflow, branch-to-reference routing table, and completion gates. Keep it under roughly 500 lines. |
-| `references/discovery-and-routing.md` | New versus existing-project discovery; reuse of Storybook, shell, components, and compiler; missing token/tool prerequisites; when not to build a workbench. |
-| `references/atomic-design.md` | Five-level taxonomy, definition/specimen/instance distinction, contextual classification rules, and template-to-page feedback. |
-| `references/isolation-and-tokens.md` | Shell/preview/prototype ownership, permitted imports, token-consumption interface, messaging validation, and identity-change isolation test. |
-| `references/workbench-and-prototype.md` | Real rendering, docs, controls, responsive layout, navigation, comparison, and optional inspection. |
-| `references/experiments-and-promotion.md` | Experiment record, controlled comparison, save/import/export, decision lifecycle, promotion, and stale/missing-history handling. |
-| `references/verification.md` | Observable functional, geometry, keyboard/touch, responsive, and isolation proof; handling of unverified surfaces. |
-| `references/astro-example.md` | A PT Tools-inspired, end-to-end example using real project imports and routes, without making Astro a prerequisite for every consumer. |
-| `assets/workbench-shell.html` | A CDN-assisted starting shell, adapted to the consumer's renderer and current pinned library profile. |
-| `assets/specimen-preview.html` | A minimal isolated preview document template, not a full prototype application. |
-| `evals/evals.json` | Future skill-evaluation prompts, inputs, and expected outcomes. |
-| `scripts/` | Only real, reusable deterministic verifiers after repeated need. Do not ship empty directories, imagined commands, generated token math, or a second compiler. |
+| File                                      | Required content                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md`                                | Trigger-oriented frontmatter (`name: prototype-workbench`, quoted trigger-style `description`, `license`, `compatibility`; resolve the actual compatibility value when implementing), ordered workflow, branch-to-reference routing table, and completion gates. Keep it under roughly 500 lines. |
+| `references/discovery-and-routing.md`     | New versus existing-project discovery; reuse of Storybook, shell, components, and compiler; missing token/tool prerequisites; when not to build a workbench.                                                                                                                                      |
+| `references/atomic-design.md`             | Five-level taxonomy, definition/specimen/instance distinction, contextual classification rules, and template-to-page feedback.                                                                                                                                                                    |
+| `references/isolation-and-tokens.md`      | Shell/preview/prototype ownership, permitted imports, token-consumption interface, messaging validation, and identity-change isolation test.                                                                                                                                                      |
+| `references/workbench-and-prototype.md`   | Real rendering, docs, controls, responsive layout, navigation, comparison, and optional inspection.                                                                                                                                                                                               |
+| `references/experiments-and-promotion.md` | Experiment record, controlled comparison, save/import/export, decision lifecycle, promotion, and stale/missing-history handling.                                                                                                                                                                  |
+| `references/verification.md`              | Observable functional, geometry, keyboard/touch, responsive, and isolation proof; handling of unverified surfaces.                                                                                                                                                                                |
+| `references/astro-example.md`             | A PT Tools-inspired, end-to-end example using real project imports and routes, without making Astro a prerequisite for every consumer.                                                                                                                                                            |
+| `assets/workbench-shell.html`             | A CDN-assisted starting shell, adapted to the consumer's renderer and current pinned library profile.                                                                                                                                                                                             |
+| `assets/specimen-preview.html`            | A minimal isolated preview document template, not a full prototype application.                                                                                                                                                                                                                   |
+| `evals/evals.json`                        | Future skill-evaluation prompts, inputs, and expected outcomes.                                                                                                                                                                                                                                   |
+| `scripts/`                                | Only real, reusable deterministic verifiers after repeated need. Do not ship empty directories, imagined commands, generated token math, or a second compiler.                                                                                                                                    |
 
 ### Organization borrowed from `diagram-design`
 
@@ -428,27 +423,27 @@ These are proposed evaluations for the unwritten skill. Do not report them as ru
 
 **1. Greenfield component-to-page workbench**
 
-*Input:* A project with emitted tokens and two real component groups, but no workbench.
+_Input:_ A project with emitted tokens and two real component groups, but no workbench.
 
-*Expected:* The agent creates a neutral workbench, real specimens, definition documentation, shared controls, and a representative Applied Prototype connecting the components into a page/flow. Changing the project identity updates specimens/prototype but not the shell.
+_Expected:_ The agent creates a neutral workbench, real specimens, definition documentation, shared controls, and a representative Applied Prototype connecting the components into a page/flow. Changing the project identity updates specimens/prototype but not the shell.
 
-*Required evidence:* Desktop and mobile screenshots, resource-isolation checks, and a shared-source change propagating to both surfaces.
+_Required evidence:_ Desktop and mobile screenshots, resource-isolation checks, and a shared-source change propagating to both surfaces.
 
 **2. Brownfield Storybook/compiler reuse**
 
-*Input:* A project with a suitable existing Storybook setup, real components, and an existing token compiler.
+_Input:_ A project with a suitable existing Storybook setup, real components, and an existing token compiler.
 
-*Expected:* The agent reuses Storybook and the compiler, adds only an independent Applied Prototype route and durable experiment records, and creates no competing explorer or second token compiler.
+_Expected:_ The agent reuses Storybook and the compiler, adds only an independent Applied Prototype route and durable experiment records, and creates no competing explorer or second token compiler.
 
-*Required evidence:* A reuse map, diff showing no duplicate workbench/compiler, identity-isolation check, and working saved-experiment reload.
+_Required evidence:_ A reuse map, diff showing no duplicate workbench/compiler, identity-isolation check, and working saved-experiment reload.
 
 **3. Structural experiment and promotion**
 
-*Input:* Two catalogue-structure alternatives with equal representative fixtures and an explicit human decision requesting promotion of one.
+_Input:_ Two catalogue-structure alternatives with equal representative fixtures and an explicit human decision requesting promotion of one.
 
-*Expected:* The agent saves the experiment to project files, reloads it with browser storage cleared, compares both under identical declared conditions, records the rationale, and promotes only the accepted alternative into shared source/token owners while preserving rejected learning.
+_Expected:_ The agent saves the experiment to project files, reloads it with browser storage cleared, compares both under identical declared conditions, records the rationale, and promotes only the accepted alternative into shared source/token owners while preserving rejected learning.
 
-*Required evidence:* The saved experiment record, equal-condition comparison, post-promotion representative-page checks, and long-content or narrow-width failure cases where applicable.
+_Required evidence:_ The saved experiment record, equal-condition comparison, post-promotion representative-page checks, and long-content or narrow-width failure cases where applicable.
 
 ## PT Tools lessons
 
@@ -490,4 +485,3 @@ Earlier PT Tools screenshots also exposed overlapping Properties type text, and 
 ### PT Tools case-study source
 
 - `apps/storefront/prototype/src/lib/design-system-registry.ts` in the separate PT Tools project root — `DesignDefinition` and `SpecimenDefinition`. This is an observed case-study example, not a file that the token-engine-builder skill can assume to exist in every consumer.
-
