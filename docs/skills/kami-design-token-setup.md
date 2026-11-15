@@ -8,6 +8,8 @@ It is agent-guided setup, not a standalone installer or a replacement for a huma
 
 The skill prepares a project to audit and compile authored token JSON with one project-local engine. It can also configure a formatter, Stylelint, optional Sass 7-1 or Tailwind architecture, and seed a 3-tier token tree when none exists.
 
+A new Sass 7-1 starter is opt-in: it is copied only after explicit approval and only into an absent or empty styles root. Existing Sass trees keep their files and receive only a reviewed generated-token bridge; plain CSS/Tailwind projects skip the starter and bridge.
+
 It writes or reuses:
 
 ```text
@@ -86,6 +88,6 @@ Expected by contract:
 - Is optional for [Prototype](kami-design-prototype.md); a standalone sandbox compiles its own token sources.
 - Does not authorize palette, contrast, or adoption decisions.
 - Full contract: [`src/skills/kami-design-token-setup/SKILL.md`](../../src/skills/kami-design-token-setup/SKILL.md).
-- Consumer-facing generated guide: [`templates/target-README.md`](../../src/skills/kami-design-token-setup/templates/target-README.md).
+- Example consumer guide (reference only): [`templates/target-README.md`](../../src/skills/kami-design-token-setup/templates/target-README.md).
 
 Installation and inventory: [root README](../../README.md#install-the-skills). Decision vocabulary: [GLOSSARY](../../GLOSSARY.md).

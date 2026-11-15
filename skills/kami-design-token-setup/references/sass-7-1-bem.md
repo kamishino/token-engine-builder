@@ -32,6 +32,25 @@ styles/
 | **`pages/`** | **YES** | Route-specific overrides (`_home.scss`, `_dashboard.scss`). Kept minimal. |
 | **`themes/`** | **YES** | Runtime theme variant overrides. Base dark-mode theming is driven by `tokens.css`. |
 
+### 1.1 Opt-in starter application
+
+Use this procedure only when the human explicitly requests a new Sass 7-1 starter and the resolved styles root is absent or empty. An empty directory is not implicit permission; present the starter and its emitted reset, body typography and button rules separately in the setup plan.
+
+1. Resolve `<stylesRoot>` with [`detection-and-defaults.md`](detection-and-defaults.md) §3. Plan the source `templates/styles/` → destination `<stylesRoot>/` pair and the generated bridge before writing.
+2. Recheck the destination immediately before copying. If it is a file or nonempty directory, leave it unchanged and report the occupied destination. Do not choose another path or merge/overwrite starter files.
+3. Copy the packaged starter tree preserving its relative paths. It owns `main.scss` and the seven layer directories for this new tree. Its reset, body typography and button rules are scaffold content, not adopted brand design.
+4. Create `<stylesRoot>/abstracts/_variables.scss` with this computation:
+   ```js
+   const relative = path
+     .relative(path.join(stylesRoot, 'abstracts'), path.join(outDir, 'tokens.scss'))
+     .split(path.sep)
+     .join('/');
+   const bridge = relative.startsWith('.') ? relative : `./${relative}`;
+   ```
+   Write `@forward '<bridge>';` followed by a newline. The starter `abstracts/_index.scss` already forwards `variables` and `mixins`; copy or edit the generated `tokens.scss` never.
+5. For an existing nonempty Sass 7-1 tree, skip starter copying and preserve `main.scss`, layer partials and custom variables. Add only the reviewed generated-token forward to `abstracts/_variables.scss`, and add/keep its forward in `abstracts/_index.scss`. Existing non-7-1 Sass architecture is preserved, not reorganized.
+6. Plain CSS/Tailwind has no starter or bridge branch. Sass compilation uses an available toolchain or an explicitly approved package installation; a successful compile is not design acceptance.
+
 ---
 
 ## 2. Modern Dart Sass Module System (`@use` / `@forward`)

@@ -1,3 +1,5 @@
+> **Reference example only.** Paths and architecture below are illustrative defaults, not a template to copy into a project. Do not overwrite a project README automatically; use the actual token root, output directory, styles root, commands and selected architecture from the setup handoff.
+
 # Design Tokens & Styling Architecture
 
 This project uses a category-based W3C Design Tokens Community Group (DTCG) tree with three strict abstraction tiers, sparse appearance overlays, and Sass 7-1 (or the chosen CSS architecture).

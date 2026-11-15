@@ -26,7 +26,7 @@ Project workspace: read `.kami-design/workspace.md` when it exists. It names the
 Consult sibling references only when the task reaches them:
 
 - [`references/detection-and-defaults.md`](references/detection-and-defaults.md): slot detection matrix, package manager precedence, styles-root resolution.
-- [`references/sass-7-1-bem.md`](references/sass-7-1-bem.md): 7-1 roles, `@use` composition and BEM conventions.
+- [`references/sass-7-1-bem.md`](references/sass-7-1-bem.md): 7-1 roles, `@use` composition, BEM conventions, and the opt-in empty-root starter/bridge procedure.
 - [`references/fowler-tier-mapping.md`](references/fowler-tier-mapping.md): repository tier policy versus Fowler's Option/Decision/Component model.
 - [`references/fork-biome.md`](references/fork-biome.md): formatter delta when Biome replaces Prettier.
 - [`references/fork-css-transformers.md`](references/fork-css-transformers.md): optional Lightning CSS or PostCSS integration.
@@ -47,6 +47,7 @@ Consult sibling references only when the task reaches them:
   - CSS transformer (none by default),
   - token root and derived-output directory,
   - any existing token compiler/build script.
+- Treat Sass as existing only with `.scss` or `sass` evidence. A new Sass 7-1 starter is an explicit architecture choice; an empty styles root is not implicit permission to select it.
 - If a compiler already owns production tokens, record its script, config, output paths and custom transforms. Do not read its results as the new authority yet.
 - **Done when**: every slot is classified with an exact evidence path, and the token root, output directory and existing compiler (if any) are named.
 
@@ -58,6 +59,7 @@ Present one consolidated plan and wait for the human — this is the Gate:
 - Whether token seeds will be created: only when no authored token tree exists.
 - The exact `tokens:build` script, preserving existing native token/output paths when they already exist.
 - Whether `_variables.scss` gets a relative `@forward` (Sass tree) or no bridge (CSS/Tailwind).
+- Whether the opt-in Sass 7-1 starter will be applied: the resolved styles root, its absent/empty status, every source/destination pair, the reset/body/button content it emits, and the generated tokens bridge. Starter approval is separate from token-seed approval. Plain CSS/Tailwind and nonempty styles roots skip starter copying.
 - Packages to install: formatter/linter/CSS architecture only. Do not install Style Dictionary, Terrazzo or any second token compiler.
 - Files created or modified, and a statement that existing unrelated configuration is preserved. No git operations.
 - For projects with an existing compiler: the proposed cutover, the obsolete files it would retire, and any custom transform that has no engine equivalent.
@@ -70,7 +72,8 @@ Present one consolidated plan and wait for the human — this is the Gate:
 - Copy `<skill-root>/scripts/token-engine.mjs`, `<skill-root>/templates/tokens/` and `<skill-root>/assets/` into `.kami-design/tools/token-engine/`. Create missing resources; reuse identical ones; if a different tool tree already exists there, stop and ask for a reviewed replacement instead of overwriting it.
 - If no authored token tree exists, copy the engine's token templates to the token root. Never replace an existing token tree.
 - Set `tokens:build` to `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens <tokenRoot> --out <outDir> --theme all --force`. The force refreshes derived outputs only; token sources are never regenerated.
-- For a Sass 7-1 tree, ensure `<stylesRoot>/abstracts/_variables.scss` forwards `<outDir>/tokens.scss` through a computed relative path, and keep `_index.scss` forwarding it. Preserve custom authored variables.
+- For an explicitly approved new Sass 7-1 starter, follow the starter procedure in [`references/sass-7-1-bem.md`](references/sass-7-1-bem.md) §1.1. Copy only into an absent/empty styles root; a nonempty directory is a conflict to report without merging or overwriting.
+- For any Sass 7-1 tree, ensure `<stylesRoot>/abstracts/_variables.scss` forwards `<outDir>/tokens.scss` through a computed relative path, and keep `_index.scss` forwarding it. Preserve custom authored variables and existing module contents.
 - Write the confirmed formatter/linter configs only when missing, following the selected reference for forks.
 - For an existing compiler, replace production ownership with the engine command and retire only the files identified in Step 2. If a required custom transform has no equivalent, stop that cutover and report the missing mapping.
 - **Done when**: the engine resources, token inputs and scripts exist, and no pre-existing unrelated file was overwritten.
@@ -93,7 +96,8 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - State installed / kept / created / skipped with reasons.
 - Give the import order relative to the actual application entry: `build/tokens.css` (consolidated themes) then `<stylesRoot>/main.scss`. Do not import per-theme `tokens.*.css` files; their `:root` blocks bypass theme selection.
 - Dark mode uses `document.documentElement.dataset.theme = 'dark'`.
-- Render a **Handoff context** block with the token root, output directory, engine path, `tokens:build` command, scaffolded themes and the note that seed values are placeholders for `kami-design-tokens`.
+- Render a **Handoff context** block with the actual token root, output directory, styles root/architecture, engine path, `tokens:build` command, scaffolded themes and starter/bridge status; note that seed values are placeholders for `kami-design-tokens`.
+- `templates/target-README.md` is an illustrative reference with default paths, not a consumer file to copy. Do not overwrite project README or other existing documents during automatic setup.
 - Suggest `chore(styles): set up token and engine prerequisites`.
 - Hand off to `kami-design-tokens` for brand work; record the same context in `.kami-design/workspace.md` when the project uses the hub.
 - **Done when**: the report and Handoff context are rendered, and no git mutation was performed.
