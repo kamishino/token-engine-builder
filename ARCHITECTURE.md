@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — token-engine-builder
 
-Deep design: module contracts, token discipline, and the three load-bearing build decisions. `AGENTS.md` states the rules; this file explains why.
+Deep design: module contracts, token discipline, and the build pipeline. `AGENTS.md` states the rules; this file explains why.
 
 ## 1. System overview
 
@@ -23,202 +23,192 @@ flowchart LR
 
 ```mermaid
 graph TB
-    subgraph CognitiveLayer ["🧠 Cognitive Agent Layer (kami-design-tokens skill)"]
-        direction TB
-        Agent[👤 Autonomous AI Agent]
-        Discovery[🔍 Context Discovery<br/>Maturity, Shadow DOM, Package Manager]
-        PaletteDesign[🎨 Socratic Palette Design<br/>Brand Anchors, Kobayashi Clusters]
-        Refactor[✂️ Codebase Refactoring<br/>#hex → var(--color-*), :host Piercing]
+    Human([👤 Human design owner])
+    Skills["Kami Design skills<br/>inspect · propose · review · verify"]
+    Workspace[".kami-design/workspace.md<br/>canonical paths"]
+    Handoff["Scoped handoffs<br/>request · evidence · before-values"]
+    Authored["Authored DTCG JSON<br/>tokens/"]
+    Recipe["tokens.config.json<br/>optional bootstrap input"]
+    Engine["Project-local engine<br/>.kami-design/tools/token-engine/scripts/token-engine.mjs"]
+    Sync["sync<br/>audit existing tree + compile"]
+    Other["Separate commands<br/>extract · diagnose · init/bootstrap · build · scaffold"]
+    Stamp["Audit stamp<br/>tree hash + covered appearances"]
+    Derived["Derived outputs<br/>CSS · Sass bridge · JS/types · theme · docs"]
+    Consumers["Application and design consumers"]
 
-        Agent --> Discovery
-        Discovery --> PaletteDesign
-        PaletteDesign --> Refactor
-    end
+    Human <--> Skills
+    Skills <--> Workspace
+    Skills <--> Handoff
+    Skills --> Engine
+    Engine --> Sync
+    Authored --> Sync
+    Sync --> Stamp
+    Sync --> Derived
+    Engine --> Other
+    Recipe -.->|reviewed bootstrap input| Other
+    Other -.->|new empty destination only| Authored
+    Derived --> Consumers
 
-    subgraph CLIEngine ["⚙️ Deterministic CLI Engine (token-engine)"]
-        direction TB
-        CLI[🚀 token-engine CLI<br/>src/cli/index.ts → skills/kami-design-tokens/scripts/]
-        SyncCmd[⚡ token-engine sync<br/>audit + compile, never regenerates]
-        SubCmds[🛠️ Subcommands<br/>init | audit | build | extract | generate | scaffold | route | diagnose | figma]
+    classDef human fill:#FFE66D,stroke:#F08C00,stroke-width:2px,color:#000
+    classDef skill fill:#4ECDC4,stroke:#0B7285,stroke-width:2px,color:#000
+    classDef source fill:#A8DADC,stroke:#1864AB,stroke-width:2px,color:#000
+    classDef engine fill:#95E1D3,stroke:#087F5B,stroke-width:2px,color:#000
+    classDef output fill:#D4A5A5,stroke:#7D4E57,stroke-width:2px,color:#000
 
-        CLI --> SyncCmd
-        CLI --> SubCmds
-    end
-
-    subgraph Pipeline ["🔄 Core Processing Pipeline"]
-        direction TB
-        Extract[📝 extract<br/>CSS/TS Mining + Baseline Scan]
-        Math[📐 generate<br/>explicit fresh-tree bootstrap]
-        Audit[🔐 audit<br/>WCAG 2.1 AA + APCA Dual Gate]
-        Build[📦 build<br/>Style Dictionary v5 Programmatic Compiler]
-
-        Extract -->|tokens.config.json| Math
-        Math -->|tokens/ 3-tier tree| Audit
-        Audit -->|passing stamp| Build
-        Math -.->|fresh destination only, never via sync| TokensJSON
-    end
-
-    subgraph Artifacts ["💾 Emitted Artifacts & Targets"]
-        direction TB
-        TokensJSON[(💾 tokens/<br/>primitive, semantic, component)]
-        TokensCSS[🌐 tokens.css<br/>:host & :root Custom Properties]
-        TokensJS[📜 tokens.js + tokens.d.ts<br/>Typed ESM Dictionary & Themes Map]
-        ThemeCSS[🎨 theme.css<br/>Tailwind v4 @theme Block]
-        PackageJSON[📦 package.json<br/>@tokens Workspace Package]
-    end
-
-    subgraph Consumers ["🎯 Production Consumer Environments"]
-        WebComp[🧩 Web Components<br/>Shadow DOM :host Scoping]
-        CanvasApp[🎮 WebGL / Canvas Runtimes<br/>Typed JS Token Constants]
-        TailwindApp[⚡ Tailwind v4 Frontends<br/>Utility Classes & Theme Variables]
-    end
-
-    CognitiveLayer -->|runs 1 command: npx token-engine sync| CLI
-    SyncCmd --> Pipeline
-    Build --> Artifacts
-
-    TokensCSS --> WebComp
-    TokensJS --> CanvasApp
-    ThemeCSS --> TailwindApp
-
-    classDef cognitive fill:#FFE66D,stroke:#F08C00,stroke-width:2px,color:#000
-    classDef engine fill:#4ECDC4,stroke:#0B7285,stroke-width:2px,color:#000
-    classDef pipeline fill:#A8DADC,stroke:#1864AB,stroke-width:2px,color:#000
-    classDef artifacts fill:#95E1D3,stroke:#087F5B,stroke-width:2px,color:#000
-    classDef consumers fill:#D4A5A5,stroke:#7D4E57,stroke-width:2px,color:#000
-
-    class Agent,Discovery,PaletteDesign,Refactor cognitive
-    class CLI,SyncCmd,SubCmds engine
-    class Extract,Math,Audit,Build pipeline
-    class TokensJSON,TokensCSS,TokensJS,ThemeCSS,PackageJSON artifacts
-    class WebComp,CanvasApp,TailwindApp consumers
+    class Human human
+    class Skills,Workspace,Handoff skill
+    class Authored,Recipe source
+    class Engine,Sync,Other engine
+    class Stamp,Derived,Consumers output
 ```
 
 ### Dual-Audit Pipeline Lifecycle
 
 ```mermaid
 flowchart TD
-    Start([🚀 Repository Styling / User Request]) --> Discover[🔍 Stage 0: Context Discovery<br/>Detect: Brownfield vs Greenfield, Shadow DOM, Package Manager]
+    Existing([Existing authored token tree]) --> Audit["Read-only audit<br/>measure authored tree"]
+    Audit --> Mode{Requested mode?}
+    Mode -->|Review only| Findings([Findings only<br/>no stamp or write])
+    Mode -->|Change review| Need{Changes needed?}
+    Need -->|No| FullAudit["Full audit<br/>requested verification"]
+    Need -->|Yes| Proposal["Scoped proposal<br/>paths · aliases · unresolved choices"]
+    Proposal --> Review{Human reviews mapping?}
+    Review -->|changes requested| Proposal
+    Review -->|approved| Edit["Edit reviewed authored JSON<br/>selected baseline or theme overlay"]
+    Edit --> FullAudit
+    FullAudit --> Pass{Per-kind floors pass?}
+    Pass -->|no| Proposal
+    Pass -->|yes| Stamp["Write audit stamp<br/>tree hash + covered appearances"]
+    Stamp --> Compile["Compile existing authored tree"]
+    Compile --> Default["Default outputs<br/>CSS · Sass · JS/types · theme · docs"]
+    Compile -.-> Visualizer["visualizer.html<br/>only when requested"]
+    Compile -.-> Package["--package workspace<br/>optional"]
+    Default --> Done([Audited and compiled outputs])
 
-    Discover --> Choice{Codebase has styling?}
-    Choice -->|Brownfield: CSS/TS found| PreAudit[📝 Stage 1: As-Is Contrast Baseline Scan<br/>Pair raw CSS colors & evaluate WCAG + APCA]
-    Choice -->|Greenfield: No styles| Interview[🎨 Stage 1: Socratic Brand Interview<br/>Establish anchor colors in tokens.config.json]
+    Bootstrap["Separate fresh-tree bootstrap"] --> BootReview{Human reviews proposal?}
+    BootReview -->|approved| Generate["generate<br/>empty destination only"]
+    BootReview -->|rejected| NoTree([No token tree written])
+    Generate --> Existing
 
-    PreAudit -->|Emits tokens.config.json & .pre-audit-baseline.json| MathGen[📐 Stage 2: Deterministic Token Math<br/>Calculate 11-step OKLCH ramps & 4px scales]
-    Interview -->|Emits tokens.config.json| MathGen
-
-    MathGen -->|Emits 3-tier tokens/ tree| AuditGate{🔐 Stage 3: Dual-Gate Contrast Audit<br/>WCAG ≥ 4.5:1 & APCA |Lc| ≥ 60}
-
-    AuditGate -->|❌ FAIL| Remedy[🛠️ Compute Remedy Suggestion<br/>Suggest ramp step override in tokens.config.json]
-    Remedy --> MathGen
-
-    AuditGate -->|✅ PASS| Stamp[📜 Write Cryptographic Stamp<br/>.token-engine-audit.json + Delta Scorecard Table]
-
-    Stamp --> Build[📦 Stage 4: Zero-Dep Compilation<br/>Compile tokens.css, tokens.js, tokens.d.ts, theme.css]
-    Build --> Package[🎁 Stage 5: Workspace Packaging<br/>Scaffold @tokens package.json with ./css & . exports]
-    Package --> Complete([✅ Production Ready Design System])
-
-    classDef stage fill:#90EE90,stroke:#2b8a3e,stroke-width:2px,color:#000
+    classDef step fill:#90EE90,stroke:#2b8a3e,stroke-width:2px,color:#000
     classDef decision fill:#FFD700,stroke:#d9480f,stroke-width:2px,color:#000
-    classDef failure fill:#FFB6C1,stroke:#c92a2a,stroke-width:2px,color:#000
-    classDef artifact fill:#87CEEB,stroke:#1864ab,stroke-width:2px,color:#000
+    classDef result fill:#87CEEB,stroke:#1864ab,stroke-width:2px,color:#000
+    classDef stop fill:#FFB6C1,stroke:#c92a2a,stroke-width:2px,color:#000
 
-    class Discover,PreAudit,Interview,MathGen,Build,Package stage
-    class Choice,AuditGate decision
-    class Remedy failure
-    class Stamp,Complete artifact
+    class Existing,Audit,Proposal,Edit,FullAudit,Stamp,Compile,Default,Visualizer,Package,Generate step
+    class Mode,Need,Review,Pass,BootReview decision
+    class Findings,Done,NoTree result
 ```
 
-Skill packages are colocated under `src/skills/<skill>/` (`SKILL.md`, `templates/`, `assets/`, `scripts/`) and published 1:1 into the committed `skills/<skill>/` tree by `scripts/build-all.mjs`. `src/skills/` is the only editable source; `skills/` is generated output committed for `npx skills add` (skills.sh) discovery and release packaging. The standalone CLI entry point (`src/cli/index.ts`) bundles into `skills/kami-design-tokens/scripts/token-engine.mjs` and is registered as `"bin": { "token-engine": "skills/kami-design-tokens/scripts/token-engine.mjs" }`.
+Ordinary `sync` compilation requires a matching passing audit stamp covering every emitted appearance. The CLI's explicit `--allow-unaudited` flag is a bypass for deliberate, user-requested output; it is not the normal token-skill path, not a substitute for review, and not evidence of accessibility or design acceptance. Optional workspace packaging emits a `package.json` with `.`, `./css` and `./theme` exports; it is not an unconditional stage of every build.
 
-In v2.0, the 7 legacy micro-skills (`ask-kami`, `token-extract`, `token-style`, `token-math`, `token-audit`, `token-build`, `improve-design-system`) were retired; all capabilities are consolidated into the unified `kami-design-tokens` skill and the `token-engine` CLI. `kami-design-token-setup` is an independent, scriptless setup skill that prepares target projects (pinned toolchain, Sass 7-1 + BEM, 3-tier token seeds) before `kami-design-tokens` runs. `kami-design-prototype` is a model-invoked consumer skill with a bundled `workbench.mjs` CLI: it owns sandbox/shell token authority (`tokens/<ns>/...tokens.json`, compiled via `compileCssDictionary` in `src/shared/compiler.ts` + `src/workbench/workbench-tokens.ts`), ships a prebuilt browser pair (`build/workbench.js` + `build/workbench.css`) that runs install-free, and rebuilds edited sources only with an explicitly available Vite 8 toolchain. Its session trials never adopt application tokens; adoption stays gated behind `kami-design-tokens`. The prior scriptless full implementation remains archived at `docs/archive/prototype-workbench/`.
+Each published `skills/<skill>/` is one installable package assembled by `scripts/build-all.mjs` from skill-authored sources, shared resources and generated artifacts; it is not a literal 1:1 copy. Editable roots are `src/skills/`, `src/shared/` and prototype-owned `src/workbench/`; `skills/` is committed generated distribution for `npx skills add` (skills.sh) discovery and release packaging. The standalone CLI entry point (`src/cli/index.ts`) bundles into `skills/kami-design-tokens/scripts/token-engine.mjs` and is registered as `"bin": { "token-engine": "skills/kami-design-tokens/scripts/token-engine.mjs" }`.
+
+In v2.0, the 7 legacy micro-skills (`ask-kami`, `token-extract`, `token-style`, `token-math`, `token-audit`, `token-build`, `improve-design-system`) were retired; all capabilities are consolidated into the unified `kami-design-tokens` skill and the `token-engine` CLI. `kami-design-token-setup` is a hand-invoked setup skill. It ships a copy of the token engine, installs it project-locally, and seeds tokens only when no authored tree exists; Sass 7-1 scaffolding is conditional on a detected Sass tree. `kami-design-prototype` is a model-invoked consumer skill with the single `workbench.mjs` CLI (`scaffold`, `build`, `grid`). Its editable foundation is `assets/scaffold/`; the prebuilt served `index.html`, `preview.html`, `build/workbench.js` and `build/workbench.css` pair is published as `assets/templates/`. Scaffold, grid and help run with Node alone, while rebuilding edited workspace sources requires an explicitly available Vite 8 toolchain. Its session trials never adopt application tokens; adoption stays gated behind `kami-design-tokens`. The prior scriptless full implementation remains archived at `docs/archive/prototype-workbench/`.
+
+Resource origins at publication:
+
+| Destination                                                               | Origin                                                                                                                        |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `skills/<skill>/`                                                         | `src/skills/<skill>/`; optional `templates`, `assets`, `examples`, `references`, `agents` and `evals` are copied when present |
+| `skills/kami-design-tokens/templates/`                                    | Full `src/shared/templates/`                                                                                                  |
+| `skills/kami-design-token-setup/templates/tokens/`                        | `src/shared/templates/tokens/`                                                                                                |
+| Every other `skills/<skill>/templates/design-workspace/`                  | `src/shared/templates/design-workspace/`                                                                                      |
+| `skills/kami-design-{tokens,token-setup}/assets/`                         | `src/shared/assets/`                                                                                                          |
+| `skills/kami-design-token-setup/scripts/token-engine.mjs`                 | Staged `kami-design-tokens` bundle                                                                                            |
+| `skills/kami-design-prototype/assets/scaffold/components/color-tools.mjs` | `src/workbench/workbench-colors.ts` portable browser helper                                                                   |
+| `skills/kami-design-prototype/assets/templates/`                          | Staged scaffold built into a disposable `public/` tree by `workbench.mjs build --toolchain <repoRoot>`                        |
 
 ## 2. Module contracts (`src/shared/`, `src/workbench/`)
 
-| Module                      | Owns                                                                                                                    | Key exports                                                                                                                                                                                                                                                            |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `types.ts`                  | DTCG 3-tier types, `StyleSpec` (skill 1→2 contract), `AuditReport`, `BuildTokensOptions`                                | `DesignToken`, `TokenGroup`, `OklchColor`, `ColorRamp`, `StyleSpec`, `ContrastResult`, `RemedySuggestion`, `AuditReport`                                                                                                                                               |
-| `colors.ts`                 | OKLCH engine on `colorjs.io/fn` partials; registers only `sRGB` + `OKLCH` (rest tree-shaken)                            | `parseToOklch`, `dtcgToOklch`, `formatOklch`, `oklchToHex`, `dtcgColorValue`, `checkContrast`, `buildRamp` (anchor lands exactly on step 500; chroma tapers 100%→10% by offset distance), `clampToSrgb`                                                                |
-| `roles.ts`                  | Semantic role path constants and canonical audit contrast pairs matrix                                                  | `SEMANTIC_ROLE_PATHS`, `AUDIT_PAIRS`, `FEEDBACK_ROLES`, `feedbackBgPath`, `feedbackTextPath`, `paletteRoleExtensions`, `paletteRoleOf`                                                                                                                                 |
-| `color-names.ts`            | Vendored 144-color naming dataset and nearest-color resolution                                                          | `nearestColorName`, `COLOR_NAMES`                                                                                                                                                                                                                                      |
-| `scales.ts`                 | Modular type (`base × ratioⁿ`), 4px spacing, vertical rhythm baseline, radius                                           | `typographyScale`, `baselinePx`, `pairedLineHeights`, `rhythmScale`, `spacingScale` (comfortable 1.0 / compact 0.875), `radiusScale`                                                                                                                                   |
-| `tokens.ts`                 | Deep token-tree loader: traversal, deep-merge, tier-tagged flatten, alias resolution                                    | `loadTokenTree`, `loadTokenSources`, `flattenTokens`, `findTokenFiles`, `expandSource`, `deepMerge`, `semanticDir`, `semanticThemeFile`, `semanticThemeFileName`, `semanticThemes`, `tokenSourcePatterns`, `TOKEN_TIER_DIRS`                                           |
-| `guard.ts`                  | Anti-Tampering Guard: provenance manifests, safe dirs, verified audit stamp, spec binding                               | `checkTokensProvenance`, `writeTokensProvenance`, `checkCssProvenance`, `writeCssProvenance`, `checkAuditStamp`, `writeAuditStamp`, `removeAuditStamp`, `computeTreeHash`, `assertSafeOutDir`, `specInputHash`, `checkSpecBinding`, `decideWrite`, `publishCssOutputs` |
-| `spec.ts`                   | StyleSpec contract parser, validator, and default normalizer                                                            | `loadStyleSpec`, `validateStyleSpec`, `normalizeStyleSpec`, `GENERATED_THEMES`                                                                                                                                                                                         |
-| `token-plan.ts`             | Tier-1 primitive and semantic file planning from StyleSpec                                                              | `planTokenFiles`, `PlannedTokenFile`                                                                                                                                                                                                                                   |
-| `theme-plan.ts`             | Semantic theme generation, role targeting tables, fail-closed durable overrides                                         | `planThemes`, `PlannedTheme`                                                                                                                                                                                                                                           |
-| `audit-report.ts`           | Token contrast audit runner, per-theme evaluation, remedy suggestion generation, and delta scorecards                   | `evaluateAudit`, `computeDeltaScorecard`, `renderDeltaScorecardTable`, `floorTable`, `AuditFloors`, `AuditResult`, `PreAuditBaseline`                                                                                                                                  |
-| `compiler.ts`               | SD v5 programmatic builder: custom transforms, multi-theme consolidated CSS, typed TS/JS dictionaries                   | `buildTokens`, `buildMultiThemeTokens`, `themeSelector`, `ResolvedDictionary`, `loadThemeTokens`, `guideFromSpec`, `verifyGeneratedFiles`, `ARTIFACT_NAMES`, `artifactNames`                                                                                           |
-| `compiler.ts` (narrow seam) | In-memory DTCG→scoped CSS via `compileCssDictionary` (alias-preserving, unit-preserving, name-mapped, delta-filterable) | `compileCssDictionary`, `CompileCssDictionaryOptions`, `CompileCssDictionaryResult`                                                                                                                                                                                    |
-| `visualizer.ts`             | Single-file interactive visualizer HTML inspection surface                                                              | `renderVisualizerHtml`, `buildVisualizerModel`, `VisualizerModel`                                                                                                                                                                                                      |
-| `ui-profiles.ts`            | UI-library profile builder (shadcn, bootstrap, primevue, antd, mui, chakra, radix, fluent)                              | `buildUiProfile`, `profileFileName`, `UI_PROFILE_IDS`, `UiProfileId`                                                                                                                                                                                                   |
-| `profile-registry.ts`       | Canonical UI-library profile identifiers and artifact destination mappings                                              | `profileFileName`, `UI_PROFILE_IDS`, `UiProfileId`                                                                                                                                                                                                                     |
-| `figma.ts`                  | Bidirectional bridge between DTCG tokens and Figma Variables REST API format                                            | `dtcgTokensToFigma`, `figmaVariablesToDtcg`, `toFigmaFile`, `fromFigmaFile`, `runFigma`                                                                                                                                                                                |
-| `exit-codes.ts`             | Standard exit code taxonomy across CLI and subcommands (OK=0, USAGE=2, REFUSAL=3, AUDIT=4, VALIDATION=5)                | `EXIT`, `ExitCode`                                                                                                                                                                                                                                                     |
-| `generate.ts`               | Core 3-tier DTCG token generator from StyleSpec with override and provenance handling                                   | `generateTokens`, `runGenerate`, `GenerateTokensOptions`, `GenerateTokensResult`                                                                                                                                                                                       |
-| `audit.ts`                  | Core contrast & accessibility gatekeeper with cache and non-destructive stamp management                                | `auditTokens`, `runAudit`, `AuditTokensOptions`, `AuditTokensResult`                                                                                                                                                                                                   |
-| `build.ts`                  | Core multi-theme and UI profile CSS/TS compiler with Style Dictionary v5 programmatic engine                            | `compileTokens`, `runBuild`, `CompileTokensOptions`, `CompileTokensResult`                                                                                                                                                                                             |
-| `extract.ts`                | Core color/token extraction from local files, HTML, and rendered URLs with pre-audit baseline                           | `extractSpec`, `runExtract`, `ExtractSpecOptions`, `ExtractSpecResult`                                                                                                                                                                                                 |
-| `route.ts`                  | Core codebase state detection, routing recommendations, and companion tool scaffolding                                  | `routeProject`, `runRoute`, `RouteProjectOptions`, `RouteProjectResult`                                                                                                                                                                                                |
-| `cli-flags.ts`              | Declarative CLI flag specifications and `--help` usage formatter                                                        | `usageText`, `COMMANDS`, `COMMAND_KEYS`, `FlagSpec`, `CommandSpec`, `CommandKey`                                                                                                                                                                                       |
-| `paths.ts`                  | Portable skill paths (`import.meta.url`) vs cwd-relative user paths, fallback template resolution                       | `scriptDir`, `skillRoot`, `templatePath`, `getArg`, `hasFlag`, `fromCwd`, `isMainModule`, `resolveSkillPathPlaceholders`                                                                                                                                               |
-| `system-state.ts`           | System inspection and path resolution for spec, tokens, audit stamp, and codebase context                               | `inspectSystem`, `detectCodebaseContext`, `resolveSystemPaths`, `SystemPaths`, `SystemState`, `CodebaseContext`, `SpecState`                                                                                                                                           |
-| `diagnose.ts`               | Comprehensive design system diagnosis, findings classification, and context-tailored actions                            | `diagnoseDesignSystem`, `Finding`, `NextAction`, `Diagnosis`                                                                                                                                                                                                           |
-| `cli/index.ts`              | Unified `token-engine` CLI entry point: single-pass sync, init, audit, build, and scaffold                              | `runCli`, `runSync`, `usage`                                                                                                                                                                                                                                           |
+| Module                      | Owns                                                                                                                    | Selected exports                                                                                                                                                                                                                                                                            |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `types.ts`                  | DTCG 3-tier types, optional bootstrap `StyleSpec`, audit/build option and report types                                  | `DesignToken`, `TokenGroup`, `OklchColor`, `ColorRamp`, `StyleSpec`, `ContrastResult`, `RemedySuggestion`, `AuditReport`, `BuildTokensOptions`                                                                                                                                              |
+| `colors.ts`                 | OKLCH engine on `colorjs.io/fn` partials; registers only `sRGB` + `OKLCH` (rest tree-shaken)                            | `parseToOklch`, `dtcgToOklch`, `formatOklch`, `oklchToHex`, `dtcgColorValue`, `checkContrast`, `buildRamp` (anchor lands exactly on step 500; chroma tapers 100%→10% by offset distance), `clampToSrgb`                                                                                     |
+| `roles.ts`                  | Semantic role path constants and canonical audit contrast pairs matrix                                                  | `SEMANTIC_ROLE_PATHS`, `AUDIT_PAIRS`, `FEEDBACK_ROLES`, `feedbackBgPath`, `feedbackTextPath`, `paletteRoleExtensions`, `paletteRoleOf`                                                                                                                                                      |
+| `color-names.ts`            | Vendored 144-color naming dataset and nearest-color resolution                                                          | `nearestColorName`, `COLOR_NAMES`                                                                                                                                                                                                                                                           |
+| `scales.ts`                 | Modular type (`base × ratioⁿ`), 4px spacing, vertical rhythm baseline, radius                                           | `typographyScale`, `baselinePx`, `pairedLineHeights`, `rhythmScale`, `spacingScale` (comfortable 1.0 / compact 0.875), `radiusScale`                                                                                                                                                        |
+| `tokens.ts`                 | Baseline/theme composition, traversal, flattening, tier validation and alias resolution                                 | `loadTokenTree`, `LoadedTokenTree`, `tokenThemes`, `tokenSourceFiles`, `findTokenFiles`, `flattenTokens`, `deepMerge`, `walkTokenLeaves`, `validateTierDependencies`, `setTokenLeaf`, `TOKEN_TIER_DIRS`, `THEME_DIR`, `DEFAULT_THEME`                                                       |
+| `guard.ts`                  | Output provenance and overwrite protection, informative authored drift/bootstrap receipts, and theme-covered stamps     | `checkTokensProvenance`, `writeTokensProvenance`, `checkCssProvenance`, `writeCssProvenance`, `checkAuditStamp`, `auditStampMatches`, `writeAuditStamp`, `removeAuditStamp`, `computeTreeHash`, `assertSafeOutDir`, `specInputHash`, `checkSpecBinding`, `decideWrite`, `publishCssOutputs` |
+| `spec.ts`                   | `StyleSpec` parser, validator, and default normalizer                                                                   | `loadStyleSpec`, `validateStyleSpec`, `normalizeStyleSpec`, `GENERATED_THEMES`                                                                                                                                                                                                              |
+| `token-plan.ts`             | Tier-1 primitive and semantic file planning from `StyleSpec`                                                            | `planTokenFiles`, `PlannedTokenFile`                                                                                                                                                                                                                                                        |
+| `theme-plan.ts`             | Bootstrap theme proposals and recipe-override validation; not durable post-review application edits                     | `planThemes`, `PlannedTheme`                                                                                                                                                                                                                                                                |
+| `audit-report.ts`           | Token contrast audit runner, per-theme evaluation, remedy suggestion generation, and delta scorecards                   | `evaluateTheme`, `evaluateAudit`, `computeDeltaScorecard`, `renderDeltaScorecardTable`, `AuditFloors`, `AuditResult`, `PreAuditBaseline`                                                                                                                                                    |
+| `compiler.ts`               | SD v5 programmatic builder: custom transforms, multi-theme consolidated CSS, typed TS/JS dictionaries                   | `buildTokens`, `buildMultiThemeTokens`, `themeSelector`, `ResolvedDictionary`, `loadThemeTokens`, `guideFromSpec`, `verifyGeneratedFiles`, `ARTIFACT_NAMES`, `artifactNames`, `buildVisualizerModel`                                                                                        |
+| `compiler.ts` (narrow seam) | In-memory DTCG→scoped CSS via `compileCssDictionary` (alias-preserving, unit-preserving, name-mapped, delta-filterable) | `compileCssDictionary`, `CompileCssDictionaryOptions`, `CompileCssDictionaryResult`                                                                                                                                                                                                         |
+| `visualizer.ts`             | Single-file interactive visualizer HTML inspection surface                                                              | `renderVisualizerHtml`, `VisualizerModel`                                                                                                                                                                                                                                                   |
+| `ui-profiles.ts`            | UI-library profile builder (shadcn, bootstrap, primevue, antd, mui, chakra, radix, fluent)                              | `buildUiProfile`, `renderProfile`                                                                                                                                                                                                                                                           |
+| `profile-registry.ts`       | Canonical UI-library profile identifiers, file names and artifact destination mappings                                  | `profileFileName`, `UI_PROFILE_IDS`, `UiProfileId`                                                                                                                                                                                                                                          |
+| `figma.ts`                  | Lossy DTCG ↔ Figma Variables REST format conversion; not a live or bidirectional sync                                   | `dtcgTokensToFigma`, `figmaVariablesToDtcg`, `toFigmaFile`, `fromFigmaFile`, `runFigma`                                                                                                                                                                                                     |
+| `exit-codes.ts`             | Standard exit code taxonomy across CLI and subcommands (OK=0, USAGE=2, REFUSAL=3, AUDIT=4, VALIDATION=5)                | `EXIT`, `ExitCode`                                                                                                                                                                                                                                                                          |
+| `generate.ts`               | Three-tier DTCG bootstrap from `StyleSpec` into an empty destination, with receipt; never replacement                   | `generateTokens`, `runGenerate`, `GenerateTokensOptions`, `GenerateTokensResult`                                                                                                                                                                                                            |
+| `audit.ts`                  | Authored-tree contrast and accessibility validation; dry-run, success stamp and obsolete-stamp removal                  | `auditTokens`, `runAudit`, `AuditTokensOptions`, `AuditTokensResult`                                                                                                                                                                                                                        |
+| `build.ts`                  | Core multi-theme and UI profile CSS/TS compiler with Style Dictionary v5 programmatic engine                            | `compileTokens`, `runBuild`, `CompileTokensOptions`, `CompileTokensResult`                                                                                                                                                                                                                  |
+| `extract.ts`                | Core color/token extraction from local files, HTML, and rendered URLs with pre-audit baseline                           | `extractSpec`, `runExtract`, `ExtractSpecOptions`, `ExtractSpecResult`, `CapturePage`, `captureWithPlaywright`                                                                                                                                                                              |
+| `route.ts`                  | Core codebase state detection, routing recommendations, and companion tool scaffolding                                  | `routeProject`, `runRoute`, `RouteProjectOptions`, `RouteProjectResult`                                                                                                                                                                                                                     |
+| `cli-flags.ts`              | Declarative CLI flag specifications and `--help` usage formatter                                                        | `usageText`, `COMMANDS`, `COMMAND_KEYS`, `FlagSpec`, `CommandSpec`, `CommandKey`                                                                                                                                                                                                            |
+| `paths.ts`                  | Portable skill paths (`import.meta.url`) vs cwd-relative user paths, fallback template resolution                       | `scriptDir`, `skillRoot`, `templatePath`, `getArg`, `hasFlag`, `fromCwd`, `isMainModule`, `resolveSkillPathPlaceholders`                                                                                                                                                                    |
+| `system-state.ts`           | System inspection and path resolution for spec, tokens, audit stamp, and codebase context                               | `inspectSystem`, `detectCodebaseContext`, `resolveSystemPaths`, `SystemPaths`, `SystemState`, `CodebaseContext`, `SpecState`                                                                                                                                                                |
+| `diagnose.ts`               | Comprehensive design system diagnosis, findings classification, and context-tailored actions                            | `diagnoseDesignSystem`, `Finding`, `NextAction`, `Diagnosis`                                                                                                                                                                                                                                |
+| `cli/index.ts`              | Unified `token-engine` dispatch; `runSync` audits/compiles existing authored input only                                 | `runCli`, `runSync`, `usage`                                                                                                                                                                                                                                                                |
 
 ### Prototype runtime (`src/workbench/`)
 
 These modules are owned by `kami-design-prototype` and are not part of the shared engine. Only that skill's freshness depends on them; `src/shared/` stays the seam every skill imports.
 
-| Module                  | Owns                                                                                                        | Key exports                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `workbench-tokens.ts`   | Workbench sandbox/shell token authority: source loading, tier validation, CSS/name metadata compilation     | `loadWorkbenchTokenSources`, `buildWorkbenchTokenCss`, `WorkbenchTokenMetadata`                      |
-| `workbench-colors.ts`   | Browser-safe workbench color SDK (ramps, contrast, inspection) shared by templates and the trial calculator | `inspectColor`, `formatColor`, `formatRampLabel`, `contrastStatus`, `isInSrgb`, `calculateOklchRamp` |
-| `workbench-build.ts`    | Workbench workspace builder: token compile + programmatic Vite pair build, owned atomic publish, exit codes | `buildWorkbench`, `resolveViteToolchain`, `WorkbenchBuildError`                                      |
-| `workbench-scaffold.ts` | Workspace scaffolding, example selection and safe copy/rename into place                                    | `scaffoldWorkbench`, `WorkbenchScaffoldError`                                                        |
-| `workbench-grid.ts`     | Grid geometry math (overall width = N columns + gutters)                                                    | `calculateGrid`, `GridGeometry`                                                                      |
+| Module                  | Owns                                                                                                        | Selected exports                                                                                                    |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `workbench-tokens.ts`   | Workbench sandbox/shell token authority: source loading, tier validation, CSS/name metadata compilation     | `loadWorkbenchTokenSources`, `buildWorkbenchTokenCss`, `WorkbenchTokenMetadata`                                     |
+| `workbench-colors.ts`   | Browser-safe workbench color SDK (ramps, contrast, inspection); re-exports shared `dtcgToOklch`             | `inspectColor`, `formatColor`, `formatRampLabel`, `contrastStatus`, `isInSrgb`, `calculateOklchRamp`, `dtcgToOklch` |
+| `workbench-build.ts`    | Workbench workspace builder: token compile + programmatic Vite pair build, owned atomic publish, exit codes | `buildWorkbench`, `resolveViteToolchain`, `WorkbenchBuildError`                                                     |
+| `workbench-scaffold.ts` | Workspace scaffolding, example selection and safe copy/rename into place                                    | `scaffoldWorkbench`, `WorkbenchScaffoldError`                                                                       |
+| `workbench-grid.ts`     | Grid geometry math (overall width = N columns + gutters)                                                    | `calculateGrid`, `GridGeometry`                                                                                     |
 
 ## 3. Token tiers and alias discipline
 
 ```mermaid
 graph LR
-    subgraph Tier1 ["Tier 1: primitive/ (Raw Values Only)"]
+    subgraph Tier1 ["Tier 1: primitive/ (raw values)"]
         direction TB
-        Ramps["🎨 OKLCH Ramps<br/>color.cerulean.50..950<br/>color.neutral.50..950"]
-        Dims["📏 Spatial Primitives<br/>spacing.4: 1rem<br/>radius.md: 8px"]
-        Type["🔤 Typography Primitives<br/>font-size.base: 1rem<br/>font-family.sans: Inter"]
+        Ramps["🎨 Color ramps<br/>color.primary.50..950<br/>color.neutral.50..950"]
+        Dims["📏 Spatial primitives<br/>spacing.4: 1rem<br/>radius.md: 8px"]
+        Type["🔤 Typography primitives<br/>font-size.base: 1rem<br/>font-family.sans: Inter"]
     end
 
-    subgraph Tier2 ["Tier 2: semantic/ (Shared Baseline + Sparse themes/<name>/ Overlays)"]
+    subgraph Tier2 ["Tier 2: semantic/ (shared baseline + sparse themes/<name>/ overlays)"]
         direction TB
-        SemText["📝 Text Roles<br/>text.primary → {color.neutral.950}<br/>text.muted → {color.neutral.600}"]
-        SemBg["🖼️ Surface Roles<br/>bg.canvas → {color.neutral.50}<br/>bg.surface → {color.neutral.100}"]
-        SemAction["⚡ Action Roles<br/>action.primary → {color.cerulean.500}<br/>action.hover → {color.cerulean.600}"]
+        SemColor["🎨 Semantic color<br/>text.primary → {color.neutral.900}<br/>text.secondary → {color.neutral.700}<br/>bg.canvas → {color.neutral.50}<br/>bg.surface → {color.neutral.100}<br/>action.primary → {color.primary.800}"]
+        SemLayout["📐 Semantic layout<br/>layout.inset.md → {spacing.4}"]
+        SemRadius["◌ Semantic radius<br/>semantic.radius.control → {radius.md}"]
+        SemType["🔤 Semantic type<br/>semantic.font-size.control → {font-size.base}"]
     end
 
-    subgraph Tier3 ["Tier 3: component/ (Component Aliases)"]
+    subgraph Tier3 ["Tier 3: component/ (component aliases)"]
         direction TB
-        Btn["🔘 Button Bindings<br/>button.bg → {semantic.color.action.primary}<br/>button.text → {semantic.color.action.primary-text}<br/>button.radius → {semantic.radius.control}"]
-        Card["🃏 Card Bindings<br/>card.bg → {semantic.color.bg.surface}<br/>card.border → {semantic.color.border.default}"]
-        Input["⌨️ Input Bindings<br/>input.bg → {semantic.color.bg.canvas}<br/>input.focus → {semantic.color.border.focus}"]
+        Btn["🔘 Button<br/>bg → {semantic.color.action.primary}<br/>padding-x → {layout.inset.md}<br/>radius → {semantic.radius.control}"]
+        Card["🃏 Card<br/>bg → {semantic.color.bg.surface}<br/>padding → {layout.inset.lg}"]
+        Input["⌨️ Input<br/>bg → {semantic.color.bg.canvas}<br/>focus-border → {semantic.color.border.focus}"]
     end
 
-    subgraph Gate ["🔐 token-engine audit Gatekeeper"]
-        Enforce["Rules Enforced:<br/>1. Primitive values raw; semantic → primitive; component → semantic<br/>2. All aliases resolve (cycle depth ≤ 16)<br/>3. 42 role pairs pass WCAG ≥ 4.5:1 & APCA ≥ 60<br/>4. Stamp covers every audited theme"]
-    end
+    Gate["🔐 Audit gate<br/>tier direction · alias resolution (≤16)<br/>per-kind contrast floors<br/>stamp covers emitted appearances"]
 
-    Ramps --> SemText
-    Ramps --> SemBg
-    Ramps --> SemAction
-    Dims --> Btn
-    Dims --> Card
-    Dims --> Input
-    SemAction --> Btn
-    SemBg --> Card
-    SemBg --> Input
+    Ramps --> SemColor
+    Dims --> SemLayout
+    Dims --> SemRadius
+    Type --> SemType
+    SemColor --> Btn
+    SemColor --> Card
+    SemColor --> Input
+    SemLayout --> Btn
+    SemLayout --> Card
+    SemLayout --> Input
+    SemRadius --> Btn
+    SemRadius --> Input
+    SemType --> Btn
+    SemType --> Input
 
-    Tier2 -.-> Enforce
-    Tier3 -.-> Enforce
+    Tier2 -.-> Gate
+    Tier3 -.-> Gate
 
     classDef tier1 fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#000
     classDef tier2 fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#000
@@ -226,32 +216,33 @@ graph LR
     classDef gate fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#000
 
     class Ramps,Dims,Type tier1
-    class SemText,SemBg,SemAction tier2
+    class SemColor,SemLayout,SemRadius,SemType tier2
     class Btn,Card,Input tier3
-    class Enforce gate
+    class Gate gate
 ```
 
-- `primitive/` — only raw values: structured OKLCH colors, px dimensions, font stacks/weights, raw grid gutters.
-- `semantic/` — the shared light/default baseline in category files (`color`, `spacing` for `layout.*`, `radius`, `typography`), alias-only.
-- `component/` — 9 component files, alias-only to semantic roles (including radius and font-size roles).
-- `themes/<name>/` — sparse alias patches of existing baseline paths; unchanged tokens inherit the baseline. Matching category filenames aid review, not override identity.
-- `token-engine audit` checks the canonical contrast matrix, dependency direction (primitive raw; semantic → primitive; component → semantic), alias resolution (cycle depth ≤16), and records the audited theme names in the stamp. `build` requires coverage for the themes it emits. `--min-ratio` default 4.5; a negative probe such as `--min-ratio 21` exits 4 (`EXIT.AUDIT`).
+- Tier is determined by the source directory, not by the first segment of a dotted token path. `layout.*` in `semantic/spacing.tokens.json` is a semantic tier alias even though its root key is not `semantic`.
+- `primitive/` — only raw values, organized by color, typography, spacing, radius, grid, shadow, animation and z-index. Dimensions carry their authored unit; `rem` and `px` are both valid.
+- `semantic/` — the shared light/default baseline, alias-only. Category files bind `color`/`semantic.color`, `spacing`/`layout.*`, `radius`/`semantic.radius`, and `typography`/`semantic.font-size` to primitive targets.
+- `component/` — alias-only component bindings to semantic color, radius, type and layout roles. A component alias may target `layout.*`; that target remains semantic-tier.
+- `themes/<name>/` — sparse alias patches of existing baseline paths; unchanged tokens inherit the baseline. Overrides must match an existing path and preserve compatible type/tier identity. The theme directory and token path establish identity; matching category filenames only aid review.
+- Audit validates tier direction, alias resolution (cycle depth ≤16), existing-path/override discipline, and contrast under per-kind defaults: text WCAG 4.5:1 / APCA |Lc| 60, border 3:1 / 30, decorative 1:1 / 0. `AUDIT_PAIRS` in `roles.ts` defines the checked role pairs. `--min-ratio` and `--min-apca` adjust only text floors. `build` requires stamp coverage for the appearances it emits.
 
-## 4. Build pipeline — six decisions that each fixed a real failure
+## 4. Build pipeline — decisions that fixed real failures
 
-1. **One Vite pass per skill** (`scripts/build-all.mjs`, `scripts/build-engine.mjs`, `SKILL_ENTRY`, Rolldown `codeSplitting: false`). A single multi-entry build emits shared `_chunks/`, so a copied skill folder breaks. Per-skill passes inline shared code into each skill's standalone `.mjs`, staged into a temp dir and atomically published to `skills/`. Entry discovery, filtering, and freshness-cache verification are consolidated in `scripts/build-engine.mjs`. Full rationale: `ARCHITECTURE.md` §4 (Vite / Rolldown engine).
-2. **SSR/Node build on Vite 8 / Rolldown** (`node` export condition scoped via `ssr.resolve` + `environments.ssr.resolve`, `ssr: { target: 'node', noExternal: true }`, all Node builtins external, Oxc minify, `#!/usr/bin/env node` banner). Default client conditions resolve SD's `./fs` export to the browser memfs shim — outputs go to memory and zero files land on disk. Two Rolldown-specific guards: `treeshake.moduleSideEffects` is a predicate that keeps side effects only for SD's `fs-node.js` (its top-level `setFs()` call swaps memfs → node:fs; a blanket `false` drops it and silently restores memfs), and `prettier` is external (SD lazy-imports it only inside JS/TS output formats this engine never emits; Rolldown's inlining otherwise embeds ~450 kB of dead parser). Rolldown also retains colorjs.io's full color-space registry (+~65 kB per skill vs Vite 7) — accepted, documented here.
-3. **In-process token merge, inline `tokens`** (`loadTokenSources`/`expandSource` in `tokens.ts`). SD's bundled glob loader (`@bundled-es-modules/glob`) does not survive re-bundling into a standalone `.mjs`; build globs are cwd-relative with forward slashes, expanded here instead. `build.mjs` fails closed when an expected output file is missing.
+1. **One Vite pass per skill** (`scripts/build-all.mjs`, `scripts/build-engine.mjs`, `SKILL_ENTRY`, Rolldown `codeSplitting: false`). A single multi-entry build emits shared `_chunks/`, so a copied skill folder breaks. Per-skill passes inline shared code into each skill's standalone `.mjs`, staged into a temp dir and atomically published to `skills/`. `scripts/build-engine.mjs` owns entry discovery, package hashing and build stamps/`isSkillStale`; `scripts/build-all.mjs` and `vite.config.ts` own build-pass orchestration and the internal helper filter; `scripts/link-skills.mjs` invokes the freshness check. CI diff-gates committed `skills/` against a fresh build.
+2. **SSR/Node build on Vite 8 / Rolldown** (`node` export condition scoped via `ssr.resolve` + `environments.ssr.resolve`, `ssr: { target: 'node', noExternal: true }`, Node builtins, Prettier and Playwright external, `#!/usr/bin/env node` banner). Vite 8 / Rolldown's default minifier is Oxc; the portable browser helper is the exception: it targets ES2022, uses no Node SSR transform and has no shebang. Default client conditions resolve SD's `./fs` export to the browser memfs shim — outputs go to memory and zero files land on disk. The `treeshake.moduleSideEffects` predicate retains SD's `fs-node.js` side effect (its top-level `setFs()` call swaps memfs → node:fs); a blanket `false` drops it and silently restores memfs. Rolldown also retains colorjs.io's full color-space registry (+~65 kB per skill vs Vite 7) — accepted and documented here.
+3. **In-process token merge, inline `tokens`** (`loadTokenTree`/`tokenSourceFiles` in `tokens.ts`). SD's bundled glob loader (`@bundled-es-modules/glob`) does not survive re-bundling into a standalone `.mjs`; build globs are cwd-relative with forward slashes, expanded here instead. `scripts/build-all.mjs` fails closed when a staged resource or expected output file is missing.
 4. **Anti-Tampering Guard** (`src/shared/guard.ts`). Generated outputs carry provenance manifests (`.token-engine-tokens-manifest.json` in token trees, `.token-engine-css-manifest.json` in CSS out dirs) with per-file SHA-256 hashes and the input hash. `generate` refuses any non-empty destination, so it can never rewrite a reviewed tree; `build` refuses to overwrite changed or missing manifest files unless `--force` (extra user files never block); `audit` reports provenance drift without failing on authored edits; output dirs equal to/ancestral to cwd or the home dir are refused. Full findings: `docs/security/architecture-audit.md`.
-5. **Unified zero-dependency CLI bundling** (`src/cli/index.ts` → `skills/kami-design-tokens/scripts/token-engine.mjs`). A dedicated Vite SSR pass inlines all shared modules, Style Dictionary v5, and color science into a single executable binary (`chmod 0o755`). Packaged as `"bin": { "token-engine": "skills/kami-design-tokens/scripts/token-engine.mjs" }` for checkout usage; installed skills bundle the binary at `<skill-root>/scripts/token-engine.mjs` for standalone agent execution with zero npm dependencies. Bundled templates are synced from `src/shared/templates` into each package at publish time.
-6. **skills.sh zero-build discovery** (`scripts/build-engine.mjs`). Coding agent package managers like `npx skills add` (skills.sh) clone git repositories and copy skill folders without invoking any build steps. Because `kami-design-tokens` requires its bundled CLI binary (`scripts/token-engine.mjs`) and shared templates, copying raw `src/skills/` produces a non-functional installation. `npm run build` publishes each built package directly into `skills/<skill>/`, while CI diff-gates verify zero drift.
-7. **Workbench browser pair and single CLI.** `kami-design-prototype/scripts/workbench.ts` exposes `scaffold --root <ws> [--example sample-library|booking|electronics-store]`, `build --root <ws> [--site-plan <plan.md>] [--toolchain <dir>]` and `grid` (one CLI; no separate grid/color-tools executables). Workspaces keep authored inputs under `src/` and serve generated output from `public/` (HTML + `build/workbench.js` + `build/workbench.css` + ownership marker). Sandbox and shell DTCG sources compile through the narrow `compileCssDictionary` seam (`src/shared/compiler.ts`) and `src/workbench/workbench-tokens.ts`; the browser `src/workbench/workbench-colors.ts` SDK is inlined into the final pair and also published internally as editable scaffold input at `assets/scaffold/components/color-tools.mjs` (ES2022, no Node shebang). `scripts/build-all.mjs` builds the staged scaffold to its `public/` tree with `--toolchain=<repoRoot>`, publishes that as `assets/templates/` before publish/stamp; browser/preview/scaffold/grid/help run with Node alone.
+5. **Unified CLI bundling** (`src/cli/index.ts` → `skills/kami-design-tokens/scripts/token-engine.mjs`). A dedicated Vite SSR pass inlines all shared modules, Style Dictionary v5, and color science into a single executable binary (`chmod 0o755`). Packaged as `"bin": { "token-engine": "skills/kami-design-tokens/scripts/token-engine.mjs" }` for checkout usage; installed skills bundle the binary at `<skill-root>/scripts/token-engine.mjs` for standalone agent execution with zero npm dependencies. Shared templates and assets are injected by `syncSkillPackages` as listed in the resource-origin table; the setup package receives its own copy of the CLI bundle.
+6. **skills.sh zero-build discovery** (`scripts/build-engine.mjs`). Coding agent package managers like `npx skills add` (skills.sh) clone git repositories and copy skill folders without invoking any build steps. Because `kami-design-tokens` requires its bundled CLI binary (`scripts/token-engine.mjs`) and shared templates, copying raw `src/skills/` produces a non-functional installation. `npm run build` publishes each built package directly into `skills/<skill>/`; `.github/workflows/check.yml` diff-gates committed output with `git status --porcelain -- skills/`.
+7. **Workbench browser pair and single CLI.** `src/skills/kami-design-prototype/scripts/workbench.ts` exposes `scaffold --root <ws> [--example sample-library|booking|electronics-store]`, `build --root <ws> [--site-plan <plan.md>] [--toolchain <dir>]` and `grid` (one CLI; no separate grid/color-tools executables). Workspaces keep authored inputs under `src/` and serve generated output from `public/` (HTML + `build/workbench.js` + `build/workbench.css` + ownership marker). Sandbox and shell DTCG sources compile through the narrow `compileCssDictionary` seam (`src/shared/compiler.ts`) and `src/workbench/workbench-tokens.ts`; the browser `src/workbench/workbench-colors.ts` SDK is inlined into the final pair and also published internally as editable scaffold input at `assets/scaffold/components/color-tools.mjs` (ES2022, no Node shebang). `scripts/build-all.mjs` builds the staged scaffold to its `public/` tree with `--toolchain=<repoRoot>` and publishes that as `assets/templates/`. Prebuilt pages and scaffold/grid/help run with Node alone; rebuilding edited workspace sources requires an explicitly available Vite 8 toolchain.
 
 ## 5. Verified behavior (tests, packaged smoke, evaluations)
 
 Verification layers:
 
-1. **Automated unit test suite** (`npm test`, `test/**/*.test.mjs` via Node.js built-in `node:test` runner with zero external dependencies). Covers pure engine contracts: OKLCH gamut clamping and ramp anchor landing at step 500 (`test/colors.test.mjs`), modular type scale and rhythm grid baseline snapping (`test/scales.test.mjs`), token tree deep-merge, tier flattening, and alias cycle detection (`test/tokens.test.mjs`), StyleSpec validation, normalization, and catalog-name warnings (`test/spec.test.mjs`), tamper detection, spec binding, and audit stamp lifecycle (`test/guard.test.mjs`), audit contrast pairs and remedy step suggestions (`test/audit.test.mjs`), override path fail-closed validation (`test/theme-plan.test.mjs`), UI profile mappings (`test/ui-profiles.test.mjs`), and CLI command routing (`test/cli.test.mjs`).
-2. **Portable smoke and gold-standard regression** (`npm run lint:css` via `scripts/sample-css.mjs`). Portable proof: `skills/*` run across generate, audit, and 10 build profiles (including CSS variable syntax, Tailwind v4 `@theme`, and UI profiles). Sample emitted CSS passes stylelint and 12-file gold-diff.
-3. **Scripted CLI integration smoke** (`scripts/smoke-design-tokens.mjs`). Executes the packaged CLI directly across six fixture phases: codebase context discovery, pre-audit baseline generation, single-pass sync, artifact emission, kami-design-token-setup seam handoff, and preview generation. This proves deterministic CLI and packaging behavior; preview file creation does not prove browser rendering, human acceptance, or agent guidance-following.
+1. **Automated unit test suite** (`npm test`, `test/**/*.test.mjs` via Node.js built-in `node:test` runner with a repo-local loader/TS resolver; no external test framework). Covers pure engine contracts: OKLCH gamut clamping and ramp anchor landing at step 500 (`test/colors.test.mjs`), modular type scale and rhythm grid baseline snapping (`test/scales.test.mjs`), token tree deep-merge, tier flattening, and alias cycle detection (`test/tokens.test.mjs`), StyleSpec validation, normalization, and catalog-name warnings (`test/spec.test.mjs`), tamper detection, spec binding, and audit stamp lifecycle (`test/guard.test.mjs`), audit contrast pairs and remedy step suggestions (`test/audit.test.mjs`), override path fail-closed validation (`test/theme-plan.test.mjs`), UI profile mappings (`test/ui-profiles.test.mjs`), and CLI command routing (`test/cli.test.mjs`).
+2. **Example-tree gold and CSS lint** (`npm run lint:css` via `scripts/sample-css.mjs`). The packaged tokens CLI generates from `tokens.config.example.json`, builds light and dark plus eight UI profiles, compares 12 gold files, and runs Stylelint with repository dependencies. This is example-tree regression proof, not arbitrary-tree portability or runtime browser proof.
+3. **Packaged CLI smoke** (`scripts/smoke-design-tokens.mjs`). Executes the packaged CLI across six fixture phases: init dry-run discovery, pre-audit extraction baseline, explicit generate plus sync, artifact assertions, the token-setup seam, and visualizer marker checks. It proves deterministic CLI and packaging behavior at those surfaces; markers do not prove rendered Preview correctness, browser rendering, human acceptance, or agent guidance-following. Additional packaged runners (`scripts/smoke-all.mjs`, `scripts/smoke-skill-contract.mjs`, `scripts/smoke-install.mjs`) cover broader skill, contract and install checks.
 4. **Agent evaluation cases** (`evals/`). Behavioral acceptance scenarios run by an agent against the published package (for example `evals/reference-image/SCENARIO.md`) and graded against written criteria, then reported with observed evidence and unverified surfaces. These are manual, evidence-producing runs: no runner executes them in CI, and a `RESULTS*.md` file describes only the run it records. See `evals/README.md`.
