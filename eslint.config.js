@@ -4,18 +4,28 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   // Frozen archive snapshots stay inert: byte-preserved, never linted as app code.
-  { ignores: ['docs/archive/prototype-workbench/**'] },
-  { ignores: ['dist/**', 'node_modules/**', 'smoke/**', 'smoke-*.mjs', 'skills/**'] },
-  // Local, gitignored run artifacts: private prototype workspaces and smoke output.
-  { ignores: ['.smoke-run/**'] },
+  { ignores: ['docs/archive/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'smoke/**',
+      'smoke-*.mjs',
+      'skills/**',
+      'release/**',
+      'release.tmp/**',
+    ],
+  },
+  // Local, gitignored run artifacts: private prototype workspaces, smoke output, evaluation runs.
+  { ignores: ['.smoke-run/**', 'evals/.runs/**'] },
   // Design workspace: generated snapshots and preserved archives stay inert;
   // authored prototype sources are browser code like the scaffold.
   {
     ignores: [
-      'design/archive/**',
-      'design/prototypes/*/public/**',
-      'design/prototypes/*/src/components/color-tools.mjs',
-      'design/reviews/**',
+      '.kami-design/archive/**',
+      '.kami-design/prototypes/*/public/**',
+      '.kami-design/prototypes/*/src/components/color-tools.mjs',
+      '.kami-design/reviews/**',
     ],
   },
   eslint.configs.recommended,
@@ -49,9 +59,9 @@ export default tseslint.config(
   },
   {
     files: [
-      'src/skills/prototype-workbench/assets/scaffold/components/*.js',
-      'src/skills/prototype-workbench/assets/examples/**/*.js',
-      'design/prototypes/*/src/**/*.js',
+      'src/skills/kami-design-prototype/assets/scaffold/components/*.js',
+      'src/skills/kami-design-prototype/assets/examples/**/*.js',
+      '.kami-design/prototypes/*/src/**/*.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,

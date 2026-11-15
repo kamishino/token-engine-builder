@@ -8,8 +8,10 @@ release/
 .DS_Store
 /.smoke-run
 
-# Design workspace: authored sources are versioned; generated snapshots are not.
-/design/prototypes/*/public/
-/design/prototypes/*/staging/
-/design/archive/**/build/
-/design/.rollback/
+# This checkout's design hub is local verification scaffolding, not repository source:
+# it is derived from the shipped worked example and rebuilt by the CLI. The exclusion is
+# repo-local; shipped guidance still tells consumer projects to version authored hub files.
+/.kami-design/
+
+# Disposable raw output from agent evaluation runs (authored cases and reports stay versioned).
+/evals/.runs/

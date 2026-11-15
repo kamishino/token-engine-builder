@@ -17,7 +17,15 @@ src/skills/**/*.css
 src/skills/**/*.html
 
 # Frozen archive snapshots (byte-preserved, never reformatted)
-docs/archive/prototype-workbench/
-design/archive/
-design/prototypes/
-design/reviews/
+docs/archive/
+
+# The consumer design hub is authored working state: receipts stay byte-preserved, and a
+# project's own formatting policy governs its files.
+.kami-design/
+
+# Frozen run receipts and disposable run output
+evals/**/RESULTS*.md
+evals/.runs/
+.smoke-run/
+release/
+/release.tmp/
