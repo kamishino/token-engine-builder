@@ -40,9 +40,9 @@ export function mountWorkbench({ document: doc, project, model } = {}) {
       root: projectRoot,
       website: project.website,
       openPage: ({ id, params }) => {
-        const query = params ?? '';
+        const query = params ? new URLSearchParams(params).toString() : '';
         const base = (frame.getAttribute('src') ?? './preview.html').split('#')[0];
-        const hash = `#/${id}${query ? (query.startsWith('?') ? query : `?${query}`) : ''}`;
+        const hash = `#/${id}${query ? `?${query}` : ''}`;
         if (frameReady()) frame.contentDocument.defaultView.location.hash = hash;
         else frame.src = `${base}${hash}`;
         if (doc.location.hash !== '#preview') doc.location.hash = 'preview';

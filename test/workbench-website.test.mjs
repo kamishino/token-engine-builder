@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateWebsite } from '../src/skills/prototype-workbench/assets/scaffold/components/website.js';
+import { bindWebsitePlan } from '../src/skills/prototype-workbench/assets/scaffold/components/website.js';
 
 const render = () => ({ destroy() {} });
 
-function base(overrides = {}) {
+function plan(overrides = {}) {
   return {
+    kind: 'website-plan',
+    schemaVersion: 1,
     title: 'Example site',
-    stage: 'website-overview',
     entry: 'home',
     pages: [
-      { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry', render },
+      { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
       {
         id: 'listing',
         label: 'Listing',
@@ -18,195 +19,126 @@ function base(overrides = {}) {
         parentId: 'home',
         required: true,
         reason: 'Browse',
-        render,
       },
     ],
     flows: [{ id: 'browse', label: 'Browse', pageIds: ['home', 'listing'], success: 'Sees items' }],
+    trialPageIds: ['home', 'listing'],
+    planRevision: 'abc',
     ...overrides,
   };
 }
 
-test('validateWebsite accepts a complete website descriptor', () => {
-  assert.equal(validateWebsite(base()).title, 'Example site');
+test('bindWebsitePlan binds renderers to plan metadata for a style trial', () => {
+  const website = bindWebsitePlan(plan(), {
+    stage: 'style-trial',
+    renderers: { home: render },
+    createState: () => ({ cart: [] }),
+  });
+  assert.equal(website.title, 'Example site');
+  assert.equal(website.entry, 'home');
+  assert.equal(website.stage, 'style-trial');
+  assert.equal(website.pages.find((page) => page.id === 'home').render, render);
+  assert.equal(website.pages.find((page) => page.id === 'listing').render, undefined);
+  assert.deepEqual(website.trialPageIds, ['home', 'listing']);
 });
 
-test('validateWebsite refuses duplicate and malformed page ids', () => {
+test('bindWebsitePlan refuses an unknown renderer id', () => {
   assert.throws(
     () =>
-      validateWebsite(
-        base({
-          pages: [
-            { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry', render },
-            { id: 'home', label: 'Again', type: 'landing', required: true, reason: 'Dupe', render },
-          ],
-        }),
-      ),
-    /Invalid website: duplicate page id "home"/,
-  );
-  assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [
-            {
-              id: 'Home Page',
-              label: 'Home',
-              type: 'landing',
-              required: true,
-              reason: 'Entry',
-              render,
-            },
-          ],
-        }),
-      ),
-    /must be kebab-case/,
+      bindWebsitePlan(plan(), {
+        stage: 'style-trial',
+        renderers: { home: render, ghost: render },
+      }),
+    /Invalid website: renderer "ghost" is not a page in the plan/,
   );
 });
 
-test('validateWebsite refuses unknown parents and hierarchy cycles', () => {
+test('bindWebsitePlan refuses a renderer on an external boundary', () => {
+  const site = plan({
+    pages: [
+      { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
+      {
+        id: 'pay',
+        label: 'Pay',
+        type: 'external boundary',
+        parentId: 'home',
+        required: true,
+        reason: 'Provider',
+        external: 'Provider side',
+      },
+    ],
+    flows: [],
+    trialPageIds: ['home'],
+  });
   assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [
-            { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry', render },
-            {
-              id: 'orphan',
-              label: 'Orphan',
-              type: 'detail',
-              parentId: 'missing',
-              required: true,
-              reason: 'Orphan',
-              render,
-            },
-          ],
-        }),
-      ),
-    /unknown parent "missing"/,
-  );
-  assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [
-            {
-              id: 'home',
-              label: 'Home',
-              type: 'landing',
-              parentId: 'listing',
-              required: true,
-              reason: 'Entry',
-              render,
-            },
-            {
-              id: 'listing',
-              label: 'Listing',
-              type: 'listing',
-              parentId: 'home',
-              required: true,
-              reason: 'Browse',
-              render,
-            },
-          ],
-        }),
-      ),
-    /hierarchy cycle/,
+    () => bindWebsitePlan(site, { stage: 'style-trial', renderers: { home: render, pay: render } }),
+    /external boundary "pay" cannot have a renderer/,
   );
 });
 
-test('validateWebsite refuses a missing or unrenderable entry page', () => {
-  assert.throws(() => validateWebsite(base({ entry: 'nope' })), /entry names unknown page "nope"/);
+test('bindWebsitePlan requires a rendered entry and a valid stage', () => {
   assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [{ id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' }],
-          flows: [],
-        }),
-      ),
-    /entry page "home" must be rendered/,
-  );
-});
-
-test('validateWebsite refuses conflicting external and rendered pages', () => {
-  assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [
-            { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry', render },
-            {
-              id: 'pay',
-              label: 'Pay',
-              type: 'payment',
-              parentId: 'home',
-              required: true,
-              reason: 'Provider',
-              render,
-              external: 'Provider side',
-            },
-          ],
-        }),
-      ),
-    /cannot be both rendered and an external boundary/,
-  );
-});
-
-test('validateWebsite refuses unknown flow pages and duplicate flow ids', () => {
-  assert.throws(
-    () =>
-      validateWebsite(
-        base({ flows: [{ id: 'buy', label: 'Buy', pageIds: ['home', 'ghost'], success: 'Done' }] }),
-      ),
-    /flow "buy" names unknown page "ghost"/,
+    () => bindWebsitePlan(plan(), { stage: 'style-trial', renderers: {} }),
+    /entry page "home" must have a renderer/,
   );
   assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          flows: [
-            { id: 'buy', label: 'Buy', pageIds: ['home'], success: 'One' },
-            { id: 'buy', label: 'Buy again', pageIds: ['home'], success: 'Two' },
-          ],
-        }),
-      ),
-    /duplicate flow id "buy"/,
+    () => bindWebsitePlan(plan(), { stage: 'draft', renderers: { home: render } }),
+    /stage must be "style-trial" or "website-overview"/,
+  );
+  assert.throws(
+    () => bindWebsitePlan(undefined, { stage: 'style-trial' }),
+    /a validated website plan is required/,
   );
 });
 
 test('a completed overview requires every required internal page to render', () => {
   assert.throws(
-    () =>
-      validateWebsite(
-        base({
-          pages: [
-            { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry', render },
-            {
-              id: 'cart',
-              label: 'Cart',
-              type: 'cart',
-              parentId: 'home',
-              required: true,
-              reason: 'Review',
-            },
-          ],
-          flows: [{ id: 'buy', label: 'Buy', pageIds: ['home', 'cart'], success: 'Ordered' }],
-        }),
-      ),
-    /required internal page "cart" is neither rendered nor an external boundary/,
+    () => bindWebsitePlan(plan(), { stage: 'website-overview', renderers: { home: render } }),
+    /required internal page "listing" has no renderer for a complete overview/,
+  );
+  assert.doesNotThrow(() =>
+    bindWebsitePlan(plan(), {
+      stage: 'website-overview',
+      renderers: { home: render, listing: render },
+    }),
   );
 });
 
-test('a style trial may leave non-entry pages planned', () => {
-  const website = base({ stage: 'style-trial' });
-  website.pages[1] = {
-    id: 'listing',
-    label: 'Listing',
-    type: 'listing',
-    parentId: 'home',
-    required: true,
-    reason: 'Browse',
-  };
-  website.flows = [{ id: 'browse', label: 'Browse', pageIds: ['home'], success: 'Sees home' }];
-  assert.equal(validateWebsite(website).stage, 'style-trial');
+test('an overview also requires flow destinations to render', () => {
+  const site = plan({
+    pages: [
+      { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
+      { id: 'cart', label: 'Cart', type: 'cart', parentId: 'home', required: false, reason: 'Optional' },
+      {
+        id: 'pay',
+        label: 'Pay',
+        type: 'external boundary',
+        parentId: 'home',
+        required: true,
+        reason: 'Provider',
+        external: 'Provider side',
+      },
+    ],
+    flows: [{ id: 'buy', label: 'Buy', pageIds: ['home', 'cart', 'pay'], success: 'Ordered' }],
+    trialPageIds: ['home'],
+  });
+  assert.throws(
+    () => bindWebsitePlan(site, { stage: 'website-overview', renderers: { home: render } }),
+    /flow "buy" includes page "cart" with no renderer/,
+  );
+});
+
+test('prototype property names are not bound as renderers', () => {
+  const site = plan({
+    pages: [{ id: 'constructor', label: 'Home', type: 'landing', required: true, reason: 'Entry' }],
+    entry: 'constructor',
+    flows: [],
+    trialPageIds: ['constructor'],
+  });
+  assert.throws(
+    () => bindWebsitePlan(site, { stage: 'style-trial', renderers: {} }),
+    /entry page "constructor" must have a renderer/,
+  );
+  const bound = bindWebsitePlan(site, { stage: 'style-trial', renderers: { constructor: render } });
+  assert.equal(bound.pages[0].render, render);
 });

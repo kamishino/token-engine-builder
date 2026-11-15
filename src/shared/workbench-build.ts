@@ -25,6 +25,11 @@ import { pathToFileURL } from 'node:url';
 import { EXIT } from './exit-codes.js';
 import { buildWorkbenchTokenCss } from './workbench-tokens.js';
 import type { WorkbenchTokenMetadata } from './workbench-tokens.js';
+import { readWebsitePlan, websitePlanMetadata } from './website-plan.js';
+import type { WebsitePlanMetadata } from './website-plan.js';
+
+const SITE_PLAN_MODULE = 'virtual:workbench-site-plan';
+const SITE_PLAN_IMPORT = /(?:from\s*|import\s*)\(?\s*['"]virtual:workbench-site-plan['"]/;
 
 export const WORKBENCH_OUTPUT_OWNER = 'prototype-workbench';
 /** Core files every valid published tree must contain (slash-relative). */
@@ -270,12 +275,33 @@ export interface BuildWorkbenchOptions {
   root: string;
   /** Explicit Vite 8 toolchain directory, if any. */
   toolchain?: string | undefined;
+  /** Canonical reviewed website plan supplying structural metadata. */
+  sitePlan?: string | undefined;
 }
 
 export interface BuildWorkbenchResult {
   root: string;
   viteVersion: string;
   files: string[];
+}
+
+/** True when authored browser sources import the website-plan virtual module. */
+function websitePlanRequired(srcDir: string): boolean {
+  const componentsDir = join(srcDir, 'components');
+  if (!existsSync(componentsDir)) return false;
+  const pending = [componentsDir];
+  while (pending.length > 0) {
+    const dir = pending.pop();
+    if (dir === undefined) break;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const abs = join(dir, entry.name);
+      if (entry.isDirectory()) pending.push(abs);
+      else if (entry.isFile() && /\.(?:js|mjs|ts)$/.test(entry.name)) {
+        if (SITE_PLAN_IMPORT.test(readFileSync(abs, 'utf8'))) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /**
@@ -303,6 +329,27 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
   }
   const publicDir = join(root, 'public');
   if (existsSync(publicDir)) validateWorkbenchOutput(publicDir);
+
+  let sitePlan: WebsitePlanMetadata | null = null;
+  if (options.sitePlan !== undefined) {
+    const planPath = resolve(options.sitePlan);
+    if (planPath.startsWith(join(srcDir, 'assets') + sep)) {
+      throw new WorkbenchBuildError(
+        EXIT.USAGE,
+        `website plan "${planPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`,
+      );
+    }
+    try {
+      sitePlan = websitePlanMetadata(readWebsitePlan(planPath));
+    } catch (error) {
+      throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
+    }
+  } else if (websitePlanRequired(srcDir)) {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      'this website imports virtual:workbench-site-plan; rebuild with --site-plan <design/plans/<brief>.md> pointing at the confirmed Markdown plan',
+    );
+  }
 
   let tokenCss: string;
   let tokenMetadata: WorkbenchTokenMetadata;
@@ -343,6 +390,7 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
       if (id === 'virtual:workbench-tokens' || id === 'virtual:workbench-tokens.css') {
         return `\0${id}`;
       }
+      if (id === SITE_PLAN_MODULE) return `\0${id}`;
       return null;
     },
     load(id: string) {
@@ -350,6 +398,10 @@ export async function buildWorkbench(options: BuildWorkbenchOptions): Promise<Bu
         return `export default ${JSON.stringify(tokenMetadata)};\n`;
       }
       if (id === '\0virtual:workbench-tokens.css') return tokenCss;
+      if (id === `\0${SITE_PLAN_MODULE}`) {
+        if (sitePlan === null) throw new WorkbenchBuildError(EXIT.USAGE, 'website plan metadata is missing');
+        return `export default ${JSON.stringify(sitePlan)};\n`;
+      }
       return null;
     },
   };

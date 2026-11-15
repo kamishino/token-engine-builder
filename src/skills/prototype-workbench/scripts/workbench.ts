@@ -15,10 +15,12 @@ export const WORKBENCH_USAGE = [
   'Usage: workbench.mjs <build|grid|scaffold|--help> [options]',
   '',
   'Commands:',
-  '  build --root <workspace> [--toolchain <dir>]',
+  '  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]',
   '      Compile DTCG tokens and bundle build/workbench.js + build/workbench.css.',
   '      --root defaults to the current directory. The Vite 8 toolchain is',
   '      resolved from --toolchain or the workspace/ancestor node_modules.',
+  '      --site-plan supplies the confirmed Markdown website plan whose typed',
+  '      json block owns page and journey structure.',
   '  grid --width <number> --columns <integer> --gutter <number>',
   '      Print grid geometry JSON (W = N x C + (N-1) x G).',
   '  scaffold --root <workspace> [--example sample-library|booking|electronics-store]',
@@ -133,8 +135,14 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
   if (command === 'build') {
     const root = fromCwd(getArg(rest, '--root', '.'));
     const toolchain = getArg(rest, '--toolchain');
+    const sitePlanArg = getArg(rest, '--site-plan');
+    const sitePlan = sitePlanArg === undefined ? undefined : fromCwd(sitePlanArg);
     try {
-      const result = await buildWorkbench({ root, ...(toolchain !== undefined ? { toolchain } : {}) });
+      const result = await buildWorkbench({
+        root,
+        ...(toolchain !== undefined ? { toolchain } : {}),
+        ...(sitePlan !== undefined ? { sitePlan } : {}),
+      });
       console.log(`workbench built with Vite ${result.viteVersion} → ${result.root}/public`);
       return EXIT.OK;
     } catch (error) {

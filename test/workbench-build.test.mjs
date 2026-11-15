@@ -87,6 +87,118 @@ test('resolveViteToolchain reports version and never falls back for explicit pat
   );
 });
 
+const PLAN_BLOCK = JSON.stringify(
+  {
+    kind: 'website-plan',
+    schemaVersion: 1,
+    title: 'Plan site',
+    entry: 'home',
+    pages: [
+      {
+        id: 'home',
+        label: 'Home',
+        type: 'landing',
+        required: true,
+        reason: 'Entry',
+        params: { tab: 'latest' },
+      },
+    ],
+    flows: [{ id: 'browse', label: 'Browse', pageIds: ['home'], success: 'Sees home' }],
+    trialPageIds: ['home'],
+  },
+  null,
+  2,
+);
+
+function writePlan(root, rel = 'design/site-plan.md') {
+  writeText(root, rel, `# Website Plan\n\nNarrative stays private.\n\n\`\`\`json\n${PLAN_BLOCK}\n\`\`\`\n`);
+  return join(root, rel);
+}
+
+function makeWebsiteWorkspace() {
+  const root = makeWorkspace();
+  writeText(
+    root,
+    'src/components/site.js',
+    "import plan from 'virtual:workbench-site-plan';\nexport const title = plan.title;\nexport const revision = plan.planRevision;\n",
+  );
+  writeText(
+    root,
+    'src/components/main.js',
+    "import tokens from 'virtual:workbench-tokens';\n" +
+      "import 'virtual:workbench-tokens.css';\n" +
+      "import '../styles/main.css';\n" +
+      "import { title, revision } from './site.js';\n" +
+      'export const view = document.documentElement.dataset.workbenchView;\n' +
+      'export const tokenCount = tokens.sandbox.entries.length;\n' +
+      'export const siteTitle = title;\n' +
+      'export const siteRevision = revision;\n',
+  );
+  return root;
+}
+
+test('buildWorkbench publishes a plan-derived website bundle without the plan narrative', async () => {
+  const root = makeWebsiteWorkspace();
+  try {
+    const planPath = writePlan(root);
+    const result = await buildWorkbench({ root, toolchain: repoRoot, sitePlan: planPath });
+    const js = readFileSync(join(root, 'public', 'build', 'workbench.js'), 'utf8');
+    assert.ok(js.includes('Plan site'));
+    assert.ok(!js.includes('Narrative stays private'));
+    assert.ok(!js.includes('"tab":"latest"') || js.includes('tab'));
+    assert.deepEqual(result.files, [
+      '.workbench-output.json',
+      'build/workbench.css',
+      'build/workbench.js',
+      'index.html',
+      'preview.html',
+    ]);
+    assert.ok(!existsSync(join(root, 'public', 'design')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a website build without --site-plan fails before publishing', async () => {
+  const root = makeWebsiteWorkspace();
+  try {
+    await buildWorkbench({ root, toolchain: repoRoot }).then(
+      () => assert.fail('expected a usage error'),
+      (error) =>
+        assert.ok(
+          error instanceof WorkbenchBuildError &&
+            error.code === 2 &&
+            /--site-plan/.test(error.message),
+        ),
+    );
+    assert.ok(!existsSync(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a malformed plan leaves the previous published tree untouched', async () => {
+  const root = makeWebsiteWorkspace();
+  try {
+    const goodPlan = writePlan(root);
+    await buildWorkbench({ root, toolchain: repoRoot, sitePlan: goodPlan });
+    const before = snapshotTree(join(root, 'public'));
+    writeText(root, 'design/site-plan.md', `# Plan\n\n\`\`\`json\n{ "kind": "website-plan" }\n\`\`\`\n`);
+    await buildWorkbench({ root, toolchain: repoRoot, sitePlan: goodPlan }).then(
+      () => assert.fail('expected a validation error'),
+      (error) =>
+        assert.ok(
+          error instanceof WorkbenchBuildError &&
+            error.code === 5 &&
+            /Invalid website plan:/.test(error.message),
+        ),
+    );
+    assertSnapshotEqual(before, snapshotTree(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('buildWorkbench publishes HTML, assets and the pair together under public/', async () => {
   const root = makeWorkspace();
   try {

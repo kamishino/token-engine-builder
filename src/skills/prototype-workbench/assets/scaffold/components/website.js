@@ -7,108 +7,67 @@
  * projects keep using renderPreview and never import this module.
  */
 
-const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const STAGES = new Set(['style-trial', 'website-overview']);
+const STAGES = ['style-trial', 'website-overview'];
 
 function fail(message) {
   throw new Error(`Invalid website: ${message}`);
 }
 
-function isText(value) {
-  return typeof value === 'string' && value.trim() !== '';
-}
-
-function validatePages(website) {
-  const byId = new Map();
-  for (const page of website.pages) {
-    if (!page || typeof page !== 'object') fail('every page must be an object');
-    if (!isText(page.id)) fail('every page requires a non-empty id');
-    if (!ID_PATTERN.test(page.id)) fail(`page id "${page.id}" must be kebab-case (a-z, 0-9, hyphen)`);
-    if (byId.has(page.id)) fail(`duplicate page id "${page.id}"`);
-    if (!isText(page.label)) fail(`page "${page.id}" requires a non-empty label`);
-    if (!isText(page.type)) fail(`page "${page.id}" requires a non-empty type`);
-    if (typeof page.required !== 'boolean') fail(`page "${page.id}" requires a boolean required flag`);
-    if (page.required && !isText(page.reason))
-      fail(`required page "${page.id}" must state a reason`);
-    if (page.render !== undefined && typeof page.render !== 'function')
-      fail(`page "${page.id}" render must be a function when present`);
-    if (page.external !== undefined && !isText(page.external))
-      fail(`page "${page.id}" external must be a non-empty boundary description when present`);
-    if (page.render && page.external !== undefined)
-      fail(`page "${page.id}" cannot be both rendered and an external boundary`);
-    byId.set(page.id, page);
-  }
-  for (const page of website.pages) {
-    if (page.parentId !== undefined) {
-      if (!isText(page.parentId)) fail(`page "${page.id}" parentId must be a non-empty id`);
-      if (!byId.has(page.parentId)) fail(`page "${page.id}" names unknown parent "${page.parentId}"`);
-      if (page.parentId === page.id) fail(`page "${page.id}" cannot be its own parent`);
-    }
-  }
-  for (const page of website.pages) {
-    const seen = new Set();
-    let cursor = page;
-    while (cursor && cursor.parentId !== undefined) {
-      if (seen.has(cursor.id)) fail(`hierarchy cycle at page "${cursor.id}"`);
-      seen.add(cursor.id);
-      cursor = byId.get(cursor.parentId);
-    }
-  }
-  return byId;
-}
-
-function validateFlows(website, byId) {
-  if (!Array.isArray(website.flows)) fail('flows must be an array');
-  const flowIds = new Set();
-  for (const flow of website.flows) {
-    if (!flow || typeof flow !== 'object') fail('every flow must be an object');
-    if (!isText(flow.id)) fail('every flow requires a non-empty id');
-    if (!ID_PATTERN.test(flow.id)) fail(`flow id "${flow.id}" must be kebab-case (a-z, 0-9, hyphen)`);
-    if (flowIds.has(flow.id)) fail(`duplicate flow id "${flow.id}"`);
-    flowIds.add(flow.id);
-    if (!isText(flow.label)) fail(`flow "${flow.id}" requires a non-empty label`);
-    if (!isText(flow.success)) fail(`flow "${flow.id}" requires a success condition`);
-    if (!Array.isArray(flow.pageIds) || flow.pageIds.length === 0)
-      fail(`flow "${flow.id}" requires at least one page`);
-    for (const pageId of flow.pageIds) {
-      if (!byId.has(pageId)) fail(`flow "${flow.id}" names unknown page "${pageId}"`);
-    }
-  }
-}
-
-function validateAvailability(website, byId) {
-  for (const page of website.pages) {
-    if (page.required && !page.render && page.external === undefined)
-      fail(`required internal page "${page.id}" is neither rendered nor an external boundary`);
-  }
-  for (const flow of website.flows) {
-    for (const pageId of flow.pageIds) {
-      const page = byId.get(pageId);
-      if (!page.render && page.external === undefined)
-        fail(`flow "${flow.id}" includes unavailable page "${pageId}"`);
-    }
-  }
-}
-
 /**
- * Validate a website descriptor before any DOM mutation.
- * Style trials may leave non-entry pages unrendered; a completed overview may not.
+ * Bind validated plan metadata to page renderers.
+ *
+ * Structure (title, entry, pages, flows) comes from the confirmed Markdown
+ * plan; this function only supplies the browser-owned parts: stage, renderer
+ * functions and the journey-state factory. It refuses incomplete coverage for
+ * the declared stage, so a bundle cannot silently ship a half-built website.
  */
-export function validateWebsite(website) {
-  if (!website || typeof website !== 'object') fail('descriptor must be an object');
-  if (!isText(website.title)) fail('title must be a non-empty string');
-  if (!STAGES.has(website.stage)) fail(`stage must be "style-trial" or "website-overview", got ${JSON.stringify(website.stage)}`);
-  if (!Array.isArray(website.pages) || website.pages.length === 0) fail('pages must be a non-empty array');
-  if (website.createState !== undefined && typeof website.createState !== 'function')
+export function bindWebsitePlan(plan, { stage, renderers = {}, createState } = {}) {
+  if (!plan || typeof plan !== 'object' || !Array.isArray(plan.pages) || plan.pages.length === 0)
+    fail('a validated website plan is required (import virtual:workbench-site-plan)');
+  if (!STAGES.includes(stage))
+    fail(`stage must be "style-trial" or "website-overview", got ${JSON.stringify(stage)}`);
+  if (renderers === null || typeof renderers !== 'object' || Array.isArray(renderers))
+    fail('renderers must be an object keyed by page id');
+  if (createState !== undefined && typeof createState !== 'function')
     fail('createState must be a function when present');
-  const byId = validatePages(website);
-  validateFlows(website, byId);
-  if (!isText(website.entry)) fail('entry must name a page id');
-  const entry = byId.get(website.entry);
-  if (!entry) fail(`entry names unknown page "${website.entry}"`);
-  if (!entry.render) fail(`entry page "${entry.id}" must be rendered`);
-  if (website.stage === 'website-overview') validateAvailability(website, byId);
-  return website;
+  const byId = new Map(plan.pages.map((page) => [page.id, page]));
+  for (const [id, render] of Object.entries(renderers)) {
+    if (!byId.has(id)) fail(`renderer "${id}" is not a page in the plan`);
+    if (typeof render !== 'function') fail(`renderer for "${id}" must be a function`);
+    if (byId.get(id)?.external !== undefined)
+      fail(`external boundary "${id}" cannot have a renderer`);
+  }
+  const pages = plan.pages.map((page) => {
+    if (page.external !== undefined)
+      return { ...page, external: page.external };
+    const render = Object.hasOwn(renderers, page.id) ? renderers[page.id] : undefined;
+    return render ? { ...page, render } : { ...page };
+  });
+  const bound = new Map(pages.map((page) => [page.id, page]));
+  const entry = bound.get(plan.entry);
+  if (!entry || !entry.render) fail(`entry page "${plan.entry}" must have a renderer`);
+  if (stage === 'website-overview') {
+    for (const page of pages) {
+      if (page.required && !page.render && page.external === undefined)
+        fail(`required internal page "${page.id}" has no renderer for a complete overview`);
+    }
+    for (const flow of plan.flows) {
+      for (const pageId of flow.pageIds) {
+        const page = bound.get(pageId);
+        if (page && !page.render && page.external === undefined)
+          fail(`flow "${flow.id}" includes page "${pageId}" with no renderer for a complete overview`);
+      }
+    }
+  }
+  return {
+    title: plan.title,
+    entry: plan.entry,
+    stage,
+    pages,
+    flows: plan.flows,
+    trialPageIds: plan.trialPageIds,
+    ...(createState !== undefined ? { createState } : {}),
+  };
 }
 
 function pageStatus(page) {
@@ -154,8 +113,8 @@ export function mountWebsitePreview({ root, website, onPageChange } = {}) {
     throw new Error('mountWebsitePreview requires an element root');
   const doc = root.ownerDocument ?? document;
   const view = doc.defaultView;
-  if (!website) throw new Error('mountWebsitePreview requires a website descriptor');
-  validateWebsite(website);
+  if (!website) throw new Error('mountWebsitePreview requires a bound website descriptor');
+  if (!Array.isArray(website.pages)) throw new Error('mountWebsitePreview requires a bound website descriptor');
   const byId = new Map(website.pages.map((page) => [page.id, page]));
   const state = typeof website.createState === 'function' ? website.createState() : {};
   let pageMount = null;
@@ -305,8 +264,8 @@ function statusLabel(status) {
 export function mountWebsiteOverview({ root, website, openPage } = {}) {
   if (!root || typeof root.replaceChildren !== 'function')
     throw new Error('mountWebsiteOverview requires an element root');
-  if (!website) throw new Error('mountWebsiteOverview requires a website descriptor');
-  validateWebsite(website);
+  if (!website) throw new Error('mountWebsiteOverview requires a bound website descriptor');
+  if (!Array.isArray(website.pages)) throw new Error('mountWebsiteOverview requires a bound website descriptor');
   const doc = root.ownerDocument ?? document;
   const byId = new Map(website.pages.map((page) => [page.id, page]));
 
@@ -338,9 +297,11 @@ export function mountWebsiteOverview({ root, website, openPage } = {}) {
   summary.textContent = `Entry ${entryPage?.label ?? website.entry} · ${availableRequired.length} of ${requiredInternal.length} required internal destinations available · ${types.size} required page type${types.size === 1 ? '' : 's'} · ${website.flows.length} journey${website.flows.length === 1 ? '' : 's'}`;
   section.append(summary);
 
-  function openLink(page, params) {
+  function openLink(page) {
+    const params = page.params ?? {};
+    const query = new URLSearchParams(params).toString();
     const link = doc.createElement('a');
-    link.href = `preview.html#/${page.id}${params ? `?${params}` : ''}`;
+    link.href = `preview.html#/${page.id}${query ? `?${query}` : ''}`;
     link.dataset.sitePageLink = page.id;
     link.textContent = page.label;
     link.addEventListener('click', (event) => {
