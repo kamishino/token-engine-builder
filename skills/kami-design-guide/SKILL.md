@@ -30,22 +30,15 @@ Classify the request against these needs:
 
 If the request spans several, name the order and the approval each one needs. Structure precedes visual exploration; adoption follows accepted evidence and its own authorization.
 
-## 2. Check what already exists
+Before handing off: a confirmed plan is reused, never rediscovered; an approved direction keeps its approval unless the request changes a material decision; review-only work returns findings and stops; and a missing prerequisite sends the human to the hand-invoked `kami-design-token-setup`, never an install impersonation. Ask only when the workspace index or artifacts cannot answer, and state the recommendation with the question.
 
-- A confirmed plan is reused, never rediscovered.
-- An existing approved direction keeps its approval; only a changed material decision reopens it.
-- Review-only work returns findings and stops.
-- A missing prerequisite is named and the human is asked to invoke `kami-design-token-setup`; this skill never installs tools or impersonates that hand-invoked step.
-
-Ask only when the workspace index or artifacts cannot answer: where the project root is, which plan is current, or whether an unrecorded approval exists. State your recommendation with the question.
-
-## 3. Hand off
+## 2. Hand off
 
 Load the owning skill with the harness's skill mechanism (one skill per call), or tell the human to invoke the hand-invoked one. Give it a scoped design handoff using the packaged `templates/design-workspace/handoff.md`: the outcome wanted, linked inputs, approval evidence, constraints and the return point.
 
 If the project has no `.kami-design/workspace.md`, propose the default hub and offer to create it from the packaged `templates/design-workspace/workspace.md` resource. Create nothing without authorization.
 
-## 4. Stop
+## 3. Stop
 
 A successful guide run ends with one of: a handoff the owning skill has started, a precise question the human must answer, or a statement that no design work is needed. It does not continue into authoring, generating tokens or building pages.
 

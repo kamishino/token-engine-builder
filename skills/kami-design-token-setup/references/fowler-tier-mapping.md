@@ -21,8 +21,8 @@ Kutschmann structures design tokens into three conceptual tiers:
 | Fowler / Kutschmann Tier | Repository DTCG Directory | Content & Syntax | Purpose |
 | :-- | :-- | :-- | :-- |
 | **Option Tokens** | **`tokens/primitive/`** | Raw math only: `oklch()`, `px`, font families. Zero `{alias}` references. | Palette ramps, spacing, typography scales, corner radii. |
-| **Decision Tokens** | **`tokens/semantic/`** | Intent aliases: `{color.primary.600}`. Zero raw hex or oklch literals. Symmetrical theme schemas (`light.tokens.json`, `dark.tokens.json`). | Background, text, action, border roles with dark mode polarity inversion. |
-| **Component Tokens** | **`tokens/component/`** | Component slot aliases: `{semantic.color.action.primary}`. Zero direct primitive references (except layout/radius convention). | Scoped tokens for buttons, inputs, cards, dialogs. |
+| **Decision Tokens** | **`tokens/semantic/`** | Intent aliases: `{color.primary.600}`. Zero raw oklch literals. Category files (`color`, `spacing`, `radius`, `typography`); appearance overrides live under `tokens/themes/<name>/semantic/`. | Background, text, action, border roles with sparse dark-mode overrides. |
+| **Component Tokens** | **`tokens/component/`** | Component slot aliases: `{semantic.color.action.primary}`. Zero direct primitive references: radius and font-size use semantic roles too. | Scoped tokens for buttons, inputs, cards, dialogs. |
 
 ---
 
@@ -33,17 +33,17 @@ While embracing Fowler's 3-tier decoupling mental model, this repository enforce
 ### A. Physical Decoupling vs. Logical Layers
 
 - **Fowler**: Treats tiers as logical layers where "there is no physical separation implied."
-- **Repository Canon**: Mandates **strict physical directory separation** (`tokens/primitive/`, `tokens/semantic/`, `tokens/component/`). Physical isolation enables fast glob-based static auditing (`audit.mjs`), prevents merge conflicts in multi-theme authoring, and enforces the deletion test.
+- **Repository Canon**: Mandates **strict physical directory separation** (`tokens/primitive/`, `tokens/semantic/`, `tokens/component/`). Directory-derived tiers let the engine audit dependency direction, keep theme overlays sparse, and enforce the deletion test without path-prefix guessing.
 
 ### B. Snowflake Bypassing Strictly Forbidden
 
 - **Fowler**: Permits "snowflake" shortcuts where component tokens directly reference option tokens when a decision has not yet been formalized.
-- **Repository Canon**: **Strictly forbids snowflake bypassing.** A component token referencing a primitive color directly fails the build audit (`audit.mjs` exits 1). Every visual decision must formalize a semantic role first.
+- **Repository Canon**: **Strictly forbids snowflake bypassing.** A component token referencing a primitive directly fails the engine's tier audit. Every visual decision must formalize a semantic role first.
 
-### C. Symmetrical Per-Theme Schemas
+### C. Sparse Theme Overlays Over a Shared Baseline
 
 - **Fowler**: Allows decision layers to be sparse across themes.
-- **Repository Canon**: Mandates symmetrical path schemas across all themes (`light.tokens.json`, `dark.tokens.json`, `high-contrast.tokens.json`). Any key present in light must exist in dark to guarantee visual contrast parity.
+- **Repository Canon**: The shared semantic/component files are the light baseline; `themes/<name>/` holds only changed aliases of existing paths. Unknown override paths and tier changes are rejected, so inherited defaults guarantee structural parity without duplicating full maps.
 
 ### Precedence Rule
 

@@ -50,18 +50,7 @@ If a required destination cannot be justified, remove it or mark it as a proposa
 
 The plan carries exactly one fenced `json` block. It owns the facts an implementation reads; prose explains and records approval, and never restates the inventory.
 
-Fields:
-
-| Field | Meaning |
-| --- | --- |
-| `kind`, `schemaVersion` | `"website-plan"` and `1`; the parser refuses anything else |
-| `title` | Website name shown by the implementation |
-| `entry` | Page ID opened first; it must be internal |
-| `pages[]` | `id`, `label`, `type`, `required`, `reason`; optional `parentId`, `external`, `evidence`, `content`, `params` |
-| `flows[]` | `id`, `label`, `pageIds`, `success`; optional `goal`, `requiredStates`, `boundary` |
-| `trialPageIds[]` | Representative style-trial subset; must include the entry page |
-
-`params` is a string map for representative instance parameters, such as a product item. `external` marks a boundary the prototype cannot own and must carry boundary text instead of a renderer. The block contains no renderer names, stage or approval flag; those belong to implementation and humans.
+The field table and document skeleton live in [`../templates/website-plan.md`](../templates/website-plan.md); that template is the schema authority. Do not restate or extend the field list here.
 
 Build validation refuses malformed JSON, more than one block, duplicate or malformed IDs, unknown or cyclic parents, unknown flow or trial pages, an unusable entry, and any code-like field. Report those errors against the plan path rather than working around them in the prototype.
 

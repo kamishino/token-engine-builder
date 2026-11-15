@@ -1,139 +1,155 @@
 # Token Engine & Compilation Reference
 
-Operational guide for invoking the bundled `token-engine` CLI and managing build artifacts alongside target project compilers.
+Operational guide for the bundled `token-engine` CLI: auditing authored token JSON, compiling derived outputs, and proving the result.
 
-Read during Step 1 (Inspect and route) to verify engine availability, or Step 3 (Apply the selected change) and Step 4 (Verify the requested outcome) when executing CLI subcommands, targeting UI profiles, or coordinating compilers of record.
-
----
-
-## 1. Execution Lane Decision
-
-The bundled engine is required. During Step 1 (Inspect and route), verify that `scripts/token-engine.mjs` exists in the active skill root directory (`<skill-root>`). The agent uses the bundled binary to execute mathematical generation, contrast gating, and artifact staging in a single deterministic pass.
-
-If the bundled CLI is absent, stop and report that the skill installation is incomplete (rebuild or reinstall the skill package) — do not attempt to hand-author mathematical tokens.
-
-_Why `npx token-engine` is never used_: `token-engine-builder` is an unpublished private repository (`"private": true` in `package.json`). The CLI binary is distributed bundled directly inside the skill at `<skill-root>/scripts/token-engine.mjs`.
+Read when route inspection points to an implementation change, when running audit/build, or when explaining compiler ownership.
 
 ---
 
-## 2. Invoking `token-engine sync`
+## 1. Execution lane
 
-To adopt existing seed tokens, generate full scales, and verify contrast floors, run `sync` from the project root:
+Use the project-local engine when the project has one:
 
 ```bash
-node <skill-root>/scripts/token-engine.mjs sync --spec tokens.config.json --force --out build/engine --theme all
+node .kami-design/tools/token-engine/scripts/token-engine.mjs --help
 ```
 
-### Flag Rationale & Adoption Semantics
+Otherwise use the installed skill's engine at `<skill-root>/scripts/token-engine.mjs`. `npx token-engine` is never used: this repository is unpublished and the CLI ships inside the skill.
 
-- `--spec tokens.config.json`: Points to the tokens.config.json brand contract formulated in Step 2.
-- `--force`: Overwrites existing managed token/output files and rewrites provenance. Before passing it, name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec. Without it, existing outputs halt with `exit 3` (`EXIT.REFUSAL`); extra user files survive regardless.
-- `--out build/engine`: Staging directory for engine-specific artifacts (`tokens.js`, `tokens.d.ts`, `theme.css`, `components.md`, `DESIGN.md`). Isolating engine outputs prevents collisions with the target project's `build/tokens.css` and ensures target Style Dictionary builds are not overwritten.
-- `--theme all`: Generates and compiles all three themes (`light`, `dark`, and `high-contrast`).
+Verify the engine file exists before running commands. If it is missing, report incomplete installation and route prerequisite setup to the human-invoked `kami-design-token-setup` skill.
 
 ---
 
-## 3. Compiler of Record & `_variables.scss` Lifecycle
+## 2. Authored tokens are the authority
 
-In projects initialized by `kami-design-token-setup`, the **target project's Style Dictionary** (`npm run tokens:build`) is the sole compiler of record for production stylesheets:
+`tokens/` (or the project's recorded token root) is the only token source of truth: `primitive/`, `semantic/`, `component/` plus sparse `themes/<name>/` overlays.
 
-1. **Production Outputs**:
-   - `build/tokens.css`: Emitted with `:root` scope and `outputReferences: true`.
-   - `build/tokens.dark.css`: Emitted with `[data-theme="dark"]` scope and `outputReferences: true`.
-   - `<stylesRoot>/abstracts/_variables.scss`: Emitted with `$semantic-color-*` and `$component-*` aliases.
-2. **Post-Sync Rebuild**: After `token-engine sync` finishes generating the complete token tree, the agent must immediately execute the target project's build script:
-   ```bash
-   npm run tokens:build
-   ```
-   _(or equivalent `pnpm run tokens:build` / `bun run tokens:build`)_.
-3. **Why `token-engine build` Does Not Own Production CSS**: The engine's built-in compiler does not output Sass `$variables` and formats dark tokens differently. Delegating stylesheet production to `tokens:build` guarantees that Sass partials (`@use 'abstracts'`) stay synchronized with the latest token math.
+- Edit token JSON directly, after the human reviews the proposal.
+- `tokens.config.json` is optional: an explicit bootstrap proposal, or explicitly supplied audit floors/guide prose. It never overrides authored values.
+- `sync` audits and compiles the existing tree. It never extracts, generates or rewrites token sources.
+- `--force` applies to derived outputs only.
+- A generation receipt or recipe that differs from the tokens is informational (“authored edits since bootstrap”), not a reason to regenerate.
+
+Theme overlays override by token path over the shared baseline; matching category filenames are for navigation. A theme directory contains only changed aliases.
 
 ---
 
-## 4. Theme Coverage & High-Contrast
+## 3. Invoking sync
 
-- `token-engine generate` writes three semantic theme files: `light.tokens.json`, `dark.tokens.json`, and `high-contrast.tokens.json`.
-- The target project's default `sd.config.mjs` and `sd.dark.config.mjs` compile `tokens.css` and `tokens.dark.css`.
-- If high-contrast CSS custom properties are needed by the application, they can be referenced directly from `build/engine/tokens.high-contrast.css` or wired into a target `sd.high-contrast.config.mjs`.
+```bash
+node <skill-root>/scripts/token-engine.mjs sync --tokens tokens --out build --theme all --force
+```
 
----
+- `--theme all` audits and compiles every discovered appearance; a single name restricts both.
+- `--force` overwrites derived outputs. It never regenerates tokens.
+- `--spec <file>` supplies audit floors and guide prose only.
+- `--dry-run` performs the audit and build planning without writing a stamp, outputs or manifests.
 
-## 5. Audit Invariants on Starter Seeds
-
-The `token-engine audit` gate evaluates 42 canonical contrast pairs, including feedback roles and component slots.
-
-- **Canonical starter seeds pass immediately**: running `token-engine audit --tokens <seed-dir> --theme both` on the canonical starter seeds exits 0 (`audit PASS` across all 42 pairs). No generation step is needed before the audit passes.
-- Pair coverage certifies the canonical pair matrix, not the whole application surface. Always inspect actual component usage and the visualizer for complete assurance.
-- **Engine Lane Sequencing**: `token-engine sync` runs `generate` _before_ `audit` in the same pass, so the gate evaluates the full generated tree either way.
-- Regeneration requires explicit consent: `--force` overwrites existing managed outputs; name the affected outputs and confirm overwritten decisions are reproducible from the recorded spec before passing it.
+`sync` is the ordinary path. Use the narrower subcommands when only one stage is needed.
 
 ---
 
-## 5b. Recipes
+## 4. Derived outputs and ownership
+
+The engine is the production compiler:
+
+| Artifact | Content |
+| --- | --- |
+| `tokens.css` | CSS custom properties for every theme, with scoped overrides |
+| `tokens.scss` | Sass variables: semantic/component/layout forward `var(--…)`; primitive spacing/type/radius keep authored units |
+| `theme.css` | Tailwind v4 `@theme` block |
+| `tokens.js`, `tokens.d.ts` | Typed token exports and theme dictionaries |
+| `components.md`, `DESIGN.md` | Derived component tables and design contract |
+| `visualizer.html` | Optional interactive inspection surface |
+
+Consumers import the consolidated `tokens.css` once. Do not also import `tokens.<theme>.css`: those are per-theme `:root` dumps that bypass scoped selection.
+
+For Sass 7-1, the project's `abstracts/_variables.scss` forwards the generated `tokens.scss` through a relative path; keep custom authored variables beside it.
+
+---
+
+## 5. Audit stamp and theme coverage
+
+- `audit` (and `sync`) evaluates the 42 canonical contrast pairs per theme plus tier/alias integrity.
+- A pass writes `.token-engine-audit.json` with the tree hash **and the audited theme names**.
+- `build` requires a fresh stamp for the themes it emits: the selected theme, every discovered theme for `all`, or light+dark for paired UI profiles. A light-only audit cannot authorize an unaudited dark build.
+- `audit --dry-run` computes the same results without creating or removing a stamp.
+
+---
+
+## 6. Tier invariants
+
+- Primitive tokens hold raw values only (no aliases, including inside composites).
+- Semantic tokens alias primitive tokens.
+- Component tokens alias semantic tokens.
+- Themes override existing token paths only; unknown paths, tier changes and type changes are rejected at load.
+
+The engine reports violations with the token path; fix the source rather than suppressing the check.
+
+---
+
+## 7. Recipes
 
 ### Read-only review
 
 ```bash
 node <skill-root>/scripts/token-engine.mjs route --root . --json
 node <skill-root>/scripts/token-engine.mjs diagnose --root .
+node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --theme all --dry-run
 ```
 
-Route/diagnose mutate nothing. Present evidence and let the human decide whether to proceed.
+None of these mutate the project. Present evidence, then wait for the human.
 
-### Staged extraction
+### Proposal math (no writes)
+
+Import pure helpers from the engine's ESM entry; no CLI side effects run on import:
+
+```js
+const { parseToOklch, buildRamp, checkContrast } =
+  await import('./.kami-design/tools/token-engine/scripts/token-engine.mjs');
+```
+
+`parseToOklch`, `dtcgToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale` and `radiusScale` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
+
+### Explicit bootstrap
 
 ```bash
-node <skill-root>/scripts/token-engine.mjs extract --root . --out "<candidate-spec-path>" --audit-baseline
+node <skill-root>/scripts/token-engine.mjs generate --spec <proposal>.json --out /tmp/token-proposal
 ```
 
-Stage the candidate and baseline in the OS temp directory (`"<candidate-spec-path>"` is a resolved absolute temp-file path), present the proposal, and write the accepted canonical `tokens.config.json` only after its decision. Reuse an existing valid spec rather than extracting over it. When syncing from a staged proposal, pass `--baseline <staged baseline>` explicitly.
+Generation writes a fresh tree and refuses a non-empty destination. Review it, then adopt the accepted values into the project's token root; generation is not a live authority.
 
-### Visual verification
+### Audit failure remediation
 
-Pass `--spec` and the same selector used for compilation, otherwise standalone `build` defaults to `:root` and drops recorded brand metadata:
-
-```bash
-node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build/engine --theme all --selector ":host, :root" --spec tokens.config.json --visualizer --force
-```
-
-Use `--selector ":root"` for standard DOM. Use `--force` only for the scoped generated outputs already approved.
+Keep approved fixes in the authored semantic baseline or the selected theme overlay. Do not regenerate to apply a remedy.
 
 ### Integration (when requested)
 
-Migrate foreground literals in the requested scope to semantic tokens, keep residual literals reported with reasons, and rebuild the compiler of record after token updates so Sass/Tailwind outputs stay current. Generate the visual preview, then pause for human review where interactive. Audit failures return to the remediation ladder in `contrast.md`.
+Migrate foreground literals in the requested scope to semantic tokens, report residual literals with reasons, run `tokens:build`, then verify the application uses the consolidated stylesheet.
 
-## 6. Subcommand Capability & Flag Reference
+### Figma
 
-The unified CLI provides 10 deterministic subcommands. When granular inspection, targeted builds, or external bridges are required, invoke subcommands directly:
-
-| Subcommand | Purpose | Key Flags | Exit Codes | When to Prefer Over `sync` |
-| :-- | :-- | :-- | :-- | :-- |
-| `sync` | Full end-to-end pipeline in one pass (extract → math → audit → build) | `--root <dir>`, `--spec <file>`, `--tokens <dir>`, `--out <dir>`, `--theme <name\|all>`, `--selector <sel>`, `--package [name]`, `--baseline <file>`, `--force`, `--dry-run`, `--allow-unaudited`, `--json`, `--quiet` | 0 ok, 2 usage, 3 refusal, 4 audit, 5 validation | Standard fast path for greenfield or brownfield token generation and compilation |
-| `init` | Detect codebase maturity/context and bootstrap `tokens.config.json` | `--spec <file>`, `--root <dir>`, `--force`, `--dry-run`, `--json` | 0 ok, 2 usage, 5 validation | Initial project onboarding when no spec file exists yet |
-| `audit` | WCAG 2.1 AA & APCA contrast gatekeeper across 42 canonical pairs | `--tokens <dir>`, `--theme <light\|dark\|both>`, `--min-ratio <num>`, `--min-apca <num>`, `--spec <file>`, `--baseline <file>`, `--json` | 0 pass, 2 usage, 4 audit fail | Re-verifying contrast after manual override edits or inspecting delta scorecard |
-| `build` | Compile tokens to CSS variables, Tailwind v4 `@theme`, TS/JS, or UI profile | `--tokens <dir>`, `--out <dir>`, `--theme <name>`, `--selector <sel>`, `--format <css\|ts\|all>`, `--package [name]`, `--prefix <name>`, `--spec <file>`, `--profile <id>`, `--visualizer`, `--allow-unaudited`, `--force`, `--dry-run` | 0 ok, 2 usage, 3 refusal, 5 validation | Targeting a UI library profile (`--profile shadcn\|bootstrap\|primevue\|antd\|mui\|chakra\|radix\|fluent`) or generating standalone `visualizer.html` |
-| `extract` | Mine candidate colors and typography from CSS, HTML, or rendered URLs | `--root <dir>`, `--url <url>`, `--html <file>`, `--out <file>`, `--audit-baseline`, `--out-baseline <path>`, `--force`, `--dry-run` | 0 ok, 2 usage, 3 refusal | Brownfield color mining without generating tokens immediately |
-| `generate` | Scaffold 3-tier DTCG token JSON tree from spec without compiling | `--spec <file>`, `--out <dir>`, `--force`, `--dry-run` | 0 ok, 2 usage, 3 refusal, 5 validation | Authoring or inspecting token JSON structures before running compiler passes |
-| `scaffold` | Generate toolchain companion configs (Prettier, Stylelint, Biome, CSS) | `--root <dir>`, `--formatter <prettier\|biome\|none>`, `--linter <stylelint\|eslint\|none>`, `--css <native\|tailwind>`, `--force`, `--dry-run`, `--json` | 0 ok, 2 usage, 3 refusal | Setting up linter/formatter configurations without running token math |
-| `route` | Inspect design system state and determine next recommended action | `--root <dir>`, `--scaffold`, `--formatter <name>`, `--linter <name>`, `--css <native\|tailwind>`, `--json`, `--force`, `--dry-run` | 0 ok, 2 usage, 3 refusal | Programmatic inspection of current system state in CI or scripts |
-| `diagnose` | Evaluate design system health, find holes, and report actionable fixes | `--root <dir>`, `--spec <file>`, `--tokens <dir>`, `--build <dir>` | 0 ok, 2 usage | Deep system audits, identifying missing roles, tamper checks, and reports |
-| `figma` | Bidirectional bridge between DTCG tokens and Figma Variables REST API | `--to-figma <dir>`, `--from-figma <file>`, `--out <path>`, `--force` | 0 ok, 2 usage, 3 refusal, 5 validation | Syncing design tokens to or from Figma Variables collections |
+For interchange limits and conversion expectations, read [figma-interoperability.md](figma-interoperability.md). Do not treat it as a synchronization guarantee.
 
 ---
 
-## 7. UI library profiles
+## 8. Subcommand reference
 
-When targeting a specific UI component library, pass `--profile <id>` to `token-engine build`. The compiler translates library-neutral semantic roles to the framework's documented variable or theme structure:
+| Subcommand | Purpose | Key flags | Exit codes |
+| :-- | :-- | :-- | :-- |
+| `sync` | Audit the authored tree, then compile it | `--root`, `--spec`, `--tokens`, `--out`, `--theme <name\|all>`, `--selector`, `--package`, `--baseline`, `--force`, `--dry-run`, `--allow-unaudited`, `--json`, `--quiet` | 0 ok, 2 usage, 3 refusal, 4 audit, 5 validation |
+| `init` | Detect context and bootstrap a proposal spec | `--spec`, `--root`, `--force`, `--dry-run`, `--json` | 0, 2, 5 |
+| `audit` | Contrast + tier gate over the authored tree | `--tokens`, `--theme <name\|all>`, `--min-ratio`, `--min-apca`, `--spec`, `--baseline`, `--dry-run`, `--json` | 0 pass, 2 usage, 4 fail |
+| `build` | Compile composed tokens to CSS/SCSS/Tailwind/TS/docs | `--tokens`, `--out`, `--theme`, `--selector`, `--format`, `--package`, `--prefix`, `--spec`, `--profile`, `--visualizer`, `--allow-unaudited`, `--force`, `--dry-run` | 0, 2, 3, 5 |
+| `generate` | Write one fresh bootstrap/proposal tree | `--spec`, `--out`, `--dry-run` | 0, 2, 3, 5 |
+| `extract` | Mine candidate colors/typography into a proposal spec | `--root`, `--url`, `--html`, `--out`, `--audit-baseline`, `--out-baseline`, `--force`, `--dry-run` | 0, 2, 3 |
+| `route` | Read-only state inspection and next-action recommendation | `--root`, `--scaffold`, `--formatter`, `--linter`, `--css`, `--json`, `--force`, `--dry-run` | 0, 2, 3 |
+| `diagnose` | Read-only health report | `--root`, `--spec`, `--tokens`, `--build` | 0, 2 |
+| `scaffold` | Companion formatter/linter/CSS configs | `--root`, `--formatter`, `--linter`, `--css`, `--force`, `--dry-run`, `--json` | 0, 2, 3 |
+| `figma` | Lossy import/export of Figma Variables JSON | `--to-figma`, `--from-figma`, `--out`, `--force` | 0, 2, 3, 5 |
 
-| Profile | Target format |
-| :-- | :-- |
-| `shadcn` | CSS variables, `:root` + `.dark` in one file |
-| `bootstrap` | CSS variables (`--bs-*`), `:root` + `[data-bs-theme="dark"]` |
-| `primevue` | CSS variables (`--p-*`), `:root` + `.p-dark` |
-| `antd` | Ant Design theme-token JSON (`{light, dark}` ConfigProvider token maps, hex values) |
-| `mui` | MUI theme JSON (`{light, dark}` createTheme-ready palette/typography/shape, hex values) |
-| `chakra` | Chakra v3 semantic-token JSON (`semanticTokens.colors` with `_light`/`_dark` pairs) |
-| `radix` | Radix Themes CSS (`--accent-1..12`, `--gray-1..12`, `:root` + `.dark`) |
-| `fluent` | Fluent UI 2 theme JSON (`{light, dark}` color-token map, hex values) |
+---
 
-Profiles map library-neutral semantic roles to a framework's documented variable/theme names. The token tree never adopts library naming. New libraries enter only by user request.
+## 9. UI library profiles
+
+`build --profile <id>` maps semantic roles to a library's documented names: `shadcn`, `bootstrap`, `primevue`, `antd`, `mui`, `chakra`, `radix`, `fluent`. The token tree never adopts library naming; new libraries enter only by request.

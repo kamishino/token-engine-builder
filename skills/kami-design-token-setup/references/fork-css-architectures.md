@@ -42,7 +42,7 @@ styles/
 
 - **No `sass` package installed.**
 - Stylelint uses `templates/configs/stylelint.css.config.mjs` (extends `stylelint-config-standard@^40`, no `customSyntax`).
-- `sd.config.mjs`: drop the `scssAliases` platform; components consume CSS variables (`var(--semantic-color-...)`) directly.
+- No Sass bridge: components consume the engine's CSS variables (`var(--semantic-color-...)`) directly; skip `tokens.scss` and `_variables.scss`.
 - Script: `"lint:styles": "stylelint \"__STYLES_ROOT__/**/*.css\""`.
 
 ---

@@ -11,8 +11,8 @@ Audit matrix and default tooling configuration for `kami-design-token-setup`.
 | **Formatter** | `.prettierrc*`, `prettier.config.*`, `"prettier"` in `package.json` | `prettier@^3` | `biome` |
 | **Alternative Formatter** | `biome.json`, `biome.jsonc`, `"@biomejs/biome"` in `package.json` | `@biomejs/biome@^2` | `prettier` |
 | **Style Linter** | `.stylelintrc*`, `stylelint.config.*`, `"stylelint"` in `package.json` | `stylelint@^17`<br>`stylelint-config-standard-scss@^17`<br>`postcss-scss@^4` | `none` |
-| **Token Compiler** | `sd.config.*`, `style-dictionary.config.*`, `"style-dictionary"` | `style-dictionary@^5` | `terrazzo` |
-| **Alternative Compiler** | `terrazzo.config.*`, `"@terrazzo/cli"` | `@terrazzo/cli@^2`<br>`@terrazzo/plugin-css@^2`<br>`@terrazzo/plugin-sass@^2` | `style-dictionary` |
+| **Token Engine** | `.kami-design/tools/token-engine/scripts/token-engine.mjs`, `tokens/**/*.tokens.json` | _(Copied from the skill; no package install)_ | — |
+| **Existing Token Compiler** | `sd.config.*`, `style-dictionary.config.*`, `terrazzo.config.*`, `"style-dictionary"`, `"@terrazzo/cli"`, or a `tokens:build` script | _(Replaced by the engine only after review)_ | — |
 | **CSS Architecture** | `.scss` files, `"sass"` in `package.json` | `sass@^1` | `itcss`, `tailwind`, `smacss` |
 | **CSS Transformer** | `postcss.config.*`, `.postcssrc*`, `"lightningcss"`, `"postcss"`, `transformer: 'lightningcss'` in a Vite config | _(None by default)_ | `lightning`, `postcss` |
 | **Tokens Directory** | `tokens/**/*.tokens.json` | _(Scaffolds 3-tier seeds)_ | — |

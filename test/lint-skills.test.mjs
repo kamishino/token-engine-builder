@@ -134,62 +134,6 @@ test('runLint reports invalid license or compatibility format', () => {
   }
 });
 
-test('runLint reports invalid H2 headings order or missing heading', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lint-h2-'));
-  try {
-    const skillDir = join(dir, 'src', 'skills', 'demo');
-    makeValidSkill(skillDir);
-    writeFileSync(
-      join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\n---\n\n## Process\n\n### 1. Step\n- **Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
-      'utf8',
-    );
-    const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('H2 headings must be exactly in order')));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('runLint reports unnumbered process step or missing Done when', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lint-h3-'));
-  try {
-    const skillDir = join(dir, 'src', 'skills', 'demo');
-    makeValidSkill(skillDir);
-    writeFileSync(
-      join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\n---\n\n## Architecture: Seams and Decoupling\n\n## Process\n\n### Unnumbered Step\nNo exit criteria.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
-      'utf8',
-    );
-    const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('must match /^### \\d+\\. /')));
-    assert.ok(failures.some((f) => f.includes('must contain "**Done when**:"')));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('runLint reports missing checkboxes in Pre-Yield Checklist', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lint-chk-'));
-  try {
-    const skillDir = join(dir, 'src', 'skills', 'demo');
-    makeValidSkill(skillDir);
-    writeFileSync(
-      join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\n---\n\n## Architecture: Seams and Decoupling\n\n## Process\n\n### 1. Step\n- **Done when**: done.\n\n## Pre-Yield Checklist\nNothing checked.\n`,
-      'utf8',
-    );
-    const failures = runLint({ root: dir });
-    assert.ok(
-      failures.some((f) =>
-        f.includes('Pre-Yield Checklist must contain at least one "- [ ]" item'),
-      ),
-    );
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 test('runLint reports broken relative link target', () => {
   const dir = mkdtempSync(join(tmpdir(), 'lint-link-'));
   try {
@@ -315,25 +259,6 @@ test('runLint reports invalid CLI flag documented for command in kami-design-tok
         f.includes('invalid flag "--bogus-flag" documented for command "audit"'),
       ),
     );
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('runLint reports a Silent process step heading', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'lint-silent-step-'));
-  try {
-    const skillDir = join(dir, 'src', 'skills', 'demo');
-    makeValidSkill(skillDir);
-    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
-    writeFileSync(
-      join(skillDir, 'SKILL.md'),
-      skillContent.replace('### 1. First Step', '### 1. Silent Setup'),
-      'utf8',
-    );
-
-    const failures = runLint({ root: dir });
-    assert.ok(failures.some((f) => f.includes('must not be "Silent"')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

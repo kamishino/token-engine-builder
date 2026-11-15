@@ -22,8 +22,6 @@ The plan contains no wireframes, colours or fonts. Visual decisions belong in th
 
 Planning can succeed without a workbench. If the human only wanted the structure, stop there.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
-
 ## 1. Inspect
 
 Read the project before asking anything: existing routes, navigation, pages, docs, prior plans and any supplied reference.
@@ -60,7 +58,7 @@ Distinguish page types from page instances and from interaction states. A cart m
 
 Coverage is the minimum that makes the confirmed journeys completable, not the fewest screens and not every URL in the reference. Add alternate and error states where their absence would hide an uncompletable task; do not enumerate state combinations.
 
-See [references/planning-and-handoff.md](references/planning-and-handoff.md) for domain prompts, the evidence rules, the typed-block fields and the handoff contract to kami-design-prototype.
+See [references/planning-and-handoff.md](references/planning-and-handoff.md) for domain prompts, evidence rules, coverage tests and the handoff contract; the typed-block schema itself lives in [templates/website-plan.md](templates/website-plan.md).
 
 ## 4. Confirm
 

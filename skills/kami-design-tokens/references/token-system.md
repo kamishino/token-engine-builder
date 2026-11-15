@@ -1,73 +1,71 @@
-# Token System — DTCG Schema, Contract, Scales, and Ramp Math
+# Token System — DTCG Schema, Themes, Scales and Ramp Math
 
-Read during Step 3 (Apply the selected change) when formulating `tokens.config.json`, verifying DTCG tier decoupling, binding layout roles, or explaining generated ramp values.
+Read when explaining the token layout, authoring/theme rules, layout roles or generated ramp values.
 
-## 3-tier DTCG schema
-
-The design system decouples styling into three strictly separated tiers:
+## Category layout and strict tiers
 
 ```text
-┌─────────────────┐      ┌──────────────────┐      ┌───────────────────┐
-│ Tier 1:         │      │ Tier 2:          │      │ Tier 3:           │
-│ Primitive       │ ───> │ Semantic         │ ───> │ Component         │
-│ (Raw Math)      │      │ (Intent Aliases) │      │ (Scoped Aliases)  │
-└─────────────────┘      └──────────────────┘      └───────────────────┘
+tokens/
+  primitive/   # raw values only
+  semantic/    # aliases to primitives; light/default baseline
+  component/   # aliases to semantic tokens
+  themes/
+    dark/semantic/color.tokens.json
+    high-contrast/semantic/color.tokens.json
+    <custom>/semantic/<category>.tokens.json
+    <custom>/component/<component>.tokens.json
 ```
 
-### Tier 1: Primitive Tokens (`tokens/primitive/`)
+- **Primitive** (`tokens/primitive/`): raw literals only — structured DTCG colors, dimensions, font names, composites. No aliases, including inside composites. Grid breakpoints/containers/gutters are raw dimensions.
+- **Semantic** (`tokens/semantic/`): whole-token aliases to primitive leaves. Category files: `color`, `spacing` (the `layout.*` roles), `radius`, `typography`. This baseline is the light/default appearance.
+- **Component** (`tokens/component/`): whole-token aliases to semantic leaves only. Component radius and font-size use the semantic roles, never primitives.
+- **Themes** (`tokens/themes/<name>/`): sparse alias overrides of existing baseline paths, selected one appearance at a time. Unchanged tokens inherit the baseline. Matching filenames aid review; token identity and the selected theme perform the override. Theme names are kebab-case; `light` is the baseline and `all` selects every theme.
 
-- **Rule**: Contains raw literal values only (`oklch()`, `px`, font family strings).
-- **Prohibition**: Zero `{alias}` references to other tiers; the one named exception is intra-primitive aliasing (`grid.gutter.*` → `{spacing.*}`) so gutters breathe with density.
-- **Example**:
-  ```json
-  {
+Example primitive color:
+
+```json
+{
+  "color": {
+    "primary": {
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [0.55, 0.18, 250],
+          "alpha": 1,
+          "hex": "#2f7fc8"
+        },
+        "$type": "color"
+      }
+    }
+  }
+}
+```
+
+Example semantic alias and theme overlay:
+
+```json
+{
+  "semantic": {
     "color": {
-      "primary": {
-        "600": {
-          "$value": { "colorSpace": "oklch", "components": [0.55, 0.18, 250] },
-          "$type": "color"
-        }
-      }
+      "action": { "primary": { "$value": "{color.primary.800}", "$type": "color" } }
     }
   }
-  ```
-  _(Note: CSS string values like `"oklch(55% 0.18 250deg)"` are loader-compatible; DTCG objects are generator canon)._
+}
+```
 
-### Tier 2: Semantic Tokens (`tokens/semantic/`)
-
-- **Rule**: Maps functional intent to primitive tokens via `{alias}` references. Defined per theme (`light.tokens.json`, `dark.tokens.json`, `high-contrast.tokens.json`) with identical path schemas.
-- **Prohibition**: Zero raw color literals allowed.
-- **Example**:
-  ```json
-  {
-    "semantic": {
-      "color": {
-        "action": {
-          "primary": { "$value": "{color.primary.800}", "$type": "color" }
-        }
-      }
+```json
+{
+  "semantic": {
+    "color": {
+      "bg": { "canvas": { "$value": "{color.neutral.950}", "$type": "color" } }
     }
   }
-  ```
+}
+```
 
-### Tier 3: Component Tokens (`tokens/component/`)
+## `tokens.config.json` (optional bootstrap proposal)
 
-- **Rule**: Maps individual component slots to semantic tokens via `{alias}` references.
-- **Prohibition**: Zero direct references to primitive colors allowed (spacing and radius may alias primitives by convention).
-- **Example**:
-  ```json
-  {
-    "component": {
-      "button": {
-        "bg": { "$value": "{semantic.color.action.primary}", "$type": "color" }
-      }
-    }
-  }
-  ```
-
-## tokens.config.json contract
-
-The minimal, portable style contract used to generate 3-tier token structures (for a complete worked example, see `assets/tokens.config.example.json`):
+The recipe is optional input for an explicit `token-engine generate` bootstrap; it is not a live override of authored tokens. A minimal proposal:
 
 ```json
 {
@@ -85,19 +83,15 @@ The minimal, portable style contract used to generate 3-tier token structures (f
 }
 ```
 
-_(Optional contract fields: `neutralHue`, `neutralChroma`, `density`, `rampSteps`, `harmony`, `themes`, `overrides` — see `src/shared/spec.ts` for full schema definition)._
+Optional fields: `neutralHue`, `neutralChroma`, `density`, `rampSteps`, `harmony`, `themes`, `overrides`; full schema in `src/shared/spec.ts`. Bootstrap emits the category layout plus sparse theme overlays. Review the result, then adopt accepted values into the project's token root.
 
-## Scales, rhythm, and layout roles
+## Scales, rhythm and layout roles
 
-Read when configuring `tokens.config.json` or explaining generated values. Only implemented behavior is documented.
-
-### Atomic layout (relationships, not raw steps)
-
-Components bind **layout roles**, never raw spacing steps. Layout tokens are generated into every semantic theme file:
+Components bind **layout roles**, never raw spacing steps. Layout roles live in `semantic/spacing.tokens.json` and are theme-independent unless a theme overrides them:
 
 | Token | Relationship | Aliases |
 | --- | --- | --- |
-| `layout.inset.*` (none/xs/sm/base/md/lg/xl) | inside a component (padding), subcomponent → organism scale | spacing 0/1/2/3/4/6/8 |
+| `layout.inset.*` (none/xs/sm/base/md/lg/xl) | inside a component (padding) | spacing 0/1/2/3/4/6/8 |
 | `layout.gap.tight` | subcomponent ↔ subcomponent | spacing 2 |
 | `layout.gap.related` | subcomponent ↔ component | spacing 3 |
 | `layout.gap.default` | component ↔ component | spacing 4 |
@@ -107,63 +101,58 @@ Components bind **layout roles**, never raw spacing steps. Layout tokens are gen
 
 ### Vertical rhythm
 
-- Baseline = `round(baseSize × baseLineHeight / 4) × 4`, where `baseLineHeight` is a `tokens.config.json` choice (compact 1.25 / normal 1.5 / airy 1.75, default 1.5): 16px base → 20px (1.25), 24px (1.5), 28px (1.75).
-- Every font-size step has a paired `line-height` (same key): line height snaps UP to the baseline subdivision grid (baseline/6, ≥2px; `ceil(size × 1.2 / snapUnit) × snapUnit` px), stored as a unitless multiplier — text stays on rhythm at any size and any base line-height.
-- `rhythm` scale: `half` (baseline/2), `baseline`, and multiples 1–6 for vertical margins/section spacing.
+- Baseline = `round(baseSize × baseLineHeight / 4) × 4` (default 1.5): 16px base → 24px.
+- Every font-size step has a paired `line-height` (same key), snapped up to the baseline subdivision grid and stored as a unitless multiplier.
+- `rhythm`: `half` (baseline/2), `baseline`, and multiples 1–6.
 
-### Horizontal rhythm (grid primitives)
+### Horizontal rhythm
 
 - `breakpoint` sm 640 / md 768 / lg 1024 / xl 1280 (px).
 - `container` sm 640 / md 768 / lg 1024 / xl 1280 / 2xl 1536 (px).
-- `grid.gutter` sm/md/lg alias spacing 4/6/8 — gutters breathe with density.
+- `grid.gutter` sm/md/lg are raw px values derived from spacing 4/6/8 at bootstrap, so gutters breathe with density without primitive aliases.
 
-### Typography & spacing (unchanged rules)
+### Typography and spacing
 
-- Modular scale: `size = base × ratioⁿ`, steps −2…+6 (`xs…5xl`). Ratio guide: 1.2 compact/corporate, 1.25 balanced default, 1.333 editorial/expressive, 1.618 hero-only.
-- Spacing primitives: 4px base unit, multipliers 0,1,2,3,4,5,6,8,10,12,16,20,24; density comfortable ×1.0 / compact ×0.875.
-- Radius: spec-driven (`sm/md/lg/full`); (character presets: see [`palette.md`](palette.md)).
-- Fluid clamps: `fluidClamp` interpolates a size between 360px and 1280px viewports; available in the engine, not emitted by default.
+- Modular scale: `size = base × ratioⁿ`, steps −2…+6 (`xs…5xl`). Ratio guide: 1.2 compact, 1.25 default, 1.333 editorial, 1.618 hero-only.
+- Spacing primitives: 4px base, multipliers 0,1,2,3,4,5,6,8,10,12,16,20,24; compact density ×0.875.
+- Semantic type-size roles: `semantic.font-size.control`, `.detail`, `.label`.
+- Radius roles: `semantic.radius.control`, `.field`, `.feedback`, `.avatar`, `.badge`, `.surface`, `.hint`; primitives keep `none/sm/md/lg/full`.
 
 ## Ramp math the engine applies
 
-The engine computes ramps deterministically (`token-engine generate` / `token-engine sync`). Use these mathematical specifications and coordinate tables to explain generated values, choose override steps, or record overrides in the spec; never hand-edit generated aliases.
+The engine computes ramps deterministically (`token-engine generate` for a bootstrap proposal). Use these specifications to explain generated values or choose override steps; never hand-edit generated aliases.
 
-### The 11-step OKLCH lightness ramp
+### 11-step OKLCH lightness ramp
 
-Every color scale spans 11 perceptually uniform steps (50 to 950). Lightness values are computed relative to the anchor ($L_{\text{anchor}}$ at step 500) via offset table `RAMP_SETS[11]`, clamped to $[0.05, 0.98]$: $L = \min(0.98, \max(0.05, L_{\text{anchor}} + \text{offset}))$. Chroma tapers toward both ends: $C = \text{anchor.c} \times \max(0.1, 1 - (|\text{offset}| / 0.42) \times 0.9)$ (step 500 keeps exact anchor chroma):
+Lightness is computed relative to the anchor ($L_{\text{anchor}}$ at step 500) via `RAMP_SETS[11]`, clamped to $[0.05, 0.98]$: $L = \min(0.98, \max(0.05, L_{\text{anchor}} + \text{offset}))$. Chroma tapers toward the ends: $C = \text{anchor.c} \times \max(0.1, 1 - (|\text{offset}| / 0.42) \times 0.9)$ (step 500 keeps exact anchor chroma):
 
-| Step | $\Delta L$ Offset from Anchor | Chroma ($C$) Taper | Functional Role |
-| :-- | :-- | :-- | :-- |
-| **50** | `+0.42` | $\approx 0.10 \times \text{Anchor } C$ | Canvas background (Light mode) |
-| **100** | `+0.36` | $\approx 0.23 \times \text{Anchor } C$ | Surface background / Subtle borders |
-| **200** | `+0.28` | $\approx 0.40 \times \text{Anchor } C$ | Raised cards / Muted badges |
-| **300** | `+0.18` | $\approx 0.61 \times \text{Anchor } C$ | Decorative borders |
-| **400** | `+0.09` | $\approx 0.81 \times \text{Anchor } C$ | Secondary accents |
-| **500** | `0` (anchor) | $\text{Exact Anchor } C$ | Primary brand anchor |
-| **600** | `-0.08` | $\approx 0.83 \times \text{Anchor } C$ | Primary hover / Focus rings |
-| **700** | `-0.16` | $\approx 0.66 \times \text{Anchor } C$ | High-contrast actions |
-| **800** | `-0.24` | $\approx 0.49 \times \text{Anchor } C$ | Raised surfaces (Dark mode) |
-| **900** | `-0.32` | $\approx 0.31 \times \text{Anchor } C$ | Surface background (Dark mode) |
-| **950** | `-0.40` | $\approx 0.14 \times \text{Anchor } C$ | Canvas background (Dark mode) |
+| Step    | $\Delta L$ offset | Chroma taper      | Typical role                |
+| :------ | :---------------- | :---------------- | :-------------------------- |
+| **50**  | `+0.42`           | ≈ 0.10 × anchor C | Canvas (light)              |
+| **100** | `+0.36`           | ≈ 0.23 × anchor C | Surface / subtle borders    |
+| **200** | `+0.28`           | ≈ 0.40 × anchor C | Raised cards / muted badges |
+| **300** | `+0.18`           | ≈ 0.61 × anchor C | Decorative borders          |
+| **400** | `+0.09`           | ≈ 0.81 × anchor C | Secondary accents           |
+| **500** | `0` (anchor)      | exact anchor C    | Primary brand anchor        |
+| **600** | `-0.08`           | ≈ 0.83 × anchor C | Primary hover / focus rings |
+| **700** | `-0.16`           | ≈ 0.66 × anchor C | High-contrast actions       |
+| **800** | `-0.24`           | ≈ 0.49 × anchor C | Raised surfaces (dark)      |
+| **900** | `-0.32`           | ≈ 0.31 × anchor C | Surface (dark)              |
+| **950** | `-0.40`           | ≈ 0.14 × anchor C | Canvas (dark)               |
 
-#### Chroma scaling & gamut clamping
-
-- **Peak Chroma Zone**: Concentrate maximum chroma at steps 500 and 600 where the sRGB gamut volume is widest for midtones.
-- **Tapering Curve**: Smoothly taper chroma toward zero at step 50 ($L=0.98$) and step 950 ($L=0.08$) to avoid sRGB gamut clipping and prevent unnatural neon pastel artifacts.
+Chroma peaks at steps 500–600 where the sRGB gamut is widest and tapers toward the ends to avoid clipping and neon pastels.
 
 ### Dark mode polarity inversion
 
-Construct dark mode semantics by inverting lightness coordinates symmetrically across neutral roles while preserving brand anchor chroma:
+Semantic roles invert across neutral steps while brand hue/chroma persists:
 
 ```text
-Light Mode Step          Dark Mode Step
-─────────────────        ──────────────
-50 (Canvas)        <──>  950 (Canvas)
-100 (Surface)      <──>  900 (Surface)
-200 (Raised)       <──>  800 (Raised)
-900 (Primary Text) <──>  100 (Primary Text)
-700 (Muted Text)   <──>  200 (Muted Text)
+Light step          Dark step
+50 (canvas)    <──> 950 (canvas)
+100 (surface)  <──> 900 (surface)
+200 (raised)   <──> 800 (raised)
+900 (text)     <──> 100 (text)
+700 (muted)    <──> 200 (muted)
 ```
 
-- **Brand Anchor Preservation**: Maintain hue and peak chroma on action buttons across both themes.
-- **Surface Elevation**: Elevate dark mode surfaces by increasing lightness ($L=0.08$ for canvas, $L=0.15$ for surface, $L=0.25$ for raised modals).
+Surface elevation uses lightness ($L≈0.08$ canvas, $0.15$ surface, $0.25$ raised), and action buttons keep their brand anchor hue/chroma in both themes.

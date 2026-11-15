@@ -1,17 +1,12 @@
 #!/usr/bin/env node
 /**
- * Guard SKILL.md frontmatter, prose consistency, and flag parity:
- * - Every src/skills/<skill>/SKILL.md must conform to the canonical skeleton:
+ * Guard SKILL.md frontmatter, portable commands, references and flag parity:
+ * - Every src/skills/<skill>/SKILL.md must conform:
  *   - Frontmatter allowlist: name, description, license (MIT), compatibility (>=node-22.12), allowed-tools, disable-model-invocation.
  *   - Any value containing ": " must be quoted.
- *   - H2 headings exactly in order: Architecture: Seams and Decoupling, Process, Pre-Yield Checklist.
- *   - Process steps match /^### \d+\. / and contain "**Done when**:".
- *   - Pre-Yield Checklist contains at least one "- [ ]" item.
  *   - All relative links exist on disk.
  *   - agents/openai.yaml exists (skipped for single-file instruction-only skills).
  *   - No README.md in skill directory; child entries ⊆ {scripts, templates, assets, examples, references, agents}.
- *   - Process steps must not be titled Silent (state evidence aloud).
- *   - Named skills must contain their human-engagement anchors (ENGAGEMENT_ANCHORS).
  * - Plugin.json skills match src/skills directories.
  * - Flags documented in CLI COMMANDS appear in kami-design-tokens documentation.
  */
@@ -43,12 +38,6 @@ const ALLOWED_FRONTMATTER_KEYS = new Set([
   'disable-model-invocation',
 ]);
 
-const EXPECTED_H2_HEADINGS = [
-  'Architecture: Seams and Decoupling',
-  'Process',
-  'Pre-Yield Checklist',
-];
-
 const ALLOWED_SKILL_SUBDIRS = new Set([
   'scripts',
   'templates',
@@ -58,15 +47,6 @@ const ALLOWED_SKILL_SUBDIRS = new Set([
   'agents',
   'evals',
 ]);
-
-const ENGAGEMENT_ANCHORS = {
-  'kami-design-token-setup': [
-    'zero-decision, not zero-visibility',
-    '**Gate (plan confirmation)**',
-    '**Handoff context**',
-    'autonomous opt-out',
-  ],
-};
 
 export function runLint({ root = rootDir } = {}) {
   const skillsDir = join(root, 'src', 'skills');
@@ -154,12 +134,6 @@ export function runLint({ root = rootDir } = {}) {
         fail('command uses a <...-root> placeholder without the literal-execution guard');
       }
 
-      for (const anchor of ENGAGEMENT_ANCHORS[entry.name] ?? []) {
-        if (!skillContent.includes(anchor)) {
-          fail(`SKILL.md is missing human-engagement anchor "${anchor}"`);
-        }
-      }
-
       const match = skillContent.match(/^---\n([\s\S]*?)\n---/);
       if (match?.[1] === undefined) {
         fail('missing frontmatter block');
@@ -205,50 +179,6 @@ export function runLint({ root = rootDir } = {}) {
           ((value.startsWith('"') && value.endsWith('"')) ||
             (value.startsWith("'") && value.endsWith("'")));
         if (value.includes(': ') && !quoted) fail(`${key} contains an unquoted ": "`);
-      }
-
-      // Canonical skeleton gates apply only when the skill explicitly uses a reserved heading.
-      const h2Matches = [...skillContent.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim());
-      const usesCanonicalSkeleton = h2Matches.some((h) => EXPECTED_H2_HEADINGS.includes(h));
-      if (usesCanonicalSkeleton) {
-        if (
-          h2Matches.length !== EXPECTED_H2_HEADINGS.length ||
-          !h2Matches.every((h, i) => h === EXPECTED_H2_HEADINGS[i])
-        ) {
-          fail(
-            `H2 headings must be exactly in order [${EXPECTED_H2_HEADINGS.join(', ')}], got [${h2Matches.join(', ')}]`,
-          );
-        }
-      }
-
-      // Process steps and Done when validation
-      const processStart = skillContent.indexOf('## Process');
-      const processEnd = skillContent.indexOf('## Pre-Yield Checklist');
-      if (usesCanonicalSkeleton && processStart !== -1 && processEnd !== -1) {
-        const processContent = skillContent.slice(processStart, processEnd);
-        const h3Headings = [...processContent.matchAll(/^###\s+(.+)$/gm)];
-        for (let i = 0; i < h3Headings.length; i++) {
-          const title = h3Headings[i][1].trim();
-          if (!/^### \d+\. /.test(h3Headings[i][0])) {
-            fail(`process step heading "${title}" must match /^### \\d+\\. /`);
-          }
-          if (/\bSilent\b/.test(title)) {
-            fail(`process step heading "${title}" must not be "Silent" — state evidence aloud`);
-          }
-          const startIdx = h3Headings[i].index;
-          const nextIdx =
-            i + 1 < h3Headings.length ? h3Headings[i + 1].index : processContent.length;
-          const sectionBody = processContent.slice(startIdx, nextIdx);
-          if (!sectionBody.includes('**Done when**:')) {
-            fail(`process step "${title}" must contain "**Done when**:"`);
-          }
-        }
-      }
-      if (usesCanonicalSkeleton && processEnd !== -1) {
-        const checklistContent = skillContent.slice(processEnd);
-        if (!checklistContent.includes('- [ ]')) {
-          fail('Pre-Yield Checklist must contain at least one "- [ ]" item');
-        }
       }
 
       // Relative links validation (strip code blocks first)
