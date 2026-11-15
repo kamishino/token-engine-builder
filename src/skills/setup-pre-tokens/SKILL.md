@@ -11,6 +11,8 @@ disable-model-invocation: true
 
 Prepare a frontend project with self-sufficient token and CSS prerequisites so `tokens:build` passes out-of-the-box, establishing the token foundation `design-tokens` then authors brand decisions on.
 
+Project workspace: read `design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+
 ## Architecture: Seams and Decoupling
 
 Treat the prerequisite foundation as a zero-decision, not zero-visibility mechanical substrate:
@@ -124,7 +126,8 @@ Present summary of completed setup:
 - Document dark mode activation via `document.documentElement.dataset.theme = 'dark'`.
 - Render a **Handoff context** block the user can quote when invoking `/design-tokens`, with exactly: compiler of record (`tokens:build`, or the confirmed fork and its consequence from Step 2), styles root, entry import example (from the bullet above), themes scaffolded, and the note that seed values are placeholders `design-tokens` replaces from `tokens.config.json` via `sync --force`.
 - Suggest the conventional commit message: `chore(styles): set up token and Sass prerequisites`.
-- Hand off to `design-tokens`: prompt the user to invoke `/design-tokens` to customize the palette, contrast ramps, and component tokens.
+- Hand off to `design-tokens`: prompt the user to invoke `/design-tokens` to customize the palette, contrast ramps, and component tokens. Record the same Handoff context in `design/workspace.md` when the project uses the shared design workspace, and use the packaged `templates/design-workspace/handoff.md` shape so a later session can resume without this transcript.
+- If another skill needs prerequisites that are missing, it tells the human to invoke this skill; never treat this hand-invoked setup as automatically callable.
 - **Done when**: Final report is rendered with exact import paths and handoff guidance, the **Handoff context** block is rendered, and no git mutations were executed.
 
 ---

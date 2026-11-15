@@ -144,3 +144,18 @@ _Avoid_: Finished site, parallel candidate comparison
 
 **Website overview**: The approved site structure represented by prototype destinations and journeys, with availability stated honestly; the developer-facing plan and coverage view is distinct from consumer pages.
 _Avoid_: Consumer navigation, coverage report in Preview
+
+**Design workspace**: The project-local home for durable design decisions and authored experiments, distinct from installed skill packages and from production application outputs.
+_Avoid_: Skill install, build output
+
+**Design handoff**: A scoped request to another design discipline that references owned inputs, required approvals, unresolved decisions and the return point.
+_Avoid_: Transcript, automatic pipeline step
+
+**Structural approval**: The human decision that a website plan's sitemap, page inventory and journeys are the agreed scope; it authorizes neither a visual style nor application adoption.
+_Avoid_: Design approval, implementation approval
+
+**Style acceptance**: The human decision that a visual direction is accepted for the prototype; it does not authorize adoption into the application.
+_Avoid_: Token adoption, structural approval
+
+**Adoption authorization**: The human decision permitting accepted design evidence to become application token values through the owning token workflow.
+_Avoid_: Compilation, build success

@@ -60,6 +60,17 @@ export function syncSkillPackages(
       }
     }
   }
+  // One authored copy of the design-workspace protocol ships to every skill.
+  // design-tokens already receives the full shared templates tree above.
+  const designWorkspace = join(sharedTemplates, 'design-workspace');
+  if (existsSync(designWorkspace)) {
+    for (const skillName of skillNames) {
+      if (skillName === 'design-tokens') continue;
+      const dest = join(outputDir, skillName, 'templates', 'design-workspace');
+      mkdirSync(dest, { recursive: true });
+      cpSync(designWorkspace, dest, { recursive: true });
+    }
+  }
 }
 export function publishSkillPackages(stagingDir, outputDir, skillNames, { prune = false } = {}) {
   if (!existsSync(stagingDir) || skillNames.length === 0) {
