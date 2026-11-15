@@ -9,10 +9,12 @@
 | Skill                                                                  | Type                 | What it does                                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [kami-design-tokens](src/skills/kami-design-tokens/SKILL.md)           | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
-| [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Scriptless, hand-invoked step 0: installs/configures formatter, Stylelint, a project-local token engine, Sass 7-1 + BEM and 3-tier token seeds before kami-design-tokens                                                                                                                                                           |
+| [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Hand-invoked step 0: inspects a project, then installs or reuses a project-local token engine, formatter, Stylelint, optional Sass 7-1 + BEM scaffolding and 3-tier token seeds when needed                                                                                                                                        |
 | [kami-design-prototype](src/skills/kami-design-prototype/SKILL.md)     | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
 | [kami-design-site-plan](src/skills/kami-design-site-plan/SKILL.md)     | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `.kami-design/site-plan.md` whose typed block the workbench reads                                                                                                        |
 | [kami-design-guide](src/skills/kami-design-guide/SKILL.md)             | Guide (user-invoked) | Optional entry point that reads `.kami-design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                    |
+
+For task-based guidance, prerequisites and expected artifacts, see the [Kami Design skill guides](docs/skills/README.md).
 
 Invocation splits the set, independently of purpose: `kami-design-site-plan`, `kami-design-prototype` and `kami-design-tokens` are model-invoked; `kami-design-token-setup` and `kami-design-guide` are hand-invoked (`disable-model-invocation: true` and a matching `allow_implicit_invocation: false`). No skill may invoke a hand-only one on the human's behalf.
 
@@ -31,7 +33,7 @@ Agent tools read skills from different folders. Common locations (check your age
 
 ## Why this exists
 
-Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo derives the whole system from one recorded spec through deterministic math (ramps, modular type, 4px spacing), gates it on measured WCAG 2.1 + APCA contrast, and ships it as portable skills with their dependencies inlined at build time.
+Hand-authored design tokens drift: hex values leak into semantic layers, contrast goes unmeasured, and build configs depend on toolchain installs. This repo treats authored token JSON as the authority, offers an optional bootstrap recipe for a fresh proposal, applies deterministic math (ramps, modular type, 4px spacing), gates compiled output on measured WCAG 2.1 + APCA contrast, and ships portable skills with their dependencies inlined at build time.
 
 `kami-design-prototype` owns a private design sandbox: canonical DTCG token sources compile (Style Dictionary) to scoped CSS and a single browser bundle, and the agent uses session-only trials (Apply/Reset) whose DTCG revision briefs are evidence, not adoption. Application tokens still adopt only through `kami-design-tokens`. See the skill's `references/build-and-tokens.md`.
 
@@ -72,7 +74,7 @@ Website work runs structure-first, then style:
         confirmed .kami-design/site-plan.md ─────────┘
 ```
 
-A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions. One project-local hub (`design/`) holds the plan, experiment records and handoffs, and links the application's native token/compiler paths. The shared index and handoff shapes are authored once in `src/shared/templates/design-workspace/` and packaged into each skill's `templates/design-workspace/`.
+A confirmed plan is the structural authority; visual style and application token adoption remain separate decisions. One project-local hub (`.kami-design/`) holds the plan, experiment records and handoffs, and links the application's native token/compiler paths. The shared index and handoff shapes are authored once in `src/shared/templates/design-workspace/` and packaged into each skill's `templates/design-workspace/`.
 
 Authored token JSON is the authority: raw values in `primitive/`, semantic aliases to primitives, component aliases to semantic roles, and sparse appearance overlays in `themes/<name>/`. See `ARCHITECTURE.md` §3.
 
@@ -185,7 +187,7 @@ npx token-engine extract --root . --audit-baseline
 npx token-engine scaffold --formatter prettier --linter stylelint --css tailwind
 ```
 
-Each `skills/<skill>/` also carries its own `SKILL.md` (agent instructions) and whichever of `templates/`, `assets/`, `references/`, `examples/`, and `agents/` the skill ships — see `ARCHITECTURE.md` §1. Agents working in this repo should start at `AGENTS.md`.
+Each `skills/<skill>/` also carries its own `SKILL.md` (agent instructions) and whichever of `scripts/`, `templates/`, `assets/`, `references/`, `examples/`, and `agents/` the skill ships — with shared/generated resources added at publication. See `ARCHITECTURE.md` §1. Agents working in this repo should start at `AGENTS.md`.
 
 ## Releases
 

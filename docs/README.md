@@ -10,6 +10,7 @@ For the current skill inventory and commands, use [`README.md`](../README.md), [
 
 ## Maintained guidance
 
+- [Kami Design skill guides](skills/README.md) — task-based entry selection, prerequisites, review surfaces and expected artifacts for the five skills.
 - [Architecture](../ARCHITECTURE.md) — module contracts, tier rules and the build pipeline.
 - [Glossary](../GLOSSARY.md) — domain vocabulary.
 - [Roadmap](ROADMAP.md) — current horizon, trigger-gated work, and selected shipped milestones.
@@ -36,6 +37,9 @@ For the current skill inventory and commands, use [`README.md`](../README.md), [
 - [Skill categorization and style detection](research/skill-categorization-and-style-detection.md) — lifecycle/audience axes and current route/evidence model.
 - [Design skills survey](research/design-skills-survey.md) — 2026-10-17 comparison of four upstream design repositories.
 - [Design-tokens/Pocock concept alignment](research/design-tokens-pocock-alignment.md) — 2026-11-12 rubric score for conceptual alignment; not an effectiveness benchmark.
+- [Kami Design documentation research](research/kami-design-documentation-research.md) — upstream manual anatomy, local documentation coverage and the maintained guide map.
+- [Kami Design Patterns of Work checklist](research/kami-design-work-patterns-checklist.md) — 13-pattern applicability and evidence checklist; explicitly not a score or CI gate.
+- [Kami Design structure audit](research/kami-design-skill-structure-audit.md) — authored/published resource map, confirmed drift and candidate conventions for later discussion.
 - [Architecture audit](security/architecture-audit.md) — dated findings with source-reviewed remediation limits.
 
 ## Frozen archive
