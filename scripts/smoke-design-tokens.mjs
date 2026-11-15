@@ -4,6 +4,7 @@
  * flagship `kami-design-tokens` skill in an isolated brownfield monorepo workspace.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -19,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const startTime = Date.now();
+const sha256 = (data) => createHash('sha256').update(data).digest('hex');
 
 // 1. Locate the canonical bundled token-engine binary (no installed fallback)
 const localCli = join(root, 'skills', 'kami-design-tokens', 'scripts', 'token-engine.mjs');
@@ -148,6 +150,19 @@ try {
 
   // Phase 3: Deterministic Sync (Single-Pass Execution)
   console.log('\n[Phase 3] Deterministic Sync Pipeline (1 Command)');
+  // Bootstrap the proposal explicitly; sync never generates token sources.
+  execFileSync(
+    process.execPath,
+    [
+      cliPath,
+      'generate',
+      '--spec',
+      join(tempDir, 'tokens.config.json'),
+      '--out',
+      join(tempDir, 'tokens'),
+    ],
+    { cwd: tempDir, encoding: 'utf8' },
+  );
   const syncOut = execFileSync(
     process.execPath,
     [
@@ -213,12 +228,12 @@ try {
   assert(pkgJson.name === '@tokens', 'package.json has name @tokens');
   assert(pkgJson.exports['./css'] === './tokens.css', 'package.json maps ./css export');
 
-  // Phase 5: kami-design-token-setup Seam & Standalone Engine Lane Verification
-  console.log('\n[Phase 5] kami-design-token-setup Seam & Standalone Engine Lane');
+  // Phase 5: kami-design-token-setup project-local engine lane
+  console.log('\n[Phase 5] Project-local engine & standalone token skill');
   const setupTempDir = mkdtempSync(join(tmpdir(), 'smoke-setup-seam-'));
   const standaloneSkillDir = mkdtempSync(join(tmpdir(), 'smoke-dt-standalone-'));
   try {
-    // 1. Copy skills/kami-design-tokens to standalone dir (no sibling skills)
+    // 1. Copy skills/kami-design-tokens standalone (no sibling skills)
     const distDt = join(root, 'skills', 'kami-design-tokens');
     cpSync(distDt, standaloneSkillDir, { recursive: true });
     const standaloneCli = join(standaloneSkillDir, 'scripts', 'token-engine.mjs');
@@ -227,9 +242,22 @@ try {
       existsSync(join(standaloneSkillDir, 'templates', 'tokens')),
       'standalone skill contains templates/tokens',
     );
+    assert(
+      existsSync(join(standaloneSkillDir, 'assets', 'tokens.config.example.json')),
+      'standalone skill contains the bootstrap recipe asset',
+    );
 
-    // 2. Scaffold kami-design-token-setup seeded project
-    const templatesDir = join(root, 'src', 'skills', 'kami-design-token-setup', 'templates');
+    // 2. Install the setup package's engine/resources like a consumer project
+    const setupDist = join(root, 'skills', 'kami-design-token-setup');
+    const engineDir = join(setupTempDir, '.kami-design', 'tools', 'token-engine');
+    cpSync(join(setupDist, 'scripts'), join(engineDir, 'scripts'), { recursive: true });
+    cpSync(join(setupDist, 'templates', 'tokens'), join(engineDir, 'templates', 'tokens'), {
+      recursive: true,
+    });
+    cpSync(join(setupDist, 'assets'), join(engineDir, 'assets'), { recursive: true });
+    const projectCli = join(engineDir, 'scripts', 'token-engine.mjs');
+    assert(existsSync(projectCli), 'project-local engine script exists');
+
     writeFileSync(
       join(setupTempDir, 'package.json'),
       JSON.stringify(
@@ -239,8 +267,7 @@ try {
           type: 'module',
           scripts: {
             'tokens:build':
-              'style-dictionary build --config sd.config.mjs && style-dictionary build --config sd.dark.config.mjs',
-            'lint:styles': 'stylelint "src/styles/**/*.scss"',
+              'node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens tokens --out build --theme all --force',
           },
         },
         null,
@@ -248,162 +275,101 @@ try {
       ),
       'utf8',
     );
-    writeFileSync(
-      join(setupTempDir, '.prettierrc.json'),
-      readFileSync(join(templatesDir, 'configs/.prettierrc.json'), 'utf8'),
-    );
-    writeFileSync(
-      join(setupTempDir, '.prettierignore'),
-      readFileSync(join(templatesDir, 'configs/.prettierignore'), 'utf8').replaceAll(
-        '__STYLES_ROOT__',
-        'src/styles',
-      ),
-    );
-    writeFileSync(
-      join(setupTempDir, 'stylelint.config.mjs'),
-      readFileSync(join(templatesDir, 'configs/stylelint.config.mjs'), 'utf8').replaceAll(
-        '__STYLES_ROOT__',
-        'src/styles',
-      ),
-    );
-    writeFileSync(
-      join(setupTempDir, 'sd.config.mjs'),
-      readFileSync(join(templatesDir, 'configs/sd.config.mjs'), 'utf8').replaceAll(
-        '__STYLES_ROOT__',
-        'src/styles',
-      ),
-    );
-    writeFileSync(
-      join(setupTempDir, 'sd.dark.config.mjs'),
-      readFileSync(join(templatesDir, 'configs/sd.dark.config.mjs'), 'utf8'),
-    );
+    cpSync(join(engineDir, 'templates', 'tokens'), join(setupTempDir, 'tokens'), {
+      recursive: true,
+    });
 
-    const setupTokensDist = join(root, 'skills', 'kami-design-token-setup', 'templates', 'tokens');
-    if (!existsSync(setupTokensDist)) {
-      console.error(
-        'skills/kami-design-token-setup/templates/tokens missing; run npm run build first',
-      );
-      process.exit(1);
-    }
-    cpSync(setupTokensDist, join(setupTempDir, 'tokens'), { recursive: true });
-    cpSync(join(templatesDir, 'styles'), join(setupTempDir, 'src/styles'), { recursive: true });
-    writeFileSync(
-      join(setupTempDir, 'src/styles/README.md'),
-      readFileSync(join(templatesDir, 'target-README.md'), 'utf8'),
-    );
-
-    // 3. Verify canonical seed tree passes standalone audit before any mutations
+    // 3. Canonical seeds pass a read-only audit and write no stamp
     const seedAuditRes = spawnSync(
       process.execPath,
-      [standaloneCli, 'audit', '--tokens', 'tokens', '--theme', 'both'],
+      [projectCli, 'audit', '--tokens', 'tokens', '--theme', 'all', '--dry-run'],
       { cwd: setupTempDir, encoding: 'utf8' },
     );
     assert(
       seedAuditRes.status === 0 && seedAuditRes.stdout.includes('audit PASS'),
-      'canonical seed tree passes standalone audit before any sync',
+      'canonical seed tree passes a read-only audit before any build',
     );
-
-    // 4. Cognitive-lane spot check before sync: edit light semantic alias and compile with target SD bin
-    const sdBin = join(root, 'node_modules', 'style-dictionary', 'bin', 'style-dictionary.js');
-    const lightPath = join(setupTempDir, 'tokens', 'semantic', 'light.tokens.json');
-    const lightJson = JSON.parse(readFileSync(lightPath, 'utf8'));
-    lightJson.semantic.color.action.primary.$value = '{color.primary.700}';
-    writeFileSync(lightPath, JSON.stringify(lightJson, null, 2), 'utf8');
-
-    execFileSync(process.execPath, [sdBin, 'build', '--config', 'sd.config.mjs'], {
-      cwd: setupTempDir,
-      stdio: 'pipe',
-    });
-    execFileSync(process.execPath, [sdBin, 'build', '--config', 'sd.dark.config.mjs'], {
-      cwd: setupTempDir,
-      stdio: 'pipe',
-    });
-    const initialBuiltCss = readFileSync(join(setupTempDir, 'build/tokens.css'), 'utf8');
     assert(
-      initialBuiltCss.includes('--semantic-color-action-primary: var(--color-primary-700);'),
-      'cognitive fallback: hand-edit semantic alias builds cleanly via target SD',
+      !existsSync(join(setupTempDir, 'tokens/.token-engine-audit.json')),
+      'read-only audit writes no stamp',
     );
 
-    // 5. Formulate tokens.config.json and run standalone token-engine sync
-    const validSpec = {
-      name: 'brand-tokens',
-      palette: [
-        { role: 'primary', name: 'cerulean', anchor: { l: 0.6, c: 0.15, h: 250 } },
-        { role: 'secondary', name: 'amethyst', anchor: { l: 0.6, c: 0.12, h: 285 } },
-        { role: 'accent', name: 'sky', anchor: { l: 0.6, c: 0.1, h: 215 } },
-      ],
-      typography: {
-        baseSizePx: 16,
-        ratio: 1.25,
-        fontFamily: 'Inter, system-ui, sans-serif',
-      },
-    };
-    writeFileSync(
-      join(setupTempDir, 'tokens.config.json'),
-      JSON.stringify(validSpec, null, 2),
-      'utf8',
-    );
+    // 4. Reviewed authored edit, then project-local build; sources stay untouched
+    const colorPath = join(setupTempDir, 'tokens', 'semantic', 'color.tokens.json');
+    const colorJson = JSON.parse(readFileSync(colorPath, 'utf8'));
+    colorJson.semantic.color.action.primary.$value = '{color.primary.700}';
+    writeFileSync(colorPath, JSON.stringify(colorJson, null, 2), 'utf8');
+    const authoredHash = sha256(readFileSync(colorPath));
 
-    const syncSeamOut = execFileSync(
+    execFileSync(
       process.execPath,
       [
-        standaloneCli,
+        '.kami-design/tools/token-engine/scripts/token-engine.mjs',
         'sync',
-        '--spec',
-        'tokens.config.json',
-        '--force',
+        '--root',
+        '.',
+        '--tokens',
+        'tokens',
         '--out',
-        'build/engine',
+        'build',
         '--theme',
         'all',
+        '--force',
       ],
-      { cwd: setupTempDir, encoding: 'utf8' },
-    );
-    assert(
-      syncSeamOut.includes('pipeline complete'),
-      'standalone sync completes cleanly on setup-seeded project',
-    );
-    assert(
-      existsSync(join(setupTempDir, 'tokens/.token-engine-audit.json')),
-      'sync writes audit stamp',
-    );
-    assert(
-      existsSync(join(setupTempDir, 'build/engine/tokens.css')),
-      'sync parks engine outputs under build/engine',
-    );
-    assert(
-      existsSync(join(setupTempDir, 'tokens/semantic/high-contrast.tokens.json')),
-      'sync generates high-contrast theme via bundled templates',
+      { cwd: setupTempDir, stdio: 'pipe' },
     );
 
-    // 6. Run target Style Dictionary build on generated DTCG object tokens
-    execFileSync(process.execPath, [sdBin, 'build', '--config', 'sd.config.mjs'], {
+    assert(existsSync(join(setupTempDir, 'tokens/.token-engine-audit.json')), 'sync writes audit stamp');
+    const stamp = JSON.parse(
+      readFileSync(join(setupTempDir, 'tokens/.token-engine-audit.json'), 'utf8'),
+    );
+    assert(
+      Array.isArray(stamp.themes) && stamp.themes.length >= 2,
+      'audit stamp records theme coverage',
+    );
+    for (const rel of [
+      'tokens.css',
+      'tokens.scss',
+      'tokens.js',
+      'tokens.d.ts',
+      'theme.css',
+      'components.md',
+      'DESIGN.md',
+    ]) {
+      assert(existsSync(join(setupTempDir, 'build', rel)), `engine writes build/${rel}`);
+    }
+    const builtCss = readFileSync(join(setupTempDir, 'build/tokens.css'), 'utf8');
+    const primitiveAction = /--color-primary-700:\s*([^;]+);/.exec(builtCss)?.[1];
+    const semanticAction = /--semantic-color-action-primary:\s*([^;]+);/.exec(builtCss)?.[1];
+    assert(
+      primitiveAction !== undefined &&
+        semanticAction !== undefined &&
+        primitiveAction === semanticAction,
+      'reviewed authored alias resolves in compiled CSS',
+    );
+    assert(
+      builtCss.includes('[data-theme="dark"]') && builtCss.includes('prefers-color-scheme'),
+      'compiled CSS carries scoped appearance overrides',
+    );
+    assert(
+      readFileSync(colorPath, 'utf8').includes('{color.primary.700}') &&
+        sha256(readFileSync(colorPath)) === authoredHash,
+      'compilation leaves authored token sources unchanged',
+    );
+    const scss = readFileSync(join(setupTempDir, 'build/tokens.scss'), 'utf8');
+    assert(
+      scss.includes('$semantic-color-action-primary: var(--semantic-color-action-primary);'),
+      'Sass bridge forwards semantic variables',
+    );
+    assert(/\$spacing-4: 16px;/.test(scss), 'Sass bridge keeps authored px units');
+
+    // 5. A second build with --force is repeatable
+    execFileSync(process.execPath, [projectCli, 'sync', '--root', '.', '--tokens', 'tokens', '--out', 'build', '--theme', 'all', '--force'], {
       cwd: setupTempDir,
       stdio: 'pipe',
     });
-    execFileSync(process.execPath, [sdBin, 'build', '--config', 'sd.dark.config.mjs'], {
-      cwd: setupTempDir,
-      stdio: 'pipe',
-    });
 
-    const postSyncCss = readFileSync(join(setupTempDir, 'build/tokens.css'), 'utf8');
-    assert(
-      /oklch\(\d+(\.\d+)?%/.test(postSyncCss),
-      'target SD transforms DTCG color objects to oklch(...) strings',
-    );
-    assert(
-      !postSyncCss.includes('[object Object]'),
-      'target SD output contains zero [object Object] artifacts',
-    );
-
-    const postSyncVars = readFileSync(
-      join(setupTempDir, 'src/styles/abstracts/_variables.scss'),
-      'utf8',
-    );
-    assert(
-      postSyncVars.includes('$semantic-color-feedback-success-bg:'),
-      '_variables.scss regenerated with generated feedback tokens',
-    );
+    // Phase 6: Visual Proof through Standalone Engine Visualizer
     // Phase 6: Visual Proof through Standalone Engine Visualizer
     console.log('\n[Phase 6] Standalone Engine Visual Proof');
     execFileSync(

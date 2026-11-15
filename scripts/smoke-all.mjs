@@ -313,9 +313,12 @@ const CASES = [
         'primitive/spacing.tokens.json',
         'primitive/typography.tokens.json',
         'primitive/z-index.tokens.json',
-        'semantic/dark.tokens.json',
-        'semantic/high-contrast.tokens.json',
-        'semantic/light.tokens.json',
+        'semantic/color.tokens.json',
+        'semantic/radius.tokens.json',
+        'semantic/spacing.tokens.json',
+        'semantic/typography.tokens.json',
+        'themes/dark/semantic/color.tokens.json',
+        'themes/high-contrast/semantic/color.tokens.json',
       ];
 
       for (const skill of ['kami-design-tokens', 'kami-design-token-setup']) {
@@ -349,12 +352,12 @@ const CASES = [
       }
 
       expectFile(
-        join(skillsRoot, 'kami-design-token-setup', 'templates', 'configs', 'sd.config.mjs'),
-        'setup sd.config.mjs',
+        join(skillsRoot, 'kami-design-token-setup', 'assets', 'tokens.config.example.json'),
+        'setup bootstrap recipe',
       );
       expectFile(
-        join(skillsRoot, 'kami-design-token-setup', 'templates', 'styles', 'main.scss'),
-        'setup main.scss',
+        join(skillsRoot, 'kami-design-token-setup', 'scripts', 'token-engine.mjs'),
+        'setup project-local engine',
       );
     },
   },
@@ -365,26 +368,24 @@ const CASES = [
     title: 'bundled engine sync end-to-end via skills/kami-design-tokens',
     run: async () => {
       const dir = work('S0');
-      cpSync(
-        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
-        join(dir, 'tokens.config.json'),
-      );
-      const res = runBundled(
-        'sync',
-        ['--spec', 'tokens.config.json', '--theme', 'all', '--force'],
-        dir,
-      );
+      cpSync(join(skillsRoot, 'kami-design-tokens/templates/tokens'), join(dir, 'tokens'), {
+        recursive: true,
+      });
+      const res = runBundled('sync', ['--tokens', 'tokens', '--theme', 'all'], dir);
       expectExit(res, 0, 'bundled engine sync');
       expectFile(join(dir, 'build/tokens.css'), 'bundled sync tokens.css');
       expectFile(join(dir, 'build/theme.css'), 'bundled sync theme.css');
       expectFile(join(dir, 'tokens/.token-engine-audit.json'), 'bundled sync audit stamp');
+      if (!existsSync(join(dir, 'build/tokens.css'))) {
+        throw new Error('bundled sync missing build/tokens.css');
+      }
     },
   },
 
   // --- Pipeline Seed ---
   {
     id: 'S1',
-    title: 'pipeline seed (generate -> audit -> build light/dark -> route/diagnose)',
+    title: 'pipeline seed (generate -> audit -> build -> route/diagnose)',
     run: async () => {
       const dir = work('seed');
       cpSync(
@@ -393,91 +394,59 @@ const CASES = [
       );
 
       // 1. generate
-      const genRes = run(
-        'token-math',
-        'generate.mjs',
+      const genRes = runBundled(
+        'generate',
         ['--spec', 'tokens.config.json', '--out', 'tokens'],
         dir,
       );
       expectExit(genRes, 0, 'seed generate');
       expectFile(join(dir, 'tokens/primitive/color.tokens.json'), 'seed primitive tokens');
+      expectFile(
+        join(dir, 'tokens/themes/dark/semantic/color.tokens.json'),
+        'seed dark overlay',
+      );
       expectFile(join(dir, 'tokens/.token-engine-tokens-manifest.json'), 'seed manifest');
 
-      // 2. audit
-      const auditRes = run(
-        'token-audit',
-        'audit.mjs',
-        ['--tokens', 'tokens', '--spec', 'tokens.config.json'],
-        dir,
-      );
+      // 2. audit (read-only)
+      const auditRes = runBundled('audit', ['--tokens', 'tokens', '--theme', 'all'], dir);
       expectExit(auditRes, 0, 'seed audit');
-      expectContains(auditRes.stdout, 'audit PASS', 'seed audit pass');
       expectContains(auditRes.stdout, '[light]', 'seed audit light');
       expectContains(auditRes.stdout, '[dark]', 'seed audit dark');
       expectContains(auditRes.stdout, '[high-contrast]', 'seed audit hc');
-      expectFile(join(dir, 'tokens/.token-engine-audit.json'), 'seed audit stamp');
 
-      // 3. build light
-      const buildRes = run(
-        'token-build',
-        'build.mjs',
-        [
-          '--tokens',
-          'tokens',
-          '--out',
-          'build',
-          '--theme',
-          'light',
-          '--spec',
-          'tokens.config.json',
-        ],
+      // 3. build
+      const buildRes = runBundled(
+        'build',
+        ['--tokens', 'tokens', '--out', 'build', '--theme', 'all'],
         dir,
       );
-      expectExit(buildRes, 0, 'seed build light');
-      for (const art of ['tokens.css', 'theme.css', 'components.md', 'DESIGN.md']) {
+      expectExit(buildRes, 0, 'seed build');
+      for (const art of [
+        'tokens.css',
+        'tokens.scss',
+        'theme.css',
+        'components.md',
+        'DESIGN.md',
+      ]) {
         expectFile(join(dir, 'build', art), `seed build ${art}`);
       }
       const tokensCss = readFileSync(join(dir, 'build/tokens.css'), 'utf8');
       expectContains(tokensCss, 'oklch(', 'tokens.css oklch');
+      expectContains(tokensCss, '[data-theme="dark"]', 'tokens.css dark scope');
       const themeCss = readFileSync(join(dir, 'build/theme.css'), 'utf8');
       expectContains(themeCss, '@theme', 'theme.css @theme');
       const comps = readFileSync(join(dir, 'build/components.md'), 'utf8');
       expectContains(comps, '## button', 'components.md button');
-      expectContains(comps, '## Composite patterns', 'components.md composite');
       const design = readFileSync(join(dir, 'build/DESIGN.md'), 'utf8');
-      expectContains(design, 'primary: "#2784d5"', 'DESIGN.md primary');
+      expectContains(design, 'primary:', 'DESIGN.md primary');
 
-      // 4. build dark
-      const darkRes = run(
-        'token-build',
-        'build.mjs',
-        [
-          '--tokens',
-          'tokens',
-          '--out',
-          'build/dark',
-          '--theme',
-          'dark',
-          '--spec',
-          'tokens.config.json',
-        ],
-        dir,
-      );
-      expectExit(darkRes, 0, 'seed build dark');
-      expectFile(join(dir, 'build/dark/tokens.css'), 'seed dark tokens.css');
-
-      // 5. route
-      const routeRes = run('ask-kami', 'route.mjs', ['--root', '.'], dir);
+      // 4. route
+      const routeRes = runBundled('route', ['--root', '.'], dir);
       expectExit(routeRes, 0, 'seed route');
-      expectContains(
-        routeRes.stdout,
-        'state: spec=valid tokens=present audit=pass build=present',
-        'seed route state',
-      );
       expectContains(routeRes.stdout, 'next: diagnose', 'seed route next');
 
-      // 6. diagnose
-      const diagRes = run('improve-design-system', 'diagnose.mjs', ['--root', '.'], dir);
+      // 5. diagnose
+      const diagRes = runBundled('diagnose', ['--root', '.'], dir);
       expectExit(diagRes, 0, 'seed diagnose');
       const diagJson = JSON.parse(diagRes.stdout);
       const errors = diagJson.findings.filter((f) => f.severity === 'error');
@@ -486,9 +455,6 @@ const CASES = [
           `seed diagnose had unexpected errors: ${errors.map((e) => e.id).join(', ')}`,
         );
       }
-      if (diagJson.nextActions[0]?.skill !== 'diagnose') {
-        throw new Error(`seed diagnose unexpected nextAction: ${diagJson.nextActions[0]?.skill}`);
-      }
 
       seedDir = dir;
       seedOk = true;
@@ -496,25 +462,25 @@ const CASES = [
   },
   {
     id: 'S2',
-    title: 'sync: engine-only compiler-of-record without sd.config',
+    title: 'sync: project-local engine without any package install',
     run: async () => {
       const dir = work('S2');
-      cpSync(
-        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
-        join(dir, 'tokens.config.json'),
-      );
-      if (existsSync(join(dir, 'sd.config.mjs'))) {
-        throw new Error('sd.config.mjs should not exist in S2 work directory');
+      cpSync(join(skillsRoot, 'kami-design-tokens/templates/tokens'), join(dir, 'tokens'), {
+        recursive: true,
+      });
+      if (existsSync(join(dir, 'package.json'))) {
+        throw new Error('package.json should not exist in S2 work directory');
       }
       const res = runBundled(
         'sync',
-        ['--spec', 'tokens.config.json', '--force', '--out', 'build/engine', '--theme', 'all'],
+        ['--tokens', 'tokens', '--force', '--out', 'build/engine', '--theme', 'all'],
         dir,
       );
       expectExit(res, 0, 'sync engine-only');
       expectFile(join(dir, 'build/engine/tokens.css'), 'engine tokens.css');
+      expectFile(join(dir, 'build/engine/tokens.scss'), 'engine tokens.scss');
       if (existsSync(join(dir, 'build/tokens.css'))) {
-        throw new Error('build/tokens.css should not exist when sd.config.mjs is absent');
+        throw new Error('sync should write only its --out destination');
       }
       expectFile(join(dir, 'tokens/.token-engine-audit.json'), 'audit stamp');
     },
@@ -832,18 +798,19 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       };
       writeJson(join(dir, 'custom.json'), spec);
 
-      const genRes = run(
-        'token-math',
-        'generate.mjs',
+      const genRes = runBundled(
+        'generate',
         ['--spec', 'custom.json', '--out', 'tokens'],
         dir,
       );
       expectExit(genRes, 0, 'custom theme generate');
-      expectFile(join(dir, 'tokens/semantic/midnight.tokens.json'), 'midnight.tokens.json');
+      expectFile(
+        join(dir, 'tokens/themes/midnight/semantic/color.tokens.json'),
+        'midnight overlay',
+      );
 
-      const buildRes = run(
-        'token-build',
-        'build.mjs',
+      const buildRes = runBundled(
+        'build',
         [
           '--tokens',
           'tokens',
@@ -857,38 +824,38 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       );
       expectExit(buildRes, 0, 'custom theme build');
       expectFile(join(dir, 'build-midnight/tokens.css'), 'build-midnight/tokens.css');
+      expectContains(
+        readFileSync(join(dir, 'build-midnight/tokens.css'), 'utf8'),
+        'oklch(',
+        'midnight CSS values',
+      );
     },
   },
   {
     id: 'M3',
-    title: 'math: guards (exists, dry-run, tamper force)',
+    title: 'math: bootstrap guards (fresh destination, dry-run)',
     run: async () => {
       const dir = work('M3');
       cpSync(join(root, 'test/fixtures/tokens.config.compact.json'), join(dir, 'spec.json'));
 
       // 1. First generate
-      const res1 = run(
-        'token-math',
-        'generate.mjs',
-        ['--spec', 'spec.json', '--out', 'tokens'],
-        dir,
-      );
+      const res1 = runBundled('generate', ['--spec', 'spec.json', '--out', 'tokens'], dir);
       expectExit(res1, 0, 'generate 1');
 
-      // 2. Second without --force
-      const res2 = run(
-        'token-math',
-        'generate.mjs',
-        ['--spec', 'spec.json', '--out', 'tokens'],
-        dir,
-      );
-      expectExit(res2, 3, 'generate exists');
-      expectContains(res2.stderr, 'output exists:', 'output exists refusal');
+      // 2. Refuses to bootstrap into an existing tree, even with --force
+      for (const extra of [[], ['--force']]) {
+        const res = runBundled(
+          'generate',
+          ['--spec', 'spec.json', '--out', 'tokens', ...extra],
+          dir,
+        );
+        expectExit(res, 3, `generate refuse ${extra.join(' ') || '(no force)'}`);
+        expectContains(res.stderr, 'refusing to bootstrap into non-empty', 'bootstrap refusal');
+      }
 
-      // 3. Dry-run
-      const resDry = run(
-        'token-math',
-        'generate.mjs',
+      // 3. Dry-run writes nothing
+      const resDry = runBundled(
+        'generate',
         ['--spec', 'spec.json', '--out', 'dry', '--dry-run'],
         dir,
       );
@@ -897,33 +864,18 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
         throw new Error('dry directory should not be created');
       }
 
-      // 4. Tamper file and attempt generate without force
-      const lightFile = join(dir, 'tokens/semantic/light.tokens.json');
-      const lightData = readJson(lightFile);
-      lightData.semantic.color.text.tertiary.$value = '{color.neutral.50}';
-      writeJson(lightFile, lightData);
-
-      const resTamper = run(
-        'token-math',
-        'generate.mjs',
-        ['--spec', 'spec.json', '--out', 'tokens'],
+      // 4. A later sync never writes token sources
+      const before = readFileSync(join(dir, 'tokens/semantic/color.tokens.json'), 'utf8');
+      const syncRes = runBundled(
+        'sync',
+        ['--tokens', 'tokens', '--out', 'build', '--theme', 'all', '--allow-unaudited'],
         dir,
       );
-      expectExit(resTamper, 3, 'generate tamper refuse');
-      expectContains(
-        resTamper.stderr,
-        'refusing to overwrite hand-edited tokens',
-        'tamper refusal text',
-      );
-
-      // 5. Force overwrites
-      const resForce = run(
-        'token-math',
-        'generate.mjs',
-        ['--spec', 'spec.json', '--out', 'tokens', '--force'],
-        dir,
-      );
-      expectExit(resForce, 0, 'generate force');
+      expectExit(syncRes, 0, 'sync after bootstrap');
+      const after = readFileSync(join(dir, 'tokens/semantic/color.tokens.json'), 'utf8');
+      if (before !== after) {
+        throw new Error('sync rewrote an authored token file');
+      }
     },
   },
   {
@@ -1001,8 +953,8 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       expectExit(res, 0, 'audit json');
       const json = JSON.parse(res.stdout);
       if (json.pass !== true) throw new Error('expected json.pass === true');
-      if (json.specBinding !== 'match')
-        throw new Error(`expected specBinding match, got ${json.specBinding}`);
+      if (!['absent', 'clean'].includes(json.provenance?.status))
+        throw new Error(`expected absent/clean provenance, got ${json.provenance?.status}`);
       const themes = Object.keys(json.themes);
       if (themes.length !== 3) throw new Error(`expected 3 themes, got ${themes.length}`);
       for (const t of themes) {
@@ -1093,25 +1045,26 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
   },
   {
     id: 'A5',
-    title: 'audit: tamper failure',
+    title: 'audit: authored edits are audited afresh, not treated as tampering',
     requiresSeed: true,
     run: async () => {
       const dir = work('A5');
       cpSync(seedDir, dir, { recursive: true });
 
-      const lightFile = join(dir, 'tokens/semantic/light.tokens.json');
-      const lightData = readJson(lightFile);
-      lightData.semantic.color.text.tertiary.$value = '{color.neutral.50}';
-      writeJson(lightFile, lightData);
+      const stampPath = join(dir, 'tokens/.token-engine-audit.json');
+      const stampBefore = readFileSync(stampPath, 'utf8');
+      const borderFile = join(dir, 'tokens/semantic/color.tokens.json');
+      const borderData = readJson(borderFile);
+      borderData.semantic.color.border.subtle.$value = '{color.neutral.300}';
+      writeJson(borderFile, borderData);
 
-      const res = run('token-audit', 'audit.mjs', ['--tokens', 'tokens'], dir);
-      expectExit(res, 4, 'audit tamper');
-      expectContains(
-        res.stdout,
-        'FAIL  provenance: changed: semantic/light.tokens.json',
-        'tamper provenance stdout',
-      );
-      expectContains(res.stdout, 'audit FAIL', 'audit FAIL label');
+      const res = run('token-audit', 'audit.mjs', ['--tokens', 'tokens', '--dry-run'], dir);
+      expectExit(res, 0, 'audit after authored edit');
+      expectContains(res.stdout, 'audit PASS', 'authored edit passes fresh audit');
+      expectNotContains(res.stdout, 'FAIL', 'no failure entries');
+      if (readFileSync(stampPath, 'utf8') !== stampBefore) {
+        throw new Error('read-only audit must not rewrite the stamp');
+      }
     },
   },
   {
@@ -1132,7 +1085,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       cpSync(join(skillsRoot, 'kami-design-token-setup/templates/tokens'), join(dir, 'tokens'), {
         recursive: true,
       });
-      const res = run('token-audit', 'audit.mjs', ['--tokens', 'tokens', '--theme', 'both'], dir);
+      const res = run('token-audit', 'audit.mjs', ['--tokens', 'tokens', '--theme', 'all'], dir);
       expectExit(res, 0, 'seed audit standalone');
       expectContains(res.stdout, 'audit PASS', 'seed audit pass');
       expectContains(res.stdout, '[light]', 'seed audit light');
@@ -1177,7 +1130,8 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       expectContains(comps, '## button', 'button in components.md');
       expectContains(comps, '## Composite patterns', 'composite patterns');
       const design = readFileSync(join(dir, 'build-check/DESIGN.md'), 'utf8');
-      expectContains(design, 'primary: "#2784d5"', 'DESIGN.md primary');
+      expectContains(design, 'colors:', 'DESIGN.md colors');
+      expectContains(design, 'primary:', 'DESIGN.md primary');
     },
   },
   {
@@ -1408,7 +1362,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
   },
   {
     id: 'B8',
-    title: 'build: spec binding mismatch refusal',
+    title: 'build: generation recipe never overrides authored token values',
     requiresSeed: true,
     run: async () => {
       const dir = work('B8');
@@ -1417,6 +1371,28 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       const otherSpec = readJson(join(dir, 'tokens.config.json'));
       otherSpec.palette[0].anchor.h = 300;
       writeJson(join(dir, 'binding.json'), otherSpec);
+      const baseRes = run(
+        'token-build',
+        'build.mjs',
+        [
+          '--tokens',
+          'tokens',
+          '--out',
+          'build-base',
+          '--theme',
+          'light',
+          '--spec',
+          'tokens.config.json',
+        ],
+        dir,
+      );
+      expectExit(baseRes, 0, 'build with authored recipe');
+      const roleName = readJson(join(dir, 'tokens.config.json')).palette[0].name;
+      const tokenName = `--color-${roleName}-700`;
+      const authored700 = new RegExp(`${tokenName}:\\s*([^;]+);`).exec(
+        readFileSync(join(dir, 'build-base/tokens.css'), 'utf8'),
+      )?.[1];
+      if (!authored700) throw new Error(`seed build missing ${tokenName}`);
 
       const res = run(
         'token-build',
@@ -1433,13 +1409,13 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
         ],
         dir,
       );
-      expectExit(res, 3, 'binding mismatch refuse');
-      expectContains(
-        res.stderr,
-        'refusing to build: tokens do not match',
-        'tokens mismatch prefix',
-      );
-      expectContains(res.stderr, 'binding: mismatch', 'binding mismatch token');
+      expectExit(res, 0, 'build with unrelated recipe');
+      const css = readFileSync(join(dir, 'build-other/tokens.css'), 'utf8');
+      const compiled = new RegExp(`${tokenName}:\\s*([^;]+);`).exec(css)?.[1];
+      if (!compiled) throw new Error(`missing compiled ${tokenName}`);
+      if (compiled !== authored700) {
+        throw new Error(`build used the recipe (${compiled}) instead of authored (${authored700})`);
+      }
     },
   },
   {
@@ -1751,24 +1727,19 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
   },
   {
     id: 'D3',
-    title: 'diagnose: low contrast and tamper findings',
+    title: 'diagnose: authored low contrast is reported with a remedy',
     run: async () => {
       const dir = work('D3');
+      cpSync(join(skillsRoot, 'kami-design-token-setup/templates/tokens'), join(dir, 'tokens'), {
+        recursive: true,
+      });
+      const lightFile = join(dir, 'tokens/semantic/color.tokens.json');
+      const original = readFileSync(lightFile, 'utf8');
+      const lightData = JSON.parse(original);
+      lightData.semantic.color.text.tertiary.$value = '{color.neutral.200}';
+      writeJson(lightFile, lightData);
 
-      // 1. low contrast
-      const spec = readJson(
-        join(skillsRoot, 'kami-design-tokens/assets/tokens.config.example.json'),
-      );
-      spec.overrides = { light: { 'semantic.color.text.tertiary': '{color.neutral.200}' } };
-      writeJson(join(dir, 'low.json'), spec);
-
-      run('token-math', 'generate.mjs', ['--spec', 'low.json', '--out', 'tokens'], dir);
-      const resLow = run(
-        'improve-design-system',
-        'diagnose.mjs',
-        ['--root', '.', '--spec', 'low.json', '--tokens', 'tokens'],
-        dir,
-      );
+      const resLow = run('improve-design-system', 'diagnose.mjs', ['--root', '.', '--tokens', 'tokens'], dir);
       expectExit(resLow, 0, 'diagnose low contrast');
       const jsonLow = JSON.parse(resLow.stdout);
       const auditFail = jsonLow.findings.find(
@@ -1777,31 +1748,19 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       if (!auditFail || !auditFail.evidence.some((e) => e.includes('remedy:'))) {
         throw new Error('expected audit-fail error with remedy evidence');
       }
-      if (!jsonLow.nextActions.some((a) => a.skill === 'audit')) {
-        throw new Error('expected audit nextAction for contrast failure');
-      }
 
-      // 2. tamper
-      const lightFile = join(dir, 'tokens/semantic/light.tokens.json');
-      const lightData = readJson(lightFile);
-      lightData.semantic.color.text.tertiary.$value = '{color.neutral.50}';
-      writeJson(lightFile, lightData);
-
-      const resTamper = run(
+      // Restoring the authored value clears the failure; no generation is involved.
+      writeFileSync(lightFile, original, 'utf8');
+      const resFixed = run(
         'improve-design-system',
         'diagnose.mjs',
-        ['--root', '.', '--spec', 'low.json', '--tokens', 'tokens'],
+        ['--root', '.', '--tokens', 'tokens'],
         dir,
       );
-      expectExit(resTamper, 0, 'diagnose tamper');
-      const jsonTamper = JSON.parse(resTamper.stdout);
-      if (
-        !jsonTamper.findings.some((f) => f.id === 'provenance-tampered' && f.severity === 'error')
-      ) {
-        throw new Error('expected provenance-tampered error finding');
-      }
-      if (!jsonTamper.nextActions.some((a) => a.skill === 'audit')) {
-        throw new Error('expected audit nextAction for tampered tree');
+      expectExit(resFixed, 0, 'diagnose restored');
+      const jsonFixed = JSON.parse(resFixed.stdout);
+      if (jsonFixed.findings.some((f) => f.id.startsWith('audit-fail-'))) {
+        throw new Error('expected earlier contrast failure to clear');
       }
     },
   },
