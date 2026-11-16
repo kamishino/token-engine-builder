@@ -175,6 +175,9 @@ _Avoid_: File timestamp, draft number
 **Sitemap review**: A derived visual reading of a website plan's hierarchy, page-type schematics and journeys; editing its presentation does not make it another structural authority or proof of implementation.
 _Avoid_: Editable sitemap, approval record
 
+**Review workspace**: An owned set of authored planning-presentation inputs and derived views associated with one website plan; it is not the shared hub or another structural authority.
+_Avoid_: Design workspace, installed skill package
+
 **Review snapshot**: A fixed revision of a derived planning view, including its presentation inputs, shared for discussion; it supplies neither approval nor evidence that the application implements the plan.
 _Avoid_: Live view, working copy
 
