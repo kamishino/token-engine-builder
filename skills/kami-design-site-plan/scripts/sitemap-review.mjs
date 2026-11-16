@@ -38735,11 +38735,17 @@ function snapshotEntries(workspaceAbs, name) {
 }
 function renderHubBlock(loaded, reviewRevision) {
 	const { start, end } = blockMarkers(loaded.descriptor.name);
+	const hubAbs = resolve(loaded.root, loaded.descriptor.workspacePath);
+	const rel = (abs) => slash$1(relative(hubAbs, abs));
 	const lines = [start];
-	lines.push(`- Plan: ${slash$1(relative(loaded.root, loaded.planAbs))} (revision \`${loaded.plan.planRevision}\`)`);
-	lines.push(`- Review root: \`plans/${loaded.descriptor.name}/review/\` (style \`${loaded.descriptor.selectedStyle}\`)`);
-	lines.push(`- Public review: \`plans/${loaded.descriptor.name}/review/public/sitemap.html\` (review \`${reviewRevision}\`)`);
-	for (const entry of snapshotEntries(resolve(loaded.root, loaded.descriptor.workspacePath), loaded.descriptor.name)) lines.push(`- Snapshot \`${entry}\`: \`reviews/${loaded.descriptor.name}/${entry}/sitemap.html\`, \`reviews/${loaded.descriptor.name}/${entry}/sitemap.mm\``);
+	lines.push(`- Plan: [${rel(loaded.planAbs)}](${rel(loaded.planAbs)}) (revision \`${loaded.plan.planRevision}\`)`);
+	lines.push(`- Review: [${rel(loaded.root)}/](${rel(loaded.root)}/) (style \`${loaded.descriptor.selectedStyle}\`)`);
+	lines.push(`- Public review: [sitemap.html](${rel(join(loaded.root, "public", "sitemap.html"))}) (review \`${reviewRevision}\`)`);
+	for (const entry of snapshotEntries(hubAbs, loaded.descriptor.name)) {
+		const html = rel(join(hubAbs, "reviews", loaded.descriptor.name, entry, "sitemap.html"));
+		const mm = rel(join(hubAbs, "reviews", loaded.descriptor.name, entry, "sitemap.mm"));
+		lines.push(`- Snapshot \`${entry}\`: [sitemap.html](${html}) · [sitemap.mm](${mm})`);
+	}
 	lines.push(end);
 	return lines.join("\n");
 }
@@ -38752,12 +38758,21 @@ function writeHubBlock(workspaceAbs, name, packageRoot) {
 	const endIndex = content.indexOf(end);
 	if (startIndex !== -1 && (endIndex === -1 || endIndex < startIndex)) fail(EXIT.REFUSAL, `review hub block is malformed: ${abs}`);
 	if (startIndex !== -1) return;
-	const block = `${start}\n- Review root: \`plans/${name}/review/\`\n${end}`;
-	const heading = "## Reviews";
-	const index = content.indexOf(heading);
+	const block = `${start}\n- Review: [plans/${name}/review/](plans/${name}/review/)\n${end}`;
 	const base = content.endsWith("\n") ? content : `${content}\n`;
-	const next = index === -1 ? `${base}\n${heading}\n\n${block}\n` : `${base}\n${block}\n`;
-	writeFileSync(abs, next, "utf8");
+	const heading = "## Reviews";
+	const headingIndex = base.indexOf(heading);
+	if (headingIndex === -1) {
+		writeFileSync(abs, `${base}\n${heading}\n\n${block}\n`, "utf8");
+		return;
+	}
+	const nextHeading = base.slice(headingIndex).search(/\n## /);
+	if (nextHeading === -1) {
+		writeFileSync(abs, `${base}\n${block}\n`, "utf8");
+		return;
+	}
+	const insertAt = headingIndex + nextHeading + 1;
+	writeFileSync(abs, `${base.slice(0, insertAt)}${block}\n\n${base.slice(insertAt)}`, "utf8");
 }
 function appendSnapshotLink(loaded, reviewRevision) {
 	const abs = hubPath(resolve(loaded.root, loaded.descriptor.workspacePath));

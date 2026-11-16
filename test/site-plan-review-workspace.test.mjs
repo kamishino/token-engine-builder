@@ -9,7 +9,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import {
@@ -492,4 +492,43 @@ test('server guards host, tokens, bodies, and stale saves without touching sourc
   } finally {
     await server.close();
   }
+});
+
+test('hub block links resolve against the hub directory and stay inside Reviews', async () => {
+  const fixture = fixturePlan();
+  const hub = join(fixture.root, 'custom-hub');
+  const planPath = writeText(
+    hub,
+    'plans/brief.md',
+    `# Brief\n\n\`\`\`json\n${JSON.stringify(planDoc(BASE_PAGES), null, 2)}\n\`\`\`\n`,
+  );
+  writeText(
+    hub,
+    'workspace.md',
+    '# Hub\n\nUnrelated preamble.\n\n## Reviews\n\nExisting review text.\n\n## Rules\n\nSentinel rule text.\n',
+  );
+  const review = await scaffoldReviewWorkspace({
+    planPath,
+    workspace: hub,
+    name: 'brief',
+    packageRoot: PACKAGE_ROOT,
+  });
+  const exported = await exportSitemapReview({ root: review.root });
+  const snapshotHtml = readFileSync(exported.htmlPath, 'utf8');
+  const snapshotMm = readFileSync(exported.mmPath, 'utf8');
+  await buildReviewWorkspace(review.root);
+  const content = readFileSync(join(hub, 'workspace.md'), 'utf8');
+  const reviewsAt = content.indexOf('## Reviews');
+  const rulesAt = content.indexOf('## Rules');
+  const startAt = content.indexOf('<!-- sitemap-review:brief:start -->');
+  const endAt = content.indexOf('<!-- sitemap-review:brief:end -->');
+  assert.ok(reviewsAt !== -1 && startAt > reviewsAt && endAt < rulesAt);
+  assert.ok(content.includes('Sentinel rule text.'));
+  assert.ok(content.includes('Existing review text.'));
+  for (const match of content.slice(startAt, endAt).matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+    const target = resolve(hub, match[1]);
+    assert.ok(existsSync(target), `hub link target exists: ${match[1]}`);
+  }
+  assert.equal(readFileSync(exported.htmlPath, 'utf8'), snapshotHtml);
+  assert.equal(readFileSync(exported.mmPath, 'utf8'), snapshotMm);
 });
