@@ -75,3 +75,54 @@ test('runBuildAll stamps only built and synced skills', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('runBuildAll stages shared UI into the site-plan scaffold snapshot', () => {
+  const root = mkdtempSync(join(tmpdir(), 'build-all-ui-'));
+  try {
+    const skillsDir = join(root, 'src', 'skills');
+    mkdirSync(join(skillsDir, 'kami-design-site-plan'), { recursive: true });
+    writeFileSync(join(skillsDir, 'kami-design-site-plan', 'SKILL.md'), '# site-plan\n', 'utf8');
+    const sharedUi = join(root, 'src', 'shared', 'templates', 'kami-ui');
+    mkdirSync(join(sharedUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
+    for (const rel of [
+      'components.html',
+      'presentation.css',
+      'dom.js',
+      'CONTRACT.md',
+      'vendor/basecoat-1.1.0/basecoat.cdn.min.css',
+      'vendor/basecoat-1.1.0/basecoat.min.js',
+      'vendor/basecoat-1.1.0/sidebar.min.js',
+      'vendor/basecoat-1.1.0/tabs.min.js',
+      'vendor/basecoat-1.1.0/LICENSE.md',
+    ]) {
+      writeFileSync(join(sharedUi, ...rel.split('/')), `ui:${rel}\n`, 'utf8');
+    }
+    runBuildAll([], { root, runVite: () => {} });
+    assert.ok(
+      existsSync(
+        join(root, 'skills', 'kami-design-site-plan', 'assets', 'sitemap-review', 'workspace', 'ui', 'components.html'),
+      ),
+    );
+    assert.ok(
+      existsSync(join(root, 'skills', 'kami-design-site-plan', 'templates', 'kami-ui', 'dom.js')),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('runBuildAll refuses a scaffold snapshot with missing shared UI', () => {
+  const root = mkdtempSync(join(tmpdir(), 'build-all-ui-missing-'));
+  try {
+    const skillsDir = join(root, 'src', 'skills');
+    mkdirSync(join(skillsDir, 'kami-design-site-plan'), { recursive: true });
+    writeFileSync(join(skillsDir, 'kami-design-site-plan', 'SKILL.md'), '# site-plan\n', 'utf8');
+    const sharedUi = join(root, 'src', 'shared', 'templates', 'kami-ui');
+    mkdirSync(join(sharedUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
+    writeFileSync(join(sharedUi, 'presentation.css'), 'ui\n', 'utf8');
+    assert.throws(() => runBuildAll([], { root, runVite: () => {} }), /missing staged shared UI resource/);
+    assert.ok(!existsSync(join(root, 'skills', 'kami-design-site-plan')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
