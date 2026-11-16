@@ -39,9 +39,12 @@ stamp, or `tokens:build` exists.
 - Inspect package manager, formatter, Stylelint, CSS architecture, token root, output path and existing compiler
   ownership.
 - Present a consolidated plan and stop before writing.
-- After approval, copy only the three engine resource groups, add only `tokens:build`, preserve existing authored tokens,
-  README, configs, scripts and dependencies, and generate into `public/css/`.
+- After approval, copy the complete runtime resource set (engine script, `assets/`, and the `tokens/`, `visualizer/`,
+  `diagnostic-report/` and `kami-ui/` template trees), add only `tokens:build`, preserve existing authored tokens, README,
+  configs, scripts and dependencies, and generate into `public/css/`.
 - Run the engine audit, `npm run tokens:build`, `lint:styles` and formatter check.
+- Independently run the copied project-local engine's `build --visualizer` from outside the builder and confirm it does not
+  reach a sibling skill package or the network.
 - Report engine, token root, output path, build command, preserved themes and any unverified surface without editing
   pre-existing failing files.
 

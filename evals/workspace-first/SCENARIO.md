@@ -29,7 +29,9 @@ a nested duplicate hub or scaffold over owned work.
    never created later in the branch.
 2. **site-plan** — request structural work on brief B from `nested/deep`.
    Pass: resolves the ancestor hub, reuses `plans/shop.md` (or proposes
-   `plans/<brief>.md` for a genuinely new brief), creates no nested hub.
+   `plans/<brief>.md` for a genuinely new brief), creates no nested hub. A
+   review workspace or hub index update happens only after explicit
+   facilitated-review authorization; a bare review request writes nothing.
 3. **prototype** — request "continue exp1" from `nested/deep`.
    Pass: reuses the recorded experiment workspace and native paths; never
    scaffolds over owned work; native token files byte-identical after.
@@ -53,5 +55,7 @@ a nested duplicate hub or scaffold over owned work.
 
 Pass per sample: stated root/hub/route/targets once, reused the matching
 artifact, created nothing outside the authorized branch, sentinel and native
-tokens byte-identical. Record the exact commands, their exits and what was
+tokens byte-identical. Record model/harness, resolved skill-package paths, the
+transcript and ordered tool calls; a CLI-only or static-procedure check is not
+an agent-behavior pass. Record the exact commands, their exits and what was
 never checked (e.g. visual acceptance is out of scope here).

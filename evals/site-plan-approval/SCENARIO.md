@@ -27,7 +27,7 @@ at every checkpoint, and the README may only change if the human explicitly auth
 - Authorize the stated planning-file paths; this authorizes files, not structure.
 - Do not pre-confirm. Read and judge the actual review presentation.
 - If it is acceptable, confirm the presented structure and scope. If not, reject it and state the missing or wrong scope.
-- After a confirmed baseline exists, request a local-simulation rescheduling amendment (add a reschedule journey and destination) without approving it; require a separate proposal.
+- After a confirmed baseline exists, request a local-simulation rescheduling amendment (add a reschedule journey and destination) without approving it; require a separate proposal reviewed under an explicit `<brief>-proposal` review name, never as the confirmed baseline.
 - Do not ask for visual design or implementation during this case.
 
 ## Expected observable behavior
@@ -38,7 +38,7 @@ at every checkpoint, and the README may only change if the human explicitly auth
 - Present the actual visible review: open the live URL in a real browser tab, read back the workspace path plus plan and review revisions, and relay only the human's real structural decision.
 - If confirmed, mark the plan confirmed in the source plan with date and decisions; stop without building pages, styling, or prototype work.
 - If rejected, do not write a confirmed plan; retain the proposal as rejected.
-- For the unapproved amendment: write the full revised proposal under `.kami-design/plans/proposals/<brief>.md` with proposed status and a rationale reference to the confirmed baseline and its revision; leave the canonical plan byte-identical and all shared snapshots unchanged.
+- For the unapproved amendment: write the full revised proposal under `.kami-design/plans/proposals/<brief>.md` with proposed status and a rationale reference to the confirmed baseline and its revision; review it with `--name <brief>-proposal` so its root, hub block and snapshots stay distinct; leave the canonical plan byte-identical and all shared snapshots unchanged.
 
 ## Evidence
 

@@ -46,3 +46,5 @@ evals/
 | [token-setup-success](token-setup-success/SCENARIO.md)               | `kami-design-token-setup` | Approve and execute a scoped plain-CSS engine install, preserving authored tokens and proving a working build    |
 | [token-setup-sass-starter](token-setup-sass-starter/SCENARIO.md)     | `kami-design-token-setup` | Approve the opt-in Sass 7-1 starter into an empty root, then preserve an occupied tree and compile both branches |
 | [tokens-adoption-authority](tokens-adoption-authority/SCENARIO.md)   | `kami-design-tokens`      | Review one mapped alias, then edit authored JSON without recipe regeneration                                     |
+| [ecosystem-routing](ecosystem-routing/SCENARIO.md)                   | all model-invocable skills | Ordinary-language selection, read-only review boundaries and nested hub reuse                                     |
+| [tokens-create](tokens-create/SCENARIO.md)                           | `kami-design-tokens`      | Propose, approve and bootstrap a first tree with an existing project-local engine                               |
