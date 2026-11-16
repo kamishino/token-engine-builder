@@ -1,0 +1,38 @@
+/* Owner-local token bridge: prototype shell chrome and sandbox consumer.
+ * Maps compiled sandbox/shell DTCG names onto the shared --kami-ui-* roles.
+ * Tool chrome keeps shell tokens; the consumer root keeps sandbox tokens.
+ */
+
+html[data-workbench-view='catalog'] {
+  --kami-ui-canvas: var(--shell-bg);
+  --kami-ui-surface: var(--shell-surface);
+  --kami-ui-ink: var(--shell-ink);
+  --kami-ui-muted: var(--shell-muted);
+  --kami-ui-border: var(--shell-border);
+  --kami-ui-action: var(--shell-accent);
+  --kami-ui-action-ink: var(--shell-ink);
+  --kami-ui-error: var(--shell-result-fail-ink);
+  --kami-ui-focus: var(--shell-focus);
+  --kami-ui-radius: var(--shell-radius-md);
+  --kami-ui-font: var(--shell-font-body);
+  --kami-ui-mono: var(--shell-font-mono);
+  --kami-ui-space: var(--shell-space-2);
+  --kami-ui-control-height: var(--shell-component-control-height);
+  --kami-ui-focus-width: 2px;
+  --kami-ui-focus-offset: 2px;
+}
+
+.sandbox[data-kami-ui] {
+  --kami-ui-canvas: var(--sandbox-semantic-color-canvas);
+  --kami-ui-surface: var(--sandbox-semantic-color-surface);
+  --kami-ui-ink: var(--sandbox-semantic-color-text);
+  --kami-ui-muted: var(--sandbox-semantic-color-muted);
+  --kami-ui-border: var(--sandbox-semantic-color-border);
+  --kami-ui-action: var(--sandbox-semantic-color-action);
+  --kami-ui-action-ink: var(--sandbox-component-button-text);
+  --kami-ui-error: var(--sandbox-semantic-color-error);
+  --kami-ui-control-height: var(--sandbox-component-field-height);
+  --kami-ui-control-padding-block: var(--sandbox-component-button-padding-block);
+  --kami-ui-control-padding-inline: var(--sandbox-component-button-padding-inline);
+  --kami-ui-focus-offset: var(--sandbox-component-focus-offset);
+}

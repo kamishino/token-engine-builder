@@ -14,7 +14,7 @@ Central authoring and build contract for kami-design-prototype. Token and build 
 ## Compiled views and the served pair
 
 - Style Dictionary compiles the DTCG sources into scoped CSS (sandbox for `.sandbox`, shell for `html[data-workbench-view="catalog"]`) and into browser metadata (`virtual:workbench-tokens` / `virtual:workbench-tokens.css`). The inspector, trials and revision briefs read that model — never a stylesheet.
-- Both HTML documents load exactly one authored pair: `build/workbench.js` and `build/workbench.css`, plus the kept CDN font and Basecoat resources. Editable component/style/DTCG sources live under `src/`; they are build inputs, not separately loaded production files, and they never ship into `public/`. Generated bundles are not hand-edit targets.
+- Both HTML documents load exactly one authored pair: `build/workbench.js` and `build/workbench.css`. Basecoat 1.1.0 and the shared Kami presentation are bundled into that pair from the pinned local `src/ui/` snapshot, so the workspace needs no UI CDN at runtime; only the kept font CDN remains external and degrades to system fonts. Editable component/style/DTCG sources live under `src/`; they are build inputs, not separately loaded production files, and they never ship into `public/`. Generated bundles are not hand-edit targets.
 - Non-token styles aggregate in `styles/main.css` in cascade order; shell rules in `styles/workbench.css` are scoped under `@scope (html[data-workbench-view="catalog"])` so Preview never inherits catalog chrome. `components/main.js` is the single browser entry; it mounts exactly the declared `data-workbench-view` surface.
 
 ## Rebuild

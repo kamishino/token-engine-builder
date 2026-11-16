@@ -220,28 +220,12 @@ export function mountNavigation({ document: doc, onDesignVisible } = {}) {
   listen(doc.defaultView, 'resize', syncMenuState);
   syncMenuState();
 
-  let ready = false;
-  const onBasecoat = () => {
-    ready = true;
-    applySidebar(doc.defaultView.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
-  };
-  listen(doc, 'basecoat:initialized', onBasecoat);
-  // Late module loading: inspect actual readiness instead of only a past event.
-  if (sidebar.dataset.sidebarInitialized || doc.readyState === 'complete') {
-    ready = true;
-    applySidebar(doc.defaultView.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
-  }
-  let loadTimer = null;
+  // Basecoat ships locally with the scaffold; its runtime initializes
+  // registered components on DOMContentLoaded. Apply the deterministic
+  // initial sidebar state here as well.
+  applySidebar(doc.defaultView.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
   listen(doc.defaultView, 'load', () => {
     applySidebar(doc.defaultView.innerWidth >= 768 && !previewMode && desktopDesignExpanded);
-    loadTimer = doc.defaultView.setTimeout(() => {
-      if (!ready && !sidebar.dataset.sidebarInitialized) {
-        doc.querySelector('#cdn-warning')?.classList.add('visible');
-      }
-    }, 3000);
-  });
-  cleanups.push(() => {
-    if (loadTimer) doc.defaultView.clearTimeout(loadTimer);
   });
 
   return {
