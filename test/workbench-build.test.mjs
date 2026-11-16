@@ -283,6 +283,35 @@ test('buildWorkbench publishes HTML, assets and the pair together under public/'
     rmSync(root, { recursive: true, force: true });
   }
 });
+test('buildWorkbench emits identical public trees across workspace roots and rebuilds', async (t) => {
+  const startingDir = process.cwd();
+  const first = makeWorkspace();
+  t.after(() => rmSync(first, { recursive: true, force: true }));
+  const second = makeWorkspace();
+  t.after(() => rmSync(second, { recursive: true, force: true }));
+  // Mirror the real scaffold: components import each other by relative path.
+  // Verified by probe: this shape makes bundler region labels root-dependent.
+  for (const root of [first, second]) {
+    writeText(root, 'src/components/project.js', 'export const y = 2;\n');
+    writeFileSync(
+      join(root, 'src/components/main.js'),
+      "import 'virtual:workbench-tokens';\n" +
+        "import 'virtual:workbench-tokens.css';\n" +
+        "import '../styles/main.css';\n" +
+        "import './project.js';\n" +
+        'export const x = 1;\n',
+    );
+    writeText(root, 'src/assets/notes/readme.txt', 'hello\n');
+  }
+  await buildWorkbench({ root: first, toolchain: repoRoot });
+  const baseline = snapshotTree(join(first, 'public'));
+  await buildWorkbench({ root: second, toolchain: repoRoot });
+  const secondSnap = snapshotTree(join(second, 'public'));
+  assertSnapshotEqual(baseline, secondSnap);
+  await buildWorkbench({ root: first, toolchain: repoRoot });
+  assertSnapshotEqual(baseline, snapshotTree(join(first, 'public')));
+  assert.equal(process.cwd(), startingDir);
+});
 
 test('buildWorkbench refuses an unowned public directory without deleting it', async () => {
   const root = makeWorkspace();
