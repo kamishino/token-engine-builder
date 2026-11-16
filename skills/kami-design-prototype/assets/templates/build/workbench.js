@@ -6726,9 +6726,9 @@ function T(e, { label: t, variant: n = "primary", type: r = "button" } = {}) {
 	let i = C(e, "kami-ui-button").content.cloneNode(!0).firstElementChild;
 	return i.type = r, i.dataset.kamiVariant = n, w(i, "label").textContent = t, i;
 }
-function E(e, t, n, r) {
-	let i = `${n ? `${t}-help ` : ""}${t}-error`;
-	e.setAttribute("aria-describedby", i);
+function E(e, t, n) {
+	let r = `${n ? `${t}-help ` : ""}${t}-error`;
+	e.setAttribute("aria-describedby", r);
 }
 function D(e, { id: t, label: n, type: r = "text", help: i = "", required: a = !1, disabled: o = !1, readOnly: s = !1, options: c = [], value: l, min: u, max: d, step: f, accept: p } = {}) {
 	if (!b.includes(r)) throw Error(`unsupported field kind: ${r}`);
@@ -6744,7 +6744,7 @@ function D(e, { id: t, label: n, type: r = "text", help: i = "", required: a = !
 		let n = w(m, "choices"), r = t;
 		return c.forEach((s, c) => {
 			let l = typeof s == "string" ? s : s.value, u = typeof s == "string" ? s : s.label, d = C(e, "kami-ui-choice").content.cloneNode(!0).firstElementChild, f = w(d, "control");
-			f.type = "radio", f.name = r, f.id = `${t}-${c}`, f.value = l, f.required = a, f.disabled = o, E(f, t, i, _);
+			f.type = "radio", f.name = r, f.id = `${t}-${c}`, f.value = l, f.required = a, f.disabled = o, E(f, t, i);
 			let p = w(d, "label");
 			p.htmlFor = f.id, p.textContent = u, n.append(d);
 		}), {
@@ -6755,7 +6755,7 @@ function D(e, { id: t, label: n, type: r = "text", help: i = "", required: a = !
 		};
 	}
 	let v = w(m, "control");
-	if (v.id = t, v.name = t, v.required = a, v.disabled = o, E(v, t, i, _), [
+	if (v.id = t, v.name = t, v.required = a, v.disabled = o, E(v, t, i), [
 		"text",
 		"email",
 		"password",

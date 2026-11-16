@@ -63,7 +63,7 @@ export function createUiButton(doc, { label, variant = 'primary', type = 'button
   return button;
 }
 
-function setDescribedBy(control, id, help, error) {
+function setDescribedBy(control, id, help) {
   const described = `${help ? `${id}-help ` : ''}${id}-error`;
   control.setAttribute('aria-describedby', described);
 }
@@ -122,7 +122,7 @@ export function createUiField(
       input.value = rowValue;
       input.required = required;
       input.disabled = disabled;
-      setDescribedBy(input, id, help, errorNode);
+      setDescribedBy(input, id, help);
       const rowLabelNode = part(row, 'label');
       rowLabelNode.htmlFor = input.id;
       rowLabelNode.textContent = rowLabel;
@@ -136,7 +136,7 @@ export function createUiField(
   control.name = id;
   control.required = required;
   control.disabled = disabled;
-  setDescribedBy(control, id, help, errorNode);
+  setDescribedBy(control, id, help);
   if (['text', 'email', 'password', 'textarea'].includes(type)) control.readOnly = readOnly;
   if (value !== undefined) control.value = value;
   if (min !== undefined) control.min = String(min);
