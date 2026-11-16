@@ -141,11 +141,17 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
     for (const skill of ['kami-design-tokens', 'kami-design-token-setup']) {
       if (!selectedPackages.includes(skill)) continue;
       const staged = join(stageDir, skill);
-      for (const rel of [
+      const engineResources = [
         'scripts/token-engine.mjs',
         'assets/tokens.config.example.json',
         'templates/tokens',
-      ]) {
+      ];
+      if (skill === 'kami-design-token-setup') {
+        // The copied engine can emit the visualizer and diagnostic report from
+        // these packaged templates; a project-local install must carry them.
+        engineResources.push('templates/visualizer', 'templates/diagnostic-report');
+      }
+      for (const rel of engineResources) {
         if (!existsSync(join(staged, ...rel.split('/')))) {
           throw new Error(`missing staged engine resource: ${skill}/${rel}`);
         }
@@ -193,6 +199,7 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
         'ui/vendor/basecoat-1.1.0/sidebar.min.js',
         'ui/vendor/basecoat-1.1.0/tabs.min.js',
         'ui/vendor/basecoat-1.1.0/LICENSE.md',
+        'ui/vendor/basecoat-1.1.0/integrity.json',
         'tokens/sandbox/primitive.tokens.json',
         'tokens/sandbox/semantic.tokens.json',
         'tokens/sandbox/component.tokens.json',

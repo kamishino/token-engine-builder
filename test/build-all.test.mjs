@@ -1,9 +1,52 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { planBuildPasses, runBuildAll } from '../scripts/build-all.mjs';
+
+const VENDOR_FILES = [
+  'basecoat.cdn.min.css',
+  'basecoat.min.js',
+  'sidebar.min.js',
+  'tabs.min.js',
+  'LICENSE.md',
+];
+
+/** Write a complete pinned Kami UI fixture with matching integrity bytes. */
+function writeSharedUi(root) {
+  const ui = join(root, 'src', 'shared', 'templates', 'kami-ui');
+  const vendorDir = join(ui, 'vendor', 'basecoat-1.1.0');
+  mkdirSync(vendorDir, { recursive: true });
+  for (const rel of ['components.html', 'presentation.css', 'dom.js', 'CONTRACT.md']) {
+    writeFileSync(join(ui, rel), `ui:${rel}\n`, 'utf8');
+  }
+  const files = {};
+  for (const name of VENDOR_FILES) {
+    const abs = join(vendorDir, name);
+    writeFileSync(abs, `ui:vendor/${name}\n`, 'utf8');
+    const bytes = readFileSync(abs);
+    files[name] = {
+      url: `https://example.invalid/${name}`,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+    };
+  }
+  writeFileSync(
+    join(vendorDir, 'integrity.json'),
+    JSON.stringify({ version: '1.1.0', files }, null, 2),
+    'utf8',
+  );
+  return ui;
+}
 
 function makeRoot() {
   const root = mkdtempSync(join(tmpdir(), 'build-all-test-'));
@@ -82,21 +125,7 @@ test('runBuildAll stages shared UI into the site-plan scaffold snapshot', () => 
     const skillsDir = join(root, 'src', 'skills');
     mkdirSync(join(skillsDir, 'kami-design-site-plan'), { recursive: true });
     writeFileSync(join(skillsDir, 'kami-design-site-plan', 'SKILL.md'), '# site-plan\n', 'utf8');
-    const sharedUi = join(root, 'src', 'shared', 'templates', 'kami-ui');
-    mkdirSync(join(sharedUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
-    for (const rel of [
-      'components.html',
-      'presentation.css',
-      'dom.js',
-      'CONTRACT.md',
-      'vendor/basecoat-1.1.0/basecoat.cdn.min.css',
-      'vendor/basecoat-1.1.0/basecoat.min.js',
-      'vendor/basecoat-1.1.0/sidebar.min.js',
-      'vendor/basecoat-1.1.0/tabs.min.js',
-      'vendor/basecoat-1.1.0/LICENSE.md',
-    ]) {
-      writeFileSync(join(sharedUi, ...rel.split('/')), `ui:${rel}\n`, 'utf8');
-    }
+    writeSharedUi(root);
     runBuildAll([], { root, runVite: () => {} });
     assert.ok(
       existsSync(
@@ -117,9 +146,8 @@ test('runBuildAll refuses a scaffold snapshot with missing shared UI', () => {
     const skillsDir = join(root, 'src', 'skills');
     mkdirSync(join(skillsDir, 'kami-design-site-plan'), { recursive: true });
     writeFileSync(join(skillsDir, 'kami-design-site-plan', 'SKILL.md'), '# site-plan\n', 'utf8');
-    const sharedUi = join(root, 'src', 'shared', 'templates', 'kami-ui');
-    mkdirSync(join(sharedUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
-    writeFileSync(join(sharedUi, 'presentation.css'), 'ui\n', 'utf8');
+    const sharedUi = writeSharedUi(root);
+    rmSync(join(sharedUi, 'dom.js'));
     assert.throws(() => runBuildAll([], { root, runVite: () => {} }), /missing staged shared UI resource/);
     assert.ok(!existsSync(join(root, 'skills', 'kami-design-site-plan')));
   } finally {

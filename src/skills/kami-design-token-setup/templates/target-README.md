@@ -35,8 +35,13 @@ Auditing and compilation run through one versioned copy of the bundled engine:
 .kami-design/tools/token-engine/
   scripts/token-engine.mjs
   templates/tokens/
+  templates/visualizer/
+  templates/diagnostic-report/
+  templates/kami-ui/
   assets/tokens.config.example.json
 ```
+
+The extra template trees are runtime inputs for the copied engine's optional visualizer and diagnostic report; they are not additional token sources.
 
 `tokens:build` runs `sync`, which audits the authored tree and compiles it. It never extracts or regenerates token sources:
 

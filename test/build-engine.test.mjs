@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -12,8 +21,43 @@ import {
   publishSkillPackages,
   readBuildStamp,
   syncSkillPackages,
+  validateKamiVendor,
   writeBuildStamp,
 } from '../scripts/build-engine.mjs';
+
+const VENDOR_FILES = [
+  'basecoat.cdn.min.css',
+  'basecoat.min.js',
+  'sidebar.min.js',
+  'tabs.min.js',
+  'LICENSE.md',
+];
+
+/** Write the pinned vendor fixture plus an integrity record over its bytes. */
+function writeKamiUiFixture(kamiUi) {
+  const vendorDir = join(kamiUi, 'vendor', 'basecoat-1.1.0');
+  mkdirSync(vendorDir, { recursive: true });
+  for (const rel of ['components.html', 'presentation.css', 'dom.js', 'CONTRACT.md']) {
+    writeFileSync(join(kamiUi, rel), `ui:${rel}\n`, 'utf8');
+  }
+  const files = {};
+  for (const name of VENDOR_FILES) {
+    const abs = join(vendorDir, name);
+    writeFileSync(abs, `ui:vendor/${name}\n`, 'utf8');
+    const bytes = readFileSync(abs);
+    files[name] = {
+      url: `https://example.invalid/${name}`,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      bytes: bytes.length,
+    };
+  }
+  writeFileSync(
+    join(vendorDir, 'integrity.json'),
+    JSON.stringify({ version: '1.1.0', files }, null, 2),
+    'utf8',
+  );
+  return { vendorDir, files };
+}
 
 test('discoverScriptEntries discovers skills and scripts in a directory', () => {
   const dir = mkdtempSync(join(tmpdir(), 'discover-scripts-'));
@@ -231,20 +275,7 @@ test('syncSkillPackages ships shared UI to UI skills, protocol only to guide', (
     }
     const sharedTemplates = join(root, 'src', 'shared', 'templates');
     const kamiUi = join(sharedTemplates, 'kami-ui');
-    mkdirSync(join(kamiUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
-    for (const rel of [
-      'components.html',
-      'presentation.css',
-      'dom.js',
-      'CONTRACT.md',
-      'vendor/basecoat-1.1.0/basecoat.cdn.min.css',
-      'vendor/basecoat-1.1.0/basecoat.min.js',
-      'vendor/basecoat-1.1.0/sidebar.min.js',
-      'vendor/basecoat-1.1.0/tabs.min.js',
-      'vendor/basecoat-1.1.0/LICENSE.md',
-    ]) {
-      writeFileSync(join(kamiUi, ...rel.split('/')), `ui:${rel}\n`, 'utf8');
-    }
+    writeKamiUiFixture(kamiUi);
     mkdirSync(join(sharedTemplates, 'design-workspace'), { recursive: true });
     writeFileSync(join(sharedTemplates, 'design-workspace', 'entry.md'), '# entry\n', 'utf8');
     mkdirSync(join(sharedTemplates, 'tokens'), { recursive: true });
@@ -256,6 +287,39 @@ test('syncSkillPackages ships shared UI to UI skills, protocol only to guide', (
     }
     assert.ok(!existsSync(join(distDir, 'kami-design-guide', 'templates', 'kami-ui')));
     assert.ok(existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')));
+    assert.ok(
+      existsSync(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui', 'vendor', 'basecoat-1.1.0', 'integrity.json')),
+    );
+    assert.deepEqual(validateKamiVendor(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui')), {
+      vendorDir: join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui', 'vendor', 'basecoat-1.1.0'),
+      files: VENDOR_FILES,
+    });
+
+    // A single corrupt byte must stop publication before any package is staged.
+    const corrupted = mkdtempSync(join(tmpdir(), 'sync-ui-corrupt-'));
+    try {
+      const corruptRoot = join(corrupted, 'src');
+      const corruptDist = join(corrupted, 'stage');
+      for (const skill of ['kami-design-site-plan']) {
+        mkdirSync(join(corruptRoot, 'skills', skill), { recursive: true });
+        writeFileSync(join(corruptRoot, 'skills', skill, 'SKILL.md'), `# ${skill}\n`, 'utf8');
+      }
+      const corruptUi = join(corruptRoot, 'shared', 'templates', 'kami-ui');
+      const corrupt = writeKamiUiFixture(corruptUi);
+      writeFileSync(join(corrupt.vendorDir, 'basecoat.min.js'), 'ui:tampered\n', 'utf8');
+      assert.throws(
+        () => syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
+        /hash mismatch|size mismatch/,
+      );
+      assert.equal(existsSync(join(corruptDist, 'kami-design-site-plan')), false);
+      rmSync(join(corrupt.vendorDir, 'integrity.json'));
+      assert.throws(
+        () => syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
+        /integrity unreadable/,
+      );
+    } finally {
+      rmSync(corrupted, { recursive: true, force: true });
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

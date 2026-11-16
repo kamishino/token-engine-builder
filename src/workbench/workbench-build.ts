@@ -29,7 +29,6 @@ import { buildWorkbenchTokenCss } from './workbench-tokens.js';
 import type { WorkbenchTokenMetadata } from './workbench-tokens.js';
 
 const SITE_PLAN_MODULE = 'virtual:workbench-site-plan';
-const SITE_PLAN_IMPORT = /(?:from\s*|import\s*)\(?\s*['"]virtual:workbench-site-plan['"]/;
 
 /**
  * Persisted ownership identifier written to `.workbench-output.json`.
@@ -344,25 +343,6 @@ export interface BuildWorkbenchResult {
   files: string[];
 }
 
-/** True when authored browser sources import the website-plan virtual module. */
-function websitePlanRequired(srcDir: string): boolean {
-  const componentsDir = join(srcDir, 'components');
-  if (!existsSync(componentsDir)) return false;
-  const pending = [componentsDir];
-  while (pending.length > 0) {
-    const dir = pending.pop();
-    if (dir === undefined) break;
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const abs = join(dir, entry.name);
-      if (entry.isDirectory()) pending.push(abs);
-      else if (entry.isFile() && /\.(?:js|mjs|ts)$/.test(entry.name)) {
-        if (SITE_PLAN_IMPORT.test(readFileSync(abs, 'utf8'))) return true;
-      }
-    }
-  }
-  return false;
-}
-
 /**
  * Build `public/build/workbench.js` + `public/build/workbench.css` (plus the
  * source HTML and static assets) for one workspace authored under `src/`.
@@ -408,11 +388,6 @@ export async function buildWorkbench(
         error instanceof Error ? error.message : String(error),
       );
     }
-  } else if (websitePlanRequired(srcDir)) {
-    throw new WorkbenchBuildError(
-      EXIT.USAGE,
-      'this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan',
-    );
   }
 
   let tokenCss: string;
@@ -448,6 +423,9 @@ export async function buildWorkbench(
     );
   }
 
+  // The virtual-module resolver is the authoritative missing-input seam; Vite
+  // wraps plugin throws, so remember the condition for the build catch.
+  let missingPlanInput = false;
   const tokensPlugin = {
     name: 'workbench-tokens',
     resolveId(id: string) {
@@ -463,8 +441,13 @@ export async function buildWorkbench(
       }
       if (id === '\0virtual:workbench-tokens.css') return tokenCss;
       if (id === `\0${SITE_PLAN_MODULE}`) {
-        if (sitePlan === null)
-          throw new WorkbenchBuildError(EXIT.USAGE, 'website plan metadata is missing');
+        if (sitePlan === null) {
+          missingPlanInput = true;
+          throw new WorkbenchBuildError(
+            EXIT.USAGE,
+            'this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan',
+          );
+        }
         return `export default ${JSON.stringify(sitePlan)};\n`;
       }
       return null;
@@ -496,6 +479,13 @@ export async function buildWorkbench(
     });
   } catch (error) {
     rmSync(tmpParent, { recursive: true, force: true });
+    if (error instanceof WorkbenchBuildError) throw error;
+    if (missingPlanInput) {
+      throw new WorkbenchBuildError(
+        EXIT.USAGE,
+        'this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan',
+      );
+    }
     throw new WorkbenchBuildError(
       EXIT.GENERIC,
       `workbench build failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -527,6 +517,12 @@ export async function buildWorkbench(
   } catch (error) {
     rmSync(tmpParent, { recursive: true, force: true });
     if (error instanceof WorkbenchBuildError) throw error;
+    if (missingPlanInput) {
+      throw new WorkbenchBuildError(
+        EXIT.USAGE,
+        'this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan',
+      );
+    }
     throw new WorkbenchBuildError(
       EXIT.GENERIC,
       `workbench build failed: ${error instanceof Error ? error.message : String(error)}`,

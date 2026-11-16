@@ -12,6 +12,75 @@ import {
 } from 'node:fs';
 import { join, relative } from 'node:path';
 
+/** Pinned Kami UI substrate: version, files and their integrity record. */
+const KAMI_UI_VERSION = '1.1.0';
+const KAMI_UI_VENDOR_FILES = [
+  'basecoat.cdn.min.css',
+  'basecoat.min.js',
+  'sidebar.min.js',
+  'tabs.min.js',
+  'LICENSE.md',
+];
+
+/**
+ * Refuse publication unless every pinned vendor byte matches the checked-in
+ * integrity record. Never fetches the network or rewrites upstream files.
+ */
+export function validateKamiVendor(kamiUiDir) {
+  const vendorDir = join(kamiUiDir, 'vendor', `basecoat-${KAMI_UI_VERSION}`);
+  const integrityPath = join(vendorDir, 'integrity.json');
+  let integrity;
+  try {
+    integrity = JSON.parse(readFileSync(integrityPath, 'utf8'));
+  } catch (error) {
+    throw new Error(`shared UI vendor integrity unreadable: ${integrityPath}`, { cause: error });
+  }
+  if (integrity === null || typeof integrity !== 'object' || integrity.version !== KAMI_UI_VERSION) {
+    throw new Error(`shared UI vendor integrity version must be ${KAMI_UI_VERSION}: ${integrityPath}`);
+  }
+  const files = integrity.files;
+  if (files === null || typeof files !== 'object' || Array.isArray(files)) {
+    throw new Error(`shared UI vendor integrity has no file table: ${integrityPath}`);
+  }
+  const declared = Object.keys(files).sort();
+  const expected = [...KAMI_UI_VENDOR_FILES].sort();
+  if (declared.length !== expected.length || declared.some((name, i) => name !== expected[i])) {
+    throw new Error(
+      `shared UI vendor integrity must declare exactly ${KAMI_UI_VENDOR_FILES.join(', ')}: ${integrityPath}`,
+    );
+  }
+  for (const name of KAMI_UI_VENDOR_FILES) {
+    const entry = files[name];
+    const abs = join(vendorDir, name);
+    if (
+      entry === null ||
+      typeof entry !== 'object' ||
+      typeof entry.sha256 !== 'string' ||
+      !/^[0-9a-f]{64}$/.test(entry.sha256) ||
+      !Number.isInteger(entry.bytes) ||
+      entry.bytes < 0
+    ) {
+      throw new Error(`shared UI vendor integrity entry is malformed: ${abs}`);
+    }
+    let bytes;
+    try {
+      bytes = readFileSync(abs);
+    } catch (error) {
+      throw new Error(`shared UI vendor resource missing: ${abs}`, { cause: error });
+    }
+    if (bytes.length !== entry.bytes) {
+      throw new Error(
+        `shared UI vendor resource size mismatch: ${abs} (expected ${entry.bytes}, got ${bytes.length})`,
+      );
+    }
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (digest !== entry.sha256) {
+      throw new Error(`shared UI vendor resource hash mismatch: ${abs}`);
+    }
+  }
+  return { vendorDir, files: [...KAMI_UI_VENDOR_FILES] };
+}
+
 export function listSkills(skillsDir) {
   if (!existsSync(skillsDir)) return [];
   return readdirSync(skillsDir, { withFileTypes: true })
@@ -27,6 +96,22 @@ export function syncSkillPackages(
 ) {
   if (!existsSync(sourceSkillsDir) || skillNames.length === 0) {
     throw new Error(`no skills found under ${sourceSkillsDir}`);
+  }
+  // Refuse any UI-consuming selection before creating staged directories, so a
+  // corrupt or missing pinned substrate never yields a partial package set.
+  const sharedTemplates = join(sourceSkillsDir, '..', 'shared', 'templates');
+  const kamiUi = join(sharedTemplates, 'kami-ui');
+  const uiConsumers = new Set([
+    'kami-design-site-plan',
+    'kami-design-prototype',
+    'kami-design-token-setup',
+    'kami-design-tokens',
+  ]);
+  if (skillNames.some((name) => uiConsumers.has(name))) {
+    if (!existsSync(kamiUi)) {
+      throw new Error(`missing shared UI resource: ${kamiUi}`);
+    }
+    validateKamiVendor(kamiUi);
   }
   for (const skillName of skillNames) {
     const src = join(sourceSkillsDir, skillName);
@@ -46,7 +131,6 @@ export function syncSkillPackages(
       }
     }
   }
-  const sharedTemplates = join(sourceSkillsDir, '..', 'shared', 'templates');
   if (existsSync(sharedTemplates)) {
     for (const skillName of skillNames) {
       const dest = join(outputDir, skillName);
@@ -80,7 +164,6 @@ export function syncSkillPackages(
   // Shared Kami presentation ships to the skills with executable UI.
   // kami-design-tokens already receives the full shared templates tree above.
   // Guide receives the protocol only: it has no executable UI.
-  const kamiUi = join(sharedTemplates, 'kami-ui');
   const kamiUiFiles = [
     'components.html',
     'presentation.css',
@@ -91,6 +174,7 @@ export function syncSkillPackages(
     join('vendor', 'basecoat-1.1.0', 'sidebar.min.js'),
     join('vendor', 'basecoat-1.1.0', 'tabs.min.js'),
     join('vendor', 'basecoat-1.1.0', 'LICENSE.md'),
+    join('vendor', 'basecoat-1.1.0', 'integrity.json'),
   ];
   const uiScaffoldDest = {
     'kami-design-site-plan': join('assets', 'sitemap-review', 'workspace', 'ui'),

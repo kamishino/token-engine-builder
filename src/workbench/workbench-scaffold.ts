@@ -71,6 +71,7 @@ const REQUIRED_SCAFFOLD_FILES = [
   'ui/vendor/basecoat-1.1.0/sidebar.min.js',
   'ui/vendor/basecoat-1.1.0/tabs.min.js',
   'ui/vendor/basecoat-1.1.0/LICENSE.md',
+  'ui/vendor/basecoat-1.1.0/integrity.json',
   'tokens/sandbox/primitive.tokens.json',
   'tokens/sandbox/semantic.tokens.json',
   'tokens/sandbox/component.tokens.json',
