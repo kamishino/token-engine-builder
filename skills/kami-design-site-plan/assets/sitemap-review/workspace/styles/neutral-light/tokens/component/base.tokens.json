@@ -54,6 +54,14 @@
       "ring": {
         "$value": "{semantic.color.focus}",
         "$type": "color"
+      },
+      "width": {
+        "$value": "{semantic.focus.width}",
+        "$type": "dimension"
+      },
+      "offset": {
+        "$value": "{semantic.focus.offset}",
+        "$type": "dimension"
       }
     },
     "chart": {
@@ -95,9 +103,105 @@
         "$value": "{semantic.font.size-mono}",
         "$type": "dimension"
       },
+      "mono-family": {
+        "$value": "{semantic.font.mono}",
+        "$type": "fontFamily"
+      },
       "small": {
         "$value": "{semantic.font.size-small}",
         "$type": "dimension"
+      }
+    },
+    "shell": {
+      "max-width": {
+        "$value": "{semantic.layout.shell-max}",
+        "$type": "dimension"
+      },
+      "inspector-width": {
+        "$value": "{semantic.layout.inspector-width}",
+        "$type": "dimension"
+      }
+    },
+    "hierarchy": {
+      "indent": {
+        "$value": "{semantic.layout.outline-indent}",
+        "$type": "dimension"
+      },
+      "connector": {
+        "$value": "{semantic.color.connector}",
+        "$type": "color"
+      }
+    },
+    "button": {
+      "primary-bg": {
+        "$value": "{semantic.color.accent}",
+        "$type": "color"
+      },
+      "primary-text": {
+        "$value": "{semantic.color.button-primary-text}",
+        "$type": "color"
+      },
+      "secondary-border": {
+        "$value": "{semantic.color.border}",
+        "$type": "color"
+      },
+      "secondary-text": {
+        "$value": "{semantic.color.ink}",
+        "$type": "color"
+      },
+      "danger-text": {
+        "$value": "{semantic.color.error}",
+        "$type": "color"
+      },
+      "danger-border": {
+        "$value": "{semantic.color.error}",
+        "$type": "color"
+      },
+      "disabled-text": {
+        "$value": "{semantic.color.muted}",
+        "$type": "color"
+      }
+    },
+    "field": {
+      "bg": {
+        "$value": "{semantic.color.surface}",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "{semantic.color.border}",
+        "$type": "color"
+      },
+      "text": {
+        "$value": "{semantic.color.ink}",
+        "$type": "color"
+      },
+      "error": {
+        "$value": "{semantic.color.error}",
+        "$type": "color"
+      },
+      "help": {
+        "$value": "{semantic.color.muted}",
+        "$type": "color"
+      }
+    },
+    "tab": {
+      "active-text": {
+        "$value": "{semantic.color.ink}",
+        "$type": "color"
+      },
+      "inactive-text": {
+        "$value": "{semantic.color.muted}",
+        "$type": "color"
+      },
+      "active-border": {
+        "$value": "{semantic.color.accent}",
+        "$type": "color"
+      }
+    },
+    "disclosure": {
+      "marker": {
+        "$value": "{semantic.color.muted}",
+        "$type": "color"
       }
     }
   }

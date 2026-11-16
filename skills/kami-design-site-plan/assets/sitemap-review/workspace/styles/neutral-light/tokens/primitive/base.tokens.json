@@ -149,6 +149,41 @@
           "unit": "px"
         },
         "$type": "dimension"
+      },
+      "inspector-width": {
+        "$value": {
+          "value": 336,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "shell-max": {
+        "$value": {
+          "value": 1440,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "outline-indent": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "focus-width": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "focus-offset": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$type": "dimension"
       }
     },
     "font": {
@@ -163,6 +198,13 @@
         "$value": [
           "system-ui",
           "sans-serif"
+        ],
+        "$type": "fontFamily"
+      },
+      "mono": {
+        "$value": [
+          "ui-monospace",
+          "monospace"
         ],
         "$type": "fontFamily"
       },

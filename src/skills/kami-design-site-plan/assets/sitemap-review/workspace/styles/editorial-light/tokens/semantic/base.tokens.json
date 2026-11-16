@@ -32,6 +32,14 @@
       "focus": {
         "$value": "{primitive.color.accent}",
         "$type": "color"
+      },
+      "connector": {
+        "$value": "{primitive.color.muted}",
+        "$type": "color"
+      },
+      "button-primary-text": {
+        "$value": "{primitive.color.surface}",
+        "$type": "color"
       }
     },
     "font": {
@@ -41,6 +49,10 @@
       },
       "family-display": {
         "$value": "{primitive.font.family-display}",
+        "$type": "fontFamily"
+      },
+      "mono": {
+        "$value": "{primitive.font.mono}",
         "$type": "fontFamily"
       },
       "size-body": {
@@ -117,6 +129,28 @@
       },
       "border-width": {
         "$value": "{primitive.dimension.border-width}",
+        "$type": "dimension"
+      },
+      "inspector-width": {
+        "$value": "{primitive.dimension.inspector-width}",
+        "$type": "dimension"
+      },
+      "shell-max": {
+        "$value": "{primitive.dimension.shell-max}",
+        "$type": "dimension"
+      },
+      "outline-indent": {
+        "$value": "{primitive.dimension.outline-indent}",
+        "$type": "dimension"
+      }
+    },
+    "focus": {
+      "width": {
+        "$value": "{primitive.dimension.focus-width}",
+        "$type": "dimension"
+      },
+      "offset": {
+        "$value": "{primitive.dimension.focus-offset}",
         "$type": "dimension"
       }
     }
