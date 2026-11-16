@@ -1,0 +1,124 @@
+{
+  "semantic": {
+    "color": {
+      "canvas": {
+        "$value": "{primitive.color.canvas}",
+        "$type": "color"
+      },
+      "surface": {
+        "$value": "{primitive.color.surface}",
+        "$type": "color"
+      },
+      "ink": {
+        "$value": "{primitive.color.ink}",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "{primitive.color.muted}",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "{primitive.color.border}",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "{primitive.color.accent}",
+        "$type": "color"
+      },
+      "error": {
+        "$value": "{primitive.color.error}",
+        "$type": "color"
+      },
+      "focus": {
+        "$value": "{primitive.color.accent}",
+        "$type": "color"
+      }
+    },
+    "font": {
+      "family": {
+        "$value": "{primitive.font.family}",
+        "$type": "fontFamily"
+      },
+      "family-display": {
+        "$value": "{primitive.font.family-display}",
+        "$type": "fontFamily"
+      },
+      "size-body": {
+        "$value": "{primitive.dimension.body-size}",
+        "$type": "dimension"
+      },
+      "size-h1": {
+        "$value": "{primitive.font.size.h1}",
+        "$type": "dimension"
+      },
+      "size-h2": {
+        "$value": "{primitive.font.size.h2}",
+        "$type": "dimension"
+      },
+      "size-h3": {
+        "$value": "{primitive.font.size.h3}",
+        "$type": "dimension"
+      },
+      "size-eyebrow": {
+        "$value": "{primitive.font.size.eyebrow}",
+        "$type": "dimension"
+      },
+      "size-mono": {
+        "$value": "{primitive.font.size.mono}",
+        "$type": "dimension"
+      },
+      "size-small": {
+        "$value": "{primitive.font.size.small}",
+        "$type": "dimension"
+      },
+      "weight-heading": {
+        "$value": "{primitive.font.weight.heading}",
+        "$type": "fontWeight"
+      },
+      "weight-body": {
+        "$value": "{primitive.font.weight.body}",
+        "$type": "fontWeight"
+      },
+      "leading-body": {
+        "$value": "{primitive.font.leading.body}",
+        "$type": "number"
+      },
+      "leading-heading": {
+        "$value": "{primitive.font.leading.heading}",
+        "$type": "number"
+      }
+    },
+    "spacing": {
+      "unit": {
+        "$value": "{primitive.dimension.spacing-unit}",
+        "$type": "dimension"
+      },
+      "radius": {
+        "$value": "{primitive.dimension.radius}",
+        "$type": "dimension"
+      }
+    },
+    "layout": {
+      "node-width": {
+        "$value": "{primitive.dimension.node-width}",
+        "$type": "dimension"
+      },
+      "sibling-gap": {
+        "$value": "{primitive.dimension.sibling-gap}",
+        "$type": "dimension"
+      },
+      "level-gap": {
+        "$value": "{primitive.dimension.level-gap}",
+        "$type": "dimension"
+      },
+      "control-min": {
+        "$value": "{primitive.dimension.control-min}",
+        "$type": "dimension"
+      },
+      "border-width": {
+        "$value": "{primitive.dimension.border-width}",
+        "$type": "dimension"
+      }
+    }
+  }
+}

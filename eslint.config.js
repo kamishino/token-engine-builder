@@ -58,10 +58,26 @@ export default tseslint.config(
     },
   },
   {
+    files: ['test/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        fetch: 'readonly',
+        AbortController: 'readonly',
+        TextDecoder: 'readonly',
+        URL: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        structuredClone: 'readonly',
+      },
+    },
+  },
+  {
     files: [
       'src/skills/kami-design-prototype/assets/scaffold/components/*.js',
       'src/skills/kami-design-prototype/assets/examples/**/*.js',
-      'src/skills/kami-design-site-plan/assets/sitemap-review/*.js',
+      'src/skills/kami-design-site-plan/assets/sitemap-review/workspace/*.js',
       '.kami-design/prototypes/*/src/**/*.js',
     ],
     languageOptions: {

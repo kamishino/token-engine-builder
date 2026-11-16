@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "patterns": [
+    {
+      "id": "landing",
+      "label": "Landing",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "value-proposition", "kind": "content", "label": "Value proposition", "note": "" },
+        { "id": "featured-content", "kind": "list", "label": "Featured content", "note": "" },
+        { "id": "primary-action", "kind": "action", "label": "Primary action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "listing",
+      "label": "Listing",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "introduction", "kind": "content", "label": "Introduction", "note": "" },
+        { "id": "filters-search", "kind": "form", "label": "Filters/search", "note": "" },
+        { "id": "results", "kind": "list", "label": "Results", "note": "" },
+        { "id": "pagination", "kind": "navigation", "label": "Pagination", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "detail",
+      "label": "Detail",
+      "layout": "split",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "breadcrumbs", "kind": "navigation", "label": "Breadcrumbs", "note": "" },
+        { "id": "media", "kind": "media", "label": "Media", "note": "" },
+        { "id": "main-information", "kind": "content", "label": "Main information", "note": "" },
+        { "id": "options-metadata", "kind": "content", "label": "Options/metadata", "note": "" },
+        { "id": "primary-action", "kind": "action", "label": "Primary action", "note": "" },
+        { "id": "related-content", "kind": "list", "label": "Related content", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "purpose-story", "kind": "content", "label": "Purpose/story", "note": "" },
+        { "id": "people-or-capabilities", "kind": "list", "label": "People or capabilities", "note": "" },
+        { "id": "trust-information", "kind": "content", "label": "Trust information", "note": "" },
+        { "id": "contact-action", "kind": "action", "label": "Contact action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "contact-information", "kind": "form", "label": "Contact information", "note": "" },
+        { "id": "contact-form-region", "kind": "form", "label": "Contact form region", "note": "" },
+        { "id": "location-availability", "kind": "content", "label": "Location/availability", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "help-search", "kind": "form", "label": "Help search", "note": "" },
+        { "id": "help-topics", "kind": "list", "label": "Help topics", "note": "" },
+        { "id": "frequently-asked-questions", "kind": "list", "label": "Frequently asked questions", "note": "" },
+        { "id": "contact-support", "kind": "action", "label": "Contact support", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "article",
+      "label": "Article",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "title-metadata", "kind": "content", "label": "Title/metadata", "note": "" },
+        { "id": "article-body", "kind": "content", "label": "Article body", "note": "" },
+        { "id": "related-reading", "kind": "list", "label": "Related reading", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "pricing",
+      "label": "Pricing",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "plan-comparison", "kind": "list", "label": "Plan comparison", "note": "" },
+        { "id": "included-features", "kind": "list", "label": "Included features", "note": "" },
+        { "id": "questions", "kind": "content", "label": "Questions", "note": "" },
+        { "id": "conversion-action", "kind": "action", "label": "Conversion action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "booking",
+      "label": "Booking",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "service-summary", "kind": "content", "label": "Service summary", "note": "" },
+        { "id": "availability", "kind": "form", "label": "Availability", "note": "" },
+        { "id": "contact-details", "kind": "form", "label": "Contact details", "note": "" },
+        { "id": "booking-action", "kind": "action", "label": "Booking action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "cart",
+      "label": "Cart",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "items", "kind": "list", "label": "Items", "note": "" },
+        { "id": "totals", "kind": "content", "label": "Totals", "note": "" },
+        { "id": "continue-action", "kind": "action", "label": "Continue action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "checkout",
+      "label": "Checkout",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "order-summary", "kind": "list", "label": "Order summary", "note": "" },
+        { "id": "contact-delivery-details", "kind": "form", "label": "Contact/delivery details", "note": "" },
+        { "id": "external-payment-boundary", "kind": "content", "label": "External payment boundary", "note": "External integration; no local payment renderer." },
+        { "id": "submission-action", "kind": "action", "label": "Submission action", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    },
+    {
+      "id": "confirmation",
+      "label": "Confirmation",
+      "layout": "stack",
+      "regions": [
+        { "id": "navigation", "kind": "navigation", "label": "Navigation", "note": "" },
+        { "id": "outcome", "kind": "content", "label": "Outcome", "note": "" },
+        { "id": "summary", "kind": "list", "label": "Summary", "note": "" },
+        { "id": "next-steps", "kind": "content", "label": "Next steps", "note": "" },
+        { "id": "footer", "kind": "footer", "label": "Footer", "note": "" }
+      ]
+    }
+  ]
+}
