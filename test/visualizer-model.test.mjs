@@ -113,12 +113,40 @@ test('renderVisualizerHtml embeds the model values in the document', () => {
   assert.ok(populatedHtml.includes('<h2>2. Semantic Colors</h2>'));
   assert.ok(populatedHtml.includes('<h2>3. Typography</h2>'));
   assert.ok(populatedHtml.includes('<h2>4. Component Specimens</h2>'));
+  // Ramp step binds its swatch, value, hex and semantic association together.
+  assert.ok(populatedHtml.includes('background:oklch(60% 0.15 250deg)'));
   assert.ok(populatedHtml.includes('#2563eb'));
-  assert.ok(populatedHtml.includes('action.primary'));
+  assert.ok(populatedHtml.includes('title="semantic.color.action.primary"'));
+  assert.ok(populatedHtml.includes('>action.primary<'));
+  // Role row binds path, value, hex and source alias together.
+  assert.ok(populatedHtml.includes('>action.primary<'));
+  assert.ok(populatedHtml.includes('{color.brand.500}'));
+  // Typography binds the composed scale, not a bare keyword.
   assert.ok(populatedHtml.includes('font-size:1rem'));
-  assert.ok(populatedHtml.includes('oklch(60% 0.15 250deg)'));
+  assert.ok(populatedHtml.includes('>Aa<'));
+  // Inspected brand values style only the specimen root.
+  assert.ok(populatedHtml.includes('.kami-consumer-specimen'));
   assert.ok(populatedHtml.includes('--primary: #2563eb;'));
-
+  // Markup-looking model text renders literally, not as markup.
+  const tricky = renderVisualizerHtml({
+    name: 'Tricky <b>Brand</b>',
+    label: 'light',
+    ramps: [
+      {
+        group: 'weird <i>group</i>',
+        steps: [{ step: '500', value: 'oklch(60% 0.15 250)', semantics: [] }],
+      },
+    ],
+    semantics: [],
+    typography: { fontFamily: 'sans-serif', steps: [], weights: [] },
+    cssVars: {
+      bg: '#ffffff', surface: '#f8fafc', text: '#111827', textMuted: '#6b7280',
+      primary: '#2563eb', primaryText: '#ffffff', border: '#e5e7eb', radius: '8px', font: 'sans-serif',
+    },
+  });
+  assert.ok(tricky.includes('Tricky &lt;b&gt;Brand&lt;/b&gt;'));
+  assert.ok(tricky.includes('weird &lt;i&gt;group&lt;/i&gt;'));
+  assert.ok(!tricky.includes('<b>Brand</b>'));
   const emptyHtml = renderVisualizerHtml({
     name: 'Empty Test',
     label: 'dark',
