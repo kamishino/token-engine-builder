@@ -11,6 +11,10 @@ disable-model-invocation: true
 
 An optional entry point for design work in a project that uses the shared design workspace. It helps choose the next useful action and hands off to the owning skill. It never replaces that skill, owns no plan or token authority, and does not run a lifecycle on its own.
 
+## Workspace first
+
+Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions or handoffs. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. Routing never authors: review-only and guide-only invocations inspect and report without hub creation.
+
 ## When this runs
 
 Use it when the request is about a website or design system but the right starting point is unclear, or when returning to a project after time away. Do not use it to bypass a skill: the skills remain independently invocable, and every handoff still needs its owning discipline.

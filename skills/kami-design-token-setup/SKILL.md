@@ -13,7 +13,11 @@ Prepare a project so it can audit and compile authored token JSON with one proje
 
 **Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff templates are authored once and packaged under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure above.
+
+## Workspace first
+
+Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions, commands, or writes. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. The human-invoked install gate still precedes all setup operations.
 
 ## Architecture: Seams and Decoupling
 

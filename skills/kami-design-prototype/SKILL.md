@@ -10,7 +10,11 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 A design sandbox makes an idea visible so the human can react to it. Build the Design System and Preview, then iterate from feedback.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff templates are authored once and packaged under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure above.
+
+## Workspace first
+
+Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions, commands, server launch, or writes. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. Reuse the recorded workspace; never scaffold over owned work.
 
 ## Choose the route
 

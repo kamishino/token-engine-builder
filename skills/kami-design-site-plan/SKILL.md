@@ -10,13 +10,17 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 A website is only as complete as its journeys. This skill turns a purpose and whatever evidence exists into a confirmed sitemap, page-type coverage and user flows — the structural plan that later design work must satisfy. It never chooses a visual style and never builds pages.
 
+## Workspace first
+
+Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions, commands, server launch, or writes. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. Path authorization and structural approval stay separate.
+
 ## What this produces
 
 One plan document, default `<consumer-project>/.kami-design/site-plan.md` (`.kami-design/plans/<brief>.md` when one project holds unrelated briefs), using [templates/website-plan.md](templates/website-plan.md) as the schema. It is readable without a tool, reviewable by a non-designer and reusable by any implementation step.
 
 The reviewed Markdown owns the rationale, evidence and approval record. Its single fenced `json` block owns the structural facts: sitemap, page inventory, journeys and the representative style-trial set. Implementation reads that block at build time, so structure never needs a second hand-maintained copy.
 
-Read the project's `.kami-design/workspace.md` index first when it exists; it names the canonical plan and the experiment records. If the index is absent, propose the default location and record it once the plan is written.
+Resolve the consumer hub and owned artifacts through the Workspace first procedure above; it names the canonical plan and the experiment records. If the index is absent, propose the default location and record it once the plan is written.
 
 The plan contains no wireframes, colours or fonts. Visual decisions belong in the prototype's experiment record.
 
