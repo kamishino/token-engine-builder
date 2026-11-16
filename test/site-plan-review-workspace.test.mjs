@@ -10,7 +10,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
-import test from 'node:test';
+import test, { after } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { syncSkillPackages } from '../scripts/build-engine.mjs';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import {
   buildReviewWorkspace,
@@ -19,7 +21,18 @@ import {
 } from '../src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts';
 import { SitemapReviewError } from '../src/skills/kami-design-site-plan/scripts/lib/review.ts';
 
-const PACKAGE_ROOT = 'src/skills/kami-design-site-plan';
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Staged installable package: syncSkillPackages injects the shared UI resources. */
+function stagedPackageRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'review-ws-pkg-'));
+  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), ['kami-design-site-plan']);
+  return { root, packageRoot: join(root, 'stage', 'kami-design-site-plan') };
+}
+
+const staged = stagedPackageRoot();
+after(() => rmSync(staged.root, { recursive: true, force: true }));
+const PACKAGE_ROOT = staged.packageRoot;
 
 function writeText(root, rel, content) {
   const abs = join(root, rel);

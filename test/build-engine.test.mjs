@@ -219,3 +219,44 @@ test('publishSkillPackages replaces selected packages, handles prune and deletio
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('syncSkillPackages ships shared UI to UI skills, protocol only to guide', () => {
+  const root = mkdtempSync(join(tmpdir(), 'sync-ui-test-'));
+  try {
+    const skillsDir = join(root, 'src', 'skills');
+    const distDir = join(root, 'stage');
+    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-guide', 'kami-design-tokens']) {
+      mkdirSync(join(skillsDir, skill), { recursive: true });
+      writeFileSync(join(skillsDir, skill, 'SKILL.md'), `# ${skill}\n`, 'utf8');
+    }
+    const sharedTemplates = join(root, 'src', 'shared', 'templates');
+    const kamiUi = join(sharedTemplates, 'kami-ui');
+    mkdirSync(join(kamiUi, 'vendor', 'basecoat-1.1.0'), { recursive: true });
+    for (const rel of [
+      'components.html',
+      'presentation.css',
+      'dom.js',
+      'CONTRACT.md',
+      'vendor/basecoat-1.1.0/basecoat.cdn.min.css',
+      'vendor/basecoat-1.1.0/basecoat.min.js',
+      'vendor/basecoat-1.1.0/sidebar.min.js',
+      'vendor/basecoat-1.1.0/tabs.min.js',
+      'vendor/basecoat-1.1.0/LICENSE.md',
+    ]) {
+      writeFileSync(join(kamiUi, ...rel.split('/')), `ui:${rel}\n`, 'utf8');
+    }
+    mkdirSync(join(sharedTemplates, 'design-workspace'), { recursive: true });
+    writeFileSync(join(sharedTemplates, 'design-workspace', 'entry.md'), '# entry\n', 'utf8');
+    mkdirSync(join(sharedTemplates, 'tokens'), { recursive: true });
+    writeFileSync(join(sharedTemplates, 'tokens', 'seed.json'), '{}\n', 'utf8');
+
+    syncSkillPackages(skillsDir, distDir, ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-guide', 'kami-design-tokens']);
+    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-tokens']) {
+      assert.ok(existsSync(join(distDir, skill, 'templates', 'kami-ui', 'components.html')), skill);
+    }
+    assert.ok(!existsSync(join(distDir, 'kami-design-guide', 'templates', 'kami-ui')));
+    assert.ok(existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
