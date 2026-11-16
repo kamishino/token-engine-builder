@@ -1,4 +1,5 @@
-import { renderButton } from './foundations.js';
+import { createUiButton } from '../ui/dom.js';
+import { renderButtonSpecimen } from './foundations.js';
 import {
   renderCard,
   renderCollection,
@@ -58,11 +59,8 @@ export function mountCatalog(root) {
   const secondary = specimen(doc, 'button-secondary');
   const inverted = specimen(doc, 'button-inverted');
   const outlined = specimen(doc, 'button-outlined');
-  const disabled = doc.createElement('button');
-  disabled.className = 'sample-button';
-  disabled.type = 'button';
+  const disabled = createUiButton(doc, { label: 'Unavailable', variant: 'secondary', type: 'button' });
   disabled.disabled = true;
-  disabled.textContent = 'Unavailable';
   buttonRow.append(primary, secondary, inverted, outlined, disabled);
   buttons.append(buttonRow);
 
@@ -105,10 +103,10 @@ export function mountCatalog(root) {
   open.textContent = 'Open the applied template';
   layouts.append(layoutsNote, open);
 
-  renderButton(primary);
-  renderButton(secondary, 'secondary');
-  renderButton(inverted, 'inverted');
-  renderButton(outlined, 'outlined');
+  renderButtonSpecimen(primary);
+  renderButtonSpecimen(secondary, 'secondary');
+  renderButtonSpecimen(inverted, 'inverted');
+  renderButtonSpecimen(outlined, 'outlined');
   renderForms(formsSpecimen);
   renderCard(cardSpecimen);
   renderCollection(collectionSpecimen, 'h3');
@@ -116,13 +114,13 @@ export function mountCatalog(root) {
   appendSpacingEvidence(primary, 'micro', [
     {
       label: 'Button padding (block)',
-      target: '.sample-button',
+      target: '.btn',
       property: 'padding-block-start',
       token: '--sandbox-component-button-padding-block',
     },
     {
       label: 'Button padding (inline)',
-      target: '.sample-button',
+      target: '.btn',
       property: 'padding-inline-start',
       token: '--sandbox-component-button-padding-inline',
     },

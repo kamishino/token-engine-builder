@@ -1,4 +1,4 @@
-import { createFormControl } from './foundations.js';
+import { createUiButton, createUiField } from '../ui/dom.js';
 
 export const BOOKING_DATES = [
   { value: '2026-11-20', label: 'Fri 20 Nov 2026' },
@@ -18,21 +18,23 @@ export function createBooking(doc) {
   const wrap = doc.createElement('div');
   wrap.className = 'booking-flow';
 
-  const dateField = createFormControl({
+  const dateResult = createUiField(doc, {
     id: `${id}-date`,
     label: 'Choose a date',
     type: 'select',
     options: BOOKING_DATES.map((date) => ({ value: date.value, label: date.label })),
   });
-  const dateSelect = dateField.querySelector('select');
+  const dateField = dateResult.element;
+  const dateSelect = dateResult.control;
   dateSelect.value = '';
 
-  const slotField = createFormControl({
+  const slotResult = createUiField(doc, {
     id: `${id}-slots`,
     label: 'Choose a time slot',
     type: 'radio',
     options: [...BOOKING_SLOTS],
   });
+  const slotField = slotResult.element;
 
   const placeholder = doc.createElement('option');
   placeholder.value = '';
@@ -40,14 +42,8 @@ export function createBooking(doc) {
   dateSelect.prepend(placeholder);
   const actions = doc.createElement('div');
   actions.className = 'booking-actions';
-  const confirm = doc.createElement('button');
-  confirm.type = 'button';
-  confirm.className = 'sample-button sample-button-primary';
-  confirm.textContent = 'Confirm booking';
-  const reset = doc.createElement('button');
-  reset.type = 'button';
-  reset.className = 'sample-button sample-button-outlined';
-  reset.textContent = 'Reset';
+  const confirm = createUiButton(doc, { label: 'Confirm booking', variant: 'primary', type: 'button' });
+  const reset = createUiButton(doc, { label: 'Reset', variant: 'outlined', type: 'button' });
   actions.append(confirm, reset);
 
   const status = doc.createElement('p');

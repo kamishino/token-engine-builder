@@ -1,4 +1,5 @@
-import { createFormControl, renderButton } from './foundations.js';
+import { createUiButton, createUiField } from '../ui/dom.js';
+import { renderButtonSpecimen } from './foundations.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -10,51 +11,52 @@ let mountSequence = 0;
 const mountId = (kind) => `workbench-${kind}-${++mountSequence}`;
 
 export function renderForms(container) {
+  const ownerDoc = container.ownerDocument ?? document;
   const id = mountId('forms');
   const atoms = el('section', 'sample-form-atoms');
   atoms.append(el('h3', 'sample-h3', 'Field atoms'));
   const fields = el('div', 'sample-form-fields');
   fields.append(
-    createFormControl({ id: `${id}-text`, label: 'Name', help: 'Use your preferred name.' }),
-    createFormControl({
+    createUiField(ownerDoc, { id: `${id}-text`, label: 'Name', help: 'Use your preferred name.' }).element,
+    createUiField(ownerDoc, {
       id: `${id}-email`,
       label: 'Email',
       type: 'email',
       required: true,
       help: 'Required; example@example.com',
-    }),
-    createFormControl({
+    }).element,
+    createUiField(ownerDoc, {
       id: `${id}-password`,
       label: 'Password',
       type: 'password',
       help: 'Prototype: do not enter a real password.',
-    }),
-    createFormControl({ id: `${id}-message`, label: 'Message', type: 'textarea' }),
-    createFormControl({
+    }).element,
+    createUiField(ownerDoc, { id: `${id}-message`, label: 'Message', type: 'textarea' }).element,
+    createUiField(ownerDoc, {
       id: `${id}-select`,
       label: 'Topic',
       type: 'select',
       options: ['General', 'Design', 'Accessibility'],
-    }),
-    createFormControl({ id: `${id}-checkbox`, label: 'Include updates', type: 'checkbox' }),
-    createFormControl({
+    }).element,
+    createUiField(ownerDoc, { id: `${id}-checkbox`, label: 'Include updates', type: 'checkbox' }).element,
+    createUiField(ownerDoc, {
       id: `${id}-radio`,
       label: 'Contact preference',
       type: 'radio',
       options: ['Email', 'No contact'],
-    }),
-    createFormControl({
+    }).element,
+    createUiField(ownerDoc, {
       id: `${id}-disabled`,
       label: 'Disabled field',
       disabled: true,
       help: 'Unavailable in this example.',
-    }),
-    createFormControl({
+    }).element,
+    createUiField(ownerDoc, {
       id: `${id}-readonly`,
       label: 'Read-only field',
       readOnly: true,
       help: 'This value can be selected, not edited.',
-    }),
+    }).element,
   );
   fields.querySelector(`#${id}-readonly`).value = 'Read-only value';
   atoms.append(fields);
@@ -62,18 +64,18 @@ export function renderForms(container) {
   molecule.append(el('h3', 'sample-h3', 'Form molecule · local validation'));
   const form = el('form', 'sample-validation-form');
   form.noValidate = true;
-  const field = createFormControl({
+  const validateField = createUiField(ownerDoc, {
     id: `${id}-validate`,
     label: 'Email for local validation',
     type: 'email',
     required: true,
     help: 'Nothing is sent or stored.',
   });
-  const input = field.querySelector('input');
+  const field = validateField.element;
+  const input = validateField.control;
   input.autocomplete = 'email';
-  const error = field.querySelector('.sample-field-error');
-  const submit = el('button', 'sample-button sample-button-primary', 'Validate email');
-  submit.type = 'submit';
+  const error = validateField.error;
+  const submit = createUiButton(ownerDoc, { label: 'Validate email', variant: 'primary', type: 'submit' });
   const status = el('p', 'sample-form-status');
   status.setAttribute('role', 'status');
   form.append(field, submit, status);
@@ -109,7 +111,7 @@ export function renderCard(container, headingTag = 'h3') {
     'Template sample card. Replace this neutral copy with the consumer reference content.',
   );
   const host = el('div');
-  renderButton(host);
+  renderButtonSpecimen(host);
   card.append(heading, body, host);
   container.replaceChildren(card);
 }
