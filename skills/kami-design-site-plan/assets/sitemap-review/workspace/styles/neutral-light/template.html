@@ -1,9 +1,10 @@
 <div class="shell shell-light">
-  <div data-review-slot="header"></div>
-  <div data-review-slot="navigation"></div>
+  <a class="skip-link" href="#review-main">Skip to planning workspace</a>
+  <header class="review-header"><div data-review-slot="header"></div></header>
+  <nav class="review-navigation" aria-label="Review views"><div data-review-slot="navigation"></div></nav>
   <div class="shell-body">
-    <div data-review-slot="canvas"></div>
-    <div data-review-slot="inspector"></div>
+    <main id="review-main" tabindex="-1"><div data-review-slot="canvas"></div></main>
+    <aside class="review-inspector" aria-label="Review inspector"><div data-review-slot="inspector"></div></aside>
   </div>
-  <div data-review-slot="status"></div>
+  <footer class="review-footer"><div data-review-slot="status"></div></footer>
 </div>
