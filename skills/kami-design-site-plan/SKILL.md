@@ -64,6 +64,8 @@ See [references/planning-and-handoff.md](references/planning-and-handoff.md) for
 
 Present the plan for confirmation: goals, sitemap, page inventory with reasons, journeys with success conditions, representative set and open decisions.
 
+Present the structure through the sitemap review in [references/sitemap-review.md](references/sitemap-review.md): serve the agreed source path live or export a revision-stamped snapshot, read back the source path and revision before presenting, open the actual rendered view, and relay only the human's real structural reaction. A review is never approval; approval is recorded only in the source plan.
+
 Recommend a resolution for each open decision. Ask the human to confirm or correct it and wait for the reply. Approval of structure is not approval of a visual style, and a later style rejection never invalidates the structure.
 
 ## 5. Write and hand off
@@ -78,7 +80,7 @@ Then hand off: state the plan path, the confirmed required page count and types,
 
 A revision changes only the affected goals, destinations or journeys. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
 
-New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions.
+New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions. Review a revised draft through [references/sitemap-review.md](references/sitemap-review.md) as a proposal: never present it as the confirmed baseline, and a change to confirmed scope stays proposed until the human confirms it.
 
 ## Rules
 
@@ -89,3 +91,5 @@ New destinations discovered later — during design exploration or implementatio
 - Never treat a page type as finished work, or an instance count as coverage.
 - Keep findings separate from decisions: evidence, then proposal, then confirmed structure.
 - Do not create a workbench, tokens or UI in this skill.
+- Never treat a sitemap review snapshot or live view as approval, and never imply implementation approval from it.
+- Never hand-edit review output; serve or export only the agreed source path, defaulting to proposed drafts.
