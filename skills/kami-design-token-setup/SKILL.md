@@ -13,7 +13,7 @@ Prepare a project so it can audit and compile authored token JSON with one proje
 
 **Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff templates are authored once and packaged under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
 
 ## Architecture: Seams and Decoupling
 

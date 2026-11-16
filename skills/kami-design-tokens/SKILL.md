@@ -10,7 +10,7 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 Inspect the project, choose the smallest justified route, validate and propose with exact math, wait for review, then edit the authored token JSON and verify. The token tree (`tokens/**`: primitive, semantic, component plus sparse appearance themes) is the authority; the project-local engine audits and compiles it.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff templates are authored once and packaged under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
 
 **Before running a command:** state the resolved engine path. Prefer the project-local engine at `.kami-design/tools/token-engine/scripts/token-engine.mjs`; otherwise use `<skill-root>/scripts/token-engine.mjs` and resolve `<skill-root>` out loud. Never run a command containing literal `<` or `>`. If no engine exists, stop and tell the human to run the hand-invoked `kami-design-token-setup` skill.
 
