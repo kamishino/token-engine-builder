@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -129,19 +129,17 @@ export function fromCwd(path: string): string {
   return resolve(process.cwd(), path);
 }
 
-/** True when the module is invoked directly from the CLI rather than imported. */
-export function isMainModule(importMetaUrl: string, ...extraSuffixes: string[]): boolean {
-  if (process.argv[1] === undefined) return false;
-  if (extraSuffixes.length > 0) {
-    const entry = process.argv[1].replace(/\\/g, '/');
-    return extraSuffixes.some((suffix) => entry.endsWith(suffix));
-  }
+/**
+ * True when this module is the process entry point. Compares resolved
+ * filesystem identity, so a symlinked executable still matches; anything that
+ * cannot be compared as the same existing file is not the entry.
+ */
+export function isMainModule(importMetaUrl: string): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
   try {
-    const entry = resolve(process.argv[1]);
-    const target = resolve(fileURLToPath(importMetaUrl));
-    if (entry === target) return true;
+    return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
   } catch {
-    // ignore unparseable or relative file URL
+    return false;
   }
-  return false;
 }
