@@ -10,7 +10,7 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 A design sandbox makes an idea visible so the human can react to it. Build the Design System and Preview, then iterate from feedback.
 
-Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff shapes ship as build-generated resources under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
+Project workspace: read `.kami-design/workspace.md` when it exists. It names the canonical plan, experiment records and the project's native application paths. The shared index and handoff templates are authored once and packaged under `templates/design-workspace/`; read them when creating or continuing a handoff, and treat the published copies as distribution rather than separately editable protocol.
 
 ## Choose the route
 
