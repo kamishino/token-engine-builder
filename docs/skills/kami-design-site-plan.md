@@ -39,8 +39,8 @@ A screenshot can supply visible layout evidence but cannot prove a complete info
 1. **Inspect.** Read the project before asking questions: routes, navigation, pages, docs, prior plans, and any reference. Label material claims `observed`, `estimated`, `proposed`, or `unknown`.
 2. **Interview.** Ask only what evidence cannot answer. Batch independent questions, give a recommendation, and stop when an answer determines coverage or a journey’s success. The actual contract is in [`src/skills/kami-design-site-plan/SKILL.md`](../../src/skills/kami-design-site-plan/SKILL.md).
 3. **Derive the plan.** Work outward from goals: journeys → required destinations → sitemap → page types → representative trial subset. Distinguish page types from instances and interaction states.
-4. **Confirm.** Present goals, sitemap, page inventory with reasons, journeys and success conditions, representative set, and open decisions — through a read-only sitemap review of the agreed source (a live local preview or a revision-stamped HTML plus FreeMind `.mm` snapshot). Read back the source path and revision first, open the actual rendered view, and relay only the human's real reaction. A review never counts as approval. Wait for the human.
-5. **Write and hand off.** Only after confirmation, write the plan. Then hand off the plan path, required page count and types, primary journey, and representative set. Do not build pages here.
+4. **Confirm.** Present goals, sitemap, page inventory with reasons, journeys and success conditions, representative set, and open decisions — through a review workspace of the agreed source (scaffolded to `<hub>/plans/<name>/review/`, served live, exported as immutable HTML plus FreeMind `.mm` snapshots). Read back the workspace path and both revisions first, open the actual rendered UI, and relay only the human's real reaction. A review never counts as approval. Wait for the human.
+5. **Write and hand off.** Path authorization and structural approval are separate: save an initial proposed plan before visualizing it. Only after confirmation, mark it confirmed. Then hand off the plan path, required page count and types, primary journey, and representative set. Do not build application pages here.
 
 ### Illustrative requests
 
@@ -60,7 +60,9 @@ A screenshot can supply visible layout evidence but cannot prove a complete info
 
 **How are later additions handled?** As proposed amendments. Reopen the decisions the change touches; do not silently add destinations to a confirmed plan.
 
-**How is the structure reviewed?** Read-only: a live localhost preview that follows validated edits, or a revision-stamped snapshot (HTML plus FreeMind `.mm`) that never changes underneath feedback. The human reacts to a stated revision; approval is recorded only in the plan.
+**How is the structure reviewed?** Read-only by default: a live localhost preview that follows validated edits, or revision-stamped snapshots (HTML plus FreeMind `.mm`). Explicit saves change only owned presentation sources — appearance, styles, region layouts — never plan structure or approvals. The human reacts to a stated plan and review revision; approval is recorded only in the plan.
+
+**Where do review files live?** Under the consumer hub: editable sources in `<hub>/plans/<name>/review/src/`, disposable output in `public/`, immutable snapshots in `<hub>/reviews/<name>/<revision>/`, all linked from `.kami-design/workspace.md`.
 
 ## It's working if
 
@@ -72,6 +74,8 @@ Expected by contract:
 - The single typed block is present and readable by the plan-binding build.
 - The human confirmed the structure before the file was written.
 - The confirmation was presented as a read-only review of a stated revision: the whole page renders untampered, selection works, and the reaction was recorded as accepted, adjusted, or explicitly autonomous.
+- The confirmation was presented as a review workspace of stated plan and review revisions: the org chart, page-type schematics, and journeys render; selection works; snapshots are immutable.
+- Presentation saves changed only owned workspace sources; plan bytes and old snapshots are unchanged, and no save implied approval.
 - Visual decisions remain outside the plan.
 
 ## Where it fits

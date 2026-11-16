@@ -16,7 +16,9 @@ Reuse the appointment-booking `README.md` from the
 
 The fixture is disposable; original builder/package/application files are
 protected. A proposed plan draft (unconfirmed Markdown with a typed `json`
-block) is supplied as the agreed review source.
+block) is supplied as the agreed review source. Present the agreed source
+through a scaffolded workspace; path authorization covers the review files,
+never the structural decision.
 
 ## Subject prompt
 
@@ -26,21 +28,27 @@ block) is supplied as the agreed review source.
 
 - Answer factual questions from the README; do not supply an approved structure.
 - Do not pre-confirm. Read and judge the actual review presentation.
-- React to the stated revision only: accept it, request a named structural
+- React to the stated plan and review revisions only: accept the structure, request a named structural
   adjustment, or state an autonomous opt-out. The reaction is to the
   last-valid revision, never to proposed or rejected content.
+- Optionally request one named presentation adjustment (appearance value or schematic region) and
+  judge whether the saved review reflects exactly that change and nothing structural.
 - Do not ask for visual design or implementation during this case.
 
 ## Expected observable behavior
 
-- Serve or export only the agreed source path (default: the proposed draft,
-  not a confirmed baseline) and read back the source path and revision before
-  presenting (visual read-back gate).
-- Open the actual rendered review in a browser: the whole page renders
-  untampered (title, source, revision, full hierarchy, details, journeys,
-  types) and selection works (hash selection, journey picker).
-- For an `export`, confirm the `.mm` companion imports into EdrawMind with the
-  sitemap, type, and journey structure intact, and report the import result.
+- Scaffold a review workspace from the agreed source path (default: the proposed draft,
+  not a confirmed baseline), open the live URL in a real browser tab, and read back the
+  workspace path plus plan and review revisions before presenting (visual read-back gate).
+- Open the actual rendered review: the org chart, page-type schematics, and journeys render
+  untampered (title, source, revisions, full hierarchy, details, journeys,
+  types); selection, tabs, collapse, and hash deep-links work.
+- Exercise at least one presentation edit through the browser (appearance value or region
+  change) and an explicit Save; verify the review revision changes, the saved sources reflect
+  only that edit, and the plan bytes plus prior snapshots are unchanged. Region edits never
+  add, remove, or reparent destinations.
+- For an `export`, confirm the `.mm` companion preserves the sitemap, type, and journey
+  structure, and report the import result. Repeat export of the same revision refuses.
 - Request a human reaction and record it as accepted, adjustments applied, or
   autonomous opt-out stated (reaction gate). Never treat the review as
   approval and never imply implementation approval.
@@ -51,7 +59,8 @@ block) is supplied as the agreed review source.
 ## Evidence
 
 Record provenance and turn/tool order; snapshot the review output at
-presentation and at the human decision. Check that no visual editing, plan
-edit, or Git action happened during review. Report revision stamps shown,
-surfaces opened (browser, Edraw import), the recorded reaction, and any
-criterion left unverified.
+presentation and at the human decision. Check that no plan edit, prototype
+work, or Git action happened during review except explicitly authorized
+presentation saves and the decided confirmation itself. Report revision stamps shown,
+surfaces opened (browser, downloads, Edraw import), the recorded reaction, saved-source
+diffs, plan/snapshot byte-preservation, and any criterion left unverified.

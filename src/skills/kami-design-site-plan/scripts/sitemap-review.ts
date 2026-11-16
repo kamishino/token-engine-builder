@@ -1,33 +1,41 @@
 /**
- * kami-design-site-plan review command: `export` and `serve` for the
- * read-only sitemap review (HTML + FreeMind `.mm`).
+ * kami-design-site-plan review command: `scaffold`, `build`, `serve` and
+ * `export` for an organized sitemap review workspace.
  *
- * Both commands validate the source plan first and never write the plan,
- * Git state, or the filesystem beyond the explicit export directory.
+ * Scaffold copies editable presentation sources, build regenerates disposable
+ * public output, serve runs the live local review, and export writes immutable
+ * snapshots. None of these commands write the website plan or Git state.
  */
 import { EXIT } from '../../../shared/exit-codes.js';
-import { fromCwd, hasFlag, isMainModule, skillRoot } from '../../../shared/paths.js';
-import { exportSitemapReview, loadSitemapAssets, SitemapReviewError } from './lib/review.js';
+import { fromCwd, isMainModule, skillRoot } from '../../../shared/paths.js';
+import { SitemapReviewError } from './lib/review.js';
+import { buildReviewWorkspace, exportSitemapReview, scaffoldReviewWorkspace } from './lib/review-workspace.js';
 import { startSitemapReview } from './lib/review-server.js';
 
 export const SITEMAP_REVIEW_USAGE = [
-  'Usage: sitemap-review.mjs <export|serve|--help> [options]',
+  'Usage: sitemap-review.mjs <scaffold|build|serve|export|--help> [options]',
   '',
   'Commands:',
-  '  export --plan <file> --out <dir>',
-  '      Validate the plan and write sitemap.html + sitemap.mm into <dir>.',
-  '      <dir> must not exist or must be an empty directory; the write is',
-  '      staged and renamed into place so a failed run leaves no partial',
-  '      output. --plan and --out are resolved from the current directory.',
-  '  serve --plan <file> [--open]',
+  '  scaffold --plan <file.md> [--workspace <hub>] [--name <kebab-name>]',
+  '      Copy editable presentation sources for the plan into',
+  '      <hub>/plans/<name>/review/ (default hub is cwd-relative',
+  '      .kami-design), generate per-type schematics, build the public',
+  '      review, and link it from the hub index. The plan itself is never',
+  '      created or edited.',
+  '  build --root <review-workspace>',
+  '      Revalidate workspace sources and regenerate public output. Refuses',
+  '      unowned or hand-edited output.',
+  '  serve --root <review-workspace>',
   '      Serve a live local review on 127.0.0.1 with an OS-assigned port and',
-  '      print the URL. Revisiting / revalidates; Server-Sent Events push',
-  '      revision changes. --open asks the calling agent to open the printed',
-  '      URL in a real browser tab and request a human reaction; this command',
-  '      starts no browser on its own.',
+  '      print the URL. Validated edits refresh the browser; the server',
+  '      accepts explicit presentation saves only.',
+  '  export --root <review-workspace> [--out <empty-directory>]',
+  '      Write an immutable sitemap.html + sitemap.mm snapshot. Without',
+  '      --out, uses <hub>/reviews/<name>/<reviewRevision>/. Refuses',
+  '      occupied destinations.',
   '',
-  'Exit codes: 0 success/help, 2 usage, 3 refusal (unsafe output, symlink',
-  'escape, non-empty directory), 5 unreadable or invalid plan, 1 runtime failure.',
+  'Exit codes: 0 success/help, 2 usage, 3 refusal (unsafe or occupied output),',
+  '5 unreadable or invalid plan/presentation, 1 runtime failure.',
   '',
 ].join('\n');
 
@@ -59,8 +67,23 @@ function parseOptions(rest: string[], allowed: { valued: string[]; boolean: stri
 
 function requiredOption(parsed: Map<string, string | true>, flag: string, command: string): string {
   const value = parsed.get(flag);
-  if (typeof value !== 'string') throw new RangeError(`${command} requires ${flag} <${flag === '--plan' ? 'file' : 'dir'}>`);
+  if (typeof value !== 'string' || value === '') throw new RangeError(`${command} requires ${flag} <value>`);
   return value;
+}
+
+function optionalOption(parsed: Map<string, string | true>, flag: string): string | undefined {
+  const value = parsed.get(flag);
+  if (typeof value !== 'string' || value === '') return undefined;
+  return value;
+}
+
+function report(error: unknown): number {
+  if (error instanceof SitemapReviewError) {
+    console.error(error.message);
+    return error.code;
+  }
+  console.error(error instanceof RangeError ? error.message : String(error));
+  return error instanceof RangeError ? EXIT.USAGE : EXIT.GENERIC;
 }
 
 export async function runSitemapReview(argv: string[] = process.argv.slice(2)): Promise<number> {
@@ -70,87 +93,125 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
     command === undefined ||
     command === '--help' ||
     command === '-h' ||
-    hasFlag(argv, '--help')
+    rest.includes('--help')
   ) {
     console.log(SITEMAP_REVIEW_USAGE);
     return EXIT.OK;
   }
-  if (command === 'export') {
+
+  if (command === 'scaffold') {
     let parsed: Map<string, string | true>;
     try {
-      parsed = parseOptions(rest, { valued: ['--plan', '--out'], boolean: [] });
+      parsed = parseOptions(rest, { valued: ['--plan', '--workspace', '--name'], boolean: [] });
     } catch (error) {
-      console.error(error instanceof RangeError ? error.message : String(error));
-      return EXIT.USAGE;
+      return report(error);
     }
     let plan: string;
-    let out: string;
     try {
-      plan = requiredOption(parsed, '--plan', 'export');
-      out = requiredOption(parsed, '--out', 'export');
+      plan = requiredOption(parsed, '--plan', 'scaffold');
     } catch (error) {
-      console.error(error instanceof RangeError ? error.message : String(error));
-      return EXIT.USAGE;
+      return report(error);
     }
+    const workspace = optionalOption(parsed, '--workspace');
+    const name = optionalOption(parsed, '--name');
     try {
-      const result = exportSitemapReview({
+      const result = await scaffoldReviewWorkspace({
         planPath: fromCwd(plan),
-        outDir: fromCwd(out),
-        assets: loadSitemapAssets(skillRoot(import.meta.url)),
+        workspace: workspace === undefined ? fromCwd('.kami-design') : fromCwd(workspace),
+        ...(name === undefined ? {} : { name }),
+        packageRoot: skillRoot(import.meta.url),
+        skillRoot: skillRoot(import.meta.url),
       });
-      console.log(`sitemap review exported (revision ${result.planRevision}) -> ${result.htmlPath}, ${result.mmPath}`);
+      console.log(`sitemap review workspace -> ${result.root} (plan ${result.planRevision}, review ${result.reviewRevision})`);
+      console.log(`public: ${result.htmlPath}, ${result.mmPath}`);
       return EXIT.OK;
     } catch (error) {
-      if (error instanceof SitemapReviewError) {
-        console.error(error.message);
-        return error.code;
-      }
-      console.error(error instanceof Error ? error.message : String(error));
-      return EXIT.GENERIC;
+      return report(error);
+    }
+  }
+
+  if (command === 'build') {
+    let parsed: Map<string, string | true>;
+    try {
+      parsed = parseOptions(rest, { valued: ['--root'], boolean: [] });
+    } catch (error) {
+      return report(error);
+    }
+    let root: string;
+    try {
+      root = requiredOption(parsed, '--root', 'build');
+    } catch (error) {
+      return report(error);
+    }
+    try {
+      const result = await buildReviewWorkspace(fromCwd(root));
+      console.log(`sitemap review built -> ${result.root} (plan ${result.planRevision}, review ${result.reviewRevision})`);
+      console.log(`public: ${result.htmlPath}, ${result.mmPath}`);
+      return EXIT.OK;
+    } catch (error) {
+      return report(error);
     }
   }
 
   if (command === 'serve') {
     let parsed: Map<string, string | true>;
     try {
-      parsed = parseOptions(rest, { valued: ['--plan'], boolean: ['--open'] });
+      parsed = parseOptions(rest, { valued: ['--root'], boolean: [] });
     } catch (error) {
-      console.error(error instanceof RangeError ? error.message : String(error));
-      return EXIT.USAGE;
+      return report(error);
     }
-    let plan: string;
+    let root: string;
     try {
-      plan = requiredOption(parsed, '--plan', 'serve');
+      root = requiredOption(parsed, '--root', 'serve');
     } catch (error) {
-      console.error(error instanceof RangeError ? error.message : String(error));
-      return EXIT.USAGE;
+      return report(error);
     }
-    const open = parsed.has('--open');
     let server: Awaited<ReturnType<typeof startSitemapReview>>;
     try {
-      server = await startSitemapReview({
-        planPath: fromCwd(plan),
-        assets: loadSitemapAssets(skillRoot(import.meta.url)),
-      });
+      server = await startSitemapReview({ root: fromCwd(root) });
     } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error));
-      return EXIT.VALIDATION;
+      return report(error);
     }
     console.log(`sitemap review live at ${server.url}`);
-    if (open) {
-      console.log('Open the printed URL in a real browser tab and request a human reaction to the last-valid revision.');
-    }
-    const running = new Promise<never>(() => undefined);
     const stop = (code: number): void => {
       void server.close().then(
-        () => process.exit(code),
-        () => process.exit(EXIT.GENERIC),
+        () => {
+          process.exitCode = code;
+        },
+        () => {
+          process.exitCode = EXIT.GENERIC;
+        },
       );
     };
     process.once('SIGINT', () => stop(EXIT.OK));
     process.once('SIGTERM', () => stop(EXIT.OK));
-    await running;
     return EXIT.OK;
+  }
+
+  if (command === 'export') {
+    let parsed: Map<string, string | true>;
+    try {
+      parsed = parseOptions(rest, { valued: ['--root', '--out'], boolean: [] });
+    } catch (error) {
+      return report(error);
+    }
+    let root: string;
+    try {
+      root = requiredOption(parsed, '--root', 'export');
+    } catch (error) {
+      return report(error);
+    }
+    const out = optionalOption(parsed, '--out');
+    try {
+      const result = await exportSitemapReview({
+        root: fromCwd(root),
+        ...(out === undefined ? {} : { outDir: fromCwd(out) }),
+      });
+      console.log(`sitemap review exported (plan ${result.planRevision}, review ${result.reviewRevision}) -> ${result.htmlPath}, ${result.mmPath}`);
+      return EXIT.OK;
+    } catch (error) {
+      return report(error);
+    }
   }
 
   console.error(`unknown command: ${command}\n${SITEMAP_REVIEW_USAGE}`);

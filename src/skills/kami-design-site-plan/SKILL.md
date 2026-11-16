@@ -64,23 +64,42 @@ See [references/planning-and-handoff.md](references/planning-and-handoff.md) for
 
 Present the plan for confirmation: goals, sitemap, page inventory with reasons, journeys with success conditions, representative set and open decisions.
 
-Present the structure through the sitemap review in [references/sitemap-review.md](references/sitemap-review.md): serve the agreed source path live or export a revision-stamped snapshot, read back the source path and revision before presenting, open the actual rendered view, and relay only the human's real structural reaction. A review is never approval; approval is recorded only in the source plan.
+Present the structure through a sitemap review workspace ([references/sitemap-review.md](references/sitemap-review.md)): scaffold the agreed plan into `<hub>/plans/<name>/review/`, serve that root live, read back the workspace path plus plan and review revisions before presenting, open the actual rendered UI, and relay only the human's real structural reaction. A review is never approval; approval is recorded only in the source plan.
 
 Recommend a resolution for each open decision. Ask the human to confirm or correct it and wait for the reply. Approval of structure is not approval of a visual style, and a later style rejection never invalidates the structure.
 
 ## 5. Write and hand off
 
-Only after the human confirms structure, write the plan to the agreed path. Keep unrelated files untouched; if the path exists, preserve content this change does not own.
+The file path and structural approval are separate authorizations. An explicit request to create or revise the planning files covers the path; ask only when ownership or the path is unclear.
 
-Mark the document's structural status as confirmed, with the date and the decisions the human made. Keep unresolved items visibly open rather than silently deciding them.
+For an initial plan, write a proposed document at the agreed primary path (normally `.kami-design/site-plan.md`, or `.kami-design/plans/<brief>.md` when one project holds unrelated briefs) before visualizing it, and record the path in the existing workspace index. Only after the human confirms structure, mark the document's structural status as confirmed, with the date and the decisions the human made. Keep unrelated files untouched; if the path exists, preserve content this change does not own. Keep unresolved items visibly open rather than silently deciding them.
 
-Then hand off: state the plan path, the confirmed required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; do not scaffold, style or build pages here.
+Then hand off: state the plan path, the confirmed required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; this skill builds planning views and content-region templates, not functioning application pages or consumer-brand prototypes.
 
 ## Revising a plan
 
 A revision changes only the affected goals, destinations or journeys. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
 
-New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions. Review a revised draft through [references/sitemap-review.md](references/sitemap-review.md) as a proposal: never present it as the confirmed baseline, and a change to confirmed scope stays proposed until the human confirms it.
+For an already-confirmed plan, preserve the canonical file byte-for-byte while the amendment is undecided. Put the full proposed revision at `.kami-design/plans/proposals/<brief>.md`, with proposed status and a rationale reference to its confirmed baseline and revision; derive `<brief>` from the confirmed filename without `.md`. If an unrelated proposal already occupies that name, stop that write branch and resolve ownership; never overwrite it implicitly. Review the proposal through its own review workspace, never as the confirmed baseline.
+
+New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions. A change to confirmed scope stays proposed until the human confirms it; only the human's actual confirmation permits canonical replacement and prototype handoff. When accepted, apply only the approved source changes, record approval evidence in the canonical plan, mark the proposal superseded in its rationale, and leave previously shared snapshots unchanged.
+
+## Review workspaces
+
+Generate and publish the visual review with the packaged CLI:
+
+```sh
+node <skill-root>/scripts/sitemap-review.mjs scaffold --plan <file.md> [--workspace <hub>] [--name <kebab-name>]
+node <skill-root>/scripts/sitemap-review.mjs build --root <review-workspace>
+node <skill-root>/scripts/sitemap-review.mjs serve --root <review-workspace>
+node <skill-root>/scripts/sitemap-review.mjs export --root <review-workspace> [--out <empty-directory>]
+```
+
+**Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
+
+Scaffold copies editable presentation sources (styles, tokens, common patterns, per-type schematics) under `<hub>/plans/<name>/review/src/`, generates schematics for every internal plan type, builds disposable `public/` output, and links the review from the hub index. The plan itself is never created or edited by these commands; the default hub is cwd-relative `.kami-design`.
+
+The browser offers three planning styles, a connected org chart, in-plan and common-pattern page-type galleries, region editing, appearance controls, and explicit Save/Reset plus immutable snapshot export. Saved presentation edits change only owned workspace sources and rebuild public output; region edits are proposed schematic information, never structural approval. A saved snapshot never changes underneath feedback. See [references/sitemap-review.md](references/sitemap-review.md) for the verification checklist.
 
 ## Rules
 
@@ -90,6 +109,6 @@ New destinations discovered later — during design exploration or implementatio
 - Never let a style reference supply requirements it cannot prove.
 - Never treat a page type as finished work, or an instance count as coverage.
 - Keep findings separate from decisions: evidence, then proposal, then confirmed structure.
-- Do not create a workbench, tokens or UI in this skill.
+- Do not build a workbench, functioning application pages, or consumer-brand prototypes in this skill. Planning views and content-region schematics are in scope; application behavior is not.
 - Never treat a sitemap review snapshot or live view as approval, and never imply implementation approval from it.
-- Never hand-edit review output; serve or export only the agreed source path, defaulting to proposed drafts.
+- Never hand-edit a shared snapshot; scaffold or serve only the agreed source path, defaulting to proposed drafts. Saved presentation edits change planning sources, never plan structure or approvals.

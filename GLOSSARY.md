@@ -136,7 +136,7 @@ _Avoid_: Runtime script, per-file loads
 **Workbench revision**: A DTCG-first trial proposal (paths, typed before/proposed values, settings) produced from session trials; adopting it into an application is a separate explicit step.
 _Avoid_: Approved token, saved change
 
-**Website plan**: The confirmed structural record of a website's purpose, sitemap, required page types, journeys and required states; visual style and implementation are separate decisions recorded elsewhere.
+**Website plan**: The structural record of a website's purpose, sitemap, page types, journeys and required states, which may be proposed or confirmed; visual style and implementation decisions remain separate.
 _Avoid_: Wireframe, style guide, specification of the design
 
 **Sitemap**: The planned hierarchy and relationships of a website's destinations; not an SEO `sitemap.xml` export.
@@ -172,14 +172,23 @@ _Avoid_: Design approval, implementation approval
 **Structural revision**: The content hash of a website plan's validated structural block; it identifies which revision a review shows or a decision approved.
 _Avoid_: File timestamp, draft number
 
-**Sitemap review**: A read-only rendering of one website plan revision as a revision-stamped HTML page plus a FreeMind `.mm` companion; it presents structure for a decision and records none.
+**Sitemap review**: A derived visual reading of a website plan's hierarchy, page-type schematics and journeys; editing its presentation does not make it another structural authority or proof of implementation.
 _Avoid_: Editable sitemap, approval record
 
-**Review snapshot**: A saved HTML plus `.mm` pair pinned to one structural revision; it never changes underneath feedback.
+**Review snapshot**: A fixed revision of a derived planning view, including its presentation inputs, shared for discussion; it supplies neither approval nor evidence that the application implements the plan.
 _Avoid_: Live view, working copy
 
-**Live preview**: A localhost read-only rendering that follows validated source edits and retains the last-valid view behind an explicit error banner while the source is invalid.
-_Avoid_: Editable preview, published page
+**Schematic template**: A proposed arrangement of content regions shared by destinations of one page type; it is neither a populated page nor working application behavior.
+_Avoid_: Page instance, completed prototype
+
+**Review style**: A reusable visual treatment of planning artifacts, independent of the planned website's consumer brand.
+_Avoid_: Website design variant, token adoption
+
+**Review revision**: The identity of a planning view's structural and authored presentation inputs; it changes when either changes and supplies no approval evidence.
+_Avoid_: Structural revision, Git revision
+
+**Live preview**: A localhost review that follows validated source edits and retains the last-valid view behind an explicit error banner while the source is invalid; only explicit saves change presentation sources.
+_Avoid_: Editable plan, published page
 
 **Client review**: Discussion of a review snapshot through the client's existing channels; there is no client platform, comment import, or live control in the review itself.
 _Avoid_: Shared editing session, approval in chat

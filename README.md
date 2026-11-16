@@ -11,7 +11,7 @@
 | [kami-design-tokens](src/skills/kami-design-tokens/SKILL.md)           | **Flagship Skill**   | Cognitive design token architecture: discovery, OKLCH scales, dual-gate audit, and framework integration                                                                                                                                                                                                                           |
 | [kami-design-token-setup](src/skills/kami-design-token-setup/SKILL.md) | Setup Skill          | Hand-invoked step 0: inspects a project, then installs or reuses a project-local token engine, formatter, Stylelint, optional Sass 7-1 + BEM scaffolding and 3-tier token seeds when needed                                                                                                                                        |
 | [kami-design-prototype](src/skills/kami-design-prototype/SKILL.md)     | Consumer Skill       | Model-invoked sandbox skill with a bundled `workbench.mjs` CLI: `scaffold` creates a foundation workspace (`src/` authoring inputs → `public/` served output), then the agent authors prompt-specific components/pages/interactions. Prebuilt pages are install-free; rebuilding edited sources needs an existing Vite 8 toolchain |
-| [kami-design-site-plan](src/skills/kami-design-site-plan/SKILL.md)     | Planning Skill       | Model-invoked, scriptless planning skill: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a confirmed `.kami-design/site-plan.md` whose typed block the workbench reads                                                                                                        |
+| [kami-design-site-plan](src/skills/kami-design-site-plan/SKILL.md)     | Planning Skill       | Model-invoked planning skill with a `sitemap-review.mjs` CLI: purpose and goals → sitemap → goal-backed required page types → user journeys and required states → a proposed then confirmed `.kami-design/site-plan.md` plus a tokenized review workspace whose typed block the workbench reads                                    |
 | [kami-design-guide](src/skills/kami-design-guide/SKILL.md)             | Guide (user-invoked) | Optional entry point that reads `.kami-design/workspace.md` and routes to the owning skill. Owns no plan, tokens or project state; never auto-invokes the hand-only setup skill                                                                                                                                                    |
 
 For task-based guidance, prerequisites and expected artifacts, see the [Kami Design skill guides](docs/skills/README.md).
@@ -143,6 +143,7 @@ For a whole website rather than one page, plan the structure first, then explore
 
 ```text
 kami-design-site-plan   purpose, goals → sitemap → page types → journeys → .kami-design/site-plan.md
+                        scaffold/build/serve/export a review workspace → immutable client snapshots
 kami-design-prototype  representative style trial → all required pages → navigable overview
 ```
 
