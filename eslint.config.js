@@ -61,6 +61,7 @@ export default tseslint.config(
     files: [
       'src/skills/kami-design-prototype/assets/scaffold/components/*.js',
       'src/skills/kami-design-prototype/assets/examples/**/*.js',
+      'src/skills/kami-design-site-plan/assets/sitemap-review/*.js',
       '.kami-design/prototypes/*/src/**/*.js',
     ],
     languageOptions: {
@@ -70,6 +71,7 @@ export default tseslint.config(
         console: 'readonly',
         AbortController: 'readonly',
         document: 'readonly',
+        EventSource: 'readonly',
         CustomEvent: 'readonly',
         getComputedStyle: 'readonly',
         HTMLElement: 'readonly',

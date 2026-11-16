@@ -169,6 +169,24 @@ _Avoid_: Transcript, automatic pipeline step
 **Structural approval**: The human decision that a website plan's sitemap, page inventory and journeys are the agreed scope; it authorizes neither a visual style nor application adoption.
 _Avoid_: Design approval, implementation approval
 
+**Structural revision**: The content hash of a website plan's validated structural block; it identifies which revision a review shows or a decision approved.
+_Avoid_: File timestamp, draft number
+
+**Sitemap review**: A read-only rendering of one website plan revision as a revision-stamped HTML page plus a FreeMind `.mm` companion; it presents structure for a decision and records none.
+_Avoid_: Editable sitemap, approval record
+
+**Review snapshot**: A saved HTML plus `.mm` pair pinned to one structural revision; it never changes underneath feedback.
+_Avoid_: Live view, working copy
+
+**Live preview**: A localhost read-only rendering that follows validated source edits and retains the last-valid view behind an explicit error banner while the source is invalid.
+_Avoid_: Editable preview, published page
+
+**Client review**: Discussion of a review snapshot through the client's existing channels; there is no client platform, comment import, or live control in the review itself.
+_Avoid_: Shared editing session, approval in chat
+
+**Planned coverage**: The destinations and journeys a confirmed plan authorizes, used to judge whether an implementation or trial shows everything agreed and nothing beyond it.
+_Avoid_: Built-page count, visual completeness
+
 **Style acceptance**: The human decision that a visual direction is accepted for the prototype; it does not authorize adoption into the application.
 _Avoid_: Token adoption, structural approval
 
