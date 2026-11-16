@@ -26,7 +26,7 @@ Exit codes: `0` success or help, `2` usage, `3` refusal (unsafe path, symlink es
 
 ## Scaffold: an organized workspace
 
-1. Run `scaffold` against the agreed source path. It copies editable presentation sources (`review.css`, `review.js`, `common-page-types.json`, three style shells with token trees), generates a schematic for every internal plan type, builds `public/`, and links the review from the hub index.
+1. Run `scaffold` against the agreed source path. It copies editable presentation sources (`review-document.html`, `review.css`, `review.js`, the shared `ui/` snapshot, `common-page-types.json`, three style shells with token trees), generates a schematic for every internal plan type, builds `public/`, and links the review from the hub index.
 2. Confirm authored sources live under `src/` and generated output under `public/`; the plan stays outside the replaceable root.
 3. The hub index gains a delimited block per review name linking the plan, the editable root, the public HTML, and each snapshot with revisions. It is an artifact index, not an approval database.
 
