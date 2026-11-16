@@ -488,6 +488,8 @@ export async function buildWorkbench(
         cssCodeSplit: false,
         lib: { entry, formats: ['es'], fileName: () => 'workbench.js', cssFileName: 'workbench' },
         rollupOptions: {
+          // Keep module labels relative to this workspace, not the invoking checkout.
+          cwd: srcDir,
           output: { codeSplitting: false, assetFileNames: 'workbench.css' },
         },
       },
