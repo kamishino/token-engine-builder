@@ -275,6 +275,9 @@ function newestMtime(dir) {
   return newest;
 }
 
+/** Filesystem mtime may lead `Date.now()` by one system tick; tolerate it. */
+const STAMP_TOLERANCE_MS = 16;
+
 const TOOLCHAIN = [
   'scripts/build-engine.mjs',
   'scripts/build-all.mjs',
@@ -308,5 +311,9 @@ export function isSkillStale(skill, { root }) {
     workbenchNewest,
   );
   const currentArtifactHash = computePackageHash(join(root, 'skills', skill));
-  return sources > stamp.builtAt || currentArtifactHash !== stamp.artifactHash;
+  // Windows stamps mtimes from a coarser system tick than `Date.now()`, so a
+  // file written just before the stamp can read up to a tick *ahead* of it.
+  // A sub-tick tolerance keeps freshly built skills fresh without hiding real
+  // edits, which are always far older or newer than this window.
+  return sources > stamp.builtAt + STAMP_TOLERANCE_MS || currentArtifactHash !== stamp.artifactHash;
 }
