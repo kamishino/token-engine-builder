@@ -1,6 +1,6 @@
 ---
 name: kami-design-site-plan
-description: 'Plan a website before designing it: purpose, sitemap, minimum complete page types, user journeys and their required states. Use when the user wants a site map or information architecture, asks which pages a website needs, describes a website or storefront idea, or wants a structure confirmed before kami-design-prototype explores a visual style. This is not an SEO sitemap.xml task and not a visual design task.'
+description: 'Plan website structure: purpose, sitemap, required page types, journeys and blocking states. Use for page-scope questions and structural planning or review before visual prototyping; advice stays in chat unless saving or an interactive review is authorized. Not SEO sitemap.xml, consumer visual design or page implementation.'
 license: MIT
 compatibility: '>=node-22.12'
 allowed-tools: 'Bash Read Write Edit Glob Grep'
@@ -24,7 +24,7 @@ Resolve the consumer hub and owned artifacts through the Workspace first procedu
 
 The plan contains no wireframes, colours or fonts. Visual decisions belong in the prototype's experiment record.
 
-Planning can succeed without a workbench. If the human only wanted the structure, stop there.
+Planning can succeed without a workbench. If the human only wanted the structure, stop there. A question about which pages are needed is answered in chat; persisting a plan or opening its review needs the corresponding authorization.
 
 ## 1. Inspect
 
@@ -68,7 +68,9 @@ See [references/planning-and-handoff.md](references/planning-and-handoff.md) for
 
 Present the plan for confirmation: goals, sitemap, page inventory with reasons, journeys with success conditions, representative set and open decisions.
 
-Present the structure through a sitemap review workspace ([references/sitemap-review.md](references/sitemap-review.md)): scaffold the agreed plan into `<hub>/plans/<name>/review/`, serve that root live, read back the workspace path plus plan and review revisions before presenting, open the actual rendered UI, and relay only the human's real structural reaction. A review is never approval; approval is recorded only in the source plan.
+For an initial plan, write the proposed document at its authorized path first (see §5); `scaffold` needs that file. Then present the structure through a sitemap review workspace ([references/sitemap-review.md](references/sitemap-review.md)): scaffold the agreed plan into `<hub>/plans/<name>/review/`, serve that root live, read back the workspace path plus plan and review revisions before presenting, open the actual rendered UI, and relay only the human's real structural reaction.
+
+A review request is read-only unless the human authorizes this facilitated-review scope: the plan path, workspace/review path, hub index update, and live server. Ask once for any missing permission; a declined request returns the proposal in chat. Authorization to create and serve the review does not authorize presentation saves or structural confirmation. A review is never approval; approval is recorded only in the source plan.
 
 Recommend a resolution for each open decision. Ask the human to confirm or correct it and wait for the reply. Approval of structure is not approval of a visual style, and a later style rejection never invalidates the structure.
 
@@ -76,7 +78,7 @@ Recommend a resolution for each open decision. Ask the human to confirm or corre
 
 The file path and structural approval are separate authorizations. An explicit request to create or revise the planning files covers the path; ask only when ownership or the path is unclear.
 
-For an initial plan, write a proposed document at the agreed primary path (normally `.kami-design/site-plan.md`, or `.kami-design/plans/<brief>.md` when one project holds unrelated briefs) before visualizing it, and record the path in the existing workspace index. Only after the human confirms structure, mark the document's structural status as confirmed, with the date and the decisions the human made. Keep unrelated files untouched; if the path exists, preserve content this change does not own. Keep unresolved items visibly open rather than silently deciding them.
+The initial proposed document was written before visualization in §4, at the agreed primary path (normally `.kami-design/site-plan.md`, or `.kami-design/plans/<brief>.md` when one project holds unrelated briefs), and its path recorded in the existing workspace index. Only after the human confirms structure, mark the document's structural status as confirmed, with the date and the decisions the human made. Keep unrelated files untouched; if the path exists, preserve content this change does not own. Keep unresolved items visibly open rather than silently deciding them.
 
 Then hand off: state the plan path, the confirmed required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; this skill builds planning views and content-region templates, not functioning application pages or consumer-brand prototypes.
 
@@ -84,7 +86,7 @@ Then hand off: state the plan path, the confirmed required page count and types,
 
 A revision changes only the affected goals, destinations or journeys. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
 
-For an already-confirmed plan, preserve the canonical file byte-for-byte while the amendment is undecided. Put the full proposed revision at `.kami-design/plans/proposals/<brief>.md`, with proposed status and a rationale reference to its confirmed baseline and revision; derive `<brief>` from the confirmed filename without `.md`. If an unrelated proposal already occupies that name, stop that write branch and resolve ownership; never overwrite it implicitly. Review the proposal through its own review workspace, never as the confirmed baseline.
+For an already-confirmed plan, preserve the canonical file byte-for-byte while the amendment is undecided. Put the full proposed revision at `.kami-design/plans/proposals/<brief>.md`, with proposed status and a rationale reference to its confirmed baseline and revision; derive `<brief>` from the confirmed filename without `.md`. If an unrelated proposal already occupies that name, stop that write branch and resolve ownership; never overwrite it implicitly. Review the proposal through its own review workspace, never as the confirmed baseline: the review name is derived from the plan filename, so scaffold proposals with an explicit `--name <brief>-proposal` to keep their root, hub block and snapshots distinct from the baseline's `<brief>` review.
 
 New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions. A change to confirmed scope stays proposed until the human confirms it; only the human's actual confirmation permits canonical replacement and prototype handoff. When accepted, apply only the approved source changes, record approval evidence in the canonical plan, mark the proposal superseded in its rationale, and leave previously shared snapshots unchanged.
 

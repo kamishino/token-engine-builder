@@ -1,6 +1,6 @@
 {
   "name": "token-engine-builder",
-  "version": "2.9.0",
+  "version": "2.10.0",
   "description": "AI agent skill pipeline and unified deterministic CLI for 3-tier W3C DTCG design tokens (OKLCH, WCAG+APCA, Style Dictionary v5, UI profiles)",
   "author": {
     "name": "kamishino"
@@ -19,22 +19,22 @@
     {
       "name": "kami-design-tokens",
       "path": "skills/kami-design-tokens",
-      "description": "Design, audit, and refactor W3C design tokens."
+      "description": "Design, audit and repair authored application design tokens: palettes, contrast, OKLCH, dark mode and token integration. Use for application token work, not website planning or sandbox UI construction. Missing compiler/tooling requires the human-invoked kami-design-token-setup."
     },
     {
       "name": "kami-design-token-setup",
       "path": "skills/kami-design-token-setup",
-      "description": "Set up a project's token/CSS prerequisites: formatter, Stylelint, Style Dictionary, Sass 7-1 + BEM, and 3-tier token seeds."
+      "description": "Set up missing project-local token/CSS prerequisites: the bundled token engine, token seeds, formatter, Stylelint and optional Sass/Tailwind structure. Hand-invoked only; existing working prerequisites do not require setup."
     },
     {
       "name": "kami-design-prototype",
       "path": "skills/kami-design-prototype",
-      "description": "Build a design sandbox for exploring components in a real page."
+      "description": "Build or review an independent UI sandbox, Design System and multi-page Preview from references or a confirmed website plan, without changing the application. Use for visual exploration, prototype/catalog revisions and prototype interaction reviews; route undecided site structure to kami-design-site-plan."
     },
     {
       "name": "kami-design-site-plan",
       "path": "skills/kami-design-site-plan",
-      "description": "Plan a website's sitemap, required page types and user journeys before visual design."
+      "description": "Plan website structure: purpose, sitemap, required page types, journeys and blocking states. Use for page-scope questions and structural planning or review before visual prototyping; advice stays in chat unless saving or an interactive review is authorized. Not SEO sitemap.xml, consumer visual design or page implementation."
     }
   ]
 }

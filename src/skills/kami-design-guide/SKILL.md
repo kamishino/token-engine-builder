@@ -40,7 +40,7 @@ Before handing off: a confirmed plan is reused, never rediscovered; an approved 
 
 Load the owning skill with the harness's skill mechanism (one skill per call), or tell the human to invoke the hand-invoked one. Give it a scoped design handoff using the packaged `templates/design-workspace/handoff.md`: the outcome wanted, linked inputs, approval evidence, constraints and the return point.
 
-If the project has no `.kami-design/workspace.md`, propose the default hub and offer to create it from the packaged `templates/design-workspace/workspace.md` resource. Create nothing without authorization.
+If the project has no `.kami-design/workspace.md`, name the default hub and hand off to the owning authoring skill. The guide never creates, edits or indexes hub state itself, even when asked to do so in this run.
 
 ## 3. Stop
 

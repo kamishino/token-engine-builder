@@ -184,6 +184,12 @@ _Avoid_: Design approval, implementation approval
 **Structural revision**: The content hash of a website plan's validated structural block; it identifies which revision a review shows or a decision approved.
 _Avoid_: File timestamp, draft number
 
+**Read-only review**: Inspection that returns evidence and recommendations without changing project artifacts or starting a new preview.
+_Avoid_: Facilitated review, silent write
+
+**Facilitated planning review**: An explicitly authorized presentation session for discussing a proposed or confirmed website plan; presentation actions and structural decisions retain separate permissions.
+_Avoid_: Approval, implementation proof
+
 **Sitemap review**: A derived visual reading of a website plan's hierarchy, page-type schematics and journeys; editing its presentation does not make it another structural authority or proof of implementation.
 _Avoid_: Editable sitemap, approval record
 
