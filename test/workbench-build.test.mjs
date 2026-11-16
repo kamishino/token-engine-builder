@@ -193,6 +193,54 @@ test('a website build without --site-plan fails before publishing', async () => 
   }
 });
 
+test('a plan import outside src/components still fails as a usage error', async () => {
+  const root = makeWorkspace();
+  try {
+    writeText(
+      root,
+      'src/pages/site.js',
+      "import plan from 'virtual:workbench-site-plan';\nexport const title = plan.title;\n",
+    );
+    writeText(
+      root,
+      'src/components/main.js',
+      "import tokens from 'virtual:workbench-tokens';\n" +
+        "import 'virtual:workbench-tokens.css';\n" +
+        "import '../styles/main.css';\n" +
+        "import { title } from '../pages/site.js';\n" +
+        'export const view = document.documentElement.dataset.workbenchView;\n' +
+        'export const tokenCount = tokens.sandbox.entries.length;\n' +
+        'export const siteTitle = title;\n',
+    );
+    await buildWorkbench({ root, toolchain: repoRoot }).then(
+      () => assert.fail('expected a usage error'),
+      (error) =>
+        assert.ok(
+          error instanceof WorkbenchBuildError &&
+            error.code === 2 &&
+            /--site-plan/.test(error.message),
+          error instanceof Error ? error.message : String(error),
+        ),
+    );
+    assert.ok(!existsSync(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('build flags are strict and malformed flags fail before building', async () => {
+  const root = makeWorkspace();
+  try {
+    assert.equal(await runWorkbench(['build', '--root', root, '--site-plann', 'x']), 2);
+    assert.equal(await runWorkbench(['build', '--root', root, '--root', root]), 2);
+    assert.equal(await runWorkbench(['build', '--root', root, '--site-plan']), 2);
+    assert.equal(await runWorkbench(['build', '--root', root, 'stray']), 2);
+    assert.ok(!existsSync(join(root, 'public')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('a malformed plan leaves the previous published tree untouched', async () => {
   const root = makeWebsiteWorkspace();
   try {

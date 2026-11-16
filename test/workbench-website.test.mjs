@@ -31,15 +31,38 @@ function plan(overrides = {}) {
 test('bindWebsitePlan binds renderers to plan metadata for a style trial', () => {
   const website = bindWebsitePlan(plan(), {
     stage: 'style-trial',
-    renderers: { home: render },
+    renderers: { home: render, listing: render },
     createState: () => ({ cart: [] }),
   });
   assert.equal(website.title, 'Example site');
   assert.equal(website.entry, 'home');
   assert.equal(website.stage, 'style-trial');
   assert.equal(website.pages.find((page) => page.id === 'home').render, render);
-  assert.equal(website.pages.find((page) => page.id === 'listing').render, undefined);
+  assert.equal(website.pages.find((page) => page.id === 'listing').render, render);
   assert.deepEqual(website.trialPageIds, ['home', 'listing']);
+});
+
+test('a style trial requires every representative page and no others', () => {
+  assert.throws(
+    () => bindWebsitePlan(plan(), { stage: 'style-trial', renderers: { home: render } }),
+    /representative trial page "listing" has no renderer/,
+  );
+  const withOptional = plan({
+    pages: [
+      { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
+      { id: 'about', label: 'About', type: 'about', required: false, reason: 'Trust' },
+    ],
+    flows: [],
+    trialPageIds: ['home'],
+  });
+  assert.throws(
+    () =>
+      bindWebsitePlan(withOptional, {
+        stage: 'style-trial',
+        renderers: { home: render, about: render },
+      }),
+    /renderer "about" is outside the representative trial set/,
+  );
 });
 
 test('bindWebsitePlan refuses an unknown renderer id', () => {
