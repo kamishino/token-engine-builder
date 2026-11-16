@@ -2,13 +2,19 @@
 
 Read during Step 1 (Inspect and route) when handling a review-only or diagnostic request that outputs an HTML health report.
 
-The design system review is rendered as a single self-contained HTML file in the OS temp directory (`<tmpdir>/design-system-review-<timestamp>.html`). Tailwind and Mermaid both come from CDNs, paired with a small inline fallback CSS block so the document remains legible offline.
+The design system review is rendered as a single self-contained HTML file in the OS temp directory (`<tmpdir>/design-system-review-<timestamp>.html`). It needs no network: template, shared presentation and pinned vendor CSS are inlined.
 
 ## Scaffold
 
-The report document is a packaged shared template, not inline markup in this reference. Bind `templates/diagnostic-report/document.html` from the resolved installed skill root with the shared `renderKamiTemplate` convention (`ui.ts`): `{{text:...}}` slots are HTML-escaped (project name, timestamps, finding titles/details/evidence, recommendation, command), and `{{html:...}}` slots take already-rendered fragments built from `status-table.html`, `status-row.html`, `pipeline-step.html`, `finding.html` and `evidence-line.html` in the same directory.
+The report document is a packaged shared template, not inline markup in this reference. The engine exports the binding helpers, so import them from the same resolved engine path used for the audit (`<engine>`):
 
-Inline the shared vendor stylesheet and shared Kami presentation CSS into the `{{html:vendorCss}}` and `{{html:sharedCss}}` slots so the temporary file needs no network. Represent pipeline/gate status with the semantic ordered list and status table; never add a Mermaid CDN dependency or chart script. Keep the OS temp directory location (`<tmpdir>/design-system-review-<timestamp>.html`) and the review-only no-project-write gate below. No new report CLI command or diagnostic algorithm is added by templating this scaffold.
+```js
+const { readKamiUiResources, renderKamiTemplate } = await import('<engine>');
+```
+
+`{{text:...}}` slots are HTML-escaped (project name, timestamps, finding titles/details/evidence, recommendation, command); `{{html:...}}` slots take already-rendered source fragments built from `status-table.html`, `status-row.html`, `pipeline-step.html`, `finding.html` and `evidence-line.html` in `<skill-root>/templates/diagnostic-report/`. Pass every project-derived value through a text slot; never paste it into an HTML slot.
+
+Inline the shared vendor stylesheet and shared Kami presentation CSS into the `{{html:vendorCss}}` and `{{html:sharedCss}}` slots. Raw CSS must arrive wrapped in its own `<style>` element (`<style>${css}</style>`), not as bare declarations. Represent pipeline/gate status with the semantic ordered list and status table; no Mermaid, chart script or CDN dependency is added. Keep the OS temp directory location (`<tmpdir>/design-system-review-<timestamp>.html`) and the review-only no-project-write gate below. No new report CLI command or diagnostic algorithm is added by templating this scaffold.
 
 ## Missing foundation in a review
 

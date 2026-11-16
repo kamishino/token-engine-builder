@@ -1,6 +1,6 @@
 ---
 name: kami-design-tokens
-description: 'Design, audit, and refactor W3C design tokens. Use when creating palettes, fixing contrast, migrating to OKLCH, setting up dark mode, refactoring raw hexes, or piercing Shadow DOM Web Components.'
+description: 'Design, audit and repair authored application design tokens: palettes, contrast, OKLCH, dark mode and token integration. Use for application token work, not website planning or sandbox UI construction. Missing compiler/tooling requires the human-invoked kami-design-token-setup.'
 license: MIT
 compatibility: '>=node-22.12'
 allowed-tools: 'Bash Read Write Edit Glob Grep'
@@ -37,10 +37,9 @@ Present a short brief: `"<path>: <fact>"` evidence lines, the route — `create`
 ### 2. Validate and propose
 
 - **Review:** follow [references/diagnose-and-report.md](references/diagnose-and-report.md) and finish. Review-only ends here.
-- Read-only checks: `node <engine> audit --tokens <tokenRoot> --theme all --dry-run` (no stamp), plus `references/token-system.md` for the layout and tier rules.
 - Proposals: compute exact values by importing the engine's pure helpers — `parseToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `spacingScale`, `radiusScale`, `pairedLineHeights` — rather than estimating color or contrast.
-- **Improve:** change only the requested roles; preserve palette, type, density and radii unless the request or the human changes them. Palette work reads [references/palette.md](references/palette.md). Workbench revisions read [references/workbench-evidence.md](references/workbench-evidence.md); the brief is sandbox evidence, never an application tree.
-- **Create:** propose a coherent palette and defaults from brand evidence, ask only unresolved choices, and show the read-back. Bootstrap generation is separate and explicit; see [references/engine-and-build.md](references/engine-and-build.md).
+- **Improve:** read-only checks: `node <engine> audit --tokens <tokenRoot> --theme all --dry-run` (no stamp), plus `references/token-system.md` for the layout and tier rules. Change only the requested roles; preserve palette, type, density and radii unless the request or the human changes them. Palette work reads [references/palette.md](references/palette.md). Workbench revisions read [references/workbench-evidence.md](references/workbench-evidence.md); the brief is sandbox evidence, never an application tree.
+- **Create:** do not audit a tree that does not exist. Prepare the complete bootstrap proposal and its resolved empty destination, show the read-back, and wait for the human's review. Bootstrap generation is a separate, explicit step after that approval; see [references/engine-and-build.md](references/engine-and-build.md). A proposal recipe may live in OS temp; persisting one in the consumer is allowed only when the reviewed scope names it. An existing token tree always takes the improve route.
 - Present the scoped diff: token paths, old → new aliases/values, unresolved choices, and what will not change. Wait for the human's review.
 
 **Done when**: measured evidence supports the proposal, the change is scoped, and the human has reviewed it.
@@ -49,7 +48,7 @@ Present a short brief: `"<path>: <fact>"` evidence lines, the route — `create`
 
 Read [references/token-system.md](references/token-system.md) for the schema and [references/engine-and-build.md](references/engine-and-build.md) for commands. Edit the authored baseline or the selected theme overlay only. Keep the tier chain: primitive raw, semantic → primitive, component → semantic. Never regenerate the tree to apply a remedy.
 
-**Done when**: the reviewed edits are written and only scoped token files changed.
+**Done when**: the reviewed edits are written, only scoped token source files changed, and any required adoption record is limited to the handoff Result body plus affected workspace-index entries.
 
 ### 4. Verify the requested outcome
 
@@ -67,5 +66,5 @@ Read [references/figma-interoperability.md](references/figma-interoperability.md
 
 - [ ] The route/scope brief preceded every mutation, or the review ended with findings only.
 - [ ] Audit evidence is measured; no `--allow-unaudited` bypass was used.
-- [ ] Token edits kept the strict tier chain and touched only reviewed paths.
+- [ ] Token edits kept the strict tier chain and touched only reviewed paths, plus the permitted handoff Result body and affected index entries.
 - [ ] Identity and integration claims match the verified result, or remaining gaps are stated.
