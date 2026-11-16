@@ -1,0 +1,235 @@
+{
+  "primitive": {
+    "color": {
+      "canvas": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9618,
+            0.0127,
+            86.83
+          ],
+          "alpha": 1,
+          "hex": "#f6f2e9"
+        },
+        "$type": "color"
+      },
+      "surface": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.9942,
+            0.0069,
+            88.64
+          ],
+          "alpha": 1,
+          "hex": "#fffdf8"
+        },
+        "$type": "color"
+      },
+      "ink": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2638,
+            0.0132,
+            72.25
+          ],
+          "alpha": 1,
+          "hex": "#29241e"
+        },
+        "$type": "color"
+      },
+      "muted": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.4703,
+            0.0216,
+            69.92
+          ],
+          "alpha": 1,
+          "hex": "#63594e"
+        },
+        "$type": "color"
+      },
+      "border": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.8272,
+            0.0246,
+            79.72
+          ],
+          "alpha": 1,
+          "hex": "#cfc5b5"
+        },
+        "$type": "color"
+      },
+      "accent": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.481,
+            0.102,
+            51.89
+          ],
+          "alpha": 1,
+          "hex": "#8a4b20"
+        },
+        "$type": "color"
+      },
+      "error": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5054,
+            0.1905,
+            27.52
+          ],
+          "alpha": 1,
+          "hex": "#b91c1c"
+        },
+        "$type": "color"
+      }
+    },
+    "dimension": {
+      "body-size": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "spacing-unit": {
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "radius": {
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "node-width": {
+        "$value": {
+          "value": 208,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "sibling-gap": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "level-gap": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "control-min": {
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      },
+      "border-width": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$type": "dimension"
+      }
+    },
+    "font": {
+      "family": {
+        "$value": [
+          "system-ui",
+          "sans-serif"
+        ],
+        "$type": "fontFamily"
+      },
+      "family-display": {
+        "$value": [
+          "Georgia",
+          "serif"
+        ],
+        "$type": "fontFamily"
+      },
+      "weight": {
+        "heading": {
+          "$value": 600,
+          "$type": "fontWeight"
+        },
+        "body": {
+          "$value": 400,
+          "$type": "fontWeight"
+        }
+      },
+      "leading": {
+        "body": {
+          "$value": 1.5,
+          "$type": "number"
+        },
+        "heading": {
+          "$value": 1.25,
+          "$type": "number"
+        }
+      },
+      "size": {
+        "h1": {
+          "$value": {
+            "value": 22,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "h2": {
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "h3": {
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "eyebrow": {
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "mono": {
+          "$value": {
+            "value": 13,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "small": {
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        }
+      }
+    }
+  }
+}

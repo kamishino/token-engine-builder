@@ -1,0 +1,104 @@
+{
+  "component": {
+    "surface": {
+      "bg": {
+        "$value": "{semantic.color.surface}",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "{semantic.color.border}",
+        "$type": "color"
+      },
+      "text": {
+        "$value": "{semantic.color.ink}",
+        "$type": "color"
+      },
+      "muted": {
+        "$value": "{semantic.color.muted}",
+        "$type": "color"
+      },
+      "accent": {
+        "$value": "{semantic.color.accent}",
+        "$type": "color"
+      },
+      "error": {
+        "$value": "{semantic.color.error}",
+        "$type": "color"
+      }
+    },
+    "card": {
+      "bg": {
+        "$value": "{semantic.color.surface}",
+        "$type": "color"
+      },
+      "border": {
+        "$value": "{semantic.color.border}",
+        "$type": "color"
+      },
+      "width": {
+        "$value": "{semantic.layout.node-width}",
+        "$type": "dimension"
+      }
+    },
+    "control": {
+      "height": {
+        "$value": "{semantic.layout.control-min}",
+        "$type": "dimension"
+      },
+      "radius": {
+        "$value": "{semantic.spacing.radius}",
+        "$type": "dimension"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{semantic.color.focus}",
+        "$type": "color"
+      }
+    },
+    "chart": {
+      "node-width": {
+        "$value": "{semantic.layout.node-width}",
+        "$type": "dimension"
+      },
+      "sibling-gap": {
+        "$value": "{semantic.layout.sibling-gap}",
+        "$type": "dimension"
+      },
+      "level-gap": {
+        "$value": "{semantic.layout.level-gap}",
+        "$type": "dimension"
+      }
+    },
+    "text": {
+      "body": {
+        "$value": "{semantic.font.size-body}",
+        "$type": "dimension"
+      },
+      "h1": {
+        "$value": "{semantic.font.size-h1}",
+        "$type": "dimension"
+      },
+      "h2": {
+        "$value": "{semantic.font.size-h2}",
+        "$type": "dimension"
+      },
+      "h3": {
+        "$value": "{semantic.font.size-h3}",
+        "$type": "dimension"
+      },
+      "eyebrow": {
+        "$value": "{semantic.font.size-eyebrow}",
+        "$type": "dimension"
+      },
+      "mono": {
+        "$value": "{semantic.font.size-mono}",
+        "$type": "dimension"
+      },
+      "small": {
+        "$value": "{semantic.font.size-small}",
+        "$type": "dimension"
+      }
+    }
+  }
+}
