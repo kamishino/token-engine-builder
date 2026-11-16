@@ -178,6 +178,9 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
             } catch (renderError) {
               error = renderError instanceof Error ? renderError.message : String(renderError);
               broadcastState();
+              // Retrying cannot succeed until sources change; keep the
+              // previous HTML and wait for the next file event.
+              if (!revalidateQueued) break;
               continue;
             }
             error = null;
