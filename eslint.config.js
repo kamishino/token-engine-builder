@@ -32,6 +32,7 @@ export default tseslint.config(
   {
     ignores: [
       '.kami-design/archive/**',
+      '.kami-design/plans/*/review/**',
       '.kami-design/prototypes/*/public/**',
       '.kami-design/prototypes/*/src/components/color-tools.mjs',
       '.kami-design/reviews/**',

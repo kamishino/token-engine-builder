@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-/* global process, console */
 import {
   existsSync,
   mkdirSync,

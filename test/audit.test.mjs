@@ -1,4 +1,3 @@
-/* global process */
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

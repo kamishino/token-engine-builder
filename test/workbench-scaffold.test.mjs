@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-/* global process */
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
