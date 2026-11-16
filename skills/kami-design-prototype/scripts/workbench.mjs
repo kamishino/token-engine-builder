@@ -37935,10 +37935,13 @@ async function buildWorkbench(options) {
 					fileName: () => "workbench.js",
 					cssFileName: "workbench"
 				},
-				rollupOptions: { output: {
-					codeSplitting: false,
-					assetFileNames: "workbench.css"
-				} }
+				rollupOptions: {
+					cwd: srcDir,
+					output: {
+						codeSplitting: false,
+						assetFileNames: "workbench.css"
+					}
+				}
 			}
 		});
 	} catch (error) {
