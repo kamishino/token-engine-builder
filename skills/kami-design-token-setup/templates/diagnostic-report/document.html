@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Design System Health Review — {{text:project}}</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; margin: 0; padding: 2rem; background: var(--kami-ui-canvas, #f8fafc); color: var(--kami-ui-ink, #0f172a); }
+      .container { max-width: 1024px; margin: 0 auto; }
+      .card { background: var(--kami-ui-surface, #ffffff); border: 1px solid var(--kami-ui-border, #e2e8f0); border-radius: var(--kami-ui-radius, 0.75rem); padding: 1.5rem; margin-bottom: 1.5rem; }
+      .badge { display: inline-block; padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--kami-ui-border, #e2e8f0); }
+      .badge-error { color: var(--kami-ui-error, #991b1b); border-color: currentColor; }
+      .badge-warning { color: #92400e; border-color: currentColor; }
+      .badge-info { color: var(--kami-ui-muted, #334155); border-color: currentColor; }
+      table.status { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+      table.status th, table.status td { padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--kami-ui-border, #e2e8f0); }
+      ol.pipeline { margin: 0; padding-left: 1.5rem; }
+      ol.pipeline li { margin-bottom: 0.25rem; }
+      .evidence { background: var(--kami-ui-surface, #f1f5f9); padding: 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; margin-top: 0.5rem; }
+      .evidence ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
+      .recommendation { border-left: 4px solid var(--kami-ui-action, #4f46e5); }
+    </style>
+    {{html:vendorCss}}
+    {{html:sharedCss}}
+  </head>
+  <body>
+    <div class="container">
+      <header class="card">
+        <h1>Design System Health Review</h1>
+        <p>Project: <strong>{{text:project}}</strong> · Generated {{text:timestamp}}</p>
+        {{html:statusTable}}
+      </header>
+      <section class="card" aria-label="Pipeline and gate status">
+        <h2>Pipeline and Gate Status</h2>
+        <ol class="pipeline">
+          {{html:pipeline}}
+        </ol>
+      </section>
+      <section aria-label="Findings">
+        <h2>Identified Holes and Diagnostic Findings</h2>
+        {{html:findings}}
+      </section>
+      <section class="card recommendation" aria-label="Top recommendation">
+        <h2>Top Recommendation</h2>
+        <p>{{text:recommendation}}</p>
+        <p><code>{{text:command}}</code></p>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "version": "1.1.0",
+  "files": {
+    "basecoat.cdn.min.css": {
+      "url": "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/basecoat.cdn.min.css",
+      "sha256": "e6354ef1e99adc94257e579507f18cb00307a08cc2b976deb320368eb7c28e70",
+      "bytes": 236766
+    },
+    "basecoat.min.js": {
+      "url": "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/basecoat.min.js",
+      "sha256": "93fa012baa09fa49a06d411da3ced2176a121e45ae977955ecf82c5bd3eb6a50",
+      "bytes": 2606
+    },
+    "sidebar.min.js": {
+      "url": "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/sidebar.min.js",
+      "sha256": "c62cf5d7294c1b37f75112c2d1203d32149ece2d633605838ab639955e60fef3",
+      "bytes": 1050
+    },
+    "tabs.min.js": {
+      "url": "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/dist/js/tabs.min.js",
+      "sha256": "471e6282f0bd1f99d3a591b1895e2564ab31807f01621833b7ba423950a6e2e4",
+      "bytes": 2078
+    },
+    "LICENSE.md": {
+      "url": "https://cdn.jsdelivr.net/npm/basecoat-css@1.1.0/LICENSE.md",
+      "sha256": "160a6cea26ff1931297957499ab739e94c4bc79ecea18b490c9f533fa76ace78",
+      "bytes": 1068
+    }
+  }
+}

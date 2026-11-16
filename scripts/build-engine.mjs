@@ -57,6 +57,13 @@ export function syncSkillPackages(
         cpSync(join(sharedTemplates, 'tokens'), join(dest, 'templates', 'tokens'), {
           recursive: true,
         });
+        // The copied engine can emit the optional visualizer and report.
+        for (const name of ['visualizer', 'diagnostic-report']) {
+          const from = join(sharedTemplates, name);
+          if (existsSync(from)) {
+            cpSync(from, join(dest, 'templates', name), { recursive: true });
+          }
+        }
       }
     }
   }
@@ -68,6 +75,50 @@ export function syncSkillPackages(
       const dest = join(outputDir, skillName, 'assets');
       mkdirSync(dest, { recursive: true });
       cpSync(sharedAssets, dest, { recursive: true });
+    }
+  }
+  // Shared Kami presentation ships to the skills with executable UI.
+  // kami-design-tokens already receives the full shared templates tree above.
+  // Guide receives the protocol only: it has no executable UI.
+  const kamiUi = join(sharedTemplates, 'kami-ui');
+  const kamiUiFiles = [
+    'components.html',
+    'presentation.css',
+    'dom.js',
+    'CONTRACT.md',
+    join('vendor', 'basecoat-1.1.0', 'basecoat.cdn.min.css'),
+    join('vendor', 'basecoat-1.1.0', 'basecoat.min.js'),
+    join('vendor', 'basecoat-1.1.0', 'sidebar.min.js'),
+    join('vendor', 'basecoat-1.1.0', 'tabs.min.js'),
+    join('vendor', 'basecoat-1.1.0', 'LICENSE.md'),
+  ];
+  const uiScaffoldDest = {
+    'kami-design-site-plan': join('assets', 'sitemap-review', 'workspace', 'ui'),
+    'kami-design-prototype': join('assets', 'scaffold', 'ui'),
+  };
+  if (existsSync(kamiUi)) {
+    for (const skillName of skillNames) {
+      if (
+        skillName === 'kami-design-tokens' ||
+        skillName === 'kami-design-guide'
+      ) {
+        continue;
+      }
+      const dest = join(outputDir, skillName, 'templates', 'kami-ui');
+      mkdirSync(dest, { recursive: true });
+      cpSync(kamiUi, dest, { recursive: true });
+      const scaffoldRel = uiScaffoldDest[skillName];
+      if (scaffoldRel !== undefined) {
+        for (const rel of kamiUiFiles) {
+          if (!existsSync(join(dest, ...rel.split('/')))) {
+            throw new Error(`missing staged shared UI resource: ${skillName}/templates/kami-ui/${rel}`);
+          }
+        }
+        // These copies become part of the consumer's authored source snapshot.
+        const stagedUi = join(outputDir, skillName, ...scaffoldRel.split('/'));
+        rmSync(stagedUi, { recursive: true, force: true });
+        cpSync(join(dest), stagedUi, { recursive: true });
+      }
     }
   }
   // One authored copy of the design-workspace protocol ships to every skill.

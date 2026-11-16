@@ -1,0 +1,223 @@
+/* Shared Kami presentation: component anatomy and default states.
+ * Consumed under `.kami-ui` (tool surfaces) and `.sandbox[data-kami-ui]`
+ * (consumer roots). Owner-local `ui-bindings.css` files map compiled DTCG
+ * tokens onto the --kami-ui-* roles; this file never invents token values.
+ * Generic widget mechanics come from Basecoat; this layer only unifies
+ * Kami anatomy, spacing, states and focus treatment.
+ */
+
+.kami-ui,
+.sandbox[data-kami-ui] {
+  --kami-ui-control-height: 44px;
+  --kami-ui-control-padding-block: 8px;
+  --kami-ui-control-padding-inline: 12px;
+  --kami-ui-radius: 6px;
+  --kami-ui-space: 4px;
+  --kami-ui-focus-width: 2px;
+  --kami-ui-focus-offset: 2px;
+}
+
+/* ---------- buttons ---------- */
+
+.kami-ui .btn.kami-button,
+.sandbox[data-kami-ui] .btn.kami-button {
+  min-height: var(--kami-ui-control-height);
+  padding: var(--kami-ui-control-padding-block) var(--kami-ui-control-padding-inline);
+  border-radius: var(--kami-ui-radius);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='primary'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='primary'] {
+  background: var(--kami-ui-action);
+  color: var(--kami-ui-action-ink);
+  border: 1px solid var(--kami-ui-action);
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='secondary'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='secondary'] {
+  background: var(--kami-ui-surface);
+  color: var(--kami-ui-ink);
+  border: 1px solid var(--kami-ui-border);
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='inverted'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='inverted'] {
+  background: var(--kami-ui-ink);
+  color: var(--kami-ui-surface);
+  border: 1px solid var(--kami-ui-ink);
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='outlined'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='outlined'] {
+  background: transparent;
+  color: var(--kami-ui-ink);
+  border: 1px solid var(--kami-ui-border);
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='ghost'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='ghost'] {
+  background: transparent;
+  color: var(--kami-ui-muted);
+  border: 1px solid transparent;
+}
+
+.kami-ui .btn.kami-button[data-kami-variant='danger'],
+.sandbox[data-kami-ui] .btn.kami-button[data-kami-variant='danger'] {
+  background: var(--kami-ui-error);
+  color: var(--kami-ui-surface);
+  border: 1px solid var(--kami-ui-error);
+}
+
+.kami-ui .btn.kami-button:disabled,
+.sandbox[data-kami-ui] .btn.kami-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.kami-ui .btn.kami-button:focus-visible,
+.sandbox[data-kami-ui] .btn.kami-button:focus-visible {
+  outline: var(--kami-ui-focus-width) solid var(--kami-ui-focus);
+  outline-offset: var(--kami-ui-focus-offset);
+}
+
+/* ---------- fields ---------- */
+
+.kami-ui .field.kami-field,
+.sandbox[data-kami-ui] .field.kami-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kami-ui-space);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kami-ui .field.kami-field > label,
+.kami-ui .field.kami-field > legend,
+.sandbox[data-kami-ui] .field.kami-field > label,
+.sandbox[data-kami-ui] .field.kami-field > legend {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--kami-ui-ink);
+}
+
+.kami-ui .field.kami-field input:not([type='checkbox']):not([type='radio']),
+.kami-ui .field.kami-field textarea,
+.kami-ui .field.kami-field select,
+.sandbox[data-kami-ui] .field.kami-field input:not([type='checkbox']):not([type='radio']),
+.sandbox[data-kami-ui] .field.kami-field textarea,
+.sandbox[data-kami-ui] .field.kami-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--kami-ui-control-height);
+  padding: var(--kami-ui-control-padding-block) var(--kami-ui-control-padding-inline);
+  border: 1px solid var(--kami-ui-border);
+  border-radius: var(--kami-ui-radius);
+  background: var(--kami-ui-surface);
+  color: var(--kami-ui-ink);
+  font: inherit;
+}
+
+.kami-ui .field.kami-field textarea,
+.sandbox[data-kami-ui] .field.kami-field textarea {
+  min-height: calc(var(--kami-ui-control-height) * 2);
+  resize: vertical;
+}
+
+.kami-ui .field.kami-field input:focus-visible,
+.kami-ui .field.kami-field textarea:focus-visible,
+.kami-ui .field.kami-field select:focus-visible,
+.sandbox[data-kami-ui] .field.kami-field input:focus-visible,
+.sandbox[data-kami-ui] .field.kami-field textarea:focus-visible,
+.sandbox[data-kami-ui] .field.kami-field select:focus-visible {
+  outline: var(--kami-ui-focus-width) solid var(--kami-ui-focus);
+  outline-offset: var(--kami-ui-focus-offset);
+}
+
+.kami-ui .field.kami-field [data-ui-part='help'],
+.sandbox[data-kami-ui] .field.kami-field [data-ui-part='help'] {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--kami-ui-muted);
+}
+
+.kami-ui .field.kami-field [data-ui-part='error'],
+.sandbox[data-kami-ui] .field.kami-field [data-ui-part='error'] {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--kami-ui-error);
+}
+
+.kami-ui .field.kami-field [aria-invalid='true'],
+.sandbox[data-kami-ui] .field.kami-field [aria-invalid='true'] {
+  border-color: var(--kami-ui-error);
+}
+
+.kami-ui .field.kami-field input:disabled,
+.kami-ui .field.kami-field textarea:disabled,
+.kami-ui .field.kami-field select:disabled,
+.sandbox[data-kami-ui] .field.kami-field input:disabled,
+.sandbox[data-kami-ui] .field.kami-field textarea:disabled,
+.sandbox[data-kami-ui] .field.kami-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* ---------- cards, panels, tables ---------- */
+
+.kami-ui .kami-card,
+.sandbox[data-kami-ui] .kami-card {
+  background: var(--kami-ui-surface);
+  border: 1px solid var(--kami-ui-border);
+  border-radius: var(--kami-ui-radius);
+  padding: calc(var(--kami-ui-space) * 4);
+}
+
+.kami-ui .kami-card h3,
+.sandbox[data-kami-ui] .kami-card h3 {
+  margin: 0 0 calc(var(--kami-ui-space) * 2);
+  font-size: 1rem;
+}
+
+.kami-ui .kami-panel > [data-ui-part='actions'],
+.sandbox[data-kami-ui] .kami-panel > [data-ui-part='actions'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--kami-ui-space) * 2);
+  margin-top: calc(var(--kami-ui-space) * 3);
+}
+
+.kami-ui [data-ui-part='status'],
+.sandbox[data-kami-ui] [data-ui-part='status'] {
+  border-inline-start: 3px solid var(--kami-ui-focus);
+  padding-inline-start: calc(var(--kami-ui-space) * 2);
+}
+
+.kami-ui [data-ui-part='status'][role='alert'],
+.sandbox[data-kami-ui] [data-ui-part='status'][role='alert'] {
+  border-inline-start-color: var(--kami-ui-error);
+}
+
+.kami-ui details.kami-disclosure > summary,
+.sandbox[data-kami-ui] details.kami-disclosure > summary {
+  cursor: pointer;
+  min-height: var(--kami-ui-control-height);
+  font-weight: 600;
+}
+
+.kami-ui .tabs [role='tab'][aria-selected='true'],
+.sandbox[data-kami-ui] .tabs [role='tab'][aria-selected='true'] {
+  border-color: var(--kami-ui-action);
+  color: var(--kami-ui-ink);
+}
+
+/* ---------- focus visibility everywhere ---------- */
+
+.kami-ui :focus-visible,
+.sandbox[data-kami-ui] :focus-visible {
+  outline: var(--kami-ui-focus-width) solid var(--kami-ui-focus);
+  outline-offset: var(--kami-ui-focus-offset);
+}

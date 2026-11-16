@@ -1,0 +1,140 @@
+<!doctype html>
+<!--
+  Shared Kami presentation templates. Inert native <template> elements only:
+  no Save/booking/cart business behavior, no sample brand, no automatic side
+  effects. Consumed via src/shared/ui.ts (Node) and ui/dom.js (browser).
+-->
+<template id="kami-ui-button">
+  <button type="button" class="btn kami-button" data-kami-variant="primary">
+    <span data-ui-part="label"></span>
+  </button>
+</template>
+
+<template id="kami-ui-field-text">
+  <div class="field kami-field" data-ui-kind="text">
+    <label data-ui-part="label"></label>
+    <input type="text" data-ui-part="control" />
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-email">
+  <div class="field kami-field" data-ui-kind="email">
+    <label data-ui-part="label"></label>
+    <input type="email" data-ui-part="control" />
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-password">
+  <div class="field kami-field" data-ui-kind="password">
+    <label data-ui-part="label"></label>
+    <input type="password" data-ui-part="control" />
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-number">
+  <div class="field kami-field" data-ui-kind="number">
+    <label data-ui-part="label"></label>
+    <input type="number" data-ui-part="control" />
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-file">
+  <div class="field kami-field" data-ui-kind="file">
+    <label data-ui-part="label"></label>
+    <input type="file" data-ui-part="control" />
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-textarea">
+  <div class="field kami-field" data-ui-kind="textarea">
+    <label data-ui-part="label"></label>
+    <textarea data-ui-part="control"></textarea>
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-select">
+  <div class="field kami-field" data-ui-kind="select">
+    <label data-ui-part="label"></label>
+    <select data-ui-part="control"></select>
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-checkbox">
+  <div class="field kami-field" data-ui-kind="checkbox">
+    <input type="checkbox" data-ui-part="control" />
+    <label data-ui-part="label"></label>
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </div>
+</template>
+
+<template id="kami-ui-field-radio">
+  <fieldset class="field kami-field" data-ui-kind="radio">
+    <legend data-ui-part="label"></legend>
+    <div data-ui-part="choices"></div>
+    <p data-ui-part="help" hidden></p>
+    <p data-ui-part="error" role="alert" hidden></p>
+  </fieldset>
+</template>
+
+<template id="kami-ui-choice">
+  <div data-ui-part="choice">
+    <input type="radio" data-ui-part="control" />
+    <label data-ui-part="label"></label>
+  </div>
+</template>
+
+<template id="kami-ui-card">
+  <div class="card kami-card">
+    <header>
+      <h3 data-ui-part="title"></h3>
+    </header>
+    <section data-ui-part="body"></section>
+    <footer data-ui-part="actions"></footer>
+  </div>
+</template>
+
+<template id="kami-ui-panel">
+  <section class="kami-panel">
+    <h2 data-ui-part="title"></h2>
+    <div data-ui-part="body"></div>
+    <div data-ui-part="actions"></div>
+  </section>
+</template>
+
+<template id="kami-ui-table-row">
+  <tr>
+    <th scope="row" data-ui-part="label"></th>
+    <td data-ui-part="body"></td>
+  </tr>
+</template>
+
+<template id="kami-ui-status">
+  <p class="kami-status" role="status" data-ui-part="message"></p>
+</template>
+
+<template id="kami-ui-empty">
+  <div class="kami-empty" data-ui-part="message"></div>
+</template>
+
+<template id="kami-ui-tab">
+  <button type="button" role="tab" data-ui-part="tab"></button>
+</template>
+
+<template id="kami-ui-tab-panel">
+  <section role="tabpanel" tabindex="-1" data-ui-part="panel"></section>
+</template>
