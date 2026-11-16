@@ -163,6 +163,18 @@ _Avoid_: Consumer navigation, coverage report in Preview
 **Design workspace**: The project-local home for durable design decisions and authored experiments, distinct from installed skill packages and from production application outputs.
 _Avoid_: Skill install, build output
 
+**UI substrate**: The third-party component library that supplies generic widget mechanics and markup contracts, reused rather than reimplemented by the skills.
+_Avoid_: Kami design system, second framework
+
+**Kami presentation**: The shared authored appearance and scaffold system layered over the UI substrate, giving the skills consistent component anatomy, states and token bindings.
+_Avoid_: Consumer brand, schematic template
+
+**Skill logic**: The owning discipline's behavior, data and workflow rules, implemented in that skill's scripts rather than in the shared presentation.
+_Avoid_: Shared controller, foundation
+
+**Consumer design**: The project-specific components, compositions and visual values an agent authors after the human's decisions, reusing the presentation's behavior contracts.
+_Avoid_: Starter scaffold, foundation demonstration
+
 **Design handoff**: A scoped request to another design discipline that references owned inputs, required approvals, unresolved decisions and the return point.
 _Avoid_: Transcript, automatic pipeline step
 
