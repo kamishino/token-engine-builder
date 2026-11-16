@@ -15,6 +15,7 @@ import { parseWebsitePlan, websitePlanMetadata, type WebsitePlanMetadata } from 
 import {
   EDITABLE_PRIMITIVES,
   checkPageTypeSketch,
+  checkReviewDocument,
   checkStyleShell,
   compileStyleTokens,
   computeReviewRevision,
@@ -37,7 +38,7 @@ import {
   type ReviewStyleId,
   type ReviewWorkspaceFile,
 } from './review-presentation.js';
-import { renderSitemapHtml, renderSitemapMm, SitemapReviewError, type SitemapPresentation } from './review.js';
+import { renderSitemapHtml, renderSitemapMm, SitemapReviewError, type ReviewDocumentAssets, type SitemapPresentation } from './review.js';
 
 const WORKSPACE_MARKER = 'workspace.md';
 
@@ -248,6 +249,7 @@ export async function loadWorkspace(root: string): Promise<LoadedWorkspace> {
     tokenCss[style] = compiled.css;
     cssNames = compiled.cssNames;
   }
+  checkReviewDocument(readText(join(srcDir, 'review-document.html'), 'review document'));
   return { descriptor, root: rootAbs, srcDir, publicDir, plan, planAbs, pageTypes, patterns, shells, tokenCss, cssNames };
 }
 
@@ -451,7 +453,7 @@ function renderLoaded(
   loaded: LoadedWorkspace,
   reviewRevision: string,
   savedTokens: PresentationData['styleTokens'],
-  assets: { css: string; js: string },
+  assets: ReviewDocumentAssets,
   mode: 'snapshot' | 'live',
 ): { html: string; mm: string } {
   const html = renderSitemapHtml({
@@ -465,10 +467,17 @@ function renderLoaded(
   return { html, mm };
 }
 
-function foundationAssets(srcDir: string): { css: string; js: string } {
+export function foundationAssets(srcDir: string): ReviewDocumentAssets {
+  const uiDir = join(srcDir, 'ui');
+  const vendorDir = join(uiDir, 'vendor', 'basecoat-1.1.0');
   return {
     css: readText(join(srcDir, 'review.css'), 'foundation review.css'),
     js: readText(join(srcDir, 'review.js'), 'foundation review.js'),
+    document: readText(join(srcDir, 'review-document.html'), 'foundation review-document.html'),
+    sharedCss: readText(join(uiDir, 'presentation.css'), 'foundation ui presentation.css'),
+    vendorCss: readText(join(vendorDir, 'basecoat.cdn.min.css'), 'foundation vendor stylesheet'),
+    vendorRuntime: readText(join(vendorDir, 'basecoat.min.js'), 'foundation vendor runtime'),
+    vendorTabs: readText(join(vendorDir, 'tabs.min.js'), 'foundation vendor tabs controller'),
   };
 }
 

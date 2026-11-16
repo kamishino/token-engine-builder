@@ -471,6 +471,69 @@ export function checkStyleShell(template: string, style: ReviewStyleId): void {
       fail(`style "${style}" template needs exactly one "${slot}" slot, found ${matches}`);
     }
   }
+  const mainIds = template.split('id="review-main"').length - 1;
+  if (mainIds !== 1) {
+    fail(`style "${style}" template needs exactly one "review-main" main landmark, found ${mainIds}`);
+  }
+}
+
+const REQUIRED_DOCUMENT_PARTS = ['header', 'navigation', 'canvas', 'inspector', 'status'] as const;
+const REQUIRED_DOCUMENT_IDS = [
+  'draft-state',
+  'action-save',
+  'action-export',
+  'action-reset',
+  'action-download',
+  'action-download-html',
+  'actions-live',
+  'actions-snapshot',
+  'tab-sitemap',
+  'tab-types',
+  'tab-journeys',
+  'review-panel-sitemap',
+  'review-panel-types',
+  'review-panel-journeys',
+  'region-add',
+  'region-label',
+  'region-kind',
+  'region-note',
+  'region-label-error',
+  'region-note-error',
+  'style-select',
+  'import-presentation',
+  'import-presentation-error',
+  'save-outcome',
+] as const;
+const REQUIRED_DOCUMENT_TEMPLATES = [
+  'review-outline-node',
+  'review-map-row',
+  'review-region',
+  'review-journey-step',
+  'review-color-field',
+  'review-dimension-field',
+  'review-family-field',
+] as const;
+
+/** Validate the authored review document: one of each part, stable hook, and item template. */
+export function checkReviewDocument(document: string): void {
+  for (const part of REQUIRED_DOCUMENT_PARTS) {
+    const matches = document.split(`data-review-part="${part}"`).length - 1;
+    if (matches !== 1) {
+      fail(`review document needs exactly one "${part}" part, found ${matches}`);
+    }
+  }
+  for (const id of REQUIRED_DOCUMENT_IDS) {
+    const matches = document.split(`id="${id}"`).length - 1;
+    if (matches !== 1) {
+      fail(`review document needs exactly one id "${id}", found ${matches}`);
+    }
+  }
+  for (const id of REQUIRED_DOCUMENT_TEMPLATES) {
+    const matches = document.split(`<template id="${id}"`).length - 1;
+    if (matches !== 1) {
+      fail(`review document needs exactly one template "${id}", found ${matches}`);
+    }
+  }
 }
 
 /** Packaged review foundations under a skill package root. */

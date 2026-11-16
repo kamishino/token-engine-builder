@@ -1,6 +1,7 @@
 /* Sitemap review workspace: semantic shell, vertical outline / horizontal map,
  * page-type schematics, appearance controls with explicit save, offline
- * downloads and import. No user data is written with innerHTML; dynamic
+ * downloads and import. Static document owns the markup; this script binds
+ * plan data and behavior. No user data is written with innerHTML; dynamic
  * text uses DOM APIs. */
 (function () {
   'use strict';
@@ -96,8 +97,12 @@
     if (exportButton) exportButton.disabled = state.dirty || hasFieldErrors();
     var reset = document.getElementById('action-reset');
     if (reset) reset.disabled = !state.dirty;
+    var resetSnapshot = document.getElementById('action-reset-snapshot');
+    if (resetSnapshot) resetSnapshot.disabled = !state.dirty;
     var badge = document.getElementById('draft-state');
     if (badge) badge.hidden = !state.dirty;
+    var badgeSnapshot = document.getElementById('draft-state-snapshot');
+    if (badgeSnapshot) badgeSnapshot.hidden = !state.dirty;
   }
 
   function markDirty() {
@@ -124,6 +129,14 @@
 
   function byId(id) {
     return document.getElementById(id);
+  }
+
+  function instantiate(templateId) {
+    var template = document.getElementById(templateId);
+    if (!template || !template.content || !template.content.firstElementChild) {
+      throw new Error('review document is missing template: ' + templateId);
+    }
+    return template.content.firstElementChild.cloneNode(true);
   }
 
   function pageById(id) {
@@ -189,22 +202,72 @@
     return (entry && entry.template) || '<div data-review-slot="header"></div><div data-review-slot="navigation"></div><div data-review-slot="canvas"></div><div data-review-slot="inspector"></div><div data-review-slot="status"></div>';
   }
 
-  function mountShell() {
+  var framedStyle = null;
+  var boundStatic = false;
+
+  /* Move the authored parts into the selected style framing. Slots are
+   * consumed, not duplicated; bound nodes and their state survive. */
+  function applyFraming() {
+    if (framedStyle === selectedStyle) return;
     var app = byId('app');
-    var activeId = document.activeElement && document.activeElement.id;
-    app.innerHTML = '';
-    Array.prototype.forEach.call(document.querySelectorAll('body > header, body > main'), function (node) {
-      node.remove();
-    });
+    if (!app) return;
     var host = document.createElement('div');
     host.innerHTML = shellTemplate();
-    while (host.firstChild) app.appendChild(host.firstChild);
+    var framing = host.firstElementChild;
+    if (!framing) return;
+    var slots = framing.querySelectorAll('[data-review-slot]');
+    var missing = [];
+    Array.prototype.forEach.call(slots, function (slotEl) {
+      var name = slotEl.getAttribute('data-review-slot');
+      var partNode = app.querySelector('[data-review-part="' + name + '"]');
+      if (!partNode) {
+        missing.push(name);
+        return;
+      }
+      slotEl.replaceWith(partNode);
+    });
+    if (missing.length > 0) {
+      setBanner('Review shell is missing a part: ' + missing.join(', '));
+      return;
+    }
+    // Item templates and the no-JS note must survive the transplant: they are
+    // inert document resources, not part of the shell framing.
+    Array.prototype.forEach.call(
+      app.querySelectorAll('template[id^="review-"]'),
+      function (template) {
+        document.body.appendChild(template);
+      },
+    );
+    app.innerHTML = '';
+    app.appendChild(framing);
+    framedStyle = selectedStyle;
+  }
+
+  function slot(name) {
+    var app = byId('app');
+    return app ? app.querySelector('[data-review-part="' + name + '"]') : null;
+  }
+
+  function runBasecoatInit() {
+    try {
+      if (window.basecoat && typeof window.basecoat.initAll === 'function') {
+        window.basecoat.initAll();
+      }
+    } catch {
+      /* Static markup stays usable; dynamic binding continues below. */
+    }
+  }
+
+  function mountShell() {
+    var activeId = document.activeElement && document.activeElement.id;
+    applyFraming();
     document.body.setAttribute('data-review-style', selectedStyle);
+    bindStatic();
     renderHeader();
-    renderNavigation();
     renderCanvas();
     renderInspector();
     renderStatus();
+    runBasecoatInit();
     if (state.banner) setBanner(state.banner);
     if (state.outcome) setOutcome(state.outcome, state.outcomeError);
     if (activeId) {
@@ -213,47 +276,95 @@
     }
   }
 
-  function slot(name) {
-    var app = byId('app');
-    return app ? app.querySelector('[data-review-slot="' + name + '"]') : null;
+  /* ---------- static binding (once; nodes survive style switches) ---------- */
+
+  function bindStatic() {
+    if (boundStatic) return;
+    boundStatic = true;
+    bindHeader();
+    bindNavigation();
+    bindToolbar();
+    bindRegionAdd();
+    bindFiles();
   }
 
-  function actionButton(id, label, kind, fn) {
-    var button = el('button', { class: 'review-button ' + kind, type: 'button', id: id }, label);
-    button.addEventListener('click', fn);
-    return button;
+  function bindRegionAdd() {
+    var add = byId('region-add');
+    if (!add || add.dataset.bound === 'true') return;
+    add.dataset.bound = 'true';
+    add.onclick = function () {
+      if (!state.type) return;
+      ownDraft();
+      var regions = templateForType(state.type).regions;
+      var next = 1;
+      regions.forEach(function (r) {
+        var match = /^region-(\d+)$/.exec(r.id);
+        if (match && Number(match[1]) >= next) next = Number(match[1]) + 1;
+      });
+      var created = { id: 'region-' + next, kind: 'content', label: 'New region', note: '' };
+      regions.push(created);
+      state.region = created.id;
+      markDirty();
+      renderInspector();
+      renderCanvas();
+    };
   }
 
-  function renderHeader() {
-    var header = slot('header');
-    if (!header) return;
-    header.innerHTML = '';
-    header.appendChild(el('p', { class: 'eyebrow' }, mode === 'live' ? 'Live preview' : 'Review snapshot'));
-    header.appendChild(el('h1', null, plan.title + ' — sitemap review'));
-    var actions = el('div', { class: 'review-actions' });
-    var badge = el('p', { class: 'draft-state', id: 'draft-state' }, 'Unsaved presentation changes');
-    badge.hidden = !state.dirty;
-    actions.appendChild(badge);
-    if (mode === 'live') {
-      actions.appendChild(actionButton('action-save', 'Save', 'primary', saveDraft));
-      actions.appendChild(actionButton('action-export', 'Export snapshot', 'secondary', exportSnapshot));
-      actions.appendChild(actionButton('action-reset', 'Reset', 'ghost', resetDraft));
-      actions.appendChild(actionButton('action-download', 'Download presentation', 'secondary', function () { downloadPresentation(); }));
-    } else {
-      actions.appendChild(actionButton('action-download-html', 'Download HTML', 'primary', function () { downloadHtmlFile(); }));
-      actions.appendChild(actionButton('action-download', 'Download presentation', 'secondary', function () { downloadPresentation(); }));
-      actions.appendChild(actionButton('action-reset', 'Reset', 'ghost', resetDraft));
-    }
-    header.appendChild(actions);
+  function bindHeader() {
+    var save = byId('action-save');
+    if (save) save.onclick = function () { saveDraft(); };
+    var exportButton = byId('action-export');
+    if (exportButton) exportButton.onclick = function () { exportSnapshot(); };
+    var reset = byId('action-reset');
+    if (reset) reset.onclick = function () { resetDraft(); };
+    var download = byId('action-download');
+    if (download) download.onclick = function () { downloadPresentation(); };
+    var downloadHtml = byId('action-download-html');
+    if (downloadHtml) downloadHtml.onclick = function () { downloadHtmlFile(); };
+    var downloadSnapshot = byId('action-download-snapshot');
+    if (downloadSnapshot) downloadSnapshot.onclick = function () { downloadPresentation(); };
+    var resetSnapshot = byId('action-reset-snapshot');
+    if (resetSnapshot) resetSnapshot.onclick = function () { resetDraft(); };
     updateSaveAvailability();
   }
 
   var TABS = [['sitemap', 'Sitemap'], ['types', 'Page types'], ['journeys', 'Journeys']];
+  var TAB_IDS = { sitemap: 'tab-sitemap', types: 'tab-types', journeys: 'tab-journeys' };
+  var tabObserver = null;
+
+  function setTabSelected(tabId) {
+    var tab = byId(tabId);
+    if (!tab) return false;
+    if (typeof tab.select === 'function') {
+      try {
+        tab.select();
+        return true;
+      } catch {
+        /* fall through to manual sync */
+      }
+    }
+    TABS.forEach(function (entry) {
+      var other = byId('tab-' + entry[0]);
+      if (!other) return;
+      var selected = 'tab-' + entry[0] === tabId;
+      other.setAttribute('aria-selected', selected ? 'true' : 'false');
+      other.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(other.getAttribute('aria-controls') || '');
+      if (panel) panel.hidden = !selected;
+    });
+    return true;
+  }
+
+  function viewForTab(tabId) {
+    for (var i = 0; i < TABS.length; i++) {
+      if ('tab-' + TABS[i][0] === tabId) return TABS[i][0];
+    }
+    return null;
+  }
 
   function activateTab(id, focusTab) {
     state.view = id;
     syncHash();
-    renderNavigation();
     renderCanvas();
     renderInspector();
     if (focusTab) {
@@ -262,33 +373,64 @@
     }
   }
 
-  function renderNavigation() {
-    var nav = slot('navigation');
-    if (!nav) return;
-    nav.innerHTML = '';
-    var tabs = el('div', { class: 'review-tabs', role: 'tablist', 'aria-label': 'Review views' });
-    TABS.forEach(function (tab, index) {
-      var selected = state.view === tab[0];
-      var button = el('button', {
-        class: 'review-tab', role: 'tab', id: 'tab-' + tab[0],
-        'aria-selected': selected ? 'true' : 'false',
-        'aria-controls': 'review-main', tabindex: selected ? '0' : '-1',
-      }, tab[1]);
-      button.addEventListener('click', function () { activateTab(tab[0], false); });
-      button.addEventListener('keydown', function (event) {
-        var next = null;
-        if (event.key === 'ArrowRight') next = TABS[(index + 1) % TABS.length][0];
-        else if (event.key === 'ArrowLeft') next = TABS[(index + TABS.length - 1) % TABS.length][0];
-        else if (event.key === 'Home') next = TABS[0][0];
-        else if (event.key === 'End') next = TABS[TABS.length - 1][0];
-        if (next) {
-          event.preventDefault();
-          activateTab(next, true);
-        }
+  function bindNavigation() {
+    if (tabObserver) tabObserver.disconnect();
+    tabObserver = new MutationObserver(function (records) {
+      records.forEach(function (record) {
+        if (record.type !== 'attributes' || record.attributeName !== 'aria-selected') return;
+        var tab = record.target;
+        if (!(tab instanceof HTMLElement)) return;
+        if (tab.getAttribute('aria-selected') !== 'true') return;
+        var next = viewForTab(tab.id);
+        if (next && next !== state.view) activateTab(next, false);
       });
-      tabs.appendChild(button);
     });
-    nav.appendChild(tabs);
+    TABS.forEach(function (tab) {
+      var node = byId('tab-' + tab[0]);
+      if (node) tabObserver.observe(node, { attributes: true, attributeFilter: ['aria-selected'] });
+    });
+  }
+
+  function bindToolbar() {
+    var radios = document.querySelectorAll('input[name="sitemap-orientation"]');
+    Array.prototype.forEach.call(radios, function (input) {
+      input.onchange = function () {
+        if (!input.checked) return;
+        state.orientation = input.value === 'horizontal' ? 'horizontal' : 'vertical';
+        syncHash();
+        renderCanvas();
+        var current = document.querySelector('input[name="sitemap-orientation"][value="' + state.orientation + '"]');
+        if (current && current.focus) current.focus();
+      };
+    });
+    var expandAll = document.querySelector('[data-review-action="expand-all"]');
+    if (expandAll) {
+      expandAll.onclick = function () {
+        state.collapsed = {};
+        renderCanvas();
+      };
+    }
+    var collapseAll = document.querySelector('[data-review-action="collapse-all"]');
+    if (collapseAll) {
+      collapseAll.onclick = function () {
+        collapseAllParents();
+        renderCanvas();
+      };
+    }
+  }
+
+  function renderHeader() {
+    var header = slot('header');
+    if (!header) return;
+    var eyebrow = header.querySelector('.eyebrow');
+    if (eyebrow) eyebrow.textContent = mode === 'live' ? 'Live preview' : 'Review snapshot';
+    var title = header.querySelector('h1');
+    if (title) title.textContent = plan.title + ' — sitemap review';
+    var live = byId('actions-live');
+    var snapshot = byId('actions-snapshot');
+    if (live) live.hidden = mode !== 'live';
+    if (snapshot) snapshot.hidden = mode !== 'snapshot';
+    updateSaveAvailability();
   }
 
   /* ---------- sitemap hierarchy ---------- */
@@ -320,33 +462,44 @@
 
   var wireCounter = 0;
 
-  function renderNodeCard(page) {
-    var link = el('a', { class: 'node', href: '#page=' + page.id, 'data-page': page.id }, null);
-    if (page.external !== undefined) link.classList.add('is-external');
-    if (!page.required) link.classList.add('is-optional');
-    if (state.page === page.id) link.setAttribute('aria-current', 'true');
+  function bindNodeCard(card, page) {
+    card.setAttribute('href', '#page=' + page.id);
+    card.setAttribute('data-page', page.id);
+    if (page.external !== undefined) card.classList.add('is-external');
+    if (!page.required) card.classList.add('is-optional');
+    if (state.page === page.id) card.setAttribute('aria-current', 'true');
+    else card.removeAttribute('aria-current');
     var highlighted = highlightIds();
     if (highlighted && highlighted[page.id]) {
-      link.setAttribute('data-journey', 'true');
-      link.classList.add('is-journey');
+      card.setAttribute('data-journey', 'true');
+      card.classList.add('is-journey');
+    } else {
+      card.removeAttribute('data-journey');
+      card.classList.remove('is-journey');
     }
-    link.appendChild(el('span', { class: 'node-label' }, page.label));
-    link.appendChild(el('span', { class: 'node-id' }, page.id));
-    link.appendChild(el('span', { class: 'badges' }, pageMarkers(page)));
-    return link;
+    var label = card.querySelector('.node-label');
+    if (label) label.textContent = page.label;
+    var id = card.querySelector('.node-id');
+    if (id) id.textContent = page.id;
+    var markers = card.querySelector('.badges');
+    if (markers) markers.textContent = pageMarkers(page);
   }
 
   function disclosureToggle(page, hasKids, groupId) {
     if (!hasKids) {
-      var spacer = el('span', { class: 'toggle-spacer', 'aria-hidden': 'true' }, null);
+      var spacer = document.createElement('span');
+      spacer.className = 'toggle-spacer';
+      spacer.setAttribute('aria-hidden', 'true');
       return spacer;
     }
     var collapsed = !!state.collapsed[page.id];
-    var toggle = el('button', {
-      class: 'review-button ghost disclosure-toggle', type: 'button',
-      'aria-expanded': collapsed ? 'false' : 'true', 'aria-controls': groupId,
-      'aria-label': (collapsed ? 'Expand ' : 'Collapse ') + page.label,
-    }, collapsed ? '▸' : '▾');
+    var toggle = document.createElement('button');
+    toggle.className = 'review-button ghost disclosure-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    toggle.setAttribute('aria-controls', groupId);
+    toggle.setAttribute('aria-label', (collapsed ? 'Expand ' : 'Collapse ') + page.label);
+    toggle.textContent = collapsed ? '▸' : '▾';
     toggle.addEventListener('click', function () {
       if (state.collapsed[page.id]) delete state.collapsed[page.id];
       else state.collapsed[page.id] = true;
@@ -355,19 +508,21 @@
     return toggle;
   }
 
-  function renderOutlineList(pages, listEl, depth) {
+  function renderOutlineList(pages, listEl) {
     pages.forEach(function (page) {
       var kids = childrenOf(page.id);
-      var item = el('li', { class: 'outline-node' });
-      var row = el('div', { class: 'node-row' });
+      var item = instantiate('review-outline-node');
       var groupId = 'outline-group-' + (wireCounter++);
-      row.appendChild(disclosureToggle(page, kids.length > 0, groupId));
-      row.appendChild(renderNodeCard(page));
-      item.appendChild(row);
+        var toggleHost = item.querySelector('.toggle-spacer');
+      if (toggleHost) toggleHost.replaceWith(disclosureToggle(page, kids.length > 0, groupId));
+      var card = item.querySelector('[data-ui-part="card"]');
+      if (card) bindNodeCard(card, page);
+      var group = item.querySelector('.outline-children');
+      if (group) group.id = groupId;
       if (kids.length > 0 && !state.collapsed[page.id]) {
-        var group = el('ul', { class: 'outline-children', id: groupId });
-        renderOutlineList(kids, group, depth + 1);
-        item.appendChild(group);
+        renderOutlineList(kids, group);
+      } else if (group) {
+        group.remove();
       }
       listEl.appendChild(item);
     });
@@ -375,32 +530,39 @@
 
   function renderOutline(container) {
     wireCounter = 0;
-    var forest = el('ul', { class: 'outline-tree', 'aria-label': 'Sitemap hierarchy' });
-    renderOutlineList(roots(), forest, 0);
+    container.innerHTML = '';
+    var forest = document.createElement('ul');
+    forest.className = 'outline-tree';
+    forest.setAttribute('aria-label', 'Sitemap hierarchy');
+    renderOutlineList(roots(), forest);
     container.appendChild(forest);
   }
 
   var wirePairs = [];
   var wireObserver = null;
 
-  function renderHorizontalRow(page, parent) {
-    var row = el('div', { class: 'hrow' });
-    var cell = el('div', { class: 'hnode' });
+  function renderHorizontalRow(page, parentCard) {
+    var row = instantiate('review-map-row');
     var kids = childrenOf(page.id);
     var groupId = 'hmap-group-' + (wireCounter++);
-    cell.appendChild(disclosureToggle(page, kids.length > 0, groupId));
-    var card = renderNodeCard(page);
-    cell.appendChild(card);
-    row.appendChild(cell);
-    if (parent) wirePairs.push({ from: parent.card, to: card });
-    if (kids.length > 0 && !state.collapsed[page.id]) {
-      var kidsBox = el('div', { class: 'hkids', id: groupId });
-      kids.forEach(function (kid) {
-        var col = el('div', { class: 'hcol' });
-        col.appendChild(renderHorizontalRow(kid, { card: card }));
-        kidsBox.appendChild(col);
-      });
-      row.appendChild(kidsBox);
+    var toggleHost = row.querySelector('.toggle-spacer');
+    if (toggleHost) toggleHost.replaceWith(disclosureToggle(page, kids.length > 0, groupId));
+    var card = row.querySelector('[data-ui-part="card"]');
+    if (card) bindNodeCard(card, page);
+    if (parentCard && card) wirePairs.push({ from: parentCard, to: card });
+    var kidsBox = row.querySelector('[data-ui-part="children"]');
+    if (kidsBox) {
+      kidsBox.id = groupId;
+      if (kids.length > 0 && !state.collapsed[page.id]) {
+        kids.forEach(function (kid) {
+          var col = document.createElement('div');
+          col.className = 'hcol';
+          col.appendChild(renderHorizontalRow(kid, card));
+          kidsBox.appendChild(col);
+        });
+      } else {
+        kidsBox.remove();
+      }
     }
     return row;
   }
@@ -412,7 +574,9 @@
       wireObserver.disconnect();
       wireObserver = null;
     }
-    var map = el('div', { class: 'hmap' });
+    container.innerHTML = '';
+    var map = document.createElement('div');
+    map.className = 'hmap';
     roots().forEach(function (root) {
       map.appendChild(renderHorizontalRow(root, null));
     });
@@ -461,52 +625,6 @@
     Object.keys(pageIndex).forEach(function (id) {
       if (childrenOf(id).length > 0) state.collapsed[id] = true;
     });
-  }
-
-  function renderSitemapToolbar(container) {
-    var toolbar = el('div', { class: 'toolbar' });
-    var group = el('div', { class: 'radio-group', role: 'radiogroup', 'aria-label': 'Sitemap layout' });
-    [['vertical', 'Vertical outline'], ['horizontal', 'Horizontal map']].forEach(function (option) {
-      var label = el('label', { class: 'radio-option' }, null);
-      var input = el('input', { type: 'radio', name: 'sitemap-orientation', value: option[0] });
-      if (state.orientation === option[0]) input.checked = true;
-      input.addEventListener('change', function () {
-        if (!input.checked) return;
-        state.orientation = option[0];
-        syncHash();
-        renderCanvas();
-        var current = document.querySelector('input[name="sitemap-orientation"][value="' + state.orientation + '"]');
-        if (current) current.focus();
-      });
-      label.appendChild(input);
-      label.appendChild(document.createTextNode(option[1]));
-      group.appendChild(label);
-    });
-    toolbar.appendChild(group);
-    var expandAll = el('button', { class: 'review-button secondary', type: 'button' }, 'Expand all');
-    expandAll.addEventListener('click', function () {
-      state.collapsed = {};
-      renderCanvas();
-    });
-    toolbar.appendChild(expandAll);
-    var collapseAll = el('button', { class: 'review-button secondary', type: 'button' }, 'Collapse all');
-    collapseAll.addEventListener('click', function () {
-      collapseAllParents();
-      renderCanvas();
-    });
-    toolbar.appendChild(collapseAll);
-    container.appendChild(toolbar);
-  }
-
-  function renderOrgChart(container) {
-    renderSitemapToolbar(container);
-    var viewport = el('div', {
-      class: 'diagram-viewport', tabindex: '0',
-      'aria-label': state.orientation === 'horizontal' ? 'Sitemap map, scrollable' : 'Sitemap outline, scrollable',
-    });
-    if (state.orientation === 'horizontal') renderHorizontalMap(viewport);
-    else renderOutline(viewport);
-    container.appendChild(viewport);
   }
 
   function summaryCounts() {
@@ -600,7 +718,7 @@
       state.view = 'types';
       state.type = page.type;
       syncHash();
-      renderNavigation();
+      setTabForView('types');
       renderCanvas();
       renderInspector();
     });
@@ -623,10 +741,16 @@
     }
     var list = el('div', { class: 'regions' });
     template.regions.forEach(function (region) {
-      var card = el('div', { class: 'region' });
-      card.appendChild(el('span', { class: 'region-kind' }, region.kind));
-      card.appendChild(el('span', { class: 'region-label' }, region.label));
-      if (region.note) card.appendChild(el('span', { class: 'region-note' }, region.note));
+      var card = instantiate('review-region');
+      var kind = card.querySelector('[data-ui-part="kind"]');
+      if (kind) kind.textContent = region.kind;
+      var label = card.querySelector('[data-ui-part="label"]');
+      if (label) label.textContent = region.label;
+      var note = card.querySelector('[data-ui-part="note"]');
+      if (note) {
+        if (region.note) note.textContent = region.note;
+        else note.remove();
+      }
       list.appendChild(card);
     });
     box.appendChild(list);
@@ -635,6 +759,7 @@
   }
 
   function renderTypeGallery(container) {
+    container.innerHTML = '';
     var byType = {};
     plan.pages.forEach(function (p) {
       if (p.external !== undefined) return;
@@ -651,7 +776,9 @@
       link.addEventListener('click', function (event) {
         event.preventDefault();
         state.type = type;
+        state.view = 'types';
         syncHash();
+        setTabForView('types');
         renderCanvas();
         renderInspector();
       });
@@ -696,6 +823,7 @@
   }
 
   function renderJourneys(container) {
+    container.innerHTML = '';
     if (plan.flows.length === 0) {
       container.appendChild(el('p', null, 'No journeys recorded.'));
       return;
@@ -725,13 +853,16 @@
       var steps = el('ol', { class: 'steps' });
       flow.pageIds.forEach(function (pageId, index) {
         var page = pageById(pageId);
-        var item = el('li');
-        item.appendChild(el('span', { class: 'step-num' }, String(index + 1)));
-        item.appendChild(document.createTextNode(' '));
-        var link = el('a', { href: '#page=' + pageId }, page ? page.label : pageId);
-        item.appendChild(link);
-        item.appendChild(document.createTextNode(' '));
-        item.appendChild(el('span', { class: 'node-id' }, pageId));
+        var item = instantiate('review-journey-step');
+        var num = item.querySelector('[data-ui-part="num"]');
+        if (num) num.textContent = String(index + 1);
+        var link = item.querySelector('[data-ui-part="link"]');
+        if (link) {
+          link.setAttribute('href', '#page=' + pageId);
+          link.textContent = page ? page.label : pageId;
+        }
+        var id = item.querySelector('[data-ui-part="id"]');
+        if (id) id.textContent = pageId;
         steps.appendChild(item);
       });
       section.appendChild(steps);
@@ -744,27 +875,48 @@
   }
 
   function renderCanvas() {
-    var main = document.querySelector('#app main#review-main');
     var canvas = slot('canvas');
     if (!canvas) return;
-    if (main) {
-      main.setAttribute('role', 'tabpanel');
-      main.setAttribute('aria-labelledby', 'tab-' + state.view);
+    var counts = canvas.querySelector('[data-review-host="counts"]');
+    if (counts) {
+      counts.innerHTML = '';
+      summaryCounts().forEach(function (text) { counts.appendChild(el('li', null, text)); });
     }
-    canvas.innerHTML = '';
-    var counts = el('ul', { class: 'counts' });
-    summaryCounts().forEach(function (text) { counts.appendChild(el('li', null, text)); });
-    canvas.appendChild(counts);
+    var sitemapPanel = canvas.querySelector('#review-panel-sitemap');
+    var typesPanel = canvas.querySelector('#review-panel-types');
+    var journeysPanel = canvas.querySelector('#review-panel-journeys');
+    var viewport = canvas.querySelector('[data-review-host="sitemap-viewport"]');
+    var galleryHost = canvas.querySelector('[data-review-host="type-gallery"]');
+    var schematicHost = canvas.querySelector('[data-review-host="type-schematic"]');
+    var journeysHost = canvas.querySelector('[data-review-host="journeys"]');
+    var radios = canvas.querySelectorAll('input[name="sitemap-orientation"]');
+    Array.prototype.forEach.call(radios, function (input) {
+      input.checked = input.value === state.orientation;
+    });
+    [sitemapPanel, typesPanel, journeysPanel].forEach(function (panel) {
+      if (panel) panel.hidden = true;
+    });
     if (state.view === 'sitemap') {
-      canvas.appendChild(el('h2', null, 'Sitemap'));
-      renderOrgChart(canvas);
+      if (sitemapPanel) sitemapPanel.hidden = false;
+      if (viewport) {
+        if (state.orientation === 'horizontal') renderHorizontalMap(viewport);
+        else renderOutline(viewport);
+      }
     } else if (state.view === 'types') {
-      canvas.appendChild(el('h2', null, 'Page types'));
-      renderTypeGallery(canvas);
-      if (state.type) renderSchematic(canvas, state.type);
+      if (typesPanel) typesPanel.hidden = false;
+      if (viewport) viewport.innerHTML = '';
+      if (journeysHost) journeysHost.innerHTML = '';
+      if (galleryHost) renderTypeGallery(galleryHost);
+      if (schematicHost) {
+        schematicHost.innerHTML = '';
+        if (state.type) renderSchematic(schematicHost, state.type);
+      }
     } else {
-      canvas.appendChild(el('h2', null, 'Journeys'));
-      renderJourneys(canvas);
+      if (journeysPanel) journeysPanel.hidden = false;
+      if (viewport) viewport.innerHTML = '';
+      if (schematicHost) schematicHost.innerHTML = '';
+      if (galleryHost) galleryHost.innerHTML = '';
+      if (journeysHost) renderJourneys(journeysHost);
     }
   }
 
@@ -774,34 +926,34 @@
     var inspector = slot('inspector');
     if (!inspector) return;
     var activeId = document.activeElement && document.activeElement.id;
-    inspector.innerHTML = '';
-    inspector.appendChild(el('h2', null, 'Inspector'));
-
-    var details = el('details', { class: 'review-disclosure', open: true });
-    details.appendChild(el('summary', null, 'Details'));
-    if (state.page) {
-      var page = pageById(state.page);
-      if (page) renderDetails(details, page);
-      else details.appendChild(el('p', null, 'Select a destination or page type.'));
-    } else if (state.type) {
-      var typed = plan.pages.filter(function (p) { return p.type === state.type && p.external === undefined; });
-      details.appendChild(el('p', null, state.type + ' — ' + typed.length + ' destination' + (typed.length === 1 ? '' : 's') + ' in plan.'));
-    } else {
-      details.appendChild(el('p', null, 'Select a destination or page type.'));
+    var details = inspector.querySelector('[data-review-host="details"]');
+    if (details) {
+      details.innerHTML = '';
+      if (state.page) {
+        var page = pageById(state.page);
+        if (page) {
+          renderDetails(details, page);
+        } else {
+          details.appendChild(el('p', null, 'Select a destination or page type.'));
+        }
+      } else if (state.type) {
+        var typed = plan.pages.filter(function (p) { return p.type === state.type && p.external === undefined; });
+        details.appendChild(el('p', null, state.type + ' — ' + typed.length + ' destination' + (typed.length === 1 ? '' : 's') + ' in plan.'));
+      } else {
+        details.appendChild(el('p', null, 'Select a destination or page type.'));
+      }
     }
-    inspector.appendChild(details);
-
     if (state.type) renderRegionForm(inspector, state.type);
-    renderAppearanceDisclosure(inspector);
-    renderFilesDisclosure(inspector);
-
+    else {
+      var form = inspector.querySelector('[data-review-host="region-form"]');
+      if (form) form.hidden = true;
+    }
+    renderAppearancePanel();
     if (activeId) {
       var focus = byId(activeId);
       if (focus && focus.focus && inspector.contains(focus)) focus.focus();
     }
   }
-
-  var REGION_KINDS = ['navigation', 'content', 'media', 'list', 'form', 'action', 'footer'];
 
   function refreshRegionPanels() {
     var activeId = document.activeElement && document.activeElement.id;
@@ -814,152 +966,150 @@
   }
 
   function renderRegionForm(inspector, type) {
+    var section = inspector.querySelector('[data-review-host="region-form"]');
+    if (!section) return;
     var resolved = ensureProposed(type);
     var template = resolved.template;
-    var section = el('section', { class: 'region-form', 'aria-label': 'Regions for ' + type });
-    section.appendChild(el('h3', null, 'Regions · ' + type));
-    if (resolved.proposed) section.appendChild(el('p', { class: 'review-help' }, 'Proposed schematic — save to keep it.'));
-    var list = el('ol', { class: 'region-list' });
-    template.regions.forEach(function (region, index) {
-      var item = el('li', { class: 'region-item' });
-      var meta = el('div', { class: 'region-item-meta' });
-      meta.appendChild(el('span', { class: 'region-label' }, region.label));
-      meta.appendChild(el('span', { class: 'region-kind' }, region.kind));
-      if (region.note) meta.appendChild(el('span', { class: 'region-note' }, region.note));
-      item.appendChild(meta);
-      var actions = el('div', { class: 'region-actions' });
-      function itemButton(label, disabled, fn) {
-        var button = el('button', { class: 'review-button ghost', type: 'button', id: 'region-' + region.id + '-' + label.toLowerCase().replace(/[^a-z]+/g, '') }, label);
-        if (disabled) button.disabled = true;
-        button.addEventListener('click', fn);
-        actions.appendChild(button);
-      }
-      itemButton('Edit', false, function () {
-        state.region = region.id;
-        setFieldError('region-label', null);
-        setFieldError('region-note', null);
-        refreshRegionPanels();
+    section.hidden = false;
+    var title = section.querySelector('[data-review-text="region-title"]');
+    if (title) title.textContent = 'Regions · ' + type;
+    var help = section.querySelector('[data-review-text="region-help"]');
+    if (help) {
+      help.hidden = !resolved.proposed;
+      if (resolved.proposed) help.textContent = 'Proposed schematic — save to keep it.';
+    }
+    var list = section.querySelector('[data-review-host="region-list"]');
+    if (list) {
+      list.innerHTML = '';
+      template.regions.forEach(function (region, index) {
+        var item = el('li', { class: 'region-item' });
+        var meta = el('div', { class: 'region-item-meta' });
+        meta.appendChild(el('span', { class: 'region-label' }, region.label));
+        meta.appendChild(el('span', { class: 'region-kind' }, region.kind));
+        if (region.note) meta.appendChild(el('span', { class: 'region-note' }, region.note));
+        item.appendChild(meta);
+        var actions = el('div', { class: 'region-actions' });
+        function itemButton(label, disabled, fn) {
+          var button = el('button', { class: 'review-button ghost', type: 'button', id: 'region-' + region.id + '-' + label.toLowerCase().replace(/[^a-z]+/g, '') }, label);
+          if (disabled) button.disabled = true;
+          button.addEventListener('click', fn);
+          actions.appendChild(button);
+        }
+        itemButton('Edit', false, function () {
+          state.region = region.id;
+          setFieldError('region-label', null);
+          setFieldError('region-note', null);
+          refreshRegionPanels();
+        });
+        itemButton('Up', index === 0, function () {
+          if (index === 0) return;
+          ownDraft();
+          var regions = templateForType(type).regions;
+          var moved = regions.splice(index, 1)[0];
+          regions.splice(index - 1, 0, moved);
+          markDirty();
+          refreshRegionPanels();
+        });
+        itemButton('Down', index >= template.regions.length - 1, function () {
+          ownDraft();
+          var regions = templateForType(type).regions;
+          if (index >= regions.length - 1) return;
+          var moved = regions.splice(index, 1)[0];
+          regions.splice(index + 1, 0, moved);
+          markDirty();
+          refreshRegionPanels();
+        });
+        itemButton('Delete', false, function () {
+          ownDraft();
+          templateForType(type).regions.splice(index, 1);
+          if (state.region === region.id) state.region = null;
+          markDirty();
+          refreshRegionPanels();
+        });
+        item.appendChild(actions);
+        list.appendChild(item);
       });
-      itemButton('Up', index === 0, function () {
-        if (index === 0) return;
-        ownDraft();
-        var regions = templateForType(type).regions;
-        var moved = regions.splice(index, 1)[0];
-        regions.splice(index - 1, 0, moved);
-        markDirty();
-        refreshRegionPanels();
-      });
-      itemButton('Down', index >= template.regions.length - 1, function () {
-        ownDraft();
-        var regions = templateForType(type).regions;
-        if (index >= regions.length - 1) return;
-        var moved = regions.splice(index, 1)[0];
-        regions.splice(index + 1, 0, moved);
-        markDirty();
-        refreshRegionPanels();
-      });
-      itemButton('Delete', false, function () {
-        ownDraft();
-        templateForType(type).regions.splice(index, 1);
-        if (state.region === region.id) state.region = null;
-        markDirty();
-        refreshRegionPanels();
-      });
-      item.appendChild(actions);
-      list.appendChild(item);
-    });
-    section.appendChild(list);
-    var add = el('button', { class: 'review-button secondary', type: 'button', id: 'region-add' }, 'Add region');
-    add.addEventListener('click', function () {
-      ownDraft();
-      var regions = templateForType(type).regions;
-      var next = 1;
-      regions.forEach(function (r) {
-        var match = /^region-(\d+)$/.exec(r.id);
-        if (match && Number(match[1]) >= next) next = Number(match[1]) + 1;
-      });
-      var created = { id: 'region-' + next, kind: 'content', label: 'New region', note: '' };
-      regions.push(created);
-      state.region = created.id;
-      markDirty();
-      refreshRegionPanels();
-    });
-    section.appendChild(add);
-
+    }
+    var edit = section.querySelector('[data-review-host="region-edit"]');
     var active = null;
     template.regions.forEach(function (region) {
       if (region.id === state.region) active = region;
     });
-    if (active) renderRegionFields(section, type, active);
-    inspector.appendChild(section);
+    if (edit) {
+      if (active) {
+        edit.hidden = false;
+        bindRegionFields(section, type, active);
+      } else {
+        edit.hidden = true;
+      }
+    }
   }
 
-  function renderRegionFields(section, type, region) {
-    var edit = el('div', { class: 'region-edit' });
-    var labelField = el('label', { class: 'review-field', for: 'region-label' }, null);
-    labelField.appendChild(el('span', { class: 'field-label' }, 'Label'));
-    var labelInput = el('input', { class: 'review-input', type: 'text', id: 'region-label', value: region.label });
-    labelInput.setAttribute('maxlength', '200');
-    labelInput.addEventListener('input', function () {
-      var value = labelInput.value;
-      if (!value || value.length > 200) {
-        setFieldError('region-label', 'Label needs 1–200 characters.');
-        return;
+  function bindRegionFields(section, type, region) {
+    var key = type + ':' + region.id;
+    var labelInput = section.querySelector('#region-label');
+    if (labelInput) {
+      if (labelInput.dataset.boundKey !== key) {
+        labelInput.dataset.boundKey = key;
+        labelInput.oninput = function () {
+          var value = labelInput.value;
+          if (!value || value.length > 200) {
+            setFieldError('region-label', 'Label needs 1–200 characters.');
+            return;
+          }
+          setFieldError('region-label', null);
+          ownDraft();
+          var current = currentRegion(state.type, state.region);
+          if (current) current.label = value;
+          markDirty();
+          renderCanvas();
+        };
       }
-      setFieldError('region-label', null);
-      ownDraft();
-      templateForType(type).regions.forEach(function (r) {
-        if (r.id === region.id) r.label = value;
-      });
-      markDirty();
-      renderCanvas();
-    });
-    labelField.appendChild(labelInput);
-    labelField.appendChild(el('p', { class: 'review-error', id: 'region-label-error', hidden: true }, state.fieldErrors['region-label'] || ''));
-    edit.appendChild(labelField);
-
-    var kindField = el('label', { class: 'review-field', for: 'region-kind' }, null);
-    kindField.appendChild(el('span', { class: 'field-label' }, 'Kind'));
-    var kindSelect = el('select', { class: 'review-select', id: 'region-kind' });
-    REGION_KINDS.forEach(function (kind) {
-      var option = el('option', { value: kind }, kind);
-      if (region.kind === kind) option.selected = true;
-      kindSelect.appendChild(option);
-    });
-    kindSelect.addEventListener('change', function () {
-      ownDraft();
-      templateForType(type).regions.forEach(function (r) {
-        if (r.id === region.id) r.kind = kindSelect.value;
-      });
-      markDirty();
-      renderCanvas();
-    });
-    kindField.appendChild(kindSelect);
-    edit.appendChild(kindField);
-
-    var noteField = el('label', { class: 'review-field', for: 'region-note' }, null);
-    noteField.appendChild(el('span', { class: 'field-label' }, 'Note'));
-    var noteInput = el('textarea', { class: 'review-textarea', id: 'region-note', rows: '2' });
-    noteInput.value = region.note || '';
-    noteInput.setAttribute('maxlength', '1000');
-    noteInput.addEventListener('input', function () {
-      var value = noteInput.value;
-      if (value.length > 1000) {
-        setFieldError('region-note', 'Note needs at most 1000 characters.');
-        return;
+      if (document.activeElement !== labelInput) labelInput.value = region.label;
+    }
+    var kindSelect = section.querySelector('#region-kind');
+    if (kindSelect) {
+      if (kindSelect.dataset.boundKey !== key) {
+        kindSelect.dataset.boundKey = key;
+        kindSelect.onchange = function () {
+          ownDraft();
+          var current = currentRegion(state.type, state.region);
+          if (current) current.kind = kindSelect.value;
+          markDirty();
+          renderCanvas();
+        };
       }
-      setFieldError('region-note', null);
-      ownDraft();
-      templateForType(type).regions.forEach(function (r) {
-        if (r.id === region.id) r.note = value;
-      });
-      markDirty();
-      renderCanvas();
-    });
-    noteField.appendChild(noteInput);
-    noteField.appendChild(el('p', { class: 'review-error', id: 'region-note-error', hidden: true }, state.fieldErrors['region-note'] || ''));
-    edit.appendChild(noteField);
-    section.appendChild(edit);
+      if (document.activeElement !== kindSelect) kindSelect.value = region.kind;
+    }
+    var noteInput = section.querySelector('#region-note');
+    if (noteInput) {
+      if (noteInput.dataset.boundKey !== key) {
+        noteInput.dataset.boundKey = key;
+        noteInput.oninput = function () {
+          var value = noteInput.value;
+          if (value.length > 1000) {
+            setFieldError('region-note', 'Note needs at most 1000 characters.');
+            return;
+          }
+          setFieldError('region-note', null);
+          ownDraft();
+          var current = currentRegion(state.type, state.region);
+          if (current) current.note = value;
+          markDirty();
+          renderCanvas();
+        };
+      }
+      if (document.activeElement !== noteInput) noteInput.value = region.note || '';
+    }
+  }
+
+  function currentRegion(type, id) {
+    var template = templateForType(type);
+    if (!template) return null;
+    for (var i = 0; i < template.regions.length; i++) {
+      if (template.regions[i].id === id) return template.regions[i];
+    }
+    return null;
   }
 
   /* ---------- appearance controls ---------- */
@@ -1049,23 +1199,25 @@
 
   function renderColorField(panel, spec) {
     var name = friendlyName(spec.path);
-    var group = el('fieldset', { class: 'review-field' });
-    group.appendChild(el('legend', { class: 'field-label' }, name));
+    var group = instantiate('review-color-field');
     group.setAttribute('title', spec.path);
-    var axes = [['L', 'Lightness', 0, 1], ['C', 'Chroma', 0, 0.4], ['H', 'Hue', 0, 360]];
-    axes.forEach(function (axis, index) {
+    var legend = group.querySelector('[data-ui-part="name"]');
+    if (legend) legend.textContent = name;
+    var axes = group.querySelector('[data-ui-part="axes"]');
+    var defs = [['Lightness', 0, 1], ['Chroma', 0, 0.4], ['Hue', 0, 360]];
+    defs.forEach(function (axis, index) {
       var wrap = el('label', { class: 'color-axis', for: 'appearance-' + index + '-' + spec.path }, null);
-      wrap.appendChild(el('span', null, axis[1]));
+      wrap.appendChild(el('span', null, axis[0]));
       var input = el('input', {
         class: 'review-input', type: 'number', id: 'appearance-' + index + '-' + spec.path,
-        min: String(axis[2]), max: String(axis[3]), step: '0.01',
+        min: String(axis[1]), max: String(axis[2]), step: '0.01',
       });
       var current = colorToInputs(currentDraftValue(spec.path));
       input.value = current[index];
       input.addEventListener('input', function () {
         var next = Number(input.value);
-        if (!isFinite(next) || next < axis[2] || next > axis[3]) {
-          setFieldError(spec.path, name + ' ' + axis[1].toLowerCase() + ' needs ' + axis[2] + '–' + axis[3] + '.');
+        if (!isFinite(next) || next < axis[1] || next > axis[2]) {
+          setFieldError(spec.path, name + ' ' + axis[0].toLowerCase() + ' needs ' + axis[1] + '–' + axis[2] + '.');
           return;
         }
         setFieldError(spec.path, null);
@@ -1078,24 +1230,33 @@
         applyOverrides();
       });
       wrap.appendChild(input);
-      group.appendChild(wrap);
+      if (axes) axes.appendChild(wrap);
     });
-    group.appendChild(el('p', { class: 'review-error', id: spec.path + '-error', hidden: true }, state.fieldErrors[spec.path] || ''));
+    var err = group.querySelector('[data-ui-part="error"]');
+    if (err) {
+      err.id = spec.path + '-error';
+      err.textContent = state.fieldErrors[spec.path] || '';
+      err.hidden = !state.fieldErrors[spec.path];
+    }
     panel.appendChild(group);
   }
 
   function renderDimensionField(panel, spec) {
     var name = friendlyName(spec.path);
-    var field = el('label', { class: 'review-field', for: 'appearance-' + spec.path }, null);
+    var field = instantiate('review-dimension-field');
     field.setAttribute('title', spec.path);
-    field.appendChild(el('span', { class: 'field-label' }, name));
-    var input = el('input', {
-      class: 'review-input', type: 'number', id: 'appearance-' + spec.path,
-      min: String(spec.min || 0), max: String(spec.max || 100), step: '1',
-    });
+    var nameNode = field.querySelector('[data-ui-part="name"]');
+    if (nameNode) nameNode.textContent = name;
+    var input = field.querySelector('[data-ui-part="control"]');
+    input.id = 'appearance-' + spec.path;
+    var wrap = field.querySelector('[data-ui-part="wrap"]');
+    if (wrap) wrap.setAttribute('for', input.id);
     var saved = savedPrimitiveDoc(selectedStyle);
     var current = currentDraftValue(spec.path);
     input.value = (current && typeof current.value === 'number') ? current.value : (saved[spec.path] && saved[spec.path].$value && saved[spec.path].$value.value) || spec.min || 0;
+    input.min = String(spec.min || 0);
+    input.max = String(spec.max == null ? 100 : spec.max);
+    input.step = '1';
     input.addEventListener('input', function () {
       var next = Number(input.value);
       if (!isFinite(next) || next < (spec.min || 0) || next > (spec.max == null ? next : spec.max)) {
@@ -1109,18 +1270,27 @@
       markDirty();
       applyOverrides();
     });
-    field.appendChild(input);
-    field.appendChild(el('span', { class: 'review-help' }, (spec.min || 0) + '–' + (spec.max == null ? '∞' : spec.max) + ' px'));
-    field.appendChild(el('p', { class: 'review-error', id: spec.path + '-error', hidden: true }, state.fieldErrors[spec.path] || ''));
+    var help = field.querySelector('[data-ui-part="help"]');
+    if (help) help.textContent = (spec.min || 0) + '–' + (spec.max == null ? '∞' : spec.max) + ' px';
+    var err = field.querySelector('[data-ui-part="error"]');
+    if (err) {
+      err.id = spec.path + '-error';
+      err.textContent = state.fieldErrors[spec.path] || '';
+      err.hidden = !state.fieldErrors[spec.path];
+    }
     panel.appendChild(field);
   }
 
   function renderFamilyField(panel, spec) {
     var name = friendlyName(spec.path);
-    var field = el('label', { class: 'review-field', for: 'appearance-' + spec.path }, null);
+    var field = instantiate('review-family-field');
     field.setAttribute('title', spec.path);
-    field.appendChild(el('span', { class: 'field-label' }, name));
-    var control = el('select', { class: 'review-select', id: 'appearance-' + spec.path });
+    var nameNode = field.querySelector('[data-ui-part="name"]');
+    if (nameNode) nameNode.textContent = name;
+    var control = field.querySelector('[data-ui-part="control"]');
+    control.id = 'appearance-' + spec.path;
+    var wrap = field.querySelector('[data-ui-part="wrap"]');
+    if (wrap) wrap.setAttribute('for', control.id);
     (spec.choices || []).forEach(function (choice) {
       var option = el('option', { value: choice.join(',') }, choice.join(' + '));
       var current = currentDraftValue(spec.path);
@@ -1136,27 +1306,35 @@
       markDirty();
       applyOverrides();
     });
-    field.appendChild(control);
     panel.appendChild(field);
   }
 
-  function renderAppearanceDisclosure(inspector) {
-    var disclosure = el('details', { class: 'review-disclosure' });
-    disclosure.appendChild(el('summary', null, 'Appearance'));
-    var panel = el('div', { class: 'appearance-panel' });
+  function renderAppearancePanel() {
+    var inspector = slot('inspector');
+    if (!inspector) return;
+    var panel = inspector.querySelector('[data-review-host="appearance-panel"]');
+    if (!panel) return;
+    panel.innerHTML = '';
     (tokenMeta.editable || []).forEach(function (spec) {
       if (spec.kind === 'color') renderColorField(panel, spec);
       else if (spec.kind === 'dimension') renderDimensionField(panel, spec);
       else renderFamilyField(panel, spec);
     });
-    var styleField = el('label', { class: 'review-field', for: 'style-select' }, null);
-    styleField.appendChild(el('span', { class: 'field-label' }, 'Preview style'));
-    var select = el('select', { class: 'review-select', id: 'style-select' });
-    (PRESENTATION.reviewStyles || ['neutral-light']).forEach(function (id) {
-      var option = el('option', { value: id }, id);
-      if (id === selectedStyle) option.selected = true;
-      select.appendChild(option);
-    });
+    bindStyleSelect();
+  }
+
+  function bindStyleSelect() {
+    var select = byId('style-select');
+    if (!select) return;
+    if (select.options.length === 0) {
+      (PRESENTATION.reviewStyles || ['neutral-light']).forEach(function (id) {
+        var option = el('option', { value: id }, id);
+        select.appendChild(option);
+      });
+    }
+    select.value = selectedStyle;
+    if (select.dataset.bound === 'true') return;
+    select.dataset.bound = 'true';
     select.addEventListener('change', function () {
       selectedStyle = select.value;
       ownDraft().selectedStyle = selectedStyle;
@@ -1164,49 +1342,31 @@
       applyOverrides();
       mountShell();
     });
-    styleField.appendChild(select);
-    panel.appendChild(styleField);
-    disclosure.appendChild(panel);
-    inspector.appendChild(disclosure);
   }
 
-  function renderFilesDisclosure(inspector) {
-    var disclosure = el('details', { class: 'review-disclosure' });
-    disclosure.appendChild(el('summary', null, 'Files'));
-    var importField = el('label', { class: 'review-field', for: 'import-presentation' }, null);
-    importField.appendChild(el('span', { class: 'field-label' }, 'Import presentation'));
-    var importInput = el('input', {
-      class: 'review-file-input', type: 'file', id: 'import-presentation', accept: 'application/json',
-    });
+  function bindFiles() {
+    var importInput = byId('import-presentation');
+    if (!importInput || importInput.dataset.bound === 'true') return;
+    importInput.dataset.bound = 'true';
     importInput.addEventListener('change', importPresentation);
-    importField.appendChild(importInput);
-    importField.appendChild(el('span', { class: 'review-help' }, 'JSON presentation file. A canceled selection changes nothing.'));
-    importField.appendChild(el('p', { class: 'review-error', id: 'import-presentation-error', hidden: true }, state.fieldErrors['import-presentation'] || ''));
-    disclosure.appendChild(importField);
-    inspector.appendChild(disclosure);
   }
 
   function renderStatus() {
     var status = slot('status');
     if (!status) return;
-    status.innerHTML = '';
-    var bar = el('p', { class: 'review-footer-line' });
-    bar.appendChild(document.createTextNode('Plan ' + planRevision + ' · review ' + reviewRevision + ' · style ' + selectedStyle));
-    status.appendChild(bar);
-    var outcome = el('p', { class: 'review-outcome', id: 'save-outcome', hidden: true }, state.outcome || '');
-    if (state.outcome) outcome.hidden = false;
-    status.appendChild(outcome);
-    var sources = el('details', { class: 'review-disclosure' });
-    sources.appendChild(el('summary', null, 'Sources and revisions'));
-    var list = el('dl', { class: 'sources' });
-    list.appendChild(el('dt', null, 'Source plan'));
-    list.appendChild(el('dd', null, sourceRef + ' · revision ' + planRevision));
-    list.appendChild(el('dt', null, 'Review'));
-    list.appendChild(el('dd', null, 'revision ' + reviewRevision));
-    list.appendChild(el('dt', null, 'Approval'));
-    list.appendChild(el('dd', null, 'Approval is recorded in the source plan; this view is not approval evidence.'));
-    sources.appendChild(list);
-    status.appendChild(sources);
+    var bar = status.querySelector('.review-footer-line');
+    if (bar) bar.textContent = 'Plan ' + planRevision + ' · review ' + reviewRevision + ' · style ' + selectedStyle;
+    var outcome = byId('save-outcome');
+    if (outcome) {
+      outcome.textContent = state.outcome || '';
+      outcome.hidden = !state.outcome;
+    }
+    var sources = status.querySelector('dl.sources');
+    if (sources) {
+      var cells = sources.querySelectorAll('dd');
+      if (cells[0]) cells[0].textContent = sourceRef + ' · revision ' + planRevision;
+      if (cells[1]) cells[1].textContent = 'revision ' + reviewRevision;
+    }
   }
 
   /* ---------- persistence ---------- */
@@ -1290,7 +1450,7 @@
       return window.fetch('api/export', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Review-Token': token },
-        body: '{}',
+        body: '{}'
       }).then(function (response) {
         if (!response.ok) throw new Error('export failed: ' + response.status);
         return response.json();
@@ -1352,6 +1512,10 @@
     }
     var modeScript = clone.querySelector('#sitemap-mode');
     if (modeScript) modeScript.textContent = 'window.__sitemapMode="snapshot";';
+    var live = clone.querySelector('#actions-live');
+    if (live) live.setAttribute('hidden', '');
+    var snapshot = clone.querySelector('#actions-snapshot');
+    if (snapshot) snapshot.removeAttribute('hidden');
     var override = clone.querySelector('#draft-overrides');
     if (!override && state.dirty) {
       var cssNames = PRESENTATION.tokenCssNames || {};
@@ -1478,7 +1642,6 @@
     }
     throw new Error('import token type mismatch: ' + path);
   }
-
   /* ---------- hash and live updates ---------- */
 
   function syncHash() {
@@ -1516,9 +1679,14 @@
     }
     var type = params.get('type');
     state.type = type || (state.page ? (pageById(state.page) || {}).type || null : null);
-    renderNavigation();
+    setTabForView(state.view);
     renderCanvas();
     renderInspector();
+  }
+
+  function setTabForView(view) {
+    var tabId = TAB_IDS[view] || TAB_IDS.sitemap;
+    setTabSelected(tabId);
   }
 
   function selectedFlowById(id) {
@@ -1544,7 +1712,7 @@
       state.type = window.decodeURIComponent(href.slice(6));
       state.view = 'types';
       syncHash();
-      renderNavigation();
+      setTabForView('types');
       renderCanvas();
       renderInspector();
       event.preventDefault();

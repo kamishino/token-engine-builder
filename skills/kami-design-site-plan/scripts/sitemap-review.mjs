@@ -53,6 +53,18 @@ function scriptDir(importMetaUrl) {
 function skillRoot(importMetaUrl) {
 	return resolve(scriptDir(importMetaUrl), "..");
 }
+function templatePath(importMetaUrl, ...segments) {
+	const root = skillRoot(importMetaUrl);
+	const direct = resolve(root, "templates", ...segments);
+	if (existsSync(direct)) return direct;
+	const bundleLocal = resolve(root, "kami-design-tokens", "templates", ...segments);
+	if (existsSync(bundleLocal)) return bundleLocal;
+	const fromShared = resolve(root, "shared", "templates", ...segments);
+	if (existsSync(fromShared)) return fromShared;
+	const fromParent = resolve(root, "..", "templates", ...segments);
+	if (existsSync(fromParent)) return fromParent;
+	return direct;
+}
 /** Resolve a user-supplied path against cwd (outputs/specs are cwd-relative by design). */
 function fromCwd(path) {
 	return resolve(process.cwd(), path);
@@ -68,6 +80,29 @@ function isMainModule(importMetaUrl, ...extraSuffixes) {
 		if (resolve(process.argv[1]) === resolve(fileURLToPath(importMetaUrl))) return true;
 	} catch {}
 	return false;
+}
+//#endregion
+//#region src/shared/ui.ts
+function escapeHtmlText$1(value) {
+	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+/**
+* Bind a template with `{{text:name}}` (HTML-escaped) and `{{html:name}}`
+* (trusted, already-rendered source fragment) markers. Unknown or missing
+* markers throw naming the marker; nothing is silently emitted.
+*/
+function renderKamiTemplate(template, text, fragments = {}) {
+	return template.replace(/\{\{([A-Za-z]+):([A-Za-z0-9_-]+)\}\}/g, (match, kind, name) => {
+		if (kind !== "text" && kind !== "html") throw new Error(`shared UI template marker unknown: ${match}`);
+		if (kind === "text") {
+			const value = text[name];
+			if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
+			return escapeHtmlText$1(value);
+		}
+		const value = fragments[name];
+		if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
+		return value;
+	});
 }
 //#endregion
 //#region src/shared/website-plan.ts
@@ -36755,139 +36790,106 @@ function loadTokenTree(tokensDir, options) {
 }
 //#endregion
 //#region src/shared/visualizer.ts
+/**
+* Interactive visualizer surface: zero-dep single-file HTML previewing color
+* ramps, typography, and components under the reader's theme.
+*/
+var VISUALIZER_TEMPLATES = [
+	"document.html",
+	"specimen-vars.html",
+	"ramp-group.html",
+	"ramp-step.html",
+	"hex-chip.html",
+	"oklch-value.html",
+	"badges.html",
+	"badge.html",
+	"semantic-group.html",
+	"semantic-row.html",
+	"type-header.html",
+	"type-table.html",
+	"type-step.html",
+	"weights.html",
+	"weight.html",
+	"empty.html"
+];
+function visualizerTemplateDir() {
+	return templatePath(import.meta.url, "visualizer");
+}
+function loadVisualizerTemplates() {
+	const dir = visualizerTemplateDir();
+	const out = {};
+	for (const name of VISUALIZER_TEMPLATES) try {
+		out[name] = readFileSync(join(dir, name), "utf8");
+	} catch (error) {
+		throw new Error(`shared visualizer template missing: visualizer/${name}`, { cause: error });
+	}
+	return out;
+}
+function emptyState(t, message) {
+	return renderKamiTemplate(t["empty.html"], { message });
+}
+function shortSemanticName(path) {
+	return path.startsWith("semantic.color.") ? path.slice(15) : path;
+}
+function renderRampStep(t, s) {
+	const badges = s.semantics.length === 0 ? "" : renderKamiTemplate(t["badges.html"], {}, { badges: s.semantics.map((sem) => renderKamiTemplate(t["badge.html"], {
+		full: sem,
+		short: shortSemanticName(sem)
+	})).join("") });
+	return renderKamiTemplate(t["ramp-step.html"], {
+		step: s.step,
+		value: s.value,
+		stepColor: Number(s.step) >= 600 ? "#fff" : "#000"
+	}, {
+		hex: s.hex ? renderKamiTemplate(t["hex-chip.html"], { hex: s.hex }) : "",
+		oklch: renderKamiTemplate(t["oklch-value.html"], { value: s.value }),
+		badges
+	});
+}
+function renderSemantics(t, groups) {
+	if (groups.length === 0) return emptyState(t, "No semantic color tokens in this theme.");
+	return groups.map(({ group, roles }) => renderKamiTemplate(t["semantic-group.html"], { group }, { rows: roles.map((r) => renderKamiTemplate(t["semantic-row.html"], {
+		swatch: r.value,
+		role: shortSemanticName(r.path),
+		hex: r.hex ?? "—",
+		value: r.value,
+		source: r.source ? `{${r.source}}` : "—"
+	})).join("") })).join("");
+}
 function renderVisualizerHtml(model) {
-	const rampHtml = model.ramps.length === 0 ? "<p style=\"color:var(--text-muted);\">No color ramp tokens in this theme.</p>" : model.ramps.map(({ group, steps }) => {
-		return `<div style="margin-bottom:1.5rem;"><h3 style="font-size:1rem;margin-bottom:0.5rem;text-transform:capitalize;">${group}</h3><div style="display:flex;gap:6px;flex-wrap:wrap;">${steps.map((s) => {
-			const hexHtml = s.hex ? `<span style="font-family:monospace;font-size:10px;margin-top:2px;font-weight:600;">${s.hex}</span>` : "";
-			const oklchHtml = `<span style="font-size:10px;color:var(--text-muted);word-break:break-all;">${s.value}</span>`;
-			const badgesHtml = s.semantics.length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:2px;margin-top:4px;">` + s.semantics.map((sem) => {
-				return `<span style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:1px 4px;border-radius:9999px;font-size:10px;" title="${sem}">${sem.startsWith("semantic.color.") ? sem.slice(15) : sem}</span>`;
-			}).join("") + `</div>` : "";
-			return `<div style="flex:1;min-width:92px;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:4px;padding:4px;background:var(--surface);box-sizing:border-box;"><div style="height:50px;background:${s.value};display:flex;align-items:flex-end;padding:4px;font-size:10px;font-weight:600;color:${Number(s.step) >= 600 ? "#fff" : "#000"};border-radius:2px;"><span>${s.step}</span></div><div style="display:flex;flex-direction:column;margin-top:4px;">${hexHtml}${oklchHtml}${badgesHtml}</div></div>`;
-		}).join("")}</div></div>`;
-	}).join("");
-	const semanticsHtml = model.semantics.length === 0 ? "<p style=\"color:var(--text-muted);\">No semantic color tokens in this theme.</p>" : model.semantics.map(({ group, roles }) => {
-		return `<div style="margin-bottom:1.5rem;"><h3 style="font-size:1rem;margin-bottom:0.5rem;text-transform:capitalize;">${group}</h3><table style="width:100%;border-collapse:collapse;font-size:0.875rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;"><thead><tr style="background:var(--surface);color:var(--text-muted);border-bottom:1px solid var(--border);text-align:left;"><th style="padding:0.5rem;"></th><th style="padding:0.5rem;">Role</th><th style="padding:0.5rem;">HEX</th><th style="padding:0.5rem;">Value</th><th style="padding:0.5rem;">Source</th></tr></thead><tbody>${roles.map((r) => {
-			const shortRole = r.path.startsWith("semantic.color.") ? r.path.slice(15) : r.path;
-			const hexText = r.hex ?? "—";
-			const sourceText = r.source ? `{${r.source}}` : "—";
-			return `<tr style="border-bottom:1px solid var(--border);"><td style="padding:0.5rem;width:32px;"><div style="width:24px;height:24px;background:${r.value};border:1px solid var(--border);border-radius:4px;"></div></td><td style="padding:0.5rem;font-family:monospace;font-size:0.875rem;">${shortRole}</td><td style="padding:0.5rem;font-family:monospace;font-size:0.875rem;">${hexText}</td><td style="padding:0.5rem;font-size:0.875rem;color:var(--text-muted);word-break:break-all;">${r.value}</td><td style="padding:0.5rem;font-family:monospace;font-size:0.875rem;color:var(--text-muted);">${sourceText}</td></tr>`;
-		}).join("")}</tbody></table></div>`;
-	}).join("");
-	const typographyStepsHtml = model.typography.steps.length === 0 ? "<p style=\"color:var(--text-muted);\">No typography tokens in this theme.</p>" : "<table style=\"width:100%;border-collapse:collapse;font-size:0.875rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;\"><thead><tr style=\"background:var(--surface);color:var(--text-muted);border-bottom:1px solid var(--border);text-align:left;\"><th style=\"padding:0.5rem;\">Step</th><th style=\"padding:0.5rem;\">Specimen</th><th style=\"padding:0.5rem;\">Size</th><th style=\"padding:0.5rem;\">Line height</th></tr></thead><tbody>" + model.typography.steps.map((s) => {
-		const lh = s.lineHeight ?? "—";
-		return `<tr style="border-bottom:1px solid var(--border);"><td style="padding:0.5rem;font-weight:600;width:60px;">${s.step}</td><td style="padding:0.5rem;overflow:hidden;"><span style="font-family:var(--font);font-size:${s.fontSize};line-height:${s.lineHeight ?? "inherit"};white-space:nowrap;">Aa</span></td><td style="padding:0.5rem;font-family:monospace;font-size:0.875rem;width:90px;">${s.fontSize}</td><td style="padding:0.5rem;font-family:monospace;font-size:0.875rem;color:var(--text-muted);width:90px;">${lh}</td></tr>`;
-	}).join("") + `</tbody></table>`;
-	const weightsHtml = model.typography.weights.length > 0 ? `<div style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;margin-top:1rem;padding:0.75rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">${model.typography.weights.map((w) => `<span style="font-family:var(--font);font-size:1rem;font-weight:${w.value};">Aa <span style="font-size:0.75rem;color:var(--text-muted);font-weight:normal;">(${w.name} ${w.value})</span></span>`).join("")}</div>` : "";
-	const typographyHtml = `<p style="margin-bottom:1rem;">Font family: <code style="font-family:var(--font);font-weight:600;">${model.typography.fontFamily}</code></p>` + typographyStepsHtml + (model.typography.steps.length > 0 ? weightsHtml : "");
-	return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${model.name} — Visualizer (${model.label})</title>
-  <style>
-    :root {
-      --bg: ${model.cssVars.bg};
-      --surface: ${model.cssVars.surface};
-      --text: ${model.cssVars.text};
-      --text-muted: ${model.cssVars.textMuted};
-      --primary: ${model.cssVars.primary};
-      --primary-text: ${model.cssVars.primaryText};
-      --border: ${model.cssVars.border};
-      --radius: ${model.cssVars.radius};
-      --font: ${model.cssVars.font};
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font);
-      margin: 0;
-      padding: 2rem;
-      line-height: 1.5;
-    }
-    .container { max-width: 960px; margin: 0 auto; }
-    h1 { font-size: 1.875rem; margin-bottom: 0.25rem; }
-    h2 { font-size: 1.25rem; margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .specimen-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.5rem;
-      margin-top: 1rem;
-    }
-    .btn {
-      background: var(--primary);
-      color: var(--primary-text);
-      border: none;
-      border-radius: var(--radius);
-      padding: 0.5rem 1rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-block;
-    }
-    .btn:hover { opacity: 0.9; }
-    .input-field {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.5rem 0.75rem;
-      color: var(--text);
-      width: 100%;
-      max-width: 320px;
-      box-sizing: border-box;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>${model.name} Visualizer</h1>
-    <p style="color:var(--text-muted);margin-top:0;">Theme: <strong>${model.label}</strong> — generated by token-engine-builder for visual inspection</p>
-
-    <h2>1. Color Ramps</h2>
-    ${rampHtml}
-
-    <h2>2. Semantic Colors</h2>
-    ${semanticsHtml}
-
-    <h2>3. Typography</h2>
-    ${typographyHtml}
-
-    <h2>4. Component Specimens</h2>
-    <div class="specimen-card">
-      <h3 style="margin-top:0;">Card Specimen</h3>
-      <p style="color:var(--text-muted);">This card tests surface background, borders, radius, and typography bindings.</p>
-      <div style="display:flex;gap:1rem;align-items:center;margin-top:1rem;">
-        <button class="btn">Action Button</button>
-        <input type="text" class="input-field" placeholder="Input specimen..." value="Sample text" />
-      </div>
-      <div style="display:flex;gap:0.75rem;align-items:center;margin-top:1rem;flex-wrap:wrap;">
-        <span style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.25rem 0.5rem;border-radius:9999px;font-size:0.75rem;font-weight:600;">Status Badge</span>
-        <div style="background:var(--bg);border:1px solid var(--border);color:var(--text-muted);width:32px;height:32px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:0.875rem;font-weight:600;">JD</div>
-        <div style="background:var(--text);color:var(--bg);padding:0.25rem 0.5rem;border-radius:var(--radius);font-size:0.75rem;">Tooltip helper</div>
-      </div>
-      <div style="background:var(--bg);border-left:4px solid var(--primary);padding:0.75rem 1rem;border-radius:var(--radius);margin-top:1rem;font-size:0.875rem;color:var(--text);">
-        <strong>Alert Banner:</strong> System tokens active and certified.
-      </div>
-      <table style="width:100%;margin-top:1rem;border-collapse:collapse;font-size:0.875rem;">
-        <thead>
-          <tr style="background:var(--surface);color:var(--text-muted);border-bottom:1px solid var(--border);">
-            <th style="padding:0.5rem;text-align:left;">Role</th>
-            <th style="padding:0.5rem;text-align:left;">Token</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr style="border-bottom:1px solid var(--border);">
-            <td style="padding:0.5rem;">Surface</td>
-            <td style="padding:0.5rem;font-family:monospace;">var(--surface)</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</body>
-</html>
-`;
+	const t = loadVisualizerTemplates();
+	const rampHtml = model.ramps.length === 0 ? emptyState(t, "No color ramp tokens in this theme.") : model.ramps.map(({ group, steps }) => renderKamiTemplate(t["ramp-group.html"], { group }, { chips: steps.map((s) => renderRampStep(t, s)).join("") })).join("");
+	const semanticsHtml = renderSemantics(t, model.semantics);
+	const typeStepsHtml = model.typography.steps.length === 0 ? emptyState(t, "No typography tokens in this theme.") : renderKamiTemplate(t["type-table.html"], {}, { rows: model.typography.steps.map((s) => renderKamiTemplate(t["type-step.html"], {
+		step: s.step,
+		fontSize: s.fontSize,
+		lineHeight: s.lineHeight ?? "inherit",
+		lineHeightValue: s.lineHeight ?? "—"
+	})).join("") });
+	const weightsHtml = model.typography.weights.length > 0 ? renderKamiTemplate(t["weights.html"], {}, { weights: model.typography.weights.map((w) => renderKamiTemplate(t["weight.html"], {
+		name: w.name,
+		value: w.value
+	})).join("") }) : "";
+	const typographyHtml = renderKamiTemplate(t["type-header.html"], { fontFamily: model.typography.fontFamily }) + typeStepsHtml + (model.typography.steps.length > 0 ? weightsHtml : "");
+	return renderKamiTemplate(t["document.html"], {
+		name: model.name,
+		label: model.label
+	}, {
+		specimenVars: renderKamiTemplate(t["specimen-vars.html"], {
+			bg: model.cssVars.bg,
+			surface: model.cssVars.surface,
+			text: model.cssVars.text,
+			textMuted: model.cssVars.textMuted,
+			primary: model.cssVars.primary,
+			primaryText: model.cssVars.primaryText,
+			border: model.cssVars.border,
+			radius: model.cssVars.radius,
+			font: model.cssVars.font
+		}),
+		ramps: rampHtml,
+		semantics: semanticsHtml,
+		typography: typographyHtml
+	});
 }
 //#endregion
 //#region src/shared/compiler.ts
@@ -38029,6 +38031,65 @@ function checkStyleShell(template, style) {
 		const matches = template.split(`data-review-slot="${slot}"`).length - 1;
 		if (matches !== 1) fail$1(`style "${style}" template needs exactly one "${slot}" slot, found ${matches}`);
 	}
+	const mainIds = template.split("id=\"review-main\"").length - 1;
+	if (mainIds !== 1) fail$1(`style "${style}" template needs exactly one "review-main" main landmark, found ${mainIds}`);
+}
+var REQUIRED_DOCUMENT_PARTS = [
+	"header",
+	"navigation",
+	"canvas",
+	"inspector",
+	"status"
+];
+var REQUIRED_DOCUMENT_IDS = [
+	"draft-state",
+	"action-save",
+	"action-export",
+	"action-reset",
+	"action-download",
+	"action-download-html",
+	"actions-live",
+	"actions-snapshot",
+	"tab-sitemap",
+	"tab-types",
+	"tab-journeys",
+	"review-panel-sitemap",
+	"review-panel-types",
+	"review-panel-journeys",
+	"region-add",
+	"region-label",
+	"region-kind",
+	"region-note",
+	"region-label-error",
+	"region-note-error",
+	"style-select",
+	"import-presentation",
+	"import-presentation-error",
+	"save-outcome"
+];
+var REQUIRED_DOCUMENT_TEMPLATES = [
+	"review-outline-node",
+	"review-map-row",
+	"review-region",
+	"review-journey-step",
+	"review-color-field",
+	"review-dimension-field",
+	"review-family-field"
+];
+/** Validate the authored review document: one of each part, stable hook, and item template. */
+function checkReviewDocument(document) {
+	for (const part of REQUIRED_DOCUMENT_PARTS) {
+		const matches = document.split(`data-review-part="${part}"`).length - 1;
+		if (matches !== 1) fail$1(`review document needs exactly one "${part}" part, found ${matches}`);
+	}
+	for (const id of REQUIRED_DOCUMENT_IDS) {
+		const matches = document.split(`id="${id}"`).length - 1;
+		if (matches !== 1) fail$1(`review document needs exactly one id "${id}", found ${matches}`);
+	}
+	for (const id of REQUIRED_DOCUMENT_TEMPLATES) {
+		const matches = document.split(`<template id="${id}"`).length - 1;
+		if (matches !== 1) fail$1(`review document needs exactly one template "${id}", found ${matches}`);
+	}
 }
 /** Packaged review foundations under a skill package root. */
 function foundationDir(packageRoot) {
@@ -38040,6 +38101,11 @@ function applyCheckedEdit(tree, path, record) {
 }
 //#endregion
 //#region src/skills/kami-design-site-plan/scripts/lib/review.ts
+/**
+* Derived sitemap review: interactive HTML and FreeMind `.mm` views of a
+* validated website plan. The plan stays the single structural authority;
+* these artifacts are disposable review copies and never edit sources.
+*/
 var SitemapReviewError = class extends Error {
 	code;
 	constructor(code, message, options) {
@@ -38073,31 +38139,8 @@ function escapeXmlText(value, field) {
 	}
 	return out;
 }
-function buildModel(plan) {
-	const byId = /* @__PURE__ */ new Map();
-	for (const page of plan.pages) byId.set(page.id, {
-		page,
-		children: []
-	});
-	const roots = [];
-	for (const page of plan.pages) {
-		const node = byId.get(page.id);
-		if (page.parentId === void 0) roots.push(node);
-		else byId.get(page.parentId)?.children.push(node);
-	}
-	const requiredInternal = plan.pages.filter((p) => p.required && p.external === void 0);
-	return {
-		roots,
-		byId,
-		requiredInternal,
-		requiredTypes: [...new Set(requiredInternal.map((p) => p.type))].sort(),
-		external: plan.pages.filter((p) => p.external !== void 0),
-		optionalInternal: plan.pages.filter((p) => !p.required && p.external === void 0)
-	};
-}
 function renderSitemapHtml(options) {
 	const { plan, sourceRef, presentation, assets, mode } = options;
-	const model = buildModel(plan);
 	const modeLabel = mode === "live" ? "Live preview" : "Review snapshot";
 	const tokenMeta = {
 		editable: EDITABLE_PRIMITIVES.map(({ path, kind, min, max, unit, choices }) => ({
@@ -38127,7 +38170,18 @@ function renderSitemapHtml(options) {
 	};
 	const data = JSON.stringify(payload).replace(/</g, "\\u003c");
 	const tokenCss = Object.keys(presentation.tokenCss).map((style) => presentation.tokenCss[style]).join("\n");
-	return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${tokenCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app"></div>\n<header><p class="eyebrow">${modeLabel}</p><h1>${escapeHtmlText(plan.title)} — sitemap review</h1></header>\n<main><p class="source">Source plan: <code>${escapeHtmlText(sourceRef)}</code> · revision <code>${escapeHtmlText(plan.planRevision)}</code></p>\n<p class="disclaimer">Approval is recorded in the source plan; this view is not approval evidence.</p>\n<p>Planned coverage: ${model.requiredInternal.length} required internal destinations, ${model.requiredTypes.length} required internal page types, ${model.external.length} external boundaries, ${plan.flows.length} journeys.</p>\n<noscript><p>This review needs JavaScript for the connected hierarchy and schematic editors.</p></noscript></main>\n<script type="application/json" id="sitemap-presentation">${data}<\/script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};<\/script>\n<script>\n${assets.js}\n<\/script>\n</body>\n</html>\n`;
+	let documentHtml = renderKamiTemplate(assets.document, {
+		modeLabel,
+		title: `${plan.title} — sitemap review`,
+		identity: `Plan ${plan.planRevision} · review ${presentation.reviewRevision} · style ${presentation.selectedStyle}`,
+		sourcePlan: `${sourceRef} · revision ${plan.planRevision}`,
+		reviewId: `revision ${presentation.reviewRevision}`
+	});
+	const liveOpen = "<div class=\"review-actions\" id=\"actions-live\">";
+	const snapshotOpen = "<div class=\"review-actions\" id=\"actions-snapshot\" hidden>";
+	if (!documentHtml.includes(liveOpen) || !documentHtml.includes(snapshotOpen)) throw new SitemapReviewError(EXIT.VALIDATION, "review document is missing a mode action group");
+	if (mode === "snapshot") documentHtml = documentHtml.replace(liveOpen, "<div class=\"review-actions\" id=\"actions-live\" hidden>").replace(snapshotOpen, "<div class=\"review-actions\" id=\"actions-snapshot\">");
+	return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${assets.vendorCss}\n</style>\n<style>\n${tokenCss}\n</style>\n<style>\n${assets.sharedCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app" class="tabs kami-review-views">${documentHtml}</div>\n<script type="application/json" id="sitemap-presentation">${data}<\/script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};<\/script>\n<script>\n${assets.vendorRuntime}\n<\/script>\n<script>\n${assets.vendorTabs}\n<\/script>\n<script>\n${assets.js}\n<\/script>\n</body>\n</html>\n`;
 }
 function renderSitemapMm(plan, sourceRef) {
 	const lines = ["<map version=\"1.0.1\">"];
@@ -38371,6 +38425,7 @@ async function loadWorkspace(root) {
 		tokenCss[style] = compiled.css;
 		cssNames = compiled.cssNames;
 	}
+	checkReviewDocument(readText(join(srcDir, "review-document.html"), "review document"));
 	return {
 		descriptor,
 		root: rootAbs,
@@ -38544,9 +38599,16 @@ function renderLoaded(loaded, reviewRevision, savedTokens, assets, mode) {
 	};
 }
 function foundationAssets(srcDir) {
+	const uiDir = join(srcDir, "ui");
+	const vendorDir = join(uiDir, "vendor", "basecoat-1.1.0");
 	return {
 		css: readText(join(srcDir, "review.css"), "foundation review.css"),
-		js: readText(join(srcDir, "review.js"), "foundation review.js")
+		js: readText(join(srcDir, "review.js"), "foundation review.js"),
+		document: readText(join(srcDir, "review-document.html"), "foundation review-document.html"),
+		sharedCss: readText(join(uiDir, "presentation.css"), "foundation ui presentation.css"),
+		vendorCss: readText(join(vendorDir, "basecoat.cdn.min.css"), "foundation vendor stylesheet"),
+		vendorRuntime: readText(join(vendorDir, "basecoat.min.js"), "foundation vendor runtime"),
+		vendorTabs: readText(join(vendorDir, "tabs.min.js"), "foundation vendor tabs controller")
 	};
 }
 function writeMarker(publicDir, files) {
@@ -38885,10 +38947,7 @@ async function startSitemapReview(options) {
 				styleTokens: saved,
 				reviewRevision: nextRevision
 			},
-			assets: {
-				css: readFileSync(join(next.srcDir, "review.css"), "utf8"),
-				js: readFileSync(join(next.srcDir, "review.js"), "utf8")
-			},
+			assets: foundationAssets(next.srcDir),
 			mode: "live"
 		});
 	};
@@ -38913,6 +38972,7 @@ async function startSitemapReview(options) {
 						} catch (renderError) {
 							error = renderError instanceof Error ? renderError.message : String(renderError);
 							broadcastState();
+							if (!revalidateQueued) break;
 							continue;
 						}
 						error = null;

@@ -3,6 +3,7 @@
  * validated website plan. The plan stays the single structural authority;
  * these artifacts are disposable review copies and never edit sources.
  */
+import { renderKamiTemplate } from '../../../../shared/ui.js';
 import { type WebsitePlanMetadata, type WebsitePlanPage } from '../../../../shared/website-plan.js';
 import { EXIT, type ExitCode } from '../../../../shared/exit-codes.js';
 import {
@@ -110,15 +111,31 @@ export interface SitemapPresentation {
   reviewRevision: string;
 }
 
+export interface ReviewDocumentAssets {
+  /** Local layout CSS (`review.css`). */
+  css: string;
+  /** Planner binder (`review.js`). */
+  js: string;
+  /** Authored document source (`review-document.html`). */
+  document: string;
+  /** Shared presentation CSS (`kami-ui/presentation.css`). */
+  sharedCss: string;
+  /** Pinned vendor stylesheet. */
+  vendorCss: string;
+  /** Pinned Basecoat runtime. */
+  vendorRuntime: string;
+  /** Pinned Basecoat Tabs controller. */
+  vendorTabs: string;
+}
+
 export function renderSitemapHtml(options: {
   plan: WebsitePlanMetadata;
   sourceRef: string;
   presentation: SitemapPresentation;
-  assets: { css: string; js: string };
+  assets: ReviewDocumentAssets;
   mode: 'snapshot' | 'live';
 }): string {
   const { plan, sourceRef, presentation, assets, mode } = options;
-  const model = buildModel(plan);
   const modeLabel = mode === 'live' ? 'Live preview' : 'Review snapshot';
   const tokenMeta = {
     editable: EDITABLE_PRIMITIVES.map(({ path, kind, min, max, unit, choices }) => ({
@@ -152,7 +169,27 @@ export function renderSitemapHtml(options: {
   const tokenCss = (Object.keys(presentation.tokenCss) as ReviewStyleId[])
     .map((style) => presentation.tokenCss[style])
     .join('\n');
-  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${tokenCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app"></div>\n<header><p class="eyebrow">${modeLabel}</p><h1>${escapeHtmlText(plan.title)} — sitemap review</h1></header>\n<main><p class="source">Source plan: <code>${escapeHtmlText(sourceRef)}</code> · revision <code>${escapeHtmlText(plan.planRevision)}</code></p>\n<p class="disclaimer">Approval is recorded in the source plan; this view is not approval evidence.</p>\n<p>Planned coverage: ${model.requiredInternal.length} required internal destinations, ${model.requiredTypes.length} required internal page types, ${model.external.length} external boundaries, ${plan.flows.length} journeys.</p>\n<noscript><p>This review needs JavaScript for the connected hierarchy and schematic editors.</p></noscript></main>\n<script type="application/json" id="sitemap-presentation">${data}</script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};</script>\n<script>\n${assets.js}\n</script>\n</body>\n</html>\n`;
+  let documentHtml = renderKamiTemplate(
+    assets.document,
+    {
+      modeLabel,
+      title: `${plan.title} — sitemap review`,
+      identity: `Plan ${plan.planRevision} · review ${presentation.reviewRevision} · style ${presentation.selectedStyle}`,
+      sourcePlan: `${sourceRef} · revision ${plan.planRevision}`,
+      reviewId: `revision ${presentation.reviewRevision}`,
+    },
+  );
+  const liveOpen = '<div class="review-actions" id="actions-live">';
+  const snapshotOpen = '<div class="review-actions" id="actions-snapshot" hidden>';
+  if (!documentHtml.includes(liveOpen) || !documentHtml.includes(snapshotOpen)) {
+    throw new SitemapReviewError(EXIT.VALIDATION, 'review document is missing a mode action group');
+  }
+  if (mode === 'snapshot') {
+    documentHtml = documentHtml
+      .replace(liveOpen, '<div class="review-actions" id="actions-live" hidden>')
+      .replace(snapshotOpen, '<div class="review-actions" id="actions-snapshot">');
+  }
+  return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${assets.vendorCss}\n</style>\n<style>\n${tokenCss}\n</style>\n<style>\n${assets.sharedCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app" class="tabs kami-review-views">${documentHtml}</div>\n<script type="application/json" id="sitemap-presentation">${data}</script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};</script>\n<script>\n${assets.vendorRuntime}\n</script>\n<script>\n${assets.vendorTabs}\n</script>\n<script>\n${assets.js}\n</script>\n</body>\n</html>\n`;
 }
 
 export function renderSitemapMm(plan: WebsitePlanMetadata, sourceRef: string): string {

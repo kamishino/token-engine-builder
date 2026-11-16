@@ -2,14 +2,26 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import test from 'node:test';
-import { pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import test, { after } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { syncSkillPackages } from '../scripts/build-engine.mjs';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import { scaffoldReviewWorkspace } from '../src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts';
 
-const PACKAGE_ROOT = 'src/skills/kami-design-site-plan';
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Staged installable package: syncSkillPackages injects the shared UI resources. */
+function stagedPackageRoot() {
+  const root = mkdtempSync(join(tmpdir(), 'review-pkg-'));
+  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), ['kami-design-site-plan']);
+  return { root, packageRoot: join(root, 'stage', 'kami-design-site-plan') };
+}
+
+const staged = stagedPackageRoot();
+after(() => rmSync(staged.root, { recursive: true, force: true }));
+const PACKAGE_ROOT = staged.packageRoot;
 
 const PAGES = [
   { id: 'home', label: 'Home — entry point with a deliberately overlong label that must wrap inside its card', type: 'landing', required: true, reason: 'Entry' },
@@ -197,7 +209,15 @@ test('appearance edits validate inline, gate save, and reach computed styles', a
   const radiusAfter = await page.locator('#app .review-button.secondary').first().evaluate((node) => getComputedStyle(node).borderRadius);
   assert.notEqual(radiusBefore, radiusAfter, 'token override reaches computed styles');
   await input.fill('99');
-  await page.waitForSelector('#action-download-html:disabled, #action-save:disabled, .review-error:not([hidden])');
+  await page.waitForSelector('#primitive\\.dimension\\.radius-error:not([hidden])');
+  const invalidState = await page.evaluate(() => ({
+    message: document.getElementById('primitive.dimension.radius-error')?.textContent ?? '',
+    saveDisabled: document.getElementById('action-save')?.disabled ?? false,
+    exportDisabled: document.getElementById('action-export')?.disabled ?? false,
+  }));
+  assert.match(invalidState.message, /needs 0–12 px/);
+  assert.ok(invalidState.saveDisabled, 'invalid input gates Save');
+  assert.ok(invalidState.exportDisabled, 'invalid input gates Export');
 });
 
 test('live save persists a draft and reports its outcome', async (t) => {
@@ -217,4 +237,38 @@ test('live save persists a draft and reports its outcome', async (t) => {
   await page.waitForFunction(() => !document.querySelector('#save-outcome').hidden);
   const outcome = await page.locator('#save-outcome').textContent();
   assert.match(outcome || '', /Saved/);
+});
+
+test('authored document owns the shell and Basecoat tabs drive the views', async (t) => {
+  const { fixture, review } = await scaffoldUiReview();
+  t.after(() => rmSync(fixture.root, { recursive: true, force: true }));
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(pathToFileURL(review.htmlPath).href);
+  // The static document ships the controls; the binder only wires them.
+  const staticState = await page.evaluate(() => ({
+    templates: document.querySelectorAll('body > template[id^="review-"]').length,
+    basecoatTabs: document.querySelectorAll('#app.tabs.kami-review-views [role="tab"]').length,
+    appDisplay: getComputedStyle(document.getElementById('app')).display,
+  }));
+  assert.ok(staticState.templates >= 7, 'item templates survive the framing transplant');
+  assert.equal(staticState.basecoatTabs, 3);
+  assert.equal(staticState.appDisplay, 'block', 'local rule keeps the shell layout');
+  // Basecoat's controller owns roving focus and panel visibility.
+  await page.locator('#tab-sitemap').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.activeElement?.id === 'tab-types');
+  await page.waitForFunction(() => !document.getElementById('review-panel-types').hidden);
+  assert.equal(await page.locator('#tab-types').getAttribute('aria-selected'), 'true');
+  await page.keyboard.press('End');
+  await page.waitForFunction(() => document.activeElement?.id === 'tab-journeys');
+  assert.equal(await page.locator('#tab-journeys').getAttribute('aria-selected'), 'true');
+  // The bound view state follows the tabs into the hash.
+  const hash = await page.evaluate(() => window.location.hash);
+  assert.equal(hash, '#view=journeys');
+  // A deep link restores the tab and panel.
+  await page.goto(`${pathToFileURL(review.htmlPath).href}#view=types&type=landing`);
+  await page.waitForFunction(() => document.getElementById('tab-types').getAttribute('aria-selected') === 'true');
+  assert.equal(await page.locator('#review-panel-types').isVisible(), true);
 });

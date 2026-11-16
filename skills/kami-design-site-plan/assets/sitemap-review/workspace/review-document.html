@@ -1,0 +1,190 @@
+<div class="review-header-content" data-review-part="header">
+  <p class="eyebrow">{{text:modeLabel}}</p>
+  <h1>{{text:title}}</h1>
+  <div class="review-actions" id="actions-live">
+    <p class="draft-state" id="draft-state" hidden>Unsaved presentation changes</p>
+    <button class="review-button primary" type="button" id="action-save">Save</button>
+    <button class="review-button secondary" type="button" id="action-export">Export snapshot</button>
+    <button class="review-button ghost" type="button" id="action-reset">Reset</button>
+    <button class="review-button secondary" type="button" id="action-download">Download presentation</button>
+  </div>
+  <div class="review-actions" id="actions-snapshot" hidden>
+    <p class="draft-state" id="draft-state-snapshot" hidden>Unsaved presentation changes</p>
+    <button class="review-button primary" type="button" id="action-download-html">Download HTML</button>
+    <button class="review-button secondary" type="button" id="action-download-snapshot">Download presentation</button>
+    <button class="review-button ghost" type="button" id="action-reset-snapshot">Reset</button>
+  </div>
+</div>
+<div class="review-navigation-content" data-review-part="navigation">
+  <div class="review-tabs" role="tablist" aria-label="Review views">
+    <button class="review-tab" role="tab" id="tab-sitemap" aria-selected="true" aria-controls="review-panel-sitemap" tabindex="0">Sitemap</button>
+    <button class="review-tab" role="tab" id="tab-types" aria-selected="false" aria-controls="review-panel-types" tabindex="-1">Page types</button>
+    <button class="review-tab" role="tab" id="tab-journeys" aria-selected="false" aria-controls="review-panel-journeys" tabindex="-1">Journeys</button>
+  </div>
+</div>
+<div class="shell-body">
+  <div class="review-canvas" data-review-part="canvas">
+    <ul class="counts" data-review-host="counts"></ul>
+    <section role="tabpanel" id="review-panel-sitemap" aria-labelledby="tab-sitemap">
+      <h2>Sitemap</h2>
+      <div class="toolbar">
+        <div class="radio-group" role="radiogroup" aria-label="Sitemap layout">
+          <label class="radio-option"><input type="radio" name="sitemap-orientation" value="vertical" checked /> Vertical outline</label>
+          <label class="radio-option"><input type="radio" name="sitemap-orientation" value="horizontal" /> Horizontal map</label>
+        </div>
+        <button class="review-button secondary" type="button" data-review-action="expand-all">Expand all</button>
+        <button class="review-button secondary" type="button" data-review-action="collapse-all">Collapse all</button>
+      </div>
+      <div class="diagram-viewport" tabindex="0" data-review-host="sitemap-viewport" aria-label="Sitemap diagram, scrollable"></div>
+    </section>
+    <section role="tabpanel" id="review-panel-types" aria-labelledby="tab-types" hidden>
+      <h2>Page types</h2>
+      <div data-review-host="type-gallery"></div>
+      <div data-review-host="type-schematic"></div>
+    </section>
+    <section role="tabpanel" id="review-panel-journeys" aria-labelledby="tab-journeys" hidden>
+      <h2>Journeys</h2>
+      <div data-review-host="journeys"></div>
+    </section>
+  </div>
+  <div class="review-inspector-content" data-review-part="inspector">
+    <h2>Inspector</h2>
+    <details class="review-disclosure" open>
+      <summary>Details</summary>
+      <div data-review-host="details">
+        <p>Select a destination or page type.</p>
+      </div>
+    </details>
+    <section class="region-form" data-review-host="region-form" aria-label="Regions" hidden>
+      <h3 data-review-text="region-title">Regions</h3>
+      <p class="review-help" data-review-text="region-help" hidden></p>
+      <ol class="region-list" data-review-host="region-list"></ol>
+      <button class="review-button secondary" type="button" id="region-add">Add region</button>
+      <div class="region-edit" data-review-host="region-edit" hidden>
+        <label class="review-field" for="region-label">
+          <span class="field-label">Label</span>
+          <input class="review-input" type="text" id="region-label" maxlength="200" />
+          <p class="review-error" id="region-label-error" hidden></p>
+        </label>
+        <label class="review-field" for="region-kind">
+          <span class="field-label">Kind</span>
+          <select class="review-select" id="region-kind">
+            <option value="navigation">navigation</option>
+            <option value="content">content</option>
+            <option value="media">media</option>
+            <option value="list">list</option>
+            <option value="form">form</option>
+            <option value="action">action</option>
+            <option value="footer">footer</option>
+          </select>
+        </label>
+        <label class="review-field" for="region-note">
+          <span class="field-label">Note</span>
+          <textarea class="review-textarea" id="region-note" rows="2" maxlength="1000"></textarea>
+          <p class="review-error" id="region-note-error" hidden></p>
+        </label>
+      </div>
+    </section>
+    <details class="review-disclosure" data-review-host="appearance">
+      <summary>Appearance</summary>
+      <div class="appearance-panel" data-review-host="appearance-panel"></div>
+      <label class="review-field" for="style-select">
+        <span class="field-label">Preview style</span>
+        <select class="review-select" id="style-select"></select>
+      </label>
+    </details>
+    <details class="review-disclosure" data-review-host="files">
+      <summary>Files</summary>
+      <label class="review-field" for="import-presentation">
+        <span class="field-label">Import presentation</span>
+        <input class="review-file-input" type="file" id="import-presentation" accept="application/json" />
+        <span class="review-help">JSON presentation file. A canceled selection changes nothing.</span>
+        <p class="review-error" id="import-presentation-error" hidden></p>
+      </label>
+    </details>
+  </div>
+</div>
+<div class="review-footer-content" data-review-part="status">
+  <p class="review-footer-line">{{text:identity}}</p>
+  <p class="review-outcome" id="save-outcome" role="status" hidden></p>
+  <details class="review-disclosure">
+    <summary>Sources and revisions</summary>
+    <dl class="sources">
+      <dt>Source plan</dt>
+      <dd>{{text:sourcePlan}}</dd>
+      <dt>Review</dt>
+      <dd>{{text:reviewId}}</dd>
+      <dt>Approval</dt>
+      <dd>Approval is recorded in the source plan; this view is not approval evidence.</dd>
+    </dl>
+  </details>
+</div>
+<noscript><p>This review needs JavaScript for diagrams, editing and downloads. The plan reference above stays readable without it.</p></noscript>
+
+<template id="review-outline-node">
+  <li class="outline-node">
+    <div class="node-row">
+      <span class="toggle-spacer" data-ui-part="toggle" aria-hidden="true"></span>
+      <a class="node" data-ui-part="card" href="#">
+        <span class="node-label" data-ui-part="label"></span>
+        <span class="node-id" data-ui-part="id"></span>
+        <span class="badges" data-ui-part="markers"></span>
+      </a>
+    </div>
+    <ul class="outline-children" data-ui-part="children"></ul>
+  </li>
+</template>
+
+<template id="review-map-row">
+  <div class="hrow">
+    <div class="hnode">
+      <span class="toggle-spacer" data-ui-part="toggle" aria-hidden="true"></span>
+      <a class="node" data-ui-part="card" href="#">
+        <span class="node-label" data-ui-part="label"></span>
+        <span class="node-id" data-ui-part="id"></span>
+        <span class="badges" data-ui-part="markers"></span>
+      </a>
+    </div>
+    <div class="hkids" data-ui-part="children"></div>
+  </div>
+</template>
+
+<template id="review-region">
+  <div class="region">
+    <span class="region-kind" data-ui-part="kind"></span>
+    <span class="region-label" data-ui-part="label"></span>
+    <span class="region-note" data-ui-part="note"></span>
+  </div>
+</template>
+
+<template id="review-journey-step">
+  <li>
+    <span class="step-num" data-ui-part="num"></span>
+    <a data-ui-part="link" href="#"></a>
+    <span class="node-id" data-ui-part="id"></span>
+  </li>
+</template>
+
+<template id="review-color-field">
+  <fieldset class="review-field" data-ui-part="group">
+    <legend class="field-label" data-ui-part="name"></legend>
+    <div data-ui-part="axes"></div>
+    <p class="review-error" data-ui-part="error" hidden></p>
+  </fieldset>
+</template>
+
+<template id="review-dimension-field">
+  <label class="review-field" data-ui-part="wrap">
+    <span class="field-label" data-ui-part="name"></span>
+    <input class="review-input" type="number" step="1" data-ui-part="control" />
+    <span class="review-help" data-ui-part="help"></span>
+    <p class="review-error" data-ui-part="error" hidden></p>
+  </label>
+</template>
+
+<template id="review-family-field">
+  <label class="review-field" data-ui-part="wrap">
+    <span class="field-label" data-ui-part="name"></span>
+    <select class="review-select" data-ui-part="control"></select>
+  </label>
+</template>

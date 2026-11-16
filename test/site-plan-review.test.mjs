@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { parseWebsitePlan, websitePlanMetadata } from '../src/shared/website-plan.ts';
 import {
   checkTokenEdit,
@@ -15,6 +18,23 @@ import {
   renderSitemapMm,
   SitemapReviewError,
 } from '../src/skills/kami-design-site-plan/scripts/lib/review.ts';
+
+const reviewDocument = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'skills', 'kami-design-site-plan', 'assets', 'sitemap-review', 'workspace', 'review-document.html'),
+  'utf8',
+);
+
+function assets() {
+  return {
+    css: '.a{}',
+    js: '/*js*/',
+    document: reviewDocument,
+    sharedCss: '.b{}',
+    vendorCss: '.c{}',
+    vendorRuntime: '/*runtime*/',
+    vendorTabs: '/*tabs*/',
+  };
+}
 
 const PLAN = {
   kind: 'website-plan',
@@ -303,7 +323,7 @@ test('renderSitemapHtml embeds shells, token css, and revisioned data without ab
         'editorial-light': ':root{}',
       },
     }),
-    assets: { css: '.a{}', js: '/*js*/' },
+    assets: assets(),
     mode: 'snapshot',
   });
   assert.ok(html.includes('Review snapshot'));
@@ -311,11 +331,18 @@ test('renderSitemapHtml embeds shells, token css, and revisioned data without ab
   assert.ok(html.includes('--review'));
   assert.ok(!html.includes('/tmp/') && !html.includes('C:\\'));
   assert.ok(html.includes('window.__sitemapMode="snapshot"'));
+  assert.ok(html.includes('data-review-part="canvas"'), 'authored canvas content ships');
+  assert.ok(html.includes('id="review-panel-sitemap"'));
+  assert.ok(html.includes('id="review-panel-types"'));
+  assert.ok(html.includes('id="review-panel-journeys"'));
+  assert.ok(html.includes('id="action-save"'));
+  assert.ok(html.includes('<div class="review-actions" id="actions-live" hidden>'), 'snapshot hides live actions');
+  assert.ok(html.includes('<div class="review-actions" id="actions-snapshot">'), 'snapshot shows offline actions');
   const live = renderSitemapHtml({
     plan,
     sourceRef: '../plan.md',
     presentation: presentation({ pageTypes }),
-    assets: { css: '', js: '' },
+    assets: assets(),
     mode: 'live',
   });
   assert.ok(live.includes('window.__sitemapMode="live"'));

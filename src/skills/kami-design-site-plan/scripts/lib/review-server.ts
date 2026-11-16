@@ -29,6 +29,7 @@ import {
   computeLoadedRevision,
   copyRegularTree,
   exportSitemapReview,
+  foundationAssets,
   loadWorkspace,
   savedTokensFor,
   type LoadedWorkspace,
@@ -151,10 +152,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
         styleTokens: saved,
         reviewRevision: nextRevision,
       },
-      assets: {
-        css: readFileSync(join(next.srcDir, 'review.css'), 'utf8'),
-        js: readFileSync(join(next.srcDir, 'review.js'), 'utf8'),
-      },
+      assets: foundationAssets(next.srcDir),
       mode: 'live',
     });
   };

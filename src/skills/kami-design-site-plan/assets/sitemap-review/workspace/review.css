@@ -49,6 +49,10 @@ body {
   align-items: start;
 }
 
+#app.tabs.kami-review-views {
+  display: block;
+}
+
 #review-main,
 .review-inspector {
   min-width: 0;
