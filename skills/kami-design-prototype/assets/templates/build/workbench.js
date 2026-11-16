@@ -6446,9 +6446,18 @@ function f(e) {
 		params: new URLSearchParams(),
 		malformed: t
 	};
-	let n = t.slice(1), r = n.indexOf("?"), i = r === -1 ? n : n.slice(0, r), a = r === -1 ? "" : n.slice(r + 1);
+	let n = t.slice(1), r = n.indexOf("?"), i = r === -1 ? n : n.slice(0, r), a = r === -1 ? "" : n.slice(r + 1), o;
+	try {
+		o = decodeURIComponent(i);
+	} catch {
+		return {
+			id: null,
+			params: new URLSearchParams(),
+			malformed: t
+		};
+	}
 	return {
-		id: decodeURIComponent(i),
+		id: o,
 		params: new URLSearchParams(a)
 	};
 }
@@ -6492,7 +6501,7 @@ function m({ root: e, website: t, onPageChange: n } = {}) {
 		else if (b = p === null ? d() : a.get(p) ?? null, p !== null && !b) y = "invalid", v = h("Page not found", `No destination "${p}" is part of this prototype. Choose an available destination below.`, t.entry);
 		else if (!b) y = "invalid", v = h("No entry page", "This prototype has no entry page to open.", t.entry);
 		else if (b.external !== void 0) y = "external", v = h(`${b.label} happens outside this prototype`, b.external, t.entry);
-		else if (!b.render) y = "planned", v = h(`${b.label} is not built yet`, "This destination is part of the confirmed plan but has no prototype page yet.", t.entry);
+		else if (!b.render) y = "planned", v = h(`${b.label} is not built yet`, "This destination is part of the website plan but has no prototype page yet.", t.entry);
 		else {
 			let n = r.createElement("div");
 			n.className = "site-page", n.dataset.sitePage = b.id, e.append(n);
@@ -6539,7 +6548,7 @@ function g({ root: e, website: t, openPage: n } = {}) {
 	let o = r.createElement("h2");
 	o.id = "website-overview-heading", o.className = "section-heading", o.tabIndex = -1, o.textContent = "Website overview";
 	let s = r.createElement("p");
-	s.className = "section-note", s.textContent = t.stage === "style-trial" ? "Representative style trial. Destinations marked Planned are part of the confirmed plan but have no prototype page yet." : "Confirmed coverage with every required internal destination available.", a.append(o, s);
+	s.className = "section-note", s.textContent = t.stage === "style-trial" ? "Representative style trial. Destinations marked Planned are part of the website plan but have no prototype page yet." : "Every required internal destination in the website plan is available.", a.append(o, s);
 	let c = i.get(t.entry), l = t.pages.filter((e) => e.required && e.external === void 0), u = l.filter((e) => e.render), f = new Set(l.map((e) => e.type)), p = r.createElement("p");
 	p.className = "section-note", p.dataset.siteStage = t.stage, p.textContent = `Entry ${c?.label ?? t.entry} · ${u.length} of ${l.length} required internal destinations available · ${f.size} required page type${f.size === 1 ? "" : "s"} · ${t.flows.length} journey${t.flows.length === 1 ? "" : "s"}`, a.append(p);
 	function m(e) {
@@ -6616,8 +6625,8 @@ function g({ root: e, website: t, openPage: n } = {}) {
 		for (let e of t.flows) {
 			let t = r.createElement("dt");
 			t.textContent = e.label;
-			let n = r.createElement("dd");
-			n.textContent = `${e.pageIds.map((e) => i.get(e)?.label ?? e).join(" → ")} · success: ${e.success}`, o.append(t, n);
+			let n = r.createElement("dd"), a = e.pageIds.map((e) => i.get(e)?.label ?? e).join(" → "), s = Array.isArray(e.requiredStates) && e.requiredStates.length > 0 ? ` · required states: ${e.requiredStates.join(", ")}` : "", c = e.boundary === void 0 ? "" : ` · outside this prototype: ${e.boundary}`;
+			n.textContent = `${a} · success: ${e.success}${s}${c}`, o.append(t, n);
 		}
 		e.append(n, o), a.append(e);
 	}

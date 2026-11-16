@@ -1,6 +1,6 @@
 ---
 name: kami-design-prototype
-description: 'Build an independent design sandbox with Design System and Preview views. Use when exploring reusable components or testing a UI idea from a visual reference without changing the application.'
+description: 'Build or review an independent UI sandbox, Design System and multi-page Preview from references or a confirmed website plan, without changing the application. Use for visual exploration, prototype/catalog revisions and prototype interaction reviews; route undecided site structure to kami-design-site-plan.'
 license: MIT
 compatibility: '>=node-22.12'
 allowed-tools: 'Bash Read Write Edit Glob Grep'

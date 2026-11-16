@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
 import * as actualFS from "node:fs";
-import _fs, { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, watch, writeFileSync } from "node:fs";
+import _fs, { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, watch, writeFileSync } from "node:fs";
 import { basename, dirname, join, parse, posix, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
@@ -9,7 +9,7 @@ import process$1 from "node:process";
 import os, { homedir } from "node:os";
 import tty from "node:tty";
 import { channel, tracingChannel } from "node:diagnostics_channel";
-import { lstatSync as lstatSync$1, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync } from "fs";
+import { lstatSync as lstatSync$1, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync as realpathSync$1 } from "fs";
 import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promises";
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
@@ -69,17 +69,19 @@ function templatePath(importMetaUrl, ...segments) {
 function fromCwd(path) {
 	return resolve(process.cwd(), path);
 }
-/** True when the module is invoked directly from the CLI rather than imported. */
-function isMainModule(importMetaUrl, ...extraSuffixes) {
-	if (process.argv[1] === void 0) return false;
-	if (extraSuffixes.length > 0) {
-		const entry = process.argv[1].replace(/\\/g, "/");
-		return extraSuffixes.some((suffix) => entry.endsWith(suffix));
-	}
+/**
+* True when this module is the process entry point. Compares resolved
+* filesystem identity, so a symlinked executable still matches; anything that
+* cannot be compared as the same existing file is not the entry.
+*/
+function isMainModule(importMetaUrl) {
+	const entry = process.argv[1];
+	if (entry === void 0) return false;
 	try {
-		if (resolve(process.argv[1]) === resolve(fileURLToPath(importMetaUrl))) return true;
-	} catch {}
-	return false;
+		return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
+	} catch {
+		return false;
+	}
 }
 //#endregion
 //#region src/shared/ui.ts
@@ -14929,13 +14931,13 @@ var Minipass = class extends EventEmitter {
 };
 //#endregion
 //#region node_modules/path-scurry/dist/esm/index.js
-var realpathSync$1 = realpathSync.native;
+var realpathSync$2 = realpathSync$1.native;
 var defaultFS = {
 	lstatSync: lstatSync$1,
 	readdir,
 	readdirSync: readdirSync$1,
 	readlinkSync,
-	realpathSync: realpathSync$1,
+	realpathSync: realpathSync$2,
 	promises: {
 		lstat,
 		readdir: readdir$1,
@@ -38181,7 +38183,7 @@ function renderSitemapHtml(options) {
 	const snapshotOpen = "<div class=\"review-actions\" id=\"actions-snapshot\" hidden>";
 	if (!documentHtml.includes(liveOpen) || !documentHtml.includes(snapshotOpen)) throw new SitemapReviewError(EXIT.VALIDATION, "review document is missing a mode action group");
 	if (mode === "snapshot") documentHtml = documentHtml.replace(liveOpen, "<div class=\"review-actions\" id=\"actions-live\" hidden>").replace(snapshotOpen, "<div class=\"review-actions\" id=\"actions-snapshot\">");
-	return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${assets.vendorCss}\n</style>\n<style>\n${tokenCss}\n</style>\n<style>\n${assets.sharedCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app" class="tabs kami-review-views">${documentHtml}</div>\n<script type="application/json" id="sitemap-presentation">${data}<\/script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};<\/script>\n<script>\n${assets.vendorRuntime}\n<\/script>\n<script>\n${assets.vendorTabs}\n<\/script>\n<script>\n${assets.js}\n<\/script>\n</body>\n</html>\n`;
+	return `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${escapeHtmlText(plan.title)} — Sitemap review (${modeLabel})</title>\n<style>\n${assets.vendorCss}\n</style>\n<style id="sitemap-token-css">\n${tokenCss}\n</style>\n<style>\n${assets.sharedCss}\n</style>\n<style>\n${assets.css}\n</style>\n</head>\n<body data-review-style="${presentation.selectedStyle}">\n<div class="banner" id="live-banner" role="alert" hidden></div>\n<div id="app" class="tabs kami-review-views">${documentHtml}</div>\n<script type="application/json" id="sitemap-presentation">${data}<\/script>\n<script id="sitemap-mode">window.__sitemapMode=${JSON.stringify(mode)};<\/script>\n<script>\n${assets.vendorRuntime}\n<\/script>\n<script>\n${assets.vendorTabs}\n<\/script>\n<script>\n${assets.js}\n<\/script>\n</body>\n</html>\n`;
 }
 function renderSitemapMm(plan, sourceRef) {
 	const lines = ["<map version=\"1.0.1\">"];
@@ -38558,7 +38560,11 @@ function generatePageTypes(plan, patterns) {
 		})
 	};
 }
-function assemblePresentation(loaded, reviewRevision, styleTokens) {
+function sourceRefFor(fromDir, planAbs) {
+	return slash$1(relative(fromDir, planAbs));
+}
+/** One presentation projection over a loaded workspace, compiling saved tokens once. */
+function toPresentation(loaded, reviewRevision) {
 	return {
 		shells: loaded.shells,
 		tokenCss: loaded.tokenCss,
@@ -38566,36 +38572,21 @@ function assemblePresentation(loaded, reviewRevision, styleTokens) {
 		selectedStyle: loaded.descriptor.selectedStyle,
 		commonPatterns: loaded.patterns,
 		pageTypes: loaded.pageTypes,
-		styleTokens,
+		styleTokens: savedTokensFor(loaded),
 		reviewRevision
 	};
 }
-function sourceRefFor(fromDir, planAbs) {
-	return slash$1(relative(fromDir, planAbs));
-}
-function toPresentation(loaded, reviewRevision, savedTokens) {
-	const presentation = assemblePresentation(loaded, reviewRevision, savedTokens);
-	return {
-		shells: presentation.shells,
-		tokenCss: presentation.tokenCss,
-		cssNames: presentation.cssNames,
-		selectedStyle: presentation.selectedStyle,
-		commonPatterns: presentation.commonPatterns,
-		pageTypes: presentation.pageTypes,
-		styleTokens: savedTokens,
-		reviewRevision
-	};
-}
-function renderLoaded(loaded, reviewRevision, savedTokens, assets, mode) {
+function renderLoaded(loaded, reviewRevision, assets, mode) {
+	const sourceRef = sourceRefFor(loaded.publicDir, loaded.planAbs);
 	return {
 		html: renderSitemapHtml({
 			plan: loaded.plan,
-			sourceRef: sourceRefFor(loaded.publicDir, loaded.planAbs),
-			presentation: toPresentation(loaded, reviewRevision, savedTokens),
+			sourceRef,
+			presentation: toPresentation(loaded, reviewRevision),
 			assets,
 			mode
 		}),
-		mm: renderSitemapMm(loaded.plan, sourceRefFor(loaded.publicDir, loaded.planAbs))
+		mm: renderSitemapMm(loaded.plan, sourceRef)
 	};
 }
 function foundationAssets(srcDir) {
@@ -38622,7 +38613,7 @@ function writeMarker(publicDir, files) {
 }
 function publishPublicDir(loaded, reviewRevision) {
 	requireSavedTemplates(loaded);
-	const { html, mm } = renderLoaded(loaded, reviewRevision, savedTokensFor(loaded), foundationAssets(loaded.srcDir), "snapshot");
+	const { html, mm } = renderLoaded(loaded, reviewRevision, foundationAssets(loaded.srcDir), "snapshot");
 	checkPublicTree(loaded.publicDir, existsSync(loaded.publicDir) ? readPublicMarker(loaded.publicDir) : void 0);
 	const staging = mkdtempSync(join(dirname(loaded.publicDir), ".sitemap-review-build-"));
 	try {
@@ -38649,6 +38640,7 @@ function publishPublicDir(loaded, reviewRevision) {
 async function buildReviewWorkspace(root) {
 	const loaded = await loadWorkspace(root);
 	const reviewRevision = computeLoadedRevision(loaded);
+	readHubBlock(loaded);
 	const { htmlPath, mmPath } = publishPublicDir(loaded, reviewRevision);
 	refreshHubBlock(loaded, reviewRevision);
 	return {
@@ -38659,17 +38651,29 @@ async function buildReviewWorkspace(root) {
 		mmPath
 	};
 }
-/** Refresh the hub block after build when the hub exists; scaffold always creates it. */
-function refreshHubBlock(loaded, reviewRevision) {
+/** Read and validate this review's delimited hub block; absent hub is not an error. */
+function readHubBlock(loaded) {
 	const abs = hubPath(resolve(loaded.root, loaded.descriptor.workspacePath));
-	if (!existsSync(abs)) return;
+	if (!existsSync(abs)) return void 0;
 	const content = readFileSync(abs, "utf8");
 	const { start, end } = blockMarkers(loaded.descriptor.name);
 	const startIndex = content.indexOf(start);
 	const endIndex = content.indexOf(end);
-	if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) fail(EXIT.REFUSAL, `review hub block is malformed: ${abs}`);
+	const duplicates = content.split(start).length > 2 || content.split(end).length > 2;
+	if (startIndex === -1 || endIndex === -1 || endIndex < startIndex || duplicates) fail(EXIT.REFUSAL, `review hub block is malformed: ${abs}`);
+	return {
+		abs,
+		content,
+		start: startIndex,
+		end: endIndex
+	};
+}
+/** Refresh the hub block after build when the hub exists; scaffold always creates it. */
+function refreshHubBlock(loaded, reviewRevision) {
+	const hub = readHubBlock(loaded);
+	if (hub === void 0) return;
 	const block = renderHubBlock(loaded, reviewRevision);
-	writeFileSync(abs, `${content.slice(0, startIndex)}${block}${content.slice(endIndex + end.length)}`, "utf8");
+	writeFileSync(hub.abs, `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + blockMarkers(loaded.descriptor.name).end.length)}`, "utf8");
 }
 function copyFoundation(packageRoot, srcDir) {
 	copyRegularTree(foundationDir(packageRoot), srcDir, "review foundation");
@@ -38719,11 +38723,260 @@ async function scaffoldReviewWorkspace(options) {
 	writeHubBlock(workspaceAbs, name, options.packageRoot);
 	return buildReviewWorkspace(root);
 }
+function isJsonObject(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function sameTokenValue(current, next) {
+	if (Array.isArray(current) || Array.isArray(next)) {
+		if (!Array.isArray(current) || !Array.isArray(next) || current.length !== next.length) return false;
+		return current.every((entry, index) => entry === next[index]);
+	}
+	if (!isJsonObject(current) || !isJsonObject(next)) return current === next;
+	if ("components" in current || "components" in next) {
+		const a = current.components;
+		const b = next.components;
+		if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+		if (!a.every((entry, index) => entry === b[index])) return false;
+		if (current.colorSpace !== next.colorSpace) return false;
+		return (current.alpha ?? 1) === (next.alpha ?? 1);
+	}
+	if ("unit" in current || "unit" in next) return current.value === next.value && current.unit === next.unit;
+	return JSON.stringify(current) === JSON.stringify(next);
+}
+function sameTokenRecord(current, next) {
+	if (!isJsonObject(current)) return false;
+	return current.$type === next.$type && sameTokenValue(current.$value, next.$value);
+}
+/** Read an authored token leaf without flattening the file. */
+function readLeaf(tree, path) {
+	let current = tree;
+	for (const segment of path.split(".")) {
+		if (!isJsonObject(current)) return void 0;
+		current = current[segment];
+	}
+	return isJsonObject(current) ? current : void 0;
+}
+function parseCommitRequest(request) {
+	if (!isJsonObject(request)) fail(EXIT.VALIDATION, "save body must be an object");
+	if (typeof request.baseRevision !== "string" || request.baseRevision === "") fail(EXIT.VALIDATION, "save needs a baseRevision");
+	if (!REVIEW_STYLES.includes(request.selectedStyle)) fail(EXIT.VALIDATION, "save needs a known selectedStyle");
+	if (!Array.isArray(request.tokenEdits)) fail(EXIT.VALIDATION, "save needs a tokenEdits array");
+	const seen = /* @__PURE__ */ new Set();
+	const edits = [];
+	for (const raw of request.tokenEdits) {
+		if (!isJsonObject(raw)) fail(EXIT.VALIDATION, "save token edit must be an object");
+		if (typeof raw.path !== "string") fail(EXIT.VALIDATION, "save token edit needs a path");
+		const style = raw.style;
+		const checked = checkTokenEdit(style, raw.path, raw.$type, raw.$value);
+		const unique = `${style} ${raw.path}`;
+		if (seen.has(unique)) fail(EXIT.VALIDATION, `duplicate save edit for "${raw.path}"`);
+		seen.add(unique);
+		edits.push({
+			style,
+			spec: checked.spec,
+			path: raw.path,
+			record: checked.record
+		});
+	}
+	let pageTypesJson;
+	try {
+		pageTypesJson = JSON.stringify(request.pageTypes);
+	} catch {
+		fail(EXIT.VALIDATION, "save pageTypes must be JSON serializable");
+	}
+	const pageTypes = parsePageTypeDocument(pageTypesJson, "saved page types");
+	return {
+		baseRevision: request.baseRevision,
+		selectedStyle: request.selectedStyle,
+		edits,
+		pageTypes
+	};
+}
+function sourceDigest(srcDir) {
+	return JSON.stringify([...collectSources(srcDir).entries()].sort(([a], [b]) => a.localeCompare(b)));
+}
+function canonicalJsonString(value) {
+	return JSON.stringify(canonicalJson(value));
+}
+/**
+* Commit one reviewed presentation save. The operation owns validation,
+* sparse authorship, candidate compilation, conflict re-check, publication
+* and rollback; callers supply transport only.
+*/
+async function saveReviewPresentation(options) {
+	const rootAbs = resolve(options.root);
+	const checked = parseCommitRequest(options.request);
+	const current = await loadWorkspace(rootAbs);
+	const currentRevision = computeLoadedRevision(current);
+	if (currentRevision !== checked.baseRevision) fail(EXIT.REFUSAL, "presentation changed since this draft; reload before saving");
+	const beforeDescriptor = readText(join(rootAbs, REVIEW_JSON_NAME), "review descriptor");
+	const beforeSourcesDigest = sourceDigest(current.srcDir);
+	const beforeHub = readHubBlock(current);
+	const beforePageTypes = canonicalJsonString(current.pageTypes);
+	const editsByStyleFile = /* @__PURE__ */ new Map();
+	for (const edit of checked.edits) {
+		const file = tokenFileForEdit(join(current.srcDir, "styles", edit.style), edit.spec);
+		const list = editsByStyleFile.get(file) ?? [];
+		list.push(edit);
+		editsByStyleFile.set(file, list);
+	}
+	const staging = mkdtempSync(join(dirname(rootAbs), ".sitemap-review-save-"));
+	const stagingSrc = join(staging, "src");
+	let changed = false;
+	let pageTypesJsonFinal;
+	try {
+		copyRegularTree(current.srcDir, stagingSrc, "review sources");
+		for (const [liveFile, list] of editsByStyleFile) {
+			const rel = relative(current.srcDir, liveFile);
+			const stagedFile = join(stagingSrc, rel);
+			let tree;
+			try {
+				const parsed = JSON.parse(readFileSync(stagedFile, "utf8"));
+				if (!isJsonObject(parsed)) fail(EXIT.VALIDATION, `saved token file is not an object: ${stagedFile}`);
+				tree = parsed;
+			} catch (error) {
+				if (error instanceof SitemapReviewError) throw error;
+				fail(EXIT.VALIDATION, `saved token file is not valid JSON: ${stagedFile}`, { cause: error });
+			}
+			let fileChanged = false;
+			for (const edit of list) {
+				const leaf = readLeaf(tree, edit.path);
+				if (sameTokenRecord(leaf, edit.record)) continue;
+				const merged = {
+					...leaf ?? {},
+					$type: edit.record.$type,
+					$value: edit.record.$value
+				};
+				applyCheckedEdit(tree, edit.path, merged);
+				fileChanged = true;
+			}
+			if (fileChanged) {
+				writeFileSync(stagedFile, `${JSON.stringify(tree, null, 2)}\n`, "utf8");
+				changed = true;
+			}
+		}
+		if (canonicalJsonString(checked.pageTypes) !== beforePageTypes) {
+			pageTypesJsonFinal = `${JSON.stringify(checked.pageTypes, null, 2)}\n`;
+			writeFileSync(join(stagingSrc, REVIEW_PAGE_TYPES_NAME), pageTypesJsonFinal, "utf8");
+			changed = true;
+		}
+		const stagedDescriptor = {
+			...current.descriptor,
+			planPath: current.planAbs,
+			workspacePath: resolve(current.root, current.descriptor.workspacePath),
+			selectedStyle: checked.selectedStyle
+		};
+		writeFileSync(join(staging, REVIEW_JSON_NAME), `${JSON.stringify(stagedDescriptor, null, 2)}\n`, "utf8");
+		const candidate = await loadWorkspace(staging);
+		const candidateRevision = computeLoadedRevision(candidate);
+		requireSavedTemplates(candidate);
+		const assets = foundationAssets(candidate.srcDir);
+		renderSitemapHtml({
+			plan: candidate.plan,
+			sourceRef: sourceRefFor(current.publicDir, current.planAbs),
+			presentation: toPresentation(candidate, candidateRevision),
+			assets,
+			mode: "live"
+		});
+		if (!changed && checked.selectedStyle === current.descriptor.selectedStyle) return {
+			loaded: current,
+			presentation: toPresentation(current, currentRevision),
+			planRevision: current.plan.planRevision,
+			reviewRevision: currentRevision
+		};
+		const reloaded = await loadWorkspace(rootAbs);
+		const latestHub = readHubBlock(reloaded);
+		if (computeLoadedRevision(reloaded) !== currentRevision || readText(join(rootAbs, "review.json"), "review descriptor") !== beforeDescriptor || sourceDigest(reloaded.srcDir) !== beforeSourcesDigest || (latestHub?.content ?? null) !== (beforeHub?.content ?? null) || (latestHub?.abs ?? null) !== (beforeHub?.abs ?? null)) fail(EXIT.REFUSAL, "presentation changed during save; reload before saving");
+		const descriptorPath = join(rootAbs, REVIEW_JSON_NAME);
+		const finalDescriptor = {
+			kind: "sitemap-review-workspace",
+			schemaVersion: 1,
+			name: current.descriptor.name,
+			planPath: current.descriptor.planPath,
+			workspacePath: current.descriptor.workspacePath,
+			selectedStyle: checked.selectedStyle
+		};
+		const finalDescriptorText = `${JSON.stringify(finalDescriptor, null, 2)}\n`;
+		const backupSrc = join(staging, "backup-src");
+		const publicDir = current.publicDir;
+		const backupPublic = join(staging, "backup-public");
+		let sourcesReplaced = false;
+		let publicReplaced = false;
+		try {
+			renameSync(current.srcDir, backupSrc);
+			try {
+				renameSync(stagingSrc, current.srcDir);
+			} catch (error) {
+				renameSync(backupSrc, current.srcDir);
+				throw new SitemapReviewError(EXIT.GENERIC, `save failed to publish owned sources: ${rootAbs}`, { cause: error });
+			}
+			sourcesReplaced = true;
+			writeFileSync(descriptorPath, finalDescriptorText, "utf8");
+			if (existsSync(publicDir)) renameSync(publicDir, backupPublic);
+			publicReplaced = true;
+			const committed = {
+				...candidate,
+				root: current.root,
+				srcDir: current.srcDir,
+				publicDir,
+				planAbs: current.planAbs,
+				descriptor: current.descriptor.selectedStyle === checked.selectedStyle ? current.descriptor : {
+					...current.descriptor,
+					selectedStyle: checked.selectedStyle
+				}
+			};
+			publishPublicDir(committed, candidateRevision);
+			refreshHubBlock(committed, candidateRevision);
+			rmSync(staging, {
+				recursive: true,
+				force: true
+			});
+			return {
+				loaded: committed,
+				presentation: toPresentation(committed, candidateRevision),
+				planRevision: committed.plan.planRevision,
+				reviewRevision: candidateRevision
+			};
+		} catch (error) {
+			let rollback = "";
+			try {
+				if (publicReplaced) {
+					rmSync(publicDir, {
+						recursive: true,
+						force: true
+					});
+					if (existsSync(backupPublic)) renameSync(backupPublic, publicDir);
+				}
+				writeFileSync(descriptorPath, beforeDescriptor, "utf8");
+				if (sourcesReplaced) {
+					rmSync(current.srcDir, {
+						recursive: true,
+						force: true
+					});
+					renameSync(backupSrc, current.srcDir);
+				}
+			} catch (restoreError) {
+				rollback = `; rollback incomplete, backup retained at ${staging}: ${restoreError instanceof Error ? restoreError.message : String(restoreError)}`;
+			}
+			if (rollback === "") rmSync(staging, {
+				recursive: true,
+				force: true
+			});
+			throw new SitemapReviewError(EXIT.GENERIC, `${error instanceof Error ? error.message : String(error)}${rollback}`, { cause: error });
+		}
+	} catch (error) {
+		if (existsSync(staging)) rmSync(staging, {
+			recursive: true,
+			force: true
+		});
+		throw error;
+	}
+}
 async function exportSitemapReview(options) {
 	const loaded = await loadWorkspace(options.root);
 	requireSavedTemplates(loaded);
 	const reviewRevision = computeLoadedRevision(loaded);
-	const savedTokens = savedTokensFor(loaded);
+	readHubBlock(loaded);
 	const assets = foundationAssets(loaded.srcDir);
 	const defaultOut = join(loaded.root, "..", "..", "..", "reviews", loaded.descriptor.name, reviewRevision);
 	const outAbs = resolve(options.outDir ?? defaultOut);
@@ -38733,7 +38986,7 @@ async function exportSitemapReview(options) {
 	const html = renderSitemapHtml({
 		plan: loaded.plan,
 		sourceRef: slash$1(relative(outAbs, loaded.planAbs)),
-		presentation: toPresentation(loaded, reviewRevision, savedTokens),
+		presentation: toPresentation(loaded, reviewRevision),
 		assets,
 		mode: "snapshot"
 	});
@@ -38837,15 +39090,10 @@ function writeHubBlock(workspaceAbs, name, packageRoot) {
 	writeFileSync(abs, `${base.slice(0, insertAt)}${block}\n\n${base.slice(insertAt)}`, "utf8");
 }
 function appendSnapshotLink(loaded, reviewRevision) {
-	const abs = hubPath(resolve(loaded.root, loaded.descriptor.workspacePath));
-	if (!existsSync(abs)) return;
-	const content = readFileSync(abs, "utf8");
-	const { start, end } = blockMarkers(loaded.descriptor.name);
-	const startIndex = content.indexOf(start);
-	const endIndex = content.indexOf(end);
-	if (startIndex === -1 || endIndex === -1 || endIndex < startIndex) fail(EXIT.REFUSAL, `review hub block is malformed: ${abs}`);
+	const hub = readHubBlock(loaded);
+	if (hub === void 0) return;
 	const block = renderHubBlock(loaded, reviewRevision);
-	writeFileSync(abs, `${content.slice(0, startIndex)}${block}${content.slice(endIndex + end.length)}`, "utf8");
+	writeFileSync(hub.abs, `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + blockMarkers(loaded.descriptor.name).end.length)}`, "utf8");
 }
 //#endregion
 //#region src/skills/kami-design-site-plan/scripts/lib/review-server.ts
@@ -38907,6 +39155,7 @@ async function startSitemapReview(options) {
 	let planRevision = "";
 	let error = null;
 	let lastBroadcast = "";
+	let sequence = 0;
 	const streams = /* @__PURE__ */ new Set();
 	const sockets = /* @__PURE__ */ new Set();
 	const watchers = /* @__PURE__ */ new Set();
@@ -38916,16 +39165,17 @@ async function startSitemapReview(options) {
 	let validating = false;
 	let revalidateQueued = false;
 	let mutationInFlight = false;
-	let saveCounter = 0;
 	let closed = false;
 	const broadcastState = () => {
-		const payload = JSON.stringify({
+		const state = JSON.stringify({
 			revision,
 			planRevision,
 			error
 		});
-		if (payload === lastBroadcast) return;
-		lastBroadcast = payload;
+		if (state === lastBroadcast) return;
+		lastBroadcast = state;
+		sequence += 1;
+		const payload = state.slice(0, -1) + `,"sequence":${sequence}}`;
 		for (const stream of [...streams]) try {
 			sendEvent(stream, "review", payload);
 		} catch {
@@ -38933,20 +39183,10 @@ async function startSitemapReview(options) {
 		}
 	};
 	const renderCurrent = (next, nextRevision) => {
-		const saved = savedTokensFor(next);
 		return renderSitemapHtml({
 			plan: next.plan,
 			sourceRef: slash(relative(next.publicDir, next.planAbs)),
-			presentation: {
-				shells: next.shells,
-				tokenCss: next.tokenCss,
-				cssNames: next.cssNames,
-				selectedStyle: next.descriptor.selectedStyle,
-				commonPatterns: next.patterns,
-				pageTypes: next.pageTypes,
-				styleTokens: saved,
-				reviewRevision: nextRevision
-			},
+			presentation: toPresentation(next, nextRevision),
 			assets: foundationAssets(next.srcDir),
 			mode: "live"
 		});
@@ -38988,12 +39228,29 @@ async function startSitemapReview(options) {
 			validating = false;
 		}
 	};
+	const publishCommitted = (committed) => {
+		loaded = committed.loaded;
+		planRevision = committed.planRevision;
+		if (committed.reviewRevision !== revision) {
+			revision = committed.reviewRevision;
+			html = renderCurrent(committed.loaded, committed.reviewRevision);
+		}
+		error = null;
+		broadcastState();
+	};
+	let operationQueue = Promise.resolve();
+	/** Serialize revalidation, saves and exports; a rejection never poisons the queue. */
+	const enqueue = (operation) => {
+		const run = operationQueue.then(operation, operation);
+		operationQueue = run.then(() => void 0, () => void 0);
+		return run;
+	};
 	const scheduleValidate = () => {
 		if (closed) return;
 		clearTimeout(debounce);
 		debounce = setTimeout(() => {
 			debounce = void 0;
-			validateNow();
+			enqueue(() => validateNow());
 		}, 100);
 	};
 	function watchDir(dir, onEvent) {
@@ -39029,148 +39286,6 @@ async function startSitemapReview(options) {
 		for (const dir of dirs) {
 			const watcher = watchDir(dir, scheduleValidate);
 			if (watcher !== void 0) srcWatchers.add(watcher);
-		}
-	};
-	const digestSources = (srcDir) => {
-		const digests = /* @__PURE__ */ new Map();
-		const walk = (current) => {
-			const entries = readdirSync(current, { withFileTypes: true });
-			for (const entry of entries) {
-				const abs = join(current, entry.name);
-				if (entry.isSymbolicLink()) throw new SitemapReviewError(EXIT.VALIDATION, `review sources contain a symlink: ${abs}`);
-				else if (entry.isDirectory()) walk(abs);
-				else if (entry.isFile()) digests.set(slash(relative(srcDir, abs)), sha256Hex(readFileSync(abs)));
-				else throw new SitemapReviewError(EXIT.VALIDATION, `review sources contain a non-regular file: ${abs}`);
-			}
-		};
-		walk(srcDir);
-		return digests;
-	};
-	const checkSaveBody = (body) => {
-		if (typeof body !== "object" || body === null) throw new SitemapReviewError(EXIT.VALIDATION, "save body must be an object");
-		if (typeof body.baseRevision !== "string" || body.baseRevision === "") throw new SitemapReviewError(EXIT.VALIDATION, "save needs a baseRevision");
-		if (!REVIEW_STYLES.includes(body.selectedStyle)) throw new SitemapReviewError(EXIT.VALIDATION, "save needs a known selectedStyle");
-		if (!Array.isArray(body.tokenEdits)) throw new SitemapReviewError(EXIT.VALIDATION, "save needs a tokenEdits array");
-		const seen = /* @__PURE__ */ new Set();
-		const edits = body.tokenEdits.map((edit) => {
-			if (typeof edit !== "object" || edit === null) throw new SitemapReviewError(EXIT.VALIDATION, "save token edit must be an object");
-			const candidate = edit;
-			if (typeof candidate.path !== "string") throw new SitemapReviewError(EXIT.VALIDATION, "save token edit needs a path");
-			const checked = checkTokenEdit(candidate.style, candidate.path, candidate.$type, candidate.$value);
-			const style = candidate.style;
-			const unique = `${style} ${candidate.path}`;
-			if (seen.has(unique)) throw new SitemapReviewError(EXIT.VALIDATION, `duplicate save edit for "${candidate.path}"`);
-			seen.add(unique);
-			return {
-				style,
-				spec: checked.spec,
-				path: candidate.path,
-				record: checked.record
-			};
-		});
-		let pageTypesJson;
-		try {
-			pageTypesJson = JSON.stringify(body.pageTypes);
-		} catch {
-			throw new SitemapReviewError(EXIT.VALIDATION, "save pageTypes must be JSON serializable");
-		}
-		parsePageTypeDocument(pageTypesJson, "saved page types");
-		return {
-			baseRevision: body.baseRevision,
-			selectedStyle: body.selectedStyle,
-			edits,
-			pageTypesJson
-		};
-	};
-	const applySave = async (checked) => {
-		if (mutationInFlight) throw new SitemapReviewError(EXIT.REFUSAL, "another presentation save is in flight");
-		mutationInFlight = true;
-		try {
-			const current = await loadWorkspace(rootAbs);
-			if (computeLoadedRevision(current) !== checked.baseRevision) throw new SitemapReviewError(EXIT.REFUSAL, "presentation changed since this draft; reload before saving");
-			const liveDigest = digestSources(current.srcDir);
-			const staging = mkdtempSync(join(dirname(rootAbs), ".sitemap-review-save-"));
-			try {
-				const stagingSrc = join(staging, "src");
-				copyRegularTree(current.srcDir, stagingSrc, "review sources");
-				const byFile = /* @__PURE__ */ new Map();
-				for (const edit of checked.edits) {
-					const file = tokenFileForEdit(join(stagingSrc, "styles", edit.style), edit.spec);
-					const list = byFile.get(file) ?? [];
-					list.push(edit);
-					byFile.set(file, list);
-				}
-				for (const [file, list] of byFile) {
-					let parsed;
-					try {
-						parsed = JSON.parse(readFileSync(file, "utf8"));
-					} catch (error) {
-						throw new SitemapReviewError(EXIT.VALIDATION, `saved token file is not valid JSON: ${file}`, { cause: error });
-					}
-					if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new SitemapReviewError(EXIT.VALIDATION, `saved token file is not an object: ${file}`);
-					const tree = parsed;
-					for (const edit of list) applyCheckedEdit(tree, edit.path, edit.record);
-					writeFileSync(file, `${JSON.stringify(tree, null, 2)}\n`, "utf8");
-				}
-				writeFileSync(join(stagingSrc, "page-types.json"), `${JSON.stringify(JSON.parse(checked.pageTypesJson), null, 2)}\n`, "utf8");
-				writeFileSync(join(staging, "review.json"), `${JSON.stringify({
-					kind: "sitemap-review-workspace",
-					schemaVersion: 1,
-					name: current.descriptor.name,
-					planPath: current.planAbs,
-					workspacePath: current.descriptor.workspacePath,
-					selectedStyle: checked.selectedStyle
-				}, null, 2)}\n`, "utf8");
-				await loadWorkspace(staging);
-				const fresh = digestSources(current.srcDir);
-				if (fresh.size !== liveDigest.size || [...fresh.entries()].some(([path, hash]) => liveDigest.get(path) !== hash)) throw new SitemapReviewError(EXIT.REFUSAL, "presentation changed during save; reload before saving");
-				const backup = join(rootAbs, `.sitemap-review-backup-${process.pid}-${saveCounter}`);
-				saveCounter += 1;
-				suspendSrcWatchers();
-				try {
-					renameSync(join(rootAbs, "src"), backup);
-				} catch (error) {
-					throw new SitemapReviewError(EXIT.GENERIC, `save failed to stage owned sources: ${rootAbs}`, { cause: error });
-				}
-				try {
-					renameSync(stagingSrc, join(rootAbs, "src"));
-				} catch (error) {
-					try {
-						renameSync(backup, join(rootAbs, "src"));
-					} catch (restoreError) {
-						throw new SitemapReviewError(EXIT.GENERIC, `save failed and rollback failed; backup retained at ${backup}`, { cause: restoreError });
-					}
-					throw new SitemapReviewError(EXIT.GENERIC, `save failed to publish owned sources: ${rootAbs}`, { cause: error });
-				}
-				rmSync(backup, {
-					recursive: true,
-					force: true
-				});
-				writeFileSync(join(rootAbs, "review.json"), `${JSON.stringify({
-					kind: "sitemap-review-workspace",
-					schemaVersion: 1,
-					name: current.descriptor.name,
-					planPath: current.descriptor.planPath,
-					workspacePath: current.descriptor.workspacePath,
-					selectedStyle: checked.selectedStyle
-				}, null, 2)}\n`, "utf8");
-				refreshSrcWatchers();
-			} catch (error) {
-				rmSync(staging, {
-					recursive: true,
-					force: true
-				});
-				throw error;
-			}
-			const rebuilt = await buildReviewWorkspace(rootAbs);
-			await validateNow();
-			return {
-				saved: true,
-				planRevision: rebuilt.planRevision,
-				reviewRevision: rebuilt.reviewRevision
-			};
-		} finally {
-			mutationInFlight = false;
 		}
 	};
 	const statusFor = (error) => {
@@ -39217,7 +39332,7 @@ async function startSitemapReview(options) {
 					res.end("Method Not Allowed\n");
 					return;
 				}
-				await validateNow();
+				await enqueue(() => validateNow());
 				res.writeHead(200, {
 					"Content-Type": "text/html; charset=utf-8",
 					"Cache-Control": "no-store",
@@ -39244,7 +39359,8 @@ async function startSitemapReview(options) {
 				sendEvent(res, "review", JSON.stringify({
 					revision,
 					planRevision,
-					error
+					error,
+					sequence
 				}));
 				streams.add(res);
 				req.on("close", () => streams.delete(res));
@@ -39336,15 +39452,34 @@ async function startSitemapReview(options) {
 						} catch (parseError) {
 							throw new SitemapReviewError(EXIT.VALIDATION, `save body is not valid JSON (${parseError instanceof Error ? parseError.message : String(parseError)})`);
 						}
-						const result = await applySave(checkSaveBody(parsed));
-						res.writeHead(200, {
-							"Content-Type": "application/json; charset=utf-8",
-							"Cache-Control": "no-store",
-							"X-Content-Type-Options": "nosniff"
-						});
-						res.end(JSON.stringify(result));
+						if (mutationInFlight) throw new SitemapReviewError(EXIT.REFUSAL, "another presentation save is in flight");
+						mutationInFlight = true;
+						try {
+							suspendSrcWatchers();
+							const committed = await enqueue(() => saveReviewPresentation({
+								root: rootAbs,
+								request: parsed
+							}));
+							publishCommitted(committed);
+							const acknowledgement = {
+								saved: true,
+								planRevision,
+								reviewRevision: revision,
+								sequence,
+								presentation: committed.presentation
+							};
+							res.writeHead(200, {
+								"Content-Type": "application/json; charset=utf-8",
+								"Cache-Control": "no-store",
+								"X-Content-Type-Options": "nosniff"
+							});
+							res.end(JSON.stringify(acknowledgement));
+						} finally {
+							mutationInFlight = false;
+							refreshSrcWatchers();
+						}
 					} else {
-						const result = await exportSitemapReview({ root: rootAbs });
+						const result = await enqueue(() => exportSitemapReview({ root: rootAbs }));
 						res.writeHead(200, {
 							"Content-Type": "application/json; charset=utf-8",
 							"Cache-Control": "no-store",
@@ -39396,7 +39531,7 @@ async function startSitemapReview(options) {
 		await new Promise((resolve) => server.close(() => resolve()));
 	};
 	try {
-		await validateNow();
+		await enqueue(() => validateNow());
 		if (loaded === void 0 || html === "") throw new Error(error ?? "review workspace failed to load");
 		watchDir(dirname(loaded.planAbs), scheduleValidate);
 		watchDir(dirname(rootAbs), scheduleValidate);
@@ -39638,7 +39773,7 @@ async function runSitemapReview(argv = process.argv.slice(2)) {
 	console.error(`unknown command: ${command}\n${SITEMAP_REVIEW_USAGE}`);
 	return EXIT.USAGE;
 }
-if (isMainModule(import.meta.url, "sitemap-review.mjs", "sitemap-review.ts")) runSitemapReview().then((code) => {
+if (isMainModule(import.meta.url)) runSitemapReview().then((code) => {
 	process.exitCode = code;
 }, (error) => {
 	console.error(error instanceof Error ? error.message : String(error));

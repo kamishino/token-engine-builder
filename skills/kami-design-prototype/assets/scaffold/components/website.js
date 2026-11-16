@@ -16,7 +16,7 @@ function fail(message) {
 /**
  * Bind validated plan metadata to page renderers.
  *
- * Structure (title, entry, pages, flows) comes from the confirmed Markdown
+ * Structure (title, entry, pages, flows) comes from the website Markdown
  * plan; this function only supplies the browser-owned parts: stage, renderer
  * functions and the journey-state factory. It refuses incomplete coverage for
  * the declared stage, so a bundle cannot silently ship a half-built website.
@@ -45,6 +45,22 @@ export function bindWebsitePlan(plan, { stage, renderers = {}, createState } = {
   const bound = new Map(pages.map((page) => [page.id, page]));
   const entry = bound.get(plan.entry);
   if (!entry || !entry.render) fail(`entry page "${plan.entry}" must have a renderer`);
+  if (stage === 'style-trial') {
+    const trialIds = new Set(plan.trialPageIds);
+    for (const pageId of plan.trialPageIds) {
+      const page = bound.get(pageId);
+      if (!page || !page.render) {
+        fail(`representative trial page "${pageId}" has no renderer`);
+      }
+    }
+    for (const page of pages) {
+      if (page.render && !trialIds.has(page.id)) {
+        fail(
+          `renderer "${page.id}" is outside the representative trial set; add it to the plan's trial page ids or keep it planned during the trial`,
+        );
+      }
+    }
+  }
   if (stage === 'website-overview') {
     for (const page of pages) {
       if (page.required && !page.render && page.external === undefined)
@@ -85,7 +101,13 @@ function routeFromHash(hash) {
   const queryAt = body.indexOf('?');
   const id = queryAt === -1 ? body : body.slice(0, queryAt);
   const query = queryAt === -1 ? '' : body.slice(queryAt + 1);
-  return { id: decodeURIComponent(id), params: new URLSearchParams(query) };
+  let decoded;
+  try {
+    decoded = decodeURIComponent(id);
+  } catch {
+    return { id: null, params: new URLSearchParams(), malformed: raw };
+  }
+  return { id: decoded, params: new URLSearchParams(query) };
 }
 
 function createMessage(doc, title, body, extra) {
@@ -195,7 +217,7 @@ export function mountWebsitePreview({ root, website, onPageChange } = {}) {
         status = 'planned';
         focusTarget = renderUnavailable(
           `${page.label} is not built yet`,
-          'This destination is part of the confirmed plan but has no prototype page yet.',
+          'This destination is part of the website plan but has no prototype page yet.',
           website.entry,
         );
       } else {
@@ -286,8 +308,8 @@ export function mountWebsiteOverview({ root, website, openPage } = {}) {
   note.className = 'section-note';
   note.textContent =
     website.stage === 'style-trial'
-      ? 'Representative style trial. Destinations marked Planned are part of the confirmed plan but have no prototype page yet.'
-      : 'Confirmed coverage with every required internal destination available.';
+      ? 'Representative style trial. Destinations marked Planned are part of the website plan but have no prototype page yet.'
+       : 'Every required internal destination in the website plan is available.';
   section.append(heading, note);
 
   const entryPage = byId.get(website.entry);
@@ -425,7 +447,12 @@ export function mountWebsiteOverview({ root, website, openPage } = {}) {
       term.textContent = flow.label;
       const detail = doc.createElement('dd');
       const steps = flow.pageIds.map((pageId) => byId.get(pageId)?.label ?? pageId).join(' → ');
-      detail.textContent = `${steps} · success: ${flow.success}`;
+      const states =
+        Array.isArray(flow.requiredStates) && flow.requiredStates.length > 0
+          ? ` · required states: ${flow.requiredStates.join(', ')}`
+          : '';
+      const boundary = flow.boundary === undefined ? '' : ` · outside this prototype: ${flow.boundary}`;
+      detail.textContent = `${steps} · success: ${flow.success}${states}${boundary}`;
       flowList.append(term, detail);
     }
     journeys.append(journeysHeading, flowList);

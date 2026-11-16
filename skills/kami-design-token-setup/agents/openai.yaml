@@ -1,5 +1,5 @@
 interface:
   display_name: 'Kami Design Token Setup'
-  short_description: 'Install and configure token/CSS prerequisites before kami-design-tokens'
+  short_description: 'Set up missing project-local token/CSS prerequisites'
 policy:
   allow_implicit_invocation: false

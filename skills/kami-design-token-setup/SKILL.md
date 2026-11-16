@@ -1,6 +1,6 @@
 ---
 name: kami-design-token-setup
-description: "Set up a project's token/CSS prerequisites: project-local token engine, 3-tier token seeds, formatter, Stylelint and optional Sass/Tailwind architecture. Hand-invoked only; run before kami-design-tokens."
+description: 'Set up missing project-local token/CSS prerequisites: the bundled token engine, token seeds, formatter, Stylelint and optional Sass/Tailwind structure. Hand-invoked only; existing working prerequisites do not require setup.'
 license: MIT
 compatibility: '>=node-22.12'
 allowed-tools: 'Bash Read Write Edit Glob Grep'
@@ -22,7 +22,7 @@ Read `templates/design-workspace/entry.md` from the resolved installed skill roo
 ## Architecture: Seams and Decoupling
 
 - **Interface**: `tokens:build`, `lint:styles` and formatter scripts; derived outputs under the project's build directory; authored token JSON under the project's token root.
-- **Implementation**: a versioned copy of the bundled engine at `.kami-design/tools/token-engine/` (`scripts/token-engine.mjs`, `templates/tokens/`, `assets/`), plus formatter/linter configuration. These are runtime resources, not a second editable token tree.
+- **Implementation**: a versioned copy of the bundled engine at `.kami-design/tools/token-engine/` (`scripts/token-engine.mjs`, `templates/tokens/`, `templates/visualizer/`, `templates/diagnostic-report/`, `templates/kami-ui/`, `assets/`), plus formatter/linter configuration. These are runtime resources, not a second editable token tree.
 - **Seam**: authored token JSON is the only token authority; the engine audits and compiles it. `tokens.config.json` is an optional bootstrap proposal, never a live override.
 - **Locality & Leverage**: one engine owns audit and compilation, so a clean checkout builds with Node alone.
 - **Human presence**: **Gate (plan confirmation)** — no installation, seeding or script replacement before the human confirms. **Checkpoint** — after verification, show the imports and handoff. **Autonomous opt-out** — "just do it" turns checkpoints into stated defaults; the Gate still pauses.
@@ -59,7 +59,7 @@ Consult sibling references only when the task reaches them:
 
 Present one consolidated plan and wait for the human — this is the Gate:
 
-- The engine copy destination `.kami-design/tools/token-engine/` and every source/destination pair.
+- The engine copy destination `.kami-design/tools/token-engine/` and every source/destination pair, including the visualizer, diagnostic-report and shared Kami presentation templates the copied engine loads.
 - Whether token seeds will be created: only when no authored token tree exists.
 - The exact `tokens:build` script, preserving existing native token/output paths when they already exist.
 - Whether `_variables.scss` gets a relative `@forward` (Sass tree) or no bridge (CSS/Tailwind).
@@ -73,7 +73,7 @@ Present one consolidated plan and wait for the human — this is the Gate:
 
 ### 3. Install and wire
 
-- Copy `<skill-root>/scripts/token-engine.mjs`, `<skill-root>/templates/tokens/` and `<skill-root>/assets/` into `.kami-design/tools/token-engine/`. Create missing resources; reuse identical ones; if a different tool tree already exists there, stop and ask for a reviewed replacement instead of overwriting it.
+- Copy `<skill-root>/scripts/token-engine.mjs`, `<skill-root>/templates/tokens/`, `<skill-root>/templates/visualizer/`, `<skill-root>/templates/diagnostic-report/`, `<skill-root>/templates/kami-ui/` and `<skill-root>/assets/` into `.kami-design/tools/token-engine/`. Create missing resources; reuse identical ones; if a different tool tree already exists there, stop and ask for a reviewed replacement instead of overwriting it. Never copy the illustrative `target-README.md` into the consumer project.
 - If no authored token tree exists, copy the engine's token templates to the token root. Never replace an existing token tree.
 - Set `tokens:build` to `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens <tokenRoot> --out <outDir> --theme all --force`. The force refreshes derived outputs only; token sources are never regenerated.
 - For an explicitly approved new Sass 7-1 starter, follow the starter procedure in [`references/sass-7-1-bem.md`](references/sass-7-1-bem.md) §1.1. Copy only into an absent/empty styles root; a nonempty directory is a conflict to report without merging or overwriting.
@@ -110,7 +110,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 
 ## Pre-Yield Checklist
 
-- [ ] `.kami-design/tools/token-engine/` contains the engine, token templates and assets.
+- [ ] `.kami-design/tools/token-engine/` contains the engine, token templates, visualizer, diagnostic-report and shared Kami presentation templates, and assets.
 - [ ] `tokens:build` runs the project-local engine and never regenerates authored tokens.
 - [ ] No second production compiler is installed or left as a writer.
 - [ ] Existing token trees, unrelated configuration and custom Sass variables were preserved.

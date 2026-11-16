@@ -111,13 +111,15 @@ const { parseToOklch, buildRamp, checkContrast } =
 
 `parseToOklch`, `dtcgToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale` and `radiusScale` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
 
-### Explicit bootstrap
+### Explicit bootstrap (create route)
+
+Only for a project with no usable authored tree. Prepare the proposal and its resolved empty destination, show both, and wait for the human's review.
 
 ```bash
-node <skill-root>/scripts/token-engine.mjs generate --spec <proposal>.json --out /tmp/token-proposal
+node <engine> generate --spec <proposal>.json --out /tmp/token-proposal
 ```
 
-Generation writes a fresh tree and refuses a non-empty destination. Review it, then adopt the accepted values into the project's token root; generation is not a live authority.
+Generation writes a fresh tree and refuses a non-empty destination. Keep the proposal in OS temp unless the reviewed scope explicitly names a project path. After approval, generate once into the reviewed empty token destination; generation is not a live authority. Then audit and build the resulting tree. Never run a baseline audit before the tree exists, reuse `generate` over an occupied tree, or invoke the hand-invoked setup skill on the human's behalf.
 
 ### Audit failure remediation
 

@@ -78,17 +78,19 @@ function hasFlag$1(argv, flag) {
 function fromCwd(path) {
 	return resolve(process.cwd(), path);
 }
-/** True when the module is invoked directly from the CLI rather than imported. */
-function isMainModule(importMetaUrl, ...extraSuffixes) {
-	if (process.argv[1] === void 0) return false;
-	if (extraSuffixes.length > 0) {
-		const entry = process.argv[1].replace(/\\/g, "/");
-		return extraSuffixes.some((suffix) => entry.endsWith(suffix));
-	}
+/**
+* True when this module is the process entry point. Compares resolved
+* filesystem identity, so a symlinked executable still matches; anything that
+* cannot be compared as the same existing file is not the entry.
+*/
+function isMainModule(importMetaUrl) {
+	const entry = process.argv[1];
+	if (entry === void 0) return false;
 	try {
-		if (resolve(process.argv[1]) === resolve(fileURLToPath(importMetaUrl))) return true;
-	} catch {}
-	return false;
+		return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
+	} catch {
+		return false;
+	}
 }
 //#endregion
 //#region src/shared/website-plan.ts
@@ -37655,7 +37657,6 @@ async function buildWorkbenchTokenCss(rootDir) {
 * a missing or unsupported toolchain is a prerequisite error, never an install.
 */
 var SITE_PLAN_MODULE = "virtual:workbench-site-plan";
-var SITE_PLAN_IMPORT = /(?:from\s*|import\s*)\(?\s*['"]virtual:workbench-site-plan['"]/;
 /**
 * Persisted ownership identifier written to `.workbench-output.json`.
 *
@@ -37829,24 +37830,6 @@ function copyAssetsTree(srcAssets, destAssets) {
 	walk(srcAssets, "");
 	return copied;
 }
-/** True when authored browser sources import the website-plan virtual module. */
-function websitePlanRequired(srcDir) {
-	const componentsDir = join(srcDir, "components");
-	if (!existsSync(componentsDir)) return false;
-	const pending = [componentsDir];
-	while (pending.length > 0) {
-		const dir = pending.pop();
-		if (dir === void 0) break;
-		for (const entry of readdirSync(dir, { withFileTypes: true })) {
-			const abs = join(dir, entry.name);
-			if (entry.isDirectory()) pending.push(abs);
-			else if (entry.isFile() && /\.(?:js|mjs|ts)$/.test(entry.name)) {
-				if (SITE_PLAN_IMPORT.test(readFileSync(abs, "utf8"))) return true;
-			}
-		}
-	}
-	return false;
-}
 /**
 * Build `public/build/workbench.js` + `public/build/workbench.css` (plus the
 * source HTML and static assets) for one workspace authored under `src/`.
@@ -37871,7 +37854,7 @@ async function buildWorkbench(options) {
 		} catch (error) {
 			throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
 		}
-	} else if (websitePlanRequired(srcDir)) throw new WorkbenchBuildError(EXIT.USAGE, "this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan");
+	}
 	let tokenCss;
 	let tokenMetadata;
 	try {
@@ -37899,6 +37882,7 @@ async function buildWorkbench(options) {
 		if (error instanceof WorkbenchBuildError) throw error;
 		throw new WorkbenchBuildError(EXIT.USAGE, `could not load Vite from ${toolchain.dir}: ${error instanceof Error ? error.message : String(error)}`);
 	}
+	let missingPlanInput = false;
 	const tokensPlugin = {
 		name: "workbench-tokens",
 		resolveId(id) {
@@ -37910,7 +37894,10 @@ async function buildWorkbench(options) {
 			if (id === "\0virtual:workbench-tokens") return `export default ${JSON.stringify(tokenMetadata)};\n`;
 			if (id === "\0virtual:workbench-tokens.css") return tokenCss;
 			if (id === `\0${SITE_PLAN_MODULE}`) {
-				if (sitePlan === null) throw new WorkbenchBuildError(EXIT.USAGE, "website plan metadata is missing");
+				if (sitePlan === null) {
+					missingPlanInput = true;
+					throw new WorkbenchBuildError(EXIT.USAGE, "this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan");
+				}
 				return `export default ${JSON.stringify(sitePlan)};\n`;
 			}
 			return null;
@@ -37951,6 +37938,8 @@ async function buildWorkbench(options) {
 			recursive: true,
 			force: true
 		});
+		if (error instanceof WorkbenchBuildError) throw error;
+		if (missingPlanInput) throw new WorkbenchBuildError(EXIT.USAGE, "this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan");
 		throw new WorkbenchBuildError(EXIT.GENERIC, `workbench build failed: ${error instanceof Error ? error.message : String(error)}`);
 	}
 	const emitted = existsSync(tmpOut) ? readdirSync(tmpOut) : [];
@@ -37975,6 +37964,7 @@ async function buildWorkbench(options) {
 			force: true
 		});
 		if (error instanceof WorkbenchBuildError) throw error;
+		if (missingPlanInput) throw new WorkbenchBuildError(EXIT.USAGE, "this website imports virtual:workbench-site-plan; rebuild with --site-plan <.kami-design/plans/<brief>.md> pointing at the confirmed Markdown plan");
 		throw new WorkbenchBuildError(EXIT.GENERIC, `workbench build failed: ${error instanceof Error ? error.message : String(error)}`);
 	}
 	const files = [...listFilesRecursive(tmpPublic, tmpPublic), OUTPUT_MARKER].sort();
@@ -38081,6 +38071,7 @@ var REQUIRED_SCAFFOLD_FILES = [
 	"ui/vendor/basecoat-1.1.0/sidebar.min.js",
 	"ui/vendor/basecoat-1.1.0/tabs.min.js",
 	"ui/vendor/basecoat-1.1.0/LICENSE.md",
+	"ui/vendor/basecoat-1.1.0/integrity.json",
 	"tokens/sandbox/primitive.tokens.json",
 	"tokens/sandbox/semantic.tokens.json",
 	"tokens/sandbox/component.tokens.json",
@@ -38302,6 +38293,41 @@ var WORKBENCH_USAGE = [
 	"3 unsafe/unowned output, 5 invalid token source, 1 build/runtime failure.",
 	""
 ].join("\n");
+/** Strict build flags: known once, value or `--flag=value`, no positionals. */
+function parseBuildArgs(args) {
+	const valued = /* @__PURE__ */ new Set([
+		"--root",
+		"--toolchain",
+		"--site-plan"
+	]);
+	const seen = /* @__PURE__ */ new Set();
+	const values = /* @__PURE__ */ new Map();
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		const eq = arg.indexOf("=");
+		const flag = eq === -1 ? arg : arg.slice(0, eq);
+		if (!valued.has(flag)) throw new RangeError(`unknown option: ${arg}`);
+		if (seen.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
+		seen.add(flag);
+		let value;
+		if (eq !== -1) value = arg.slice(eq + 1);
+		else {
+			value = args[i + 1] ?? "";
+			if (value === "" || value.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
+			i++;
+		}
+		if (value === "") throw new RangeError(`missing value for ${flag}`);
+		values.set(flag, value);
+	}
+	const rootArg = values.get("--root");
+	const toolchainArg = values.get("--toolchain");
+	const sitePlanArg = values.get("--site-plan");
+	return {
+		root: fromCwd(rootArg ?? "."),
+		...toolchainArg === void 0 ? {} : { toolchain: toolchainArg },
+		...sitePlanArg === void 0 ? {} : { sitePlan: fromCwd(sitePlanArg) }
+	};
+}
 /**
 * Parse scaffold flags from raw argv. `getArg` silently falls back when a
 * flag has no value, so valueless/missing flags are detected by scanning
@@ -38383,16 +38409,15 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 		return EXIT.USAGE;
 	}
 	if (command === "build") {
-		const root = fromCwd(getArg(rest, "--root", "."));
-		const toolchain = getArg(rest, "--toolchain");
-		const sitePlanArg = getArg(rest, "--site-plan");
-		const sitePlan = sitePlanArg === void 0 ? void 0 : fromCwd(sitePlanArg);
+		let args;
 		try {
-			const result = await buildWorkbench({
-				root,
-				...toolchain !== void 0 ? { toolchain } : {},
-				...sitePlan !== void 0 ? { sitePlan } : {}
-			});
+			args = parseBuildArgs(rest);
+		} catch (error) {
+			console.error(error instanceof RangeError ? error.message : String(error));
+			return EXIT.USAGE;
+		}
+		try {
+			const result = await buildWorkbench({ ...args });
 			console.log(`workbench built with Vite ${result.viteVersion} → ${result.root}/public`);
 			return EXIT.OK;
 		} catch (error) {
@@ -38407,7 +38432,7 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 	console.error(`unknown command: ${command}\n${WORKBENCH_USAGE}`);
 	return EXIT.USAGE;
 }
-if (isMainModule(import.meta.url, "workbench.mjs", "workbench.ts")) runWorkbench().then((code) => {
+if (isMainModule(import.meta.url)) runWorkbench().then((code) => {
 	process.exitCode = code;
 }, (error) => {
 	console.error(error instanceof Error ? error.message : String(error));

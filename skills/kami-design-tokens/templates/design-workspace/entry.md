@@ -30,10 +30,12 @@ workspace.
    candidates before writing.
 4. Read the index and only the artifacts relevant to the request. State the
    resolved project root, hub path, task route, and exact owned edit/output
-   targets once. Paths newly written in `workspace.md` are relative to the
-   directory containing that index; paths inside review descriptors keep
-   their documented review-root-relative meaning. Read older entries using
-   their stated context; do not rewrite historical records to normalize
+   targets once. Paths newly written in `workspace.md` — including native
+   application and tool paths — are relative to the directory containing that
+   index (`../app/tokens/`, `tools/token-engine/scripts/token-engine.mjs`) or
+   absolute when on another filesystem volume; paths inside review descriptors
+   keep their documented review-root-relative meaning. Read older entries
+   using their stated context; do not rewrite historical records to normalize
    notation.
 5. Before new writes, inspect relevant existing plan, review, prototype,
    handoff, and native token/build paths. Reuse one unambiguous matching
@@ -51,6 +53,15 @@ workspace.
    invocations inspect and report without hub creation, index edits,
    scaffold/build/server work, or installs. A user-declined hub is never
    created later in the same branch.
+
+   A bare request to review a plan, or a question about page scope, is
+   read-only: answer with evidence and a proposal, and write nothing.
+   Presenting a plan through a live, editable review workspace is a
+   facilitated planning review and needs explicit authorization for its
+   workspace/index targets and server, requested once by the owning skill.
+   That authorization covers only creating and serving the derived review;
+   saving presentation edits and recording structural approval remain
+   separate decisions.
 7. Follow the owning skill's remaining gates. Token setup remains human-invoked
    and its install/seed/config plan gate still precedes those operations; the
    guide routes rather than authors. Tokens stay in the native application

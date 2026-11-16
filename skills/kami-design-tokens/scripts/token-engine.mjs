@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
 import * as actualFS from "node:fs";
-import _fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import _fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { createHash } from "node:crypto";
 import os, { homedir } from "node:os";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import process$1 from "node:process";
 import tty from "node:tty";
 import { channel, tracingChannel } from "node:diagnostics_channel";
-import { lstatSync, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync } from "fs";
+import { lstatSync, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync as realpathSync$1 } from "fs";
 import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promises";
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
@@ -4809,22 +4809,26 @@ function readStamp(tokensDir) {
 function stampCovers(stamp, requiredThemes) {
 	const themes = stamp.themes;
 	if (!Array.isArray(themes) || themes.some((theme) => typeof theme !== "string")) return false;
-	if (requiredThemes === void 0) return true;
 	return requiredThemes.every((theme) => themes.includes(theme));
 }
-/** Check if the audit stamp exists, is fresh, and covers the required themes. */
-function checkAuditStamp(tokensDir, requiredThemes) {
+/** Floors recorded by an audit must meet or exceed the requested policy. */
+function stampDominates(stamp, policy) {
+	const { minRatio, minApca } = stamp;
+	if (typeof minRatio !== "number" || typeof minApca !== "number") return false;
+	if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) return false;
+	return minRatio >= policy.minRatio && minApca >= policy.minApca;
+}
+/**
+* Decide whether fresh audit evidence satisfies the requested policy for the
+* exact tree and emitted themes. The only bypass is the explicit
+* `--allow-unaudited` flag at the build boundary.
+*/
+function checkAuditStamp(tokensDir, requirements) {
 	const stamp = readStamp(tokensDir);
 	if (stamp === "missing") return "missing";
 	if (stamp === "unreadable") return "unreadable";
-	if (stamp.pass !== true || typeof stamp.treeHash !== "string" || !stampCovers(stamp, requiredThemes)) return "fail";
-	return computeTreeHash(tokensDir) === stamp.treeHash ? "pass" : "stale";
-}
-/** Check if the audit stamp exists and matches a known precomputed tree hash (without re-walking disk). */
-function auditStampMatches(tokensDir, knownTreeHash, requiredThemes) {
-	const stamp = readStamp(tokensDir);
-	if (stamp === "missing" || stamp === "unreadable") return false;
-	return stamp.pass === true && stamp.treeHash === knownTreeHash && stampCovers(stamp, requiredThemes);
+	if (stamp.pass !== true || typeof stamp.treeHash !== "string" || !stampCovers(stamp, requirements.themes) || !stampDominates(stamp, requirements)) return "fail";
+	return (requirements.knownTreeHash ?? computeTreeHash(tokensDir)) === stamp.treeHash ? "pass" : "stale";
 }
 /** Record a passing audit stamp with the current tree hash and the themes it covered. */
 function writeAuditStamp(tokensDir, data, knownTreeHash) {
@@ -5881,6 +5885,21 @@ var EXIT = {
 	VALIDATION: 5
 };
 //#endregion
+//#region src/shared/audit-policy.ts
+var DEFAULT_MIN_RATIO = 4.5;
+var DEFAULT_MIN_APCA = 60;
+/** Resolve explicit floors, then an intentionally supplied spec, then defaults. */
+function resolveAuditPolicy(options) {
+	const specFloor = options?.spec?.targets?.minWcagRatio;
+	const minRatio = options?.minRatio ?? (typeof specFloor === "number" ? specFloor : DEFAULT_MIN_RATIO);
+	const minApca = options?.minApca ?? DEFAULT_MIN_APCA;
+	if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) throw new RangeError("audit policy floors must be finite numbers");
+	return {
+		minRatio,
+		minApca
+	};
+}
+//#endregion
 //#region src/shared/paths.ts
 /**
 * Portable skill-relative path resolution.
@@ -5974,17 +5993,19 @@ function hasFlag$1(argv, flag) {
 function fromCwd(path) {
 	return resolve(process.cwd(), path);
 }
-/** True when the module is invoked directly from the CLI rather than imported. */
-function isMainModule(importMetaUrl, ...extraSuffixes) {
-	if (process.argv[1] === void 0) return false;
-	if (extraSuffixes.length > 0) {
-		const entry = process.argv[1].replace(/\\/g, "/");
-		return extraSuffixes.some((suffix) => entry.endsWith(suffix));
-	}
+/**
+* True when this module is the process entry point. Compares resolved
+* filesystem identity, so a symlinked executable still matches; anything that
+* cannot be compared as the same existing file is not the entry.
+*/
+function isMainModule(importMetaUrl) {
+	const entry = process.argv[1];
+	if (entry === void 0) return false;
 	try {
-		if (resolve(process.argv[1]) === resolve(fileURLToPath(importMetaUrl))) return true;
-	} catch {}
-	return false;
+		return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
+	} catch {
+		return false;
+	}
 }
 //#endregion
 //#region src/shared/color-names.ts
@@ -7106,17 +7127,30 @@ function readBaseline(path) {
 	}
 }
 function auditTokens(opts) {
-	const { tokensDir, specPath, minApca = 60, theme = "all", baselinePath, treeCache, dryRun = false, log = console.log } = opts;
-	let minRatio = opts.minRatio ?? 4.5;
+	const { tokensDir, specPath, theme = "all", baselinePath, treeCache, dryRun = false, log = console.log } = opts;
+	let spec;
 	if (specPath !== void 0) {
 		const loaded = loadSpecOrError(specPath);
 		if (!loaded.ok) return {
 			code: EXIT.VALIDATION,
 			error: loaded.error
 		};
-		const spec = loaded.spec;
-		if (opts.minRatio === void 0 && typeof spec.targets?.minWcagRatio === "number") minRatio = spec.targets.minWcagRatio;
+		spec = loaded.spec;
 	}
+	let policy;
+	try {
+		policy = resolveAuditPolicy({
+			...spec === void 0 ? {} : { spec },
+			...opts.minRatio === void 0 ? {} : { minRatio: opts.minRatio },
+			...opts.minApca === void 0 ? {} : { minApca: opts.minApca }
+		});
+	} catch (error) {
+		return {
+			code: EXIT.USAGE,
+			error: error instanceof Error ? error.message : String(error)
+		};
+	}
+	const { minRatio, minApca } = policy;
 	if (!existsSync(tokensDir)) {
 		const lines = [
 			`tokens dir not found: ${tokensDir}`,
@@ -7183,7 +7217,7 @@ function auditTokens(opts) {
 		minApca: result.minApca,
 		themes: auditedThemes
 	});
-	else if (checkAuditStamp(tokensDir) !== "pass") removeAuditStamp(tokensDir);
+	else removeAuditStamp(tokensDir);
 	return {
 		code: result.pass ? EXIT.OK : EXIT.AUDIT,
 		report: result,
@@ -7240,7 +7274,6 @@ function runAudit(argv = process.argv.slice(2)) {
 	} else if (!asJson && result.error && result.code !== 0 && !result.report) console.error(result.error);
 	return result.code;
 }
-if (isMainModule(import.meta.url, "audit.mjs", "audit.ts")) process.exit(runAudit());
 //#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
 var process$2 = {};
@@ -21826,13 +21859,13 @@ var Minipass = class extends EventEmitter {
 };
 //#endregion
 //#region node_modules/path-scurry/dist/esm/index.js
-var realpathSync$1 = realpathSync.native;
+var realpathSync$2 = realpathSync$1.native;
 var defaultFS = {
 	lstatSync,
 	readdir,
 	readdirSync: readdirSync$1,
 	readlinkSync,
-	realpathSync: realpathSync$1,
+	realpathSync: realpathSync$2,
 	promises: {
 		lstat,
 		readdir: readdir$1,
@@ -39120,6 +39153,40 @@ function radiusScale(radius) {
 }
 //#endregion
 //#region src/shared/ui.ts
+/**
+* Node-side loader for the shared Kami presentation resource.
+* Reads authored source (`src/shared/templates/kami-ui/` in this checkout,
+* installed `templates/kami-ui/` in a published skill) and binds text or
+* trusted fragments into templates. No evaluation, loops, conditionals or
+* recursive includes.
+*/
+var VENDOR_FILES = [
+	"basecoat.cdn.min.css",
+	"basecoat.min.js",
+	"sidebar.min.js",
+	"tabs.min.js"
+];
+function readText(abs, what) {
+	try {
+		return readFileSync(abs, "utf8");
+	} catch (error) {
+		throw new Error(`shared UI resource missing: ${what} (${abs})`, { cause: error });
+	}
+}
+/** Load the shared Kami presentation resource from an explicit directory. */
+function readKamiUiResources(root) {
+	const resolved = root ?? templatePath(import.meta.url, "kami-ui");
+	const vendorDir = join(resolved, "vendor", "basecoat-1.1.0");
+	const vendor = {};
+	for (const file of VENDOR_FILES) vendor[file] = readText(join(vendorDir, file), `vendor/${file}`);
+	return {
+		root: resolved,
+		componentsHtml: readText(join(resolved, "components.html"), "components.html"),
+		presentationCss: readText(join(resolved, "presentation.css"), "presentation.css"),
+		vendorDir,
+		vendor
+	};
+}
 function escapeHtmlText(value) {
 	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
@@ -40409,6 +40476,7 @@ async function compileTokens(opts) {
 		error: `unknown format "${formatArg}" (valid: all, css, ts)`
 	};
 	let guide;
+	let policy;
 	if (specPath !== void 0) {
 		if (!existsSync(specPath)) return {
 			code: EXIT.USAGE,
@@ -40419,13 +40487,21 @@ async function compileTokens(opts) {
 			code: EXIT.VALIDATION,
 			error: `tokens config not readable: ${loaded.error}`
 		};
+		try {
+			policy = resolveAuditPolicy({ spec: loaded.spec });
+		} catch (error) {
+			return {
+				code: EXIT.VALIDATION,
+				error: error instanceof Error ? error.message : String(error)
+			};
+		}
 		guide = {
 			name: loaded.spec.name,
 			...loaded.spec.guide?.overview === void 0 ? {} : { overview: loaded.spec.guide.overview },
 			...loaded.spec.guide?.dos === void 0 ? {} : { dos: loaded.spec.guide.dos },
 			...loaded.spec.guide?.donts === void 0 ? {} : { donts: loaded.spec.guide.donts }
 		};
-	}
+	} else policy = resolveAuditPolicy();
 	if (!existsSync(tokensDir)) {
 		const lines = [
 			`tokens dir not found: ${tokensDir}`,
@@ -40455,7 +40531,11 @@ async function compileTokens(opts) {
 	};
 	const profile = profileArg;
 	const requiredThemes = (profile !== void 0 ? ["light", "dark"] : isAllThemes ? availableThemes : [theme]).sort();
-	const stampStatus = knownTreeHash ? auditStampMatches(tokensDir, knownTreeHash, requiredThemes) ? "pass" : checkAuditStamp(tokensDir, requiredThemes) : checkAuditStamp(tokensDir, requiredThemes);
+	const stampStatus = checkAuditStamp(tokensDir, {
+		themes: requiredThemes,
+		...policy,
+		...knownTreeHash === void 0 ? {} : { knownTreeHash }
+	});
 	const isPassingStamp = stampStatus === "pass";
 	const auditStamp = stampStatus;
 	const outputNames = [];
@@ -40500,7 +40580,7 @@ async function compileTokens(opts) {
 	if (allowUnaudited) log("warning: building without a fresh audit pass (--allow-unaudited)");
 	else if (!isPassingStamp) return {
 		code: EXIT.REFUSAL,
-		error: `refusing to build: no fresh audit pass for this exact tree (stamp: ${auditStamp}). Run token-engine audit first, or pass --allow-unaudited.`
+		error: `refusing to build: no fresh audit pass for this exact tree at floors WCAG ${policy.minRatio}:1 / APCA Lc ${policy.minApca} covering ${requiredThemes.join(", ")} (stamp: ${auditStamp}). Run token-engine audit first, or pass --allow-unaudited.`
 	};
 	const emittedFiles = [];
 	if (profile !== void 0) {
@@ -40636,7 +40716,6 @@ async function runBuild(argv = process.argv.slice(2)) {
 	if (result.error && result.code !== 0) console.error(result.error);
 	return result.code;
 }
-if (isMainModule(import.meta.url, "build.mjs", "build.ts")) runBuild().then((code) => process.exit(code));
 //#endregion
 //#region src/shared/system-state.ts
 function detectCodebaseContext(root) {
@@ -40728,7 +40807,11 @@ function inspectSystem(root, paths) {
 		themes
 	};
 	const provenance = checkTokensProvenance(paths.tokens);
-	const auditStamp = checkAuditStamp(paths.tokens);
+	const inspectionPolicy = resolveAuditPolicy(specState.status === "valid" && specState.minWcagRatio !== void 0 ? { minRatio: specState.minWcagRatio } : {});
+	const auditStamp = checkAuditStamp(paths.tokens, {
+		themes: tokensState.themes,
+		...inspectionPolicy
+	});
 	const buildExist = existsSync(paths.build);
 	const artifacts = buildExist ? ARTIFACT_NAMES.filter((name) => existsSync(join(paths.build, name))) : [];
 	const buildState = {
@@ -40762,11 +40845,11 @@ function diagnoseDesignSystem(root, paths) {
 	const findings = [];
 	if (state.spec.status === "missing") findings.push({
 		id: "spec-missing",
-		severity: "error",
-		title: "Missing tokens.config.json",
-		detail: "No design token specification was found in the project.",
+		severity: "info",
+		title: "No optional tokens.config.json recipe",
+		detail: "No bootstrap/metadata recipe was found. Authored token JSON remains the authority; a recipe is only needed for an explicit fresh-tree proposal or declared audit floors.",
 		evidence: [paths.spec],
-		next: "kami-design-tokens: interview for brand aesthetic or token-engine extract from existing CSS"
+		next: "kami-design-tokens: continue with the authored tree; propose a fresh-tree recipe only when creating one"
 	});
 	else if (state.spec.status === "invalid") findings.push({
 		id: "spec-invalid",
@@ -40774,7 +40857,7 @@ function diagnoseDesignSystem(root, paths) {
 		title: "Invalid tokens.config.json",
 		detail: state.spec.error ?? "tokens.config.json failed validation",
 		evidence: [state.spec.error ?? paths.spec],
-		next: "kami-design-tokens: review and correct tokens.config.json schema errors"
+		next: "kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative"
 	});
 	else if (state.spec.warnings.length > 0) findings.push({
 		id: "spec-warnings",
@@ -40790,7 +40873,7 @@ function diagnoseDesignSystem(root, paths) {
 		title: "Missing tokens directory",
 		detail: "No 3-tier DTCG token tree found on disk.",
 		evidence: [paths.tokens],
-		next: "token-engine generate: run token-engine generate --spec tokens.config.json --out tokens"
+		next: `kami-design-tokens: review a fresh-tree proposal for ${paths.tokens} before any generate`
 	});
 	else if (state.tokens.themes.length === 0) findings.push({
 		id: "no-token-themes",
@@ -40798,7 +40881,7 @@ function diagnoseDesignSystem(root, paths) {
 		title: "No token themes found in tokens directory",
 		detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
 		evidence: [paths.tokens],
-		next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal"
+		next: "initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal"
 	});
 	if (state.provenance.status === "tampered" || state.provenance.status === "unreadable") findings.push({
 		id: `provenance-${state.provenance.status}`,
@@ -40818,11 +40901,10 @@ function diagnoseDesignSystem(root, paths) {
 	});
 	let auditSummary;
 	if (state.tokens.status === "present" && state.tokens.themes.length > 0) try {
-		const minRatio = state.spec.minWcagRatio ?? 4.5;
+		const policy = resolveAuditPolicy(state.spec.minWcagRatio === void 0 ? {} : { minRatio: state.spec.minWcagRatio });
 		const auditRes = evaluateAudit(paths.tokens, {
 			theme: "all",
-			minRatio,
-			minApca: 60
+			...policy
 		});
 		const themesSummary = {};
 		for (const [tName, tReport] of Object.entries(auditRes.themes)) {
@@ -40841,7 +40923,7 @@ function diagnoseDesignSystem(root, paths) {
 					title: `Contrast audit failure in "${tName}" theme`,
 					detail: `${failing.length} pair(s) failed WCAG 2.1 or APCA contrast thresholds.`,
 					evidence,
-					next: "token-engine audit: record suggested remedies in tokens.config.json overrides"
+					next: `kami-design-tokens: edit the affected authored baseline or theme overlay under ${paths.tokens}, then re-audit`
 				});
 			}
 		}
@@ -40867,7 +40949,7 @@ function diagnoseDesignSystem(root, paths) {
 		title: `Audit stamp is ${state.auditStamp}`,
 		detail: "No fresh passing audit stamp for this exact token tree.",
 		evidence: [paths.tokens],
-		next: "token-engine audit: run token-engine audit --tokens tokens --min-ratio 4.5"
+		next: `token-engine audit: run token-engine audit --tokens "${paths.tokens}" --theme all`
 	});
 	if (state.tokens.status === "present") {
 		const requiredComponents = new Set(AUDIT_PAIRS.flatMap(({ fg, bg }) => {
@@ -40885,7 +40967,7 @@ function diagnoseDesignSystem(root, paths) {
 			title: "Incomplete component token coverage",
 			detail: `${missing.length} component(s) defined in audit pairs are missing from the component tier.`,
 			evidence: missing,
-			next: "token-engine generate: re-scaffold tokens from templates via token-engine generate"
+			next: `kami-design-tokens: add authored component aliases and their semantic roles under ${paths.tokens}/component`
 		});
 	}
 	if (state.build.status === "missing") findings.push({
@@ -40894,7 +40976,7 @@ function diagnoseDesignSystem(root, paths) {
 		title: "Missing build directory",
 		detail: "Design tokens have not been compiled to CSS variables or Tailwind theme.",
 		evidence: [paths.build],
-		next: "token-engine build: run token-engine build --tokens tokens --out build --theme light"
+		next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`
 	});
 	else {
 		const missingArtifacts = REQUIRED_BUILD_ARTIFACTS.filter((name) => !state.build.artifacts.includes(name));
@@ -40955,7 +41037,7 @@ function diagnoseDesignSystem(root, paths) {
 			title: "Visualizer inspection surface not generated",
 			detail: "visualizer.html is not present in the build directory.",
 			evidence: [visPath],
-			next: "token-engine build: run token-engine build --tokens tokens --out build --theme light --visualizer"
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --visualizer`
 		});
 	}
 	const severityRank = {
@@ -40965,40 +41047,47 @@ function diagnoseDesignSystem(root, paths) {
 	};
 	findings.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.id.localeCompare(b.id));
 	const nextActions = [];
-	if (state.spec.status === "missing") {
-		const extractAction = {
-			skill: "extract",
-			command: "node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json",
-			reason: "existing project with colors or fonts in code: extract a candidate spec"
-		};
-		const styleAction = {
+	const hasAuthoredTree = state.tokens.status === "present" && state.tokens.themes.length > 0;
+	const specFlag = state.spec.status === "valid" ? ` --spec "${paths.spec}"` : "";
+	const selectorFlag = state.context.runtime === "shadow-dom" ? " --selector \":host, :root\"" : "";
+	if (!hasAuthoredTree) {
+		if (state.spec.status === "invalid") nextActions.push({
 			skill: "kami-design-tokens",
-			reason: "greenfield project: interview for brand personality and choose palette"
-		};
-		if (state.context.maturity === "brownfield") nextActions.push(extractAction, styleAction);
-		else nextActions.push(styleAction, extractAction);
+			reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; prepare a reviewed fresh-tree proposal before generating`
+		});
+		else if (state.spec.status === "valid") nextActions.push({
+			skill: "generate",
+			command: `node <skill-root>/scripts/token-engine.mjs generate --spec "${paths.spec}" --out "${paths.tokens}"`,
+			reason: "review the proposed fresh tree, then generate once into the empty token destination"
+		});
+		else {
+			const extractAction = {
+				skill: "extract",
+				command: "node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json",
+				reason: "existing project with colors or fonts in code: extract a candidate proposal"
+			};
+			const styleAction = {
+				skill: "kami-design-tokens",
+				reason: "greenfield project: interview for brand personality and choose palette"
+			};
+			if (state.context.maturity === "brownfield") nextActions.push(extractAction, styleAction);
+			else nextActions.push(styleAction, extractAction);
+		}
 	} else if (state.spec.status === "invalid") nextActions.push({
 		skill: "kami-design-tokens",
-		reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}`
-	});
-	else if (state.tokens.status === "missing" || state.tokens.themes.length === 0) nextActions.push({
-		skill: "generate",
-		command: "node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens",
-		reason: "generate the 3-tier DTCG token tree from tokens.config.json"
+		reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; the authored tree remains authoritative`
 	});
 	else if (state.auditStamp !== "pass" || auditSummary && !auditSummary.pass) nextActions.push({
 		skill: "audit",
-		command: "node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --min-ratio 4.5",
-		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit stamp"
+		command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
+		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit evidence"
 	});
-	else if (state.build.status === "missing" || state.build.artifacts.length < 4) {
-		const selectorFlag = state.context.runtime === "shadow-dom" ? " --selector \":host, :root\"" : "";
-		nextActions.push({
-			skill: "build",
-			command: `node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build --theme light --spec tokens.config.json${selectorFlag}`,
-			reason: "compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md"
-		});
-	} else nextActions.push({
+	else if (state.build.status === "missing" || state.build.artifacts.length < 4) nextActions.push({
+		skill: "build",
+		command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,
+		reason: "compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md"
+	});
+	else nextActions.push({
 		skill: "diagnose",
 		command: "node <skill-root>/scripts/token-engine.mjs diagnose --root .",
 		reason: "pipeline is healthy; run full design system review for holes and optimizations"
@@ -41034,7 +41123,6 @@ function runDiagnose(argv = process.argv.slice(2)) {
 	}, null, 2));
 	return 0;
 }
-if (isMainModule(import.meta.url, "diagnose.mjs", "diagnose.ts")) process.exit(runDiagnose());
 //#endregion
 //#region src/shared/extract.ts
 /**
@@ -41982,7 +42070,6 @@ function runFigma(argv = process.argv.slice(2)) {
 	}
 	return EXIT.OK;
 }
-if (isMainModule(import.meta.url, "figma.mjs", "figma.ts")) process.exit(runFigma());
 //#endregion
 //#region src/shared/theme-plan.ts
 var THEME_REGISTRY = {
@@ -42527,7 +42614,6 @@ function runGenerate(argv = process.argv.slice(2)) {
 	}
 	return result.code;
 }
-if (isMainModule(import.meta.url, "generate.mjs", "generate.ts")) process.exit(runGenerate());
 //#endregion
 //#region src/shared/route.ts
 /**
@@ -42836,6 +42922,6 @@ async function runCli(argv = process.argv.slice(2)) {
 			return EXIT.USAGE;
 	}
 }
-if (isMainModule(import.meta.url, "token-engine.mjs", "token-engine.ts", "index.ts", "index.mjs")) runCli().then((code) => process.exit(code));
+if (isMainModule(import.meta.url)) runCli().then((code) => process.exit(code));
 //#endregion
-export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, runCli, runSync, spacingScale, typographyScale, usage };
+export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, runSync, spacingScale, typographyScale, usage };

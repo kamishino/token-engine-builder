@@ -22,6 +22,8 @@ node <skill-root>/scripts/sitemap-review.mjs export --root <review-workspace> [-
 
 `--plan`, `--workspace`, `--root`, and `--out` resolve from the current directory. The default hub is cwd-relative `.kami-design`; the review root is `<hub>/plans/<name>/review/`. `export` without `--out` writes to `<hub>/reviews/<name>/<full-reviewRevision>/`.
 
+Review names derive from the plan filename, so a proposal at `plans/proposals/<brief>.md` would collide with the baseline's `<brief>` review. Scaffold proposals with `--name <brief>-proposal`; reuse an existing matching proposal review instead of inventing a numbered alias or overwriting the baseline workspace.
+
 Exit codes: `0` success or help, `2` usage, `3` refusal (unsafe path, symlink escape, occupied destination, concurrent save), `5` unreadable or invalid plan/presentation, `1` runtime failure. An exit `5` means fix the sources; never review around an invalid workspace.
 
 ## Scaffold: an organized workspace
@@ -35,7 +37,7 @@ Exit codes: `0` success or help, `2` usage, `3` refusal (unsafe path, symlink es
 1. Run `serve` and open the printed URL in a real browser tab — a hidden headless tab never counts as the human opening it.
 2. Verify the whole workspace renders: header with plan and review revisions, connected org-chart hierarchy with expand/collapse, page-type gallery with in-plan and common-pattern tabs, schematic region editor, journeys with highlighting, appearance controls with Save/Reset, and download/import controls.
 3. Edit a source (plan, template, tokens) and save: the browser follows the last-valid rendered view. A valid save replaces it; an invalid save keeps the last-valid view behind an explicit error banner, and a later valid save clears the banner.
-4. With unsaved browser changes, an external update shows a conflict banner: reload explicitly or keep editing. A Save whose base revision is stale fails with conflict instead of clobbering.
+4. With unsaved browser changes, an external update shows a conflict banner: reload explicitly or keep editing. A Save whose base revision is stale fails with conflict instead of clobbering. A successful Save adopts the returned revision and compiled presentation in place; repeated saves from the same page need no reload, and your own save is not reported as an external change.
 5. Confirm the SSE stream stays on `127.0.0.1` with heartbeat comments; loss of connection is visibly marked.
 6. Use Save for owned presentation sources only (appearance, selected style, region layouts). Reset discards all unsaved presentation edits. Neither touches the plan, snapshots, or Git state.
 7. Request a human reaction and record it as accepted, adjustments applied, or autonomous opt-out stated (reaction gate). Never treat the review as approval and never imply implementation approval.
