@@ -381,3 +381,60 @@ See [missing](assets/templates/missing.html).
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('runLint rejects a workspace-first skill missing the entry section', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-workspace-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'kami-design-guide');
+    makeValidSkill(skillDir, 'kami-design-guide');
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) => f.includes('kami-design-guide: missing "## Workspace first"')),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint rejects a workspace-first skill missing the shared entry resource', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-workspace-res-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'kami-design-tokens');
+    makeValidSkill(skillDir, 'kami-design-tokens');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      `${readFileSync(join(skillDir, 'SKILL.md'), 'utf8')}\n## Workspace first\n\nRead \`templates/design-workspace/entry.md\` before acting.\n`,
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) => f.includes('shared workspace entry procedure is missing')),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint accepts a workspace-first skill with the entry section and shared resource', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-workspace-ok-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'kami-design-guide');
+    makeValidSkill(skillDir, 'kami-design-guide');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      `${readFileSync(join(skillDir, 'SKILL.md'), 'utf8')}\n## Workspace first\n\nRead \`templates/design-workspace/entry.md\` before acting.\n`,
+      'utf8'
+    );
+    const sharedDir = join(dir, 'src', 'shared', 'templates', 'design-workspace');
+    mkdirSync(sharedDir, { recursive: true });
+    writeFileSync(join(sharedDir, 'entry.md'), '# Workspace first\n', 'utf8');
+
+    const failures = runLint({ root: dir });
+    assert.ok(failures.every((f) => !f.includes('Workspace first')));
+    assert.ok(failures.every((f) => !f.includes('workspace entry procedure')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

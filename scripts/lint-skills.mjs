@@ -48,6 +48,13 @@ const ALLOWED_SKILL_SUBDIRS = new Set([
   'evals',
 ]);
 
+const WORKSPACE_FIRST_SKILLS = new Set([
+  'kami-design-guide',
+  'kami-design-site-plan',
+  'kami-design-prototype',
+  'kami-design-tokens',
+  'kami-design-token-setup',
+]);
 export function runLint({ root = rootDir } = {}) {
   const skillsDir = join(root, 'src', 'skills');
   const failures = [];
@@ -132,6 +139,21 @@ export function runLint({ root = rootDir } = {}) {
         !skillContent.includes('Never run a command containing literal')
       ) {
         fail('command uses a <...-root> placeholder without the literal-execution guard');
+      }
+
+      // Workspace-first entry: the five ecosystem skills must point at the
+      // single shared procedure instead of inventing per-skill path rules.
+      if (WORKSPACE_FIRST_SKILLS.has(entry.name)) {
+        if (!skillContent.includes('## Workspace first')) {
+          fail('missing "## Workspace first" entry section');
+        }
+        if (!skillContent.includes('templates/design-workspace/entry.md')) {
+          fail('Workspace first section must refer to templates/design-workspace/entry.md');
+        }
+        const sharedEntry = join(root, 'src', 'shared', 'templates', 'design-workspace', 'entry.md');
+        if (!existsSync(sharedEntry)) {
+          fail('shared workspace entry procedure is missing: src/shared/templates/design-workspace/entry.md');
+        }
       }
 
       const match = skillContent.match(/^---\n([\s\S]*?)\n---/);
