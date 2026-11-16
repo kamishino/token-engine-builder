@@ -18,6 +18,15 @@ export default tseslint.config(
   },
   // Local, gitignored run artifacts: private prototype workspaces, smoke output, evaluation runs.
   { ignores: ['.smoke-run/**', 'evals/.runs/**'] },
+  // Pinned upstream UI bytes: never lint or rewrite vendor code.
+  {
+    ignores: [
+      'src/shared/templates/kami-ui/vendor/**',
+      'src/skills/**/assets/**/ui/vendor/**',
+      'skills/**/templates/kami-ui/vendor/**',
+      'skills/**/assets/**/ui/vendor/**',
+    ],
+  },
   // Design workspace: generated snapshots and preserved archives stay inert;
   // authored prototype sources are browser code like the scaffold.
   {
@@ -76,8 +85,10 @@ export default tseslint.config(
   {
     files: [
       'src/skills/kami-design-prototype/assets/scaffold/components/*.js',
+      'src/skills/kami-design-prototype/assets/scaffold/pages/**/*.js',
       'src/skills/kami-design-prototype/assets/examples/**/*.js',
       'src/skills/kami-design-site-plan/assets/sitemap-review/workspace/*.js',
+      'src/shared/templates/kami-ui/dom.js',
       '.kami-design/prototypes/*/src/**/*.js',
     ],
     languageOptions: {
