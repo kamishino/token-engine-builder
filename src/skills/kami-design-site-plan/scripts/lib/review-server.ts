@@ -7,32 +7,22 @@
  * save/export routes, and never touches arbitrary filesystem paths.
  */
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, watch, writeFileSync, type FSWatcher } from 'node:fs';
+import { readFileSync, watch, type FSWatcher } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import type { JsonObject } from '../../../../shared/tokens.js';
-import { sha256Hex } from '../../../../shared/guard.js';
 import { EXIT } from '../../../../shared/exit-codes.js';
+import { REVIEW_STYLES } from './review-presentation.js';
 import {
-  applyCheckedEdit,
-  checkTokenEdit,
-  parsePageTypeDocument,
-  REVIEW_STYLES,
-  tokenFileForEdit,
-  type EditablePrimitiveSpec,
-  type ReviewStyleId,
-} from './review-presentation.js';
-import {
-  buildReviewWorkspace,
   checkExistingRoot,
   computeLoadedRevision,
-  copyRegularTree,
   exportSitemapReview,
   foundationAssets,
   loadWorkspace,
-  savedTokensFor,
+  saveReviewPresentation,
+  toPresentation,
   type LoadedWorkspace,
+  type ReviewCommitResult,
 } from './review-workspace.js';
 import { renderSitemapHtml, SitemapReviewError } from './review.js';
 
@@ -55,20 +45,6 @@ function boundPort(server: Server): number {
 
 function slash(path: string): string {
   return path.split(sep).join('/');
-}
-
-interface SaveBody {
-  baseRevision: unknown;
-  selectedStyle: unknown;
-  tokenEdits: unknown;
-  pageTypes: unknown;
-}
-
-interface CheckedSave {
-  baseRevision: string;
-  selectedStyle: ReviewStyleId;
-  edits: Array<{ style: ReviewStyleId; spec: EditablePrimitiveSpec; path: string; record: JsonObject }>;
-  pageTypesJson: string;
 }
 
 const MAX_BODY_BYTES = 1024 * 1024;
@@ -112,6 +88,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   let planRevision = '';
   let error: string | null = null;
   let lastBroadcast = '';
+  let sequence = 0;
   const streams = new Set<ServerResponse>();
   const sockets = new Set<Socket>();
   const watchers = new Set<FSWatcher>();
@@ -121,13 +98,14 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   let validating = false;
   let revalidateQueued = false;
   let mutationInFlight = false;
-  let saveCounter = 0;
   let closed = false;
 
   const broadcastState = (): void => {
-    const payload = JSON.stringify({ revision, planRevision, error });
-    if (payload === lastBroadcast) return;
-    lastBroadcast = payload;
+    const state = JSON.stringify({ revision, planRevision, error });
+    if (state === lastBroadcast) return;
+    lastBroadcast = state;
+    sequence += 1;
+    const payload = state.slice(0, -1) + `,"sequence":${sequence}}`;
     for (const stream of [...streams]) {
       try {
         sendEvent(stream, 'review', payload);
@@ -138,20 +116,10 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   };
 
   const renderCurrent = (next: LoadedWorkspace, nextRevision: string): string => {
-    const saved = savedTokensFor(next);
     return renderSitemapHtml({
       plan: next.plan,
       sourceRef: slash(relative(next.publicDir, next.planAbs)),
-      presentation: {
-        shells: next.shells,
-        tokenCss: next.tokenCss,
-        cssNames: next.cssNames,
-        selectedStyle: next.descriptor.selectedStyle,
-        commonPatterns: next.patterns,
-        pageTypes: next.pageTypes,
-        styleTokens: saved,
-        reviewRevision: nextRevision,
-      },
+      presentation: toPresentation(next, nextRevision),
       assets: foundationAssets(next.srcDir),
       mode: 'live',
     });
@@ -197,12 +165,34 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
     }
   };
 
+  const publishCommitted = (committed: ReviewCommitResult): void => {
+    loaded = committed.loaded;
+    planRevision = committed.planRevision;
+    if (committed.reviewRevision !== revision) {
+      revision = committed.reviewRevision;
+      html = renderCurrent(committed.loaded, committed.reviewRevision);
+    }
+    error = null;
+    broadcastState();
+  };
+
+  let operationQueue: Promise<unknown> = Promise.resolve();
+  /** Serialize revalidation, saves and exports; a rejection never poisons the queue. */
+  const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
+    const run = operationQueue.then(operation, operation);
+    operationQueue = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run;
+  };
+
   const scheduleValidate = (): void => {
     if (closed) return;
     clearTimeout(debounce);
     debounce = setTimeout(() => {
       debounce = undefined;
-      void validateNow();
+      void enqueue(() => validateNow());
     }, 100);
   };
 
@@ -246,149 +236,6 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
     }
   };
 
-  const digestSources = (srcDir: string): Map<string, string> => {
-    const digests = new Map<string, string>();
-    const walk = (current: string): void => {
-      const entries = readdirSync(current, { withFileTypes: true });
-      for (const entry of entries) {
-        const abs = join(current, entry.name);
-        if (entry.isSymbolicLink()) throw new SitemapReviewError(EXIT.VALIDATION, `review sources contain a symlink: ${abs}`);
-        else if (entry.isDirectory()) walk(abs);
-        else if (entry.isFile()) digests.set(slash(relative(srcDir, abs)), sha256Hex(readFileSync(abs)));
-        else throw new SitemapReviewError(EXIT.VALIDATION, `review sources contain a non-regular file: ${abs}`);
-      }
-    };
-    walk(srcDir);
-    return digests;
-  };
-  const checkSaveBody = (body: SaveBody): CheckedSave => {
-    if (typeof body !== 'object' || body === null) {
-      throw new SitemapReviewError(EXIT.VALIDATION, 'save body must be an object');
-    }
-    if (typeof body.baseRevision !== 'string' || body.baseRevision === '') {
-      throw new SitemapReviewError(EXIT.VALIDATION, 'save needs a baseRevision');
-    }
-    if (!REVIEW_STYLES.includes(body.selectedStyle as ReviewStyleId)) {
-      throw new SitemapReviewError(EXIT.VALIDATION, 'save needs a known selectedStyle');
-    }
-    if (!Array.isArray(body.tokenEdits)) {
-      throw new SitemapReviewError(EXIT.VALIDATION, 'save needs a tokenEdits array');
-    }
-    const seen = new Set<string>();
-    const edits = body.tokenEdits.map((edit) => {
-      if (typeof edit !== 'object' || edit === null) {
-        throw new SitemapReviewError(EXIT.VALIDATION, 'save token edit must be an object');
-      }
-      const candidate = edit as { style?: unknown; path?: unknown; $type?: unknown; $value?: unknown };
-      if (typeof candidate.path !== 'string') {
-        throw new SitemapReviewError(EXIT.VALIDATION, 'save token edit needs a path');
-      }
-      const checked = checkTokenEdit(candidate.style as ReviewStyleId, candidate.path, candidate.$type, candidate.$value);
-      const style = candidate.style as ReviewStyleId;
-      const unique = `${style} ${candidate.path}`;
-      if (seen.has(unique)) throw new SitemapReviewError(EXIT.VALIDATION, `duplicate save edit for "${candidate.path}"`);
-      seen.add(unique);
-      return { style, spec: checked.spec, path: candidate.path, record: checked.record };
-    });
-    let pageTypesJson: string;
-    try {
-      pageTypesJson = JSON.stringify(body.pageTypes);
-    } catch {
-      throw new SitemapReviewError(EXIT.VALIDATION, 'save pageTypes must be JSON serializable');
-    }
-    parsePageTypeDocument(pageTypesJson, 'saved page types');
-    return { baseRevision: body.baseRevision, selectedStyle: body.selectedStyle as ReviewStyleId, edits, pageTypesJson };
-  };
-
-  const applySave = async (checked: CheckedSave): Promise<{ saved: true; planRevision: string; reviewRevision: string }> => {
-    if (mutationInFlight) {
-      throw new SitemapReviewError(EXIT.REFUSAL, 'another presentation save is in flight');
-    }
-    mutationInFlight = true;
-    try {
-      const current = await loadWorkspace(rootAbs);
-      const currentRevision = computeLoadedRevision(current);
-      if (currentRevision !== checked.baseRevision) {
-        throw new SitemapReviewError(EXIT.REFUSAL, 'presentation changed since this draft; reload before saving');
-      }
-      const liveDigest = digestSources(current.srcDir);
-      const staging = mkdtempSync(join(dirname(rootAbs), '.sitemap-review-save-'));
-      try {
-        const stagingSrc = join(staging, 'src');
-        copyRegularTree(current.srcDir, stagingSrc, 'review sources');
-        const byFile = new Map<string, typeof checked.edits>();
-        for (const edit of checked.edits) {
-          const file = tokenFileForEdit(join(stagingSrc, 'styles', edit.style), edit.spec);
-          const list = byFile.get(file) ?? [];
-          list.push(edit);
-          byFile.set(file, list);
-        }
-        for (const [file, list] of byFile) {
-          let parsed: unknown;
-          try {
-            parsed = JSON.parse(readFileSync(file, 'utf8'));
-          } catch (error) {
-            throw new SitemapReviewError(EXIT.VALIDATION, `saved token file is not valid JSON: ${file}`, { cause: error });
-          }
-          if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-            throw new SitemapReviewError(EXIT.VALIDATION, `saved token file is not an object: ${file}`);
-          }
-          const tree = parsed as Record<string, unknown>;
-          for (const edit of list) applyCheckedEdit(tree, edit.path, edit.record);
-          writeFileSync(file, `${JSON.stringify(tree, null, 2)}\n`, 'utf8');
-        }
-        writeFileSync(join(stagingSrc, 'page-types.json'), `${JSON.stringify(JSON.parse(checked.pageTypesJson), null, 2)}\n`, 'utf8');
-        writeFileSync(
-          join(staging, 'review.json'),
-          `${JSON.stringify({ kind: 'sitemap-review-workspace', schemaVersion: 1, name: current.descriptor.name, planPath: current.planAbs, workspacePath: current.descriptor.workspacePath, selectedStyle: checked.selectedStyle }, null, 2)}\n`,
-          'utf8',
-        );
-        await loadWorkspace(staging);
-        const fresh = digestSources(current.srcDir);
-        if (fresh.size !== liveDigest.size || [...fresh.entries()].some(([path, hash]) => liveDigest.get(path) !== hash)) {
-          throw new SitemapReviewError(EXIT.REFUSAL, 'presentation changed during save; reload before saving');
-        }
-        const backup = join(rootAbs, `.sitemap-review-backup-${process.pid}-${saveCounter}`);
-        saveCounter += 1;
-        suspendSrcWatchers();
-        try {
-          renameSync(join(rootAbs, 'src'), backup);
-        } catch (error) {
-          throw new SitemapReviewError(EXIT.GENERIC, `save failed to stage owned sources: ${rootAbs}`, { cause: error });
-        }
-        try {
-          renameSync(stagingSrc, join(rootAbs, 'src'));
-        } catch (error) {
-          try {
-            renameSync(backup, join(rootAbs, 'src'));
-          } catch (restoreError) {
-            throw new SitemapReviewError(
-              EXIT.GENERIC,
-              `save failed and rollback failed; backup retained at ${backup}`,
-              { cause: restoreError },
-            );
-          }
-          throw new SitemapReviewError(EXIT.GENERIC, `save failed to publish owned sources: ${rootAbs}`, { cause: error });
-        }
-        rmSync(backup, { recursive: true, force: true });
-        writeFileSync(
-          join(rootAbs, 'review.json'),
-          `${JSON.stringify({ kind: 'sitemap-review-workspace', schemaVersion: 1, name: current.descriptor.name, planPath: current.descriptor.planPath, workspacePath: current.descriptor.workspacePath, selectedStyle: checked.selectedStyle }, null, 2)}\n`,
-          'utf8',
-        );
-        refreshSrcWatchers();
-      } catch (error) {
-        rmSync(staging, { recursive: true, force: true });
-        throw error;
-      }
-      const rebuilt = await buildReviewWorkspace(rootAbs);
-      await validateNow();
-      return { saved: true as const, planRevision: rebuilt.planRevision, reviewRevision: rebuilt.reviewRevision };
-    } finally {
-      mutationInFlight = false;
-    }
-  };
-
   const statusFor = (error: unknown): { status: number; message: string } => {
     if (error instanceof SitemapReviewError) {
       if (error.code === EXIT.VALIDATION) return { status: 422, message: error.message };
@@ -421,7 +268,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
           res.end('Method Not Allowed\n');
           return;
         }
-        await validateNow();
+        await enqueue(() => validateNow());
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
         res.end(html);
         return;
@@ -438,7 +285,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
           Connection: 'keep-alive',
           'X-Content-Type-Options': 'nosniff',
         });
-        sendEvent(res, 'review', JSON.stringify({ revision, planRevision, error }));
+        sendEvent(res, 'review', JSON.stringify({ revision, planRevision, error, sequence }));
         streams.add(res);
         req.on('close', () => streams.delete(res));
         return;
@@ -514,11 +361,31 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
             } catch (parseError) {
               throw new SitemapReviewError(EXIT.VALIDATION, `save body is not valid JSON (${parseError instanceof Error ? parseError.message : String(parseError)})`);
             }
-            const result = await applySave(checkSaveBody(parsed as SaveBody));
-            res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
-            res.end(JSON.stringify(result));
+            if (mutationInFlight) {
+              throw new SitemapReviewError(EXIT.REFUSAL, 'another presentation save is in flight');
+            }
+            mutationInFlight = true;
+            try {
+              suspendSrcWatchers();
+              const committed = await enqueue(() =>
+                saveReviewPresentation({ root: rootAbs, request: parsed }),
+              );
+              publishCommitted(committed);
+              const acknowledgement = {
+                saved: true as const,
+                planRevision,
+                reviewRevision: revision,
+                sequence,
+                presentation: committed.presentation,
+              };
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+              res.end(JSON.stringify(acknowledgement));
+            } finally {
+              mutationInFlight = false;
+              refreshSrcWatchers();
+            }
           } else {
-            const result = await exportSitemapReview({ root: rootAbs });
+            const result = await enqueue(() => exportSitemapReview({ root: rootAbs }));
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
             res.end(JSON.stringify(result));
           }
@@ -574,7 +441,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   };
 
   try {
-    await validateNow();
+    await enqueue(() => validateNow());
     if (loaded === undefined || html === '') {
       throw new Error(error ?? 'review workspace failed to load');
     }

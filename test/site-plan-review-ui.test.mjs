@@ -1,6 +1,6 @@
 /* global document: readonly, window: readonly, getComputedStyle: readonly */
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test, { after } from 'node:test';
@@ -220,7 +220,7 @@ test('appearance edits validate inline, gate save, and reach computed styles', a
   assert.ok(invalidState.exportDisabled, 'invalid input gates Export');
 });
 
-test('live save persists a draft and reports its outcome', async (t) => {
+test('live save adopts committed state in place and supports repeated saves', async (t) => {
   const { fixture, review } = await scaffoldUiReview();
   t.after(() => rmSync(fixture.root, { recursive: true, force: true }));
   const server = await startSitemapReview({ root: review.root });
@@ -233,10 +233,139 @@ test('live save persists a draft and reports its outcome', async (t) => {
   const input = page.locator('input[id$="radius"]').first();
   await input.fill('10');
   await page.waitForFunction(() => !document.querySelector('#draft-state').hidden);
-  await page.locator('#action-save').click();
+
+  let release;
+  const gate = new Promise((resolveRelease) => {
+    release = resolveRelease;
+  });
+  await page.route('**/api/save', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await input.focus();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.id),
+    'appearance-primitive.dimension.radius',
+    'editor focused before save',
+  );
+  await page.evaluate(() => document.getElementById('action-save').click());
+  await page.waitForFunction(
+    () => document.querySelector('#actions-live')?.getAttribute('aria-busy') === 'true',
+  );
+  const busy = await page.evaluate(() => ({
+    inspectorInert: document.querySelector('[data-review-part="inspector"]')?.hasAttribute('inert'),
+    saveDisabled: document.getElementById('action-save')?.disabled,
+  }));
+  assert.equal(busy.inspectorInert, true, 'editing pauses during save');
+  assert.equal(busy.saveDisabled, true, 'duplicate save is blocked');
+  release();
   await page.waitForFunction(() => !document.querySelector('#save-outcome').hidden);
-  const outcome = await page.locator('#save-outcome').textContent();
-  assert.match(outcome || '', /Saved/);
+  const firstOutcome = await page.locator('#save-outcome').textContent();
+  assert.match(firstOutcome || '', /Saved/);
+
+  await page.waitForFunction(
+    () => document.activeElement?.id === 'appearance-primitive.dimension.radius',
+  );
+  const afterFirst = await page.evaluate(() => ({
+    value: document.querySelector('input[id$="radius"]')?.value,
+    radius: getComputedStyle(document.querySelector('#app .review-button.secondary')).borderRadius,
+    focus: document.activeElement?.id,
+    bannerVisible: !document.getElementById('live-banner').hidden,
+    busy: document.querySelector('#actions-live')?.hasAttribute('aria-busy'),
+    reviewCss: document.getElementById('sitemap-token-css')?.textContent ?? '',
+    inspectorInert: document.querySelector('[data-review-part="inspector"]')?.hasAttribute('inert'),
+    actionsInert: document.getElementById('actions-live')?.hasAttribute('inert'),
+  }));
+  assert.equal(afterFirst.value, '10', 'saved value stays visible');
+  assert.equal(afterFirst.radius, '10px', 'saved token CSS applies immediately');
+  assert.equal(afterFirst.inspectorInert, false, 'editing unlocks after save');
+  assert.equal(afterFirst.actionsInert, false, 'save actions unlock after save');
+  assert.equal(afterFirst.focus, 'appearance-primitive.dimension.radius', 'editor focus is preserved');
+  assert.equal(afterFirst.bannerVisible, false, 'own save is not reported as external conflict');
+  assert.equal(afterFirst.busy, false, 'busy state is released');
+  assert.match(afterFirst.reviewCss, /--review-primitive-dimension-radius/);
+
+  const primitive = join(
+    review.root,
+    'src',
+    'styles',
+    'neutral-light',
+    'tokens',
+    'primitive',
+    'base.tokens.json',
+  );
+  const persisted = JSON.parse(readFileSync(primitive, 'utf8'));
+  assert.deepEqual(persisted.primitive.dimension.radius.$value, { value: 10, unit: 'px' });
+
+  await input.fill('11');
+  await page.waitForFunction(() => !document.querySelector('#draft-state').hidden);
+  await page.locator('#action-save').click();
+  await page.waitForFunction(
+    (previous) => {
+      const text = document.querySelector('#save-outcome')?.textContent ?? '';
+      return /Saved/.test(text) && text !== previous;
+    },
+    firstOutcome,
+  );
+  const secondValue = await page.evaluate(
+    () => document.querySelector('input[id$="radius"]')?.value,
+  );
+  assert.equal(secondValue, '11', 'second save succeeds without reloading');
+});
+
+test('an external presentation change warns while a draft is dirty', async (t) => {
+  const { fixture, review } = await scaffoldUiReview();
+  t.after(() => rmSync(fixture.root, { recursive: true, force: true }));
+  const server = await startSitemapReview({ root: review.root });
+  t.after(() => server.close());
+  const browser = await launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(server.url);
+  await page.locator('aside details summary:has-text("Appearance")').click();
+  const input = page.locator('input[id$="radius"]').first();
+  await input.fill('11');
+  await page.waitForFunction(() => !document.querySelector('#draft-state').hidden);
+
+  // Another client saves while this page holds a dirty draft.
+  const current = await page.evaluate(() => {
+    const payload = JSON.parse(document.getElementById('sitemap-presentation').textContent);
+    return { revision: payload.reviewRevision, pageTypes: payload.pageTypes };
+  });
+  const base = `http://127.0.0.1:${new URL(server.url).port}`;
+  const { token } = await (await fetch(`${base}/session`)).json();
+  const external = await fetch(`${base}/api/save`, {
+    method: 'POST',
+    headers: {
+      Origin: base,
+      'Content-Type': 'application/json',
+      'X-Review-Token': token,
+    },
+    body: JSON.stringify({
+      baseRevision: current.revision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: [
+        {
+          style: 'neutral-light',
+          path: 'primitive.dimension.radius',
+          $type: 'dimension',
+          $value: { value: 7, unit: 'px' },
+        },
+      ],
+      pageTypes: current.pageTypes,
+    }),
+  });
+  assert.equal(external.status, 200);
+
+  await page.waitForFunction(() => !document.getElementById('live-banner').hidden);
+  const state = await page.evaluate(() => ({
+    banner: document.getElementById('live-banner')?.textContent ?? '',
+    draftVisible: !document.getElementById('draft-state').hidden,
+    value: document.querySelector('input[id$="radius"]')?.value,
+  }));
+  assert.match(state.banner, /changed elsewhere/);
+  assert.equal(state.draftVisible, true, 'dirty draft survives an external change');
+  assert.equal(state.value, '11', 'unsaved edit is retained');
 });
 
 test('authored document owns the shell and Basecoat tabs drive the views', async (t) => {

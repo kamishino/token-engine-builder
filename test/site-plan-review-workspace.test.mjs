@@ -545,3 +545,214 @@ test('hub block links resolve against the hub directory and stay inside Reviews'
   assert.equal(readFileSync(exported.htmlPath, 'utf8'), snapshotHtml);
   assert.equal(readFileSync(exported.mmPath, 'utf8'), snapshotMm);
 });
+
+test('save commits only changed leaves and acknowledges the committed state', async () => {
+  const fixture = fixturePlan();
+  const review = await scaffoldReviewWorkspace({
+    planPath: fixture.planPath,
+    workspace: hubFor(fixture),
+    packageRoot: PACKAGE_ROOT,
+  });
+  const server = await startSitemapReview({ root: review.root });
+  try {
+    const base = `http://127.0.0.1:${new URL(server.url).port}`;
+    const { token } = await (await fetch(`${base}/session`)).json();
+    const first = await readSseEvent(`${base}/events`);
+    const call = (body) =>
+      fetch(`${base}/api/save`, {
+        method: 'POST',
+        headers: {
+          Origin: base,
+          'Content-Type': 'application/json',
+          'X-Review-Token': token,
+        },
+        body: JSON.stringify(body),
+      });
+
+    const styleFile = (style) =>
+      join(review.root, 'src', 'styles', style, 'tokens', 'primitive', 'base.tokens.json');
+    const before = {};
+    for (const style of ['neutral-light', 'neutral-dark', 'editorial-light']) {
+      before[style] = readFileSync(styleFile(style), 'utf8');
+    }
+    const pageTypesBefore = readFileSync(join(review.root, 'src', 'page-types.json'), 'utf8');
+    const planBefore = readFileSync(fixture.planPath, 'utf8');
+    const pageTypes = JSON.parse(pageTypesBefore);
+
+    const saved = await call({
+      baseRevision: first.revision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: [
+        {
+          style: 'neutral-light',
+          path: 'primitive.dimension.radius',
+          $type: 'dimension',
+          $value: { value: 10, unit: 'px' },
+        },
+      ],
+      pageTypes,
+    });
+    assert.equal(saved.status, 200);
+    const ack = await saved.json();
+    assert.equal(ack.saved, true);
+    assert.ok(Number.isInteger(ack.sequence) && ack.sequence > first.sequence);
+    assert.notEqual(ack.reviewRevision, first.revision);
+    assert.deepEqual(
+      ack.presentation.styleTokens['neutral-light']['primitive.dimension.radius'].$value,
+      { value: 10, unit: 'px' },
+    );
+
+    const light = JSON.parse(readFileSync(styleFile('neutral-light'), 'utf8'));
+    assert.deepEqual(light.primitive.dimension.radius.$value, { value: 10, unit: 'px' });
+    assert.equal(light.primitive.color.accent.$value.hex !== undefined, true);
+    assert.equal(light.primitive.color.accent.$value.alpha, 1);
+    for (const style of ['neutral-dark', 'editorial-light']) {
+      assert.equal(readFileSync(styleFile(style), 'utf8'), before[style], `${style} untouched`);
+    }
+    assert.equal(readFileSync(join(review.root, 'src', 'page-types.json'), 'utf8'), pageTypesBefore);
+    assert.equal(readFileSync(fixture.planPath, 'utf8'), planBefore);
+
+    // A second save from the acknowledged revision succeeds without reloading.
+    const second = await call({
+      baseRevision: ack.reviewRevision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: [
+        {
+          style: 'neutral-light',
+          path: 'primitive.dimension.radius',
+          $type: 'dimension',
+          $value: { value: 12, unit: 'px' },
+        },
+      ],
+      pageTypes,
+    });
+    assert.equal(second.status, 200);
+    const secondAck = await second.json();
+    assert.notEqual(secondAck.reviewRevision, ack.reviewRevision);
+
+    // Submitting every editable leaf without changes is a no-op.
+    const noopEdits = [];
+    for (const [style, doc] of Object.entries(secondAck.presentation.styleTokens)) {
+      for (const [path, record] of Object.entries(doc)) {
+        noopEdits.push({ style, path, $type: record.$type, $value: record.$value });
+      }
+    }
+    const bytesBefore = readFileSync(styleFile('neutral-light'), 'utf8');
+    const noop = await call({
+      baseRevision: secondAck.reviewRevision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: noopEdits,
+      pageTypes,
+    });
+    assert.equal(noop.status, 200);
+    const noopAck = await noop.json();
+    assert.equal(noopAck.reviewRevision, secondAck.reviewRevision);
+    assert.equal(readFileSync(styleFile('neutral-light'), 'utf8'), bytesBefore);
+  } finally {
+    await server.close();
+  }
+});
+
+test('export refuses malformed hub markers before publishing anything', async () => {
+  const fixture = fixturePlan();
+  const hub = hubFor(fixture);
+  const review = await scaffoldReviewWorkspace({
+    planPath: fixture.planPath,
+    workspace: hub,
+    packageRoot: PACKAGE_ROOT,
+  });
+  const publicBefore = readFileSync(join(review.root, 'public', 'sitemap.html'), 'utf8');
+  const hubFile = join(hub, 'workspace.md');
+  const original = readFileSync(hubFile, 'utf8');
+  writeFileSync(hubFile, original.replace('<!-- sitemap-review:site-plan:start -->', ''), 'utf8');
+
+  const outDir = join(fixture.root, 'exports', 'one');
+  await assert.rejects(
+    exportSitemapReview({ root: review.root, outDir }),
+    (error) => error instanceof SitemapReviewError && error.code === 3,
+  );
+  assert.equal(existsSync(outDir), false);
+  await assert.rejects(
+    buildReviewWorkspace(review.root),
+    (error) => error instanceof SitemapReviewError && error.code === 3,
+  );
+  assert.equal(readFileSync(join(review.root, 'public', 'sitemap.html'), 'utf8'), publicBefore);
+
+  writeFileSync(hubFile, original, 'utf8');
+  const exported = await exportSitemapReview({ root: review.root, outDir });
+  assert.ok(existsSync(exported.htmlPath));
+});
+
+test('invalid saves are rejected without touching owned sources', async () => {
+  const fixture = fixturePlan();
+  const review = await scaffoldReviewWorkspace({
+    planPath: fixture.planPath,
+    workspace: hubFor(fixture),
+    packageRoot: PACKAGE_ROOT,
+  });
+  const primitive = join(
+    review.root,
+    'src',
+    'styles',
+    'neutral-light',
+    'tokens',
+    'primitive',
+    'base.tokens.json',
+  );
+  const before = readFileSync(primitive, 'utf8');
+  const descriptorBefore = readFileSync(join(review.root, 'review.json'), 'utf8');
+  const server = await startSitemapReview({ root: review.root });
+  try {
+    const base = `http://127.0.0.1:${new URL(server.url).port}`;
+    const { token } = await (await fetch(`${base}/session`)).json();
+    const first = await readSseEvent(`${base}/events`);
+    const pageTypes = JSON.parse(readFileSync(join(review.root, 'src', 'page-types.json'), 'utf8'));
+    const call = (body) =>
+      fetch(`${base}/api/save`, {
+        method: 'POST',
+        headers: {
+          Origin: base,
+          'Content-Type': 'application/json',
+          'X-Review-Token': token,
+        },
+        body: JSON.stringify(body),
+      });
+
+    const outOfRange = await call({
+      baseRevision: first.revision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: [
+        {
+          style: 'neutral-light',
+          path: 'primitive.dimension.radius',
+          $type: 'dimension',
+          $value: { value: 99, unit: 'px' },
+        },
+      ],
+      pageTypes,
+    });
+    assert.equal(outOfRange.status, 422);
+    assert.match(await outOfRange.text(), /out of range|0-12/);
+
+    const unknownPath = await call({
+      baseRevision: first.revision,
+      selectedStyle: 'neutral-light',
+      tokenEdits: [
+        {
+          style: 'neutral-light',
+          path: 'primitive.color.hidden',
+          $type: 'color',
+          $value: { colorSpace: 'oklch', components: [0.5, 0.1, 200] },
+        },
+      ],
+      pageTypes,
+    });
+    assert.equal(unknownPath.status, 422);
+    assert.match(await unknownPath.text(), /not browser-editable/);
+
+    assert.equal(readFileSync(primitive, 'utf8'), before);
+    assert.equal(readFileSync(join(review.root, 'review.json'), 'utf8'), descriptorBefore);
+  } finally {
+    await server.close();
+  }
+});

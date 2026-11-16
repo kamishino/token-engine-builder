@@ -59,6 +59,9 @@
     outcome: null,
     outcomeError: false,
     fieldErrors: {},
+    saving: false,
+    liveSequence: 0,
+    deferredEvent: null,
   };
 
   function ownDraft() {
@@ -92,13 +95,13 @@
 
   function updateSaveAvailability() {
     var save = document.getElementById('action-save');
-    if (save) save.disabled = !state.dirty || hasFieldErrors();
+    if (save) save.disabled = state.saving || !state.dirty || hasFieldErrors();
     var exportButton = document.getElementById('action-export');
-    if (exportButton) exportButton.disabled = state.dirty || hasFieldErrors();
+    if (exportButton) exportButton.disabled = state.saving || state.dirty || hasFieldErrors();
     var reset = document.getElementById('action-reset');
-    if (reset) reset.disabled = !state.dirty;
+    if (reset) reset.disabled = state.saving || !state.dirty;
     var resetSnapshot = document.getElementById('action-reset-snapshot');
-    if (resetSnapshot) resetSnapshot.disabled = !state.dirty;
+    if (resetSnapshot) resetSnapshot.disabled = state.saving || !state.dirty;
     var badge = document.getElementById('draft-state');
     if (badge) badge.hidden = !state.dirty;
     var badgeSnapshot = document.getElementById('draft-state-snapshot');
@@ -270,6 +273,7 @@
     runBasecoatInit();
     if (state.banner) setBanner(state.banner);
     if (state.outcome) setOutcome(state.outcome, state.outcomeError);
+    if (state.saving) setSaving(true);
     if (activeId) {
       var focus = byId(activeId);
       if (focus && focus.focus) focus.focus();
@@ -293,6 +297,7 @@
     if (!add || add.dataset.bound === 'true') return;
     add.dataset.bound = 'true';
     add.onclick = function () {
+      if (state.saving) return;
       if (!state.type) return;
       ownDraft();
       var regions = templateForType(state.type).regions;
@@ -1336,6 +1341,10 @@
     if (select.dataset.bound === 'true') return;
     select.dataset.bound = 'true';
     select.addEventListener('change', function () {
+      if (state.saving) {
+        select.value = selectedStyle;
+        return;
+      }
       selectedStyle = select.value;
       ownDraft().selectedStyle = selectedStyle;
       markDirty();
@@ -1371,19 +1380,168 @@
 
   /* ---------- persistence ---------- */
 
+  /* ---------- committed-state adoption ---------- */
+
+  function sameValue(a, b) {
+    if (Array.isArray(a) || Array.isArray(b)) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+      return true;
+    }
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return a === b;
+    if (a.components || b.components) {
+      var ac = a.components || [];
+      var bc = b.components || [];
+      if (ac.length !== bc.length) return false;
+      for (var c = 0; c < ac.length; c++) if (ac[c] !== bc[c]) return false;
+      if (a.colorSpace !== b.colorSpace) return false;
+      return (a.alpha == null ? 1 : a.alpha) === (b.alpha == null ? 1 : b.alpha);
+    }
+    if (a.unit || b.unit) return a.value === b.value && a.unit === b.unit;
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  function sameRecord(current, next) {
+    if (!current || !next) return !current && !next;
+    return current.$type === next.$type && sameValue(current.$value, next.$value);
+  }
+
+  /** Only leaves whose effective editable value differs from the loaded baseline. */
   function tokenEdits() {
     if (!state.draft) return [];
     var edits = [];
     Object.keys(state.draft.tokenValues).forEach(function (style) {
       var doc = state.draft.tokenValues[style];
+      var saved = savedPrimitiveDoc(style);
       Object.keys(doc).forEach(function (path) {
+        if (sameRecord(doc[path], saved[path])) return;
         edits.push({ style: style, path: path, $type: doc[path].$type, $value: doc[path].$value });
       });
     });
     return edits;
   }
 
+  function setSaving(saving) {
+    state.saving = saving;
+    var actions = byId('actions-live');
+    var inspector = document.querySelector('[data-review-part="inspector"]');
+    [actions, inspector].forEach(function (node) {
+      if (!node) return;
+      if (saving) {
+        node.setAttribute('inert', '');
+        node.setAttribute('aria-busy', 'true');
+      } else {
+        node.removeAttribute('inert');
+        node.removeAttribute('aria-busy');
+      }
+    });
+    updateSaveAvailability();
+  }
+
+  function updateTokenCss(tokenCss) {
+    var styleEl = byId('sitemap-token-css');
+    if (!styleEl || !tokenCss) return;
+    var css = [];
+    Object.keys(tokenCss).forEach(function (style) { css.push(tokenCss[style]); });
+    styleEl.textContent = '\n' + css.join('\n') + '\n';
+  }
+
+  function applyRemoteState(data) {
+    if (!data || typeof data.sequence !== 'number' || data.sequence <= state.liveSequence) return;
+    state.liveSequence = data.sequence;
+    if (data.error) {
+      setBanner('Plan invalid — showing last valid review. ' + data.error);
+      return;
+    }
+    if (data.revision && data.revision !== reviewRevision) {
+      if (state.dirty) {
+        setBanner('Presentation changed elsewhere — reload to see the latest review, or keep editing.');
+        state.conflict = true;
+        return;
+      }
+      window.location.reload();
+      return;
+    }
+    if (!state.conflict) setBanner(null);
+  }
+
+  function captureFocus() {
+    var active = document.activeElement;
+    if (!active || !active.id) return null;
+    return {
+      id: active.id,
+      start: typeof active.selectionStart === 'number' ? active.selectionStart : null,
+      end: typeof active.selectionEnd === 'number' ? active.selectionEnd : null,
+    };
+  }
+
+  /* Chromium re-enables focusability of a formerly inert subtree a frame later;
+   * retry briefly instead of stealing focus from later user navigation. */
+  function restoreFocus(captured, activeDuringRequest, attempts) {
+    if (!captured) return;
+    var current = document.activeElement;
+    var body = document.body;
+    if (
+      current !== body &&
+      current !== document.documentElement &&
+      current !== activeDuringRequest &&
+      (!current || current.id !== captured.id)
+    ) {
+      return;
+    }
+    var node = byId(captured.id);
+    if (!node || typeof node.focus !== 'function') return;
+    node.focus();
+    if (document.activeElement === node) {
+      if (captured.start !== null && typeof node.setSelectionRange === 'function') {
+        try { node.setSelectionRange(captured.start, captured.end); } catch { /* unsupported input */ }
+      }
+      return;
+    }
+    if (attempts > 0) {
+      window.setTimeout(function () {
+        restoreFocus(captured, activeDuringRequest, attempts - 1);
+      }, 50);
+    }
+  }
+
+  function adoptCommitted(data) {
+    var presentation = data.presentation || {};
+    if (presentation.styles) {
+      PRESENTATION.styles = presentation.styles;
+      shells = presentation.styles;
+    }
+    if (presentation.tokenCssNames) PRESENTATION.tokenCssNames = presentation.tokenCssNames;
+    if (presentation.commonPatterns) {
+      PRESENTATION.commonPatterns = presentation.commonPatterns;
+      commonPatterns = presentation.commonPatterns;
+    }
+    if (presentation.pageTypes) PRESENTATION.pageTypes = presentation.pageTypes;
+    if (presentation.styleTokens) PRESENTATION.styleTokens = presentation.styleTokens;
+    if (presentation.reviewStyles) PRESENTATION.reviewStyles = presentation.reviewStyles;
+    if (presentation.tokenMeta) tokenMeta = presentation.tokenMeta;
+    if (presentation.tokenCss) {
+      PRESENTATION.tokenCss = presentation.tokenCss;
+      updateTokenCss(presentation.tokenCss);
+    }
+    if (typeof presentation.reviewRevision === 'string') reviewRevision = presentation.reviewRevision;
+    else if (typeof data.reviewRevision === 'string') reviewRevision = data.reviewRevision;
+    if (typeof data.planRevision === 'string') planRevision = data.planRevision;
+    if (typeof data.sequence === 'number' && data.sequence > state.liveSequence) {
+      state.liveSequence = data.sequence;
+    }
+    state.draft = null;
+    state.dirty = false;
+    state.fieldErrors = {};
+    state.conflict = false;
+    applyOverrides();
+    renderStatus();
+    updateSaveAvailability();
+    setOutcome('Saved — review revision ' + (data.reviewRevision || 'updated') + ', presentation clean.', false);
+  }
+
   function resetDraft() {
+    if (state.saving) return;
     selectedStyle = PRESENTATION.selectedStyle || 'neutral-light';
     state.draft = null;
     state.dirty = false;
@@ -1405,12 +1563,26 @@
     });
   }
 
+  function releaseSave(failed, message) {
+    setSaving(false);
+    if (failed) {
+      if (message) setOutcome(message, true);
+      if (/changed|conflict|reload/i.test(message || '')) state.conflict = true;
+    }
+    var deferred = state.deferredEvent;
+    state.deferredEvent = null;
+    if (deferred) applyRemoteState(deferred);
+  }
+
   function saveDraft() {
-    if (mode !== 'live') return;
+    if (mode !== 'live' || state.saving) return;
     if (hasFieldErrors()) {
       setOutcome('Fix the highlighted fields before saving.', true);
       return;
     }
+    var captured = captureFocus();
+    var activeDuringRequest = document.activeElement;
+    setSaving(true);
     ensureSession().then(function (token) {
       var body = {
         baseRevision: (state.draft && state.draft.baseRevision) || reviewRevision,
@@ -1423,29 +1595,23 @@
         headers: { 'Content-Type': 'application/json', 'X-Review-Token': token },
         body: JSON.stringify(body),
       }).then(function (response) {
-        if (response.status === 409) {
-          setOutcome('Presentation changed elsewhere — reload to see the latest review, or keep editing.', true);
-          state.conflict = true;
-          return null;
-        }
-        if (!response.ok) throw new Error('save failed: ' + response.status);
-        return response.json();
+        if (response.ok) return response.json();
+        return response.text().then(function (text) {
+          throw new Error(text.trim() || 'save failed: ' + response.status);
+        });
       });
     }).then(function (data) {
-      if (!data) return;
-      state.draft = null;
-      state.dirty = false;
-      state.fieldErrors = {};
-      applyOverrides();
-      setOutcome('Saved — review revision ' + (data.reviewRevision || 'updated') + ', presentation clean.', false);
-      mountShell();
+      adoptCommitted(data);
+      releaseSave(false);
+      window.setTimeout(function () { restoreFocus(captured, activeDuringRequest, 10); }, 0);
     }).catch(function (error) {
-      setOutcome('Save failed: ' + (error && error.message ? error.message : String(error)), true);
+      releaseSave(true, 'Save failed: ' + (error && error.message ? error.message : String(error)));
+      window.setTimeout(function () { restoreFocus(captured, activeDuringRequest, 10); }, 0);
     });
   }
 
   function exportSnapshot() {
-    if (mode !== 'live') return;
+    if (mode !== 'live' || state.saving) return;
     ensureSession().then(function (token) {
       return window.fetch('api/export', {
         method: 'POST',
@@ -1546,6 +1712,7 @@
   }
 
   function importPresentation(event) {
+    if (state.saving) return;
     var input = event.target;
     var file = input && input.files && input.files[0];
     if (!file) return;
@@ -1740,16 +1907,13 @@
           setBanner('Plan invalid — showing last valid review. ' + data.error);
           return;
         }
-        if (data && data.revision && data.revision !== reviewRevision) {
-          if (state.dirty) {
-            setBanner('Presentation changed elsewhere — reload to see the latest review, or keep editing.');
-            state.conflict = true;
-            return;
+        if (state.saving) {
+          if (!state.deferredEvent || (data && data.sequence >= state.deferredEvent.sequence)) {
+            state.deferredEvent = data;
           }
-          window.location.reload();
           return;
         }
-        if (!state.conflict) setBanner(null);
+        applyRemoteState(data);
       });
       source.onerror = function () {
         setBanner('Live connection lost. The displayed review may be stale; reload to reconnect.');
