@@ -12,8 +12,9 @@ import {
 } from './audit-report.js';
 import { usageText } from './cli-flags.js';
 import { EXIT } from './exit-codes.js';
-import { checkAuditStamp, removeAuditStamp, writeAuditStamp } from './guard.js';
-import { fromCwd, getArg, hasFlag, isMainModule } from './paths.js';
+import { resolveAuditPolicy } from './audit-policy.js';
+import { removeAuditStamp, writeAuditStamp } from './guard.js';
+import { fromCwd, getArg, hasFlag } from './paths.js';
 import { loadSpecOrError } from './spec.js';
 import type { Logger } from './types.js';
 
@@ -56,7 +57,6 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
   const {
     tokensDir,
     specPath,
-    minApca = 60,
     theme = 'all',
     baselinePath,
     treeCache,
@@ -64,18 +64,29 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
     log = console.log,
   } = opts;
 
-  let minRatio = opts.minRatio ?? 4.5;
-
+  let spec;
   if (specPath !== undefined) {
     const loaded = loadSpecOrError(specPath);
     if (!loaded.ok) {
       return { code: EXIT.VALIDATION, error: loaded.error };
     }
-    const spec = loaded.spec;
-    if (opts.minRatio === undefined && typeof spec.targets?.minWcagRatio === 'number') {
-      minRatio = spec.targets.minWcagRatio;
-    }
+    spec = loaded.spec;
   }
+
+  let policy;
+  try {
+    policy = resolveAuditPolicy({
+      ...(spec === undefined ? {} : { spec }),
+      ...(opts.minRatio === undefined ? {} : { minRatio: opts.minRatio }),
+      ...(opts.minApca === undefined ? {} : { minApca: opts.minApca }),
+    });
+  } catch (error) {
+    return {
+      code: EXIT.USAGE,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+  const { minRatio, minApca } = policy;
 
   if (!existsSync(tokensDir)) {
     const lines = [
@@ -168,7 +179,9 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
       minApca: result.minApca,
       themes: auditedThemes,
     });
-  } else if (checkAuditStamp(tokensDir) !== 'pass') {
+  } else {
+    // A failed audit of the current tree invalidates any earlier pass, even
+    // when the tree itself is unchanged.
     removeAuditStamp(tokensDir);
   }
 
@@ -252,8 +265,4 @@ export function runAudit(argv = process.argv.slice(2)): number {
   }
 
   return result.code;
-}
-
-if (isMainModule(import.meta.url, 'audit.mjs', 'audit.ts')) {
-  process.exit(runAudit());
 }

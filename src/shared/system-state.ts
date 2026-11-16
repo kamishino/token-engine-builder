@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { resolveAuditPolicy } from './audit-policy.js';
 import { ARTIFACT_NAMES } from './compiler.js';
 import {
   checkAuditStamp,
@@ -164,7 +165,18 @@ export function inspectSystem(root: string, paths: SystemPaths): SystemState {
   };
 
   const provenance = checkTokensProvenance(paths.tokens);
-  const auditStamp = checkAuditStamp(paths.tokens);
+  // Inspection policy mirrors the diagnostic audit: the inspected spec's
+  // recorded floor when valid, otherwise engine defaults. This is description,
+  // not permission for execution commands to discover a recipe.
+  const inspectionPolicy = resolveAuditPolicy(
+    specState.status === 'valid' && specState.minWcagRatio !== undefined
+      ? { minRatio: specState.minWcagRatio }
+      : {},
+  );
+  const auditStamp = checkAuditStamp(paths.tokens, {
+    themes: tokensState.themes,
+    ...inspectionPolicy,
+  });
 
   const buildExist = existsSync(paths.build);
   const artifacts = buildExist

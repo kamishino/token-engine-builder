@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { usageText } from './cli-flags.js';
 import { EXIT } from './exit-codes.js';
 import { assertSafeOutDir, specInputHash, writeTokensProvenance } from './guard.js';
-import { fromCwd, getArg, hasFlag, isMainModule, templatePath } from './paths.js';
+import { fromCwd, getArg, hasFlag, templatePath } from './paths.js';
 import { loadSpecOrError } from './spec.js';
 import { planTokenFiles, type PlannedTokenFile } from './token-plan.js';
 import type { Logger } from './types.js';
@@ -131,8 +131,4 @@ export function runGenerate(argv = process.argv.slice(2)): number {
   }
 
   return result.code;
-}
-
-if (isMainModule(import.meta.url, 'generate.mjs', 'generate.ts')) {
-  process.exit(runGenerate());
 }

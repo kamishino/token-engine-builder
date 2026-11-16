@@ -111,23 +111,23 @@ test('audit stamp write, check, and computeTreeHash cycle cleanly', () => {
   const dir = mkdtempSync(join(tmpdir(), 'guard-test-'));
   try {
     writeFileSync(join(dir, 'test.tokens.json'), '{"token":1}', 'utf8');
-    assert.equal(checkAuditStamp(dir), 'missing');
+    assert.equal(checkAuditStamp(dir, { themes: [], minRatio: 4.5, minApca: 60 }), 'missing');
 
     const treeHashBefore = computeTreeHash(dir);
     assert.ok(treeHashBefore.length === 64);
 
     writeAuditStamp(dir, { minRatio: 4.5, minApca: 60, themes: ['light'] });
-    assert.equal(checkAuditStamp(dir), 'pass');
-    assert.equal(checkAuditStamp(dir, ['light']), 'pass');
-    assert.equal(checkAuditStamp(dir, ['light', 'dark']), 'fail');
+    assert.equal(checkAuditStamp(dir, { themes: [], minRatio: 4.5, minApca: 60 }), 'pass');
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 4.5, minApca: 60 }), 'pass');
+    assert.equal(checkAuditStamp(dir, { themes: ['light', 'dark'], minRatio: 4.5, minApca: 60 }), 'fail');
 
     // Modifying tokens invalidates stamp
     writeFileSync(join(dir, 'test.tokens.json'), '{"token":2}', 'utf8');
-    assert.equal(checkAuditStamp(dir), 'stale');
+    assert.equal(checkAuditStamp(dir, { themes: [], minRatio: 4.5, minApca: 60 }), 'stale');
 
     // Corrupt stamp is unreadable, not missing
     writeFileSync(join(dir, '.token-engine-audit.json'), 'not json', 'utf8');
-    assert.equal(checkAuditStamp(dir), 'unreadable');
+    assert.equal(checkAuditStamp(dir, { themes: [], minRatio: 4.5, minApca: 60 }), 'unreadable');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -191,4 +191,63 @@ test('checkSpecBinding classifies absent, match, mismatch, and unreadable', () =
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('audit stamp requires recorded floors to dominate the requested policy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'guard-policy-'));
+  try {
+    writeFileSync(join(dir, 'test.tokens.json'), '{"token":1}', 'utf8');
+    writeAuditStamp(dir, { minRatio: 7, minApca: 75, themes: ['light'] });
+
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 4.5, minApca: 60 }), 'pass');
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 7, minApca: 75 }), 'pass');
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 7, minApca: 80 }), 'fail');
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 8, minApca: 60 }), 'fail');
+    assert.equal(checkAuditStamp(dir, { themes: ['dark'], minRatio: 4.5, minApca: 60 }), 'fail');
+
+    assert.equal(
+      checkAuditStamp(dir, {
+        themes: ['light'],
+        minRatio: 4.5,
+        minApca: 60,
+        knownTreeHash: computeTreeHash(dir),
+      }),
+      'pass',
+    );
+    assert.equal(
+      checkAuditStamp(dir, {
+        themes: ['light'],
+        minRatio: 8,
+        minApca: 60,
+        knownTreeHash: computeTreeHash(dir),
+      }),
+      'fail',
+    );
+
+    // A stamp predating floor recording fails closed rather than guessing.
+    writeFileSync(
+      join(dir, '.token-engine-audit.json'),
+      JSON.stringify({ version: 2, pass: true, at: 1, treeHash: computeTreeHash(dir), themes: ['light'] }),
+      'utf8',
+    );
+    assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 4.5, minApca: 60 }), 'fail');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('resolveAuditPolicy applies explicit precedence and rejects non-finite floors', async () => {
+  const { resolveAuditPolicy } = await import('../src/shared/audit-policy.ts');
+  assert.deepEqual(resolveAuditPolicy(), { minRatio: 4.5, minApca: 60 });
+  assert.deepEqual(resolveAuditPolicy({ spec: { targets: { minWcagRatio: 7 } } }), {
+    minRatio: 7,
+    minApca: 60,
+  });
+  assert.deepEqual(resolveAuditPolicy({ spec: { targets: { minWcagRatio: 7 } }, minRatio: 9 }), {
+    minRatio: 9,
+    minApca: 60,
+  });
+  assert.deepEqual(resolveAuditPolicy({ minApca: 75 }), { minRatio: 4.5, minApca: 75 });
+  assert.throws(() => resolveAuditPolicy({ minRatio: Number.NaN }), /finite/);
+  assert.throws(() => resolveAuditPolicy({ minApca: Number.POSITIVE_INFINITY }), /finite/);
 });

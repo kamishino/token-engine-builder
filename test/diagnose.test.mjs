@@ -115,3 +115,87 @@ test('diagnoseDesignSystem reports healthy tree with no error findings', async (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('diagnoseDesignSystem treats a missing recipe over an authored tree as optional', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'diag-no-recipe-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    const buildDir = join(dir, 'build');
+    assert.equal(runGenerate(['--spec', exampleSpec, '--out', tokensDir]), 0);
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    assert.equal(
+      await runBuild(['--tokens', tokensDir, '--out', buildDir, '--theme', 'all']),
+      0,
+    );
+
+    const paths = resolveSystemPaths(dir, { tokens: tokensDir, build: buildDir });
+    const diagnosis = diagnoseDesignSystem(dir, paths);
+
+    const specFinding = diagnosis.findings.find((f) => f.id === 'spec-missing');
+    assert.ok(specFinding);
+    assert.equal(specFinding.severity, 'info');
+    assert.equal(
+      diagnosis.findings.some((f) => f.id === 'spec-missing' && f.severity === 'error'),
+      false,
+    );
+    assert.equal(
+      diagnosis.nextActions.some((a) => a.skill === 'generate' || a.skill === 'extract'),
+      false,
+    );
+    assert.ok(diagnosis.nextActions.some((a) => a.skill === 'diagnose'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('diagnoseDesignSystem points contrast and coverage gaps at authored token sources', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'diag-authored-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    assert.equal(runGenerate(['--spec', exampleSpec, '--out', tokensDir]), 0);
+
+    const darkFile = join(tokensDir, 'themes', 'dark', 'semantic', 'color.tokens.json');
+    const dark = JSON.parse(readFileSync(darkFile, 'utf8'));
+    dark.semantic.color.text.secondary = { $value: '{color.neutral.800}', $type: 'color' };
+    writeFileSync(darkFile, JSON.stringify(dark, null, 2), 'utf8');
+
+    const paths = resolveSystemPaths(dir, { tokens: tokensDir, build: join(dir, 'build') });
+    const diagnosis = diagnoseDesignSystem(dir, paths);
+
+    const auditFinding = diagnosis.findings.find((f) => f.id.startsWith('audit-fail-'));
+    assert.ok(auditFinding);
+    assert.match(auditFinding.next, /authored baseline|theme overlay/);
+    assert.match(auditFinding.next, /tokens/);
+    assert.equal(auditFinding.next.includes('overrides'), false);
+    assert.ok(diagnosis.nextActions.some((a) => a.skill === 'audit'));
+    for (const action of diagnosis.nextActions) {
+      assert.equal((action.command ?? '').includes('generate'), false);
+      assert.equal((action.command ?? '').includes('overrides'), false);
+    }
+    const coverage = diagnosis.findings.find((f) => f.id === 'component-coverage');
+    if (coverage !== undefined) {
+      assert.equal(coverage.next.includes('generate'), false);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('diagnoseDesignSystem proposes generate into the actual empty destination when a tree is missing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'diag-propose-'));
+  try {
+    const specPath = join(dir, 'tokens.config.json');
+    writeFileSync(specPath, readFileSync(exampleSpec, 'utf8'), 'utf8');
+    const tokensDir = join(dir, 'authored');
+    const paths = resolveSystemPaths(dir, { spec: specPath, tokens: tokensDir });
+
+    const diagnosis = diagnoseDesignSystem(dir, paths);
+    const generate = diagnosis.nextActions.find((a) => a.skill === 'generate');
+    assert.ok(generate?.command);
+    assert.ok(generate.command.includes(tokensDir));
+    assert.ok(generate.command.includes(specPath));
+    assert.equal(generate.command.includes('tokens.config.json --out tokens'), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

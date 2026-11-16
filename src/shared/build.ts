@@ -3,6 +3,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { resolveAuditPolicy } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
 import {
   artifactNames,
@@ -13,14 +14,13 @@ import {
 import { EXIT } from './exit-codes.js';
 import {
   assertSafeOutDir,
-  auditStampMatches,
   checkAuditStamp,
   checkCssProvenance,
   decideWrite,
   publishCssOutputs,
   reportWriteRefusal,
 } from './guard.js';
-import { fromCwd, getArg, hasFlag, isMainModule } from './paths.js';
+import { fromCwd, getArg, hasFlag } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS, type UiProfileId } from './profile-registry.js';
 import { loadSpecOrError } from './spec.js';
 import { loadTokenTree, tokenThemes, TOKEN_TIER_DIRS } from './tokens.js';
@@ -80,6 +80,7 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
   }
 
   let guide: BuildTokensOptions['guide'];
+  let policy;
 
   if (specPath !== undefined) {
     if (!existsSync(specPath)) {
@@ -88,6 +89,14 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
     const loaded = loadSpecOrError(specPath);
     if (!loaded.ok) {
       return { code: EXIT.VALIDATION, error: `tokens config not readable: ${loaded.error}` };
+    }
+    try {
+      policy = resolveAuditPolicy({ spec: loaded.spec });
+    } catch (error) {
+      return {
+        code: EXIT.VALIDATION,
+        error: error instanceof Error ? error.message : String(error),
+      };
     }
     // The recipe contributes prose only; color/scale facts come from authored tokens.
     guide = {
@@ -98,6 +107,8 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
       ...(loaded.spec.guide?.dos === undefined ? {} : { dos: loaded.spec.guide.dos }),
       ...(loaded.spec.guide?.donts === undefined ? {} : { donts: loaded.spec.guide.donts }),
     };
+  } else {
+    policy = resolveAuditPolicy();
   }
 
   if (!existsSync(tokensDir)) {
@@ -140,11 +151,11 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
   const requiredThemes = (
     profile !== undefined ? ['light', 'dark'] : isAllThemes ? availableThemes : [theme]
   ).sort();
-  const stampStatus = knownTreeHash
-    ? auditStampMatches(tokensDir, knownTreeHash, requiredThemes)
-      ? 'pass'
-      : checkAuditStamp(tokensDir, requiredThemes)
-    : checkAuditStamp(tokensDir, requiredThemes);
+  const stampStatus = checkAuditStamp(tokensDir, {
+    themes: requiredThemes,
+    ...policy,
+    ...(knownTreeHash === undefined ? {} : { knownTreeHash }),
+  });
   const isPassingStamp = stampStatus === 'pass';
   const auditStamp = stampStatus;
 
@@ -198,7 +209,7 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
   } else if (!isPassingStamp) {
     return {
       code: EXIT.REFUSAL,
-      error: `refusing to build: no fresh audit pass for this exact tree (stamp: ${auditStamp}). Run token-engine audit first, or pass --allow-unaudited.`,
+      error: `refusing to build: no fresh audit pass for this exact tree at floors WCAG ${policy.minRatio}:1 / APCA Lc ${policy.minApca} covering ${requiredThemes.join(', ')} (stamp: ${auditStamp}). Run token-engine audit first, or pass --allow-unaudited.`,
     };
   }
 
@@ -351,8 +362,4 @@ export async function runBuild(argv = process.argv.slice(2)): Promise<number> {
   }
 
   return result.code;
-}
-
-if (isMainModule(import.meta.url, 'build.mjs', 'build.ts')) {
-  runBuild().then((code) => process.exit(code));
 }

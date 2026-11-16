@@ -218,7 +218,7 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
   return EXIT.USAGE;
 }
 
-if (isMainModule(import.meta.url, 'sitemap-review.mjs', 'sitemap-review.ts')) {
+if (isMainModule(import.meta.url)) {
   runSitemapReview().then(
     (code) => {
       process.exitCode = code;

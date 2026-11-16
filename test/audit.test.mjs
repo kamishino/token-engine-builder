@@ -308,7 +308,7 @@ test('audit stamp records the audited themes and blocks unaudited dark builds', 
 
     // A light-only audit is stale for a dark/all compilation request.
     assert.equal(
-      checkAuditStamp(tokensDir, ['dark']),
+      checkAuditStamp(tokensDir, { themes: ['dark'], minRatio: 4.5, minApca: 60 }),
       'fail',
       'missing coverage is not a passing stamp',
     );
@@ -317,7 +317,7 @@ test('audit stamp records the audited themes and blocks unaudited dark builds', 
       readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'),
     );
     assert.deepEqual(covered.themes, ['dark', 'high-contrast', 'light']);
-    assert.equal(checkAuditStamp(tokensDir, ['dark', 'light']), 'pass');
+    assert.equal(checkAuditStamp(tokensDir, { themes: ['dark', 'light'], minRatio: 4.5, minApca: 60 }), 'pass');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -428,5 +428,47 @@ test('auditTokens without a baseline path never borrows a baseline from the work
     assert.ok(wrapperOutput.includes('.foreign-project'));
   } finally {
     rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('a failed non-dry-run audit invalidates prior same-tree evidence', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-invalidate-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    const stampPath = join(tokensDir, '.token-engine-audit.json');
+    const passing = readFileSync(stampPath, 'utf8');
+
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all', '--min-ratio', '21']), EXIT.AUDIT);
+    assert.equal(existsSync(stampPath), false);
+
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    const restored = JSON.parse(readFileSync(stampPath, 'utf8'));
+    const original = JSON.parse(passing);
+    assert.deepEqual(
+      {
+        pass: restored.pass,
+        treeHash: restored.treeHash,
+        minRatio: restored.minRatio,
+        minApca: restored.minApca,
+        themes: restored.themes,
+      },
+      {
+        pass: original.pass,
+        treeHash: original.treeHash,
+        minRatio: original.minRatio,
+        minApca: original.minApca,
+        themes: original.themes,
+      },
+    );
+    const beforeDryRun = readFileSync(stampPath, 'utf8');
+    assert.equal(
+      runAudit(['--tokens', tokensDir, '--theme', 'all', '--min-ratio', '21', '--dry-run']),
+      EXIT.AUDIT,
+    );
+    assert.equal(readFileSync(stampPath, 'utf8'), beforeDryRun);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

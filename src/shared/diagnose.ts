@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { evaluateAudit } from './audit-report.js';
+import { resolveAuditPolicy } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
 import { verifyGeneratedFiles } from './compiler.js';
-import { fromCwd, getArg, hasFlag, isMainModule, resolveSkillPathPlaceholders } from './paths.js';
+import { fromCwd, getArg, hasFlag, resolveSkillPathPlaceholders } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
 import {
@@ -48,15 +49,16 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
   const state = inspectSystem(root, paths);
   const findings: Finding[] = [];
 
-  // 1. Spec findings
+  // 1. Recipe findings: optional metadata, never the token authority.
   if (state.spec.status === 'missing') {
     findings.push({
       id: 'spec-missing',
-      severity: 'error',
-      title: 'Missing tokens.config.json',
-      detail: 'No design token specification was found in the project.',
+      severity: 'info',
+      title: 'No optional tokens.config.json recipe',
+      detail:
+        'No bootstrap/metadata recipe was found. Authored token JSON remains the authority; a recipe is only needed for an explicit fresh-tree proposal or declared audit floors.',
       evidence: [paths.spec],
-      next: 'kami-design-tokens: interview for brand aesthetic or token-engine extract from existing CSS',
+      next: 'kami-design-tokens: continue with the authored tree; propose a fresh-tree recipe only when creating one',
     });
   } else if (state.spec.status === 'invalid') {
     findings.push({
@@ -65,7 +67,8 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'Invalid tokens.config.json',
       detail: state.spec.error ?? 'tokens.config.json failed validation',
       evidence: [state.spec.error ?? paths.spec],
-      next: 'kami-design-tokens: review and correct tokens.config.json schema errors',
+      next:
+        'kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative',
     });
   } else if (state.spec.warnings.length > 0) {
     findings.push({
@@ -86,7 +89,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'Missing tokens directory',
       detail: 'No 3-tier DTCG token tree found on disk.',
       evidence: [paths.tokens],
-      next: 'token-engine generate: run token-engine generate --spec tokens.config.json --out tokens',
+      next: `kami-design-tokens: review a fresh-tree proposal for ${paths.tokens} before any generate`,
     });
   } else if (state.tokens.themes.length === 0) {
     findings.push({
@@ -95,7 +98,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'No token themes found in tokens directory',
       detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
       evidence: [paths.tokens],
-      next: 'initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
+      next: 'initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal',
     });
   }
 
@@ -125,11 +128,12 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
   let auditSummary: Diagnosis['audit'];
   if (state.tokens.status === 'present' && state.tokens.themes.length > 0) {
     try {
-      const minRatio = state.spec.minWcagRatio ?? 4.5;
+      const policy = resolveAuditPolicy(
+        state.spec.minWcagRatio === undefined ? {} : { minRatio: state.spec.minWcagRatio },
+      );
       const auditRes = evaluateAudit(paths.tokens, {
         theme: 'all',
-        minRatio,
-        minApca: 60,
+        ...policy,
       });
 
       const themesSummary: Record<
@@ -157,7 +161,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
             title: `Contrast audit failure in "${tName}" theme`,
             detail: `${failing.length} pair(s) failed WCAG 2.1 or APCA contrast thresholds.`,
             evidence,
-            next: 'token-engine audit: record suggested remedies in tokens.config.json overrides',
+            next: `kami-design-tokens: edit the affected authored baseline or theme overlay under ${paths.tokens}, then re-audit`,
           });
         }
       }
@@ -188,7 +192,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: `Audit stamp is ${state.auditStamp}`,
       detail: 'No fresh passing audit stamp for this exact token tree.',
       evidence: [paths.tokens],
-      next: 'token-engine audit: run token-engine audit --tokens tokens --min-ratio 4.5',
+      next: `token-engine audit: run token-engine audit --tokens "${paths.tokens}" --theme all`,
     });
   }
 
@@ -214,7 +218,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         title: 'Incomplete component token coverage',
         detail: `${missing.length} component(s) defined in audit pairs are missing from the component tier.`,
         evidence: missing,
-        next: 'token-engine generate: re-scaffold tokens from templates via token-engine generate',
+        next: `kami-design-tokens: add authored component aliases and their semantic roles under ${paths.tokens}/component`,
       });
     }
   }
@@ -227,7 +231,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       title: 'Missing build directory',
       detail: 'Design tokens have not been compiled to CSS variables or Tailwind theme.',
       evidence: [paths.build],
-      next: 'token-engine build: run token-engine build --tokens tokens --out build --theme light',
+      next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`,
     });
   } else {
     const missingArtifacts = REQUIRED_BUILD_ARTIFACTS.filter(
@@ -305,7 +309,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         title: 'Visualizer inspection surface not generated',
         detail: 'visualizer.html is not present in the build directory.',
         evidence: [visPath],
-        next: 'token-engine build: run token-engine build --tokens tokens --out build --theme light --visualizer',
+        next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --visualizer`,
       });
     }
   }
@@ -316,47 +320,57 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     (a, b) => severityRank[a.severity] - severityRank[b.severity] || a.id.localeCompare(b.id),
   );
 
-  // Determine nextActions
+  // Determine nextActions from the authored tree, not recipe presence.
   const nextActions: NextAction[] = [];
-  if (state.spec.status === 'missing') {
-    const extractAction: NextAction = {
-      skill: 'extract',
-      command:
-        'node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json',
-      reason: 'existing project with colors or fonts in code: extract a candidate spec',
-    };
-    const styleAction: NextAction = {
-      skill: 'kami-design-tokens',
-      reason: 'greenfield project: interview for brand personality and choose palette',
-    };
-    if (state.context.maturity === 'brownfield') {
-      nextActions.push(extractAction, styleAction);
+  const hasAuthoredTree = state.tokens.status === 'present' && state.tokens.themes.length > 0;
+  const specFlag =
+    state.spec.status === 'valid' ? ` --spec "${paths.spec}"` : '';
+  const selectorFlag =
+    state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
+  if (!hasAuthoredTree) {
+    if (state.spec.status === 'invalid') {
+      nextActions.push({
+        skill: 'kami-design-tokens',
+        reason: `tokens.config.json is invalid: ${state.spec.error ?? 'validation error'}; prepare a reviewed fresh-tree proposal before generating`,
+      });
+    } else if (state.spec.status === 'valid') {
+      nextActions.push({
+        skill: 'generate',
+        command: `node <skill-root>/scripts/token-engine.mjs generate --spec "${paths.spec}" --out "${paths.tokens}"`,
+        reason: 'review the proposed fresh tree, then generate once into the empty token destination',
+      });
     } else {
-      nextActions.push(styleAction, extractAction);
+      const extractAction: NextAction = {
+        skill: 'extract',
+        command:
+          'node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json',
+        reason: 'existing project with colors or fonts in code: extract a candidate proposal',
+      };
+      const styleAction: NextAction = {
+        skill: 'kami-design-tokens',
+        reason: 'greenfield project: interview for brand personality and choose palette',
+      };
+      if (state.context.maturity === 'brownfield') {
+        nextActions.push(extractAction, styleAction);
+      } else {
+        nextActions.push(styleAction, extractAction);
+      }
     }
   } else if (state.spec.status === 'invalid') {
     nextActions.push({
       skill: 'kami-design-tokens',
-      reason: `tokens.config.json is invalid: ${state.spec.error ?? 'validation error'}`,
-    });
-  } else if (state.tokens.status === 'missing' || state.tokens.themes.length === 0) {
-    nextActions.push({
-      skill: 'generate',
-      command:
-        'node <skill-root>/scripts/token-engine.mjs generate --spec tokens.config.json --out tokens',
-      reason: 'generate the 3-tier DTCG token tree from tokens.config.json',
+      reason: `tokens.config.json is invalid: ${state.spec.error ?? 'validation error'}; the authored tree remains authoritative`,
     });
   } else if (state.auditStamp !== 'pass' || (auditSummary && !auditSummary.pass)) {
     nextActions.push({
       skill: 'audit',
-      command: 'node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --min-ratio 4.5',
-      reason: 'verify WCAG 2.1 and APCA contrast floors and record passing audit stamp',
+      command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
+      reason: 'verify WCAG 2.1 and APCA contrast floors and record passing audit evidence',
     });
   } else if (state.build.status === 'missing' || state.build.artifacts.length < 4) {
-    const selectorFlag = state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
     nextActions.push({
       skill: 'build',
-      command: `node <skill-root>/scripts/token-engine.mjs build --tokens tokens --out build --theme light --spec tokens.config.json${selectorFlag}`,
+      command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,
       reason: 'compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md',
     });
   } else {
@@ -401,8 +415,4 @@ export function runDiagnose(argv = process.argv.slice(2)): number {
   );
   console.log(JSON.stringify({ ...diagnosis, nextActions }, null, 2));
   return 0;
-}
-
-if (isMainModule(import.meta.url, 'diagnose.mjs', 'diagnose.ts')) {
-  process.exit(runDiagnose());
 }

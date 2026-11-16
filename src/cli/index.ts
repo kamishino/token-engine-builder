@@ -249,7 +249,7 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
   }
 }
 
-if (isMainModule(import.meta.url, 'token-engine.mjs', 'token-engine.ts', 'index.ts', 'index.mjs')) {
+if (isMainModule(import.meta.url)) {
   runCli().then((code) => process.exit(code));
 }
 
@@ -268,3 +268,4 @@ export {
   spacingScale,
   typographyScale,
 } from '../shared/scales.js';
+export { readKamiUiResources, renderKamiTemplate } from '../shared/ui.js';

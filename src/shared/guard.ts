@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, join, relative, resolve, sep } from 'node:path';
+import type { AuditPolicy } from './audit-policy.js';
 import type { StyleSpec } from './types.js';
 
 export interface GuardManifest {
@@ -161,7 +162,13 @@ export function checkSpecBinding(tokensDir: string, specHash: string): SpecBindi
 
 function readStamp(
   tokensDir: string,
-): { pass?: unknown; treeHash?: unknown; themes?: unknown } | 'missing' | 'unreadable' {
+): {
+  pass?: unknown;
+  treeHash?: unknown;
+  themes?: unknown;
+  minRatio?: unknown;
+  minApca?: unknown;
+} | 'missing' | 'unreadable' {
   const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
   if (!existsSync(stampPath)) return 'missing';
   try {
@@ -169,46 +176,60 @@ function readStamp(
       pass?: unknown;
       treeHash?: unknown;
       themes?: unknown;
+      minRatio?: unknown;
+      minApca?: unknown;
     };
   } catch {
     return 'unreadable';
   }
 }
 
-function stampCovers(stamp: { themes?: unknown }, requiredThemes?: readonly string[]): boolean {
+function stampCovers(stamp: { themes?: unknown }, requiredThemes: readonly string[]): boolean {
   const themes = stamp.themes;
   if (!Array.isArray(themes) || themes.some((theme) => typeof theme !== 'string')) return false;
-  if (requiredThemes === undefined) return true;
   return requiredThemes.every((theme) => (themes as string[]).includes(theme));
 }
 
-/** Check if the audit stamp exists, is fresh, and covers the required themes. */
+/** Floors recorded by an audit must meet or exceed the requested policy. */
+function stampDominates(
+  stamp: { minRatio?: unknown; minApca?: unknown },
+  policy: AuditPolicy,
+): boolean {
+  const { minRatio, minApca } = stamp;
+  if (typeof minRatio !== 'number' || typeof minApca !== 'number') return false;
+  if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) return false;
+  return minRatio >= policy.minRatio && minApca >= policy.minApca;
+}
+
+export type AuditStampStatus = 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable';
+
+export interface AuditRequirements extends AuditPolicy {
+  themes: readonly string[];
+  knownTreeHash?: string;
+}
+
+/**
+ * Decide whether fresh audit evidence satisfies the requested policy for the
+ * exact tree and emitted themes. The only bypass is the explicit
+ * `--allow-unaudited` flag at the build boundary.
+ */
 export function checkAuditStamp(
   tokensDir: string,
-  requiredThemes?: readonly string[],
-): 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable' {
+  requirements: AuditRequirements,
+): AuditStampStatus {
   const stamp = readStamp(tokensDir);
   if (stamp === 'missing') return 'missing';
   if (stamp === 'unreadable') return 'unreadable';
-  if (stamp.pass !== true || typeof stamp.treeHash !== 'string' || !stampCovers(stamp, requiredThemes)) {
+  if (
+    stamp.pass !== true ||
+    typeof stamp.treeHash !== 'string' ||
+    !stampCovers(stamp, requirements.themes) ||
+    !stampDominates(stamp, requirements)
+  ) {
     return 'fail';
   }
-  return computeTreeHash(tokensDir) === stamp.treeHash ? 'pass' : 'stale';
-}
-
-/** Check if the audit stamp exists and matches a known precomputed tree hash (without re-walking disk). */
-export function auditStampMatches(
-  tokensDir: string,
-  knownTreeHash: string,
-  requiredThemes?: readonly string[],
-): boolean {
-  const stamp = readStamp(tokensDir);
-  if (stamp === 'missing' || stamp === 'unreadable') return false;
-  return (
-    stamp.pass === true &&
-    stamp.treeHash === knownTreeHash &&
-    stampCovers(stamp, requiredThemes)
-  );
+  const currentHash = requirements.knownTreeHash ?? computeTreeHash(tokensDir);
+  return currentHash === stamp.treeHash ? 'pass' : 'stale';
 }
 
 /** Record a passing audit stamp with the current tree hash and the themes it covered. */

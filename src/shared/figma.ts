@@ -18,7 +18,7 @@ import {
   sha256Hex,
   writeTokensProvenance,
 } from './guard.js';
-import { fromCwd, getArg, hasFlag, isMainModule } from './paths.js';
+import { fromCwd, getArg, hasFlag } from './paths.js';
 import { findTokenFiles, walkTokenLeaves, type JsonObject } from './tokens.js';
 import type { DtcgColorValue } from './types.js';
 
@@ -416,8 +416,4 @@ export function runFigma(argv = process.argv.slice(2)): number {
   }
 
   return EXIT.OK;
-}
-
-if (isMainModule(import.meta.url, 'figma.mjs', 'figma.ts')) {
-  process.exit(runFigma());
 }
