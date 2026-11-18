@@ -42,6 +42,20 @@ Load the owning skill with the harness's skill mechanism (one skill per call), o
 
 If the project has no `.kami-design/workspace.md`, name the default hub and hand off to the owning authoring skill. The guide never creates, edits or indexes hub state itself, even when asked to do so in this run.
 
+## Workspace view, only when asked
+
+A request to _see_ how the skills connect or what this workspace contains may open the packaged read-only explorer. It is an explicit inspection surface, not a status tracker, approval console or skill launcher: it reads the index and recognized metadata, serves no artifact bodies, and never invokes a skill or writes hub state.
+
+```sh
+node <skill-root>/scripts/workspace-view.mjs serve --workspace <hub>
+```
+
+**Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
+
+Resolve `<hub>` through the Workspace first procedure above (an explicit hub path, else the established project's `.kami-design`). State the resolved hub, then open the printed local URL. Refresh only when the human asks or the index changed; a failed refresh must be reported as stale, never presented as a new observation. See [references/workspace-explorer.md](references/workspace-explorer.md) for what the view may and may not claim.
+
+Ordinary routing never starts this server.
+
 ## 3. Stop
 
 A successful guide run ends with one of: a handoff the owning skill has started, a precise question the human must answer, or a statement that no design work is needed. It does not continue into authoring, generating tokens or building pages.

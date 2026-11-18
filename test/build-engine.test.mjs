@@ -264,7 +264,7 @@ test('publishSkillPackages replaces selected packages, handles prune and deletio
   }
 });
 
-test('syncSkillPackages ships shared UI to UI skills, protocol only to guide', () => {
+test('syncSkillPackages ships shared UI and protocol to every skill that consumes it', () => {
   const root = mkdtempSync(join(tmpdir(), 'sync-ui-test-'));
   try {
     const skillsDir = join(root, 'src', 'skills');
@@ -282,10 +282,9 @@ test('syncSkillPackages ships shared UI to UI skills, protocol only to guide', (
     writeFileSync(join(sharedTemplates, 'tokens', 'seed.json'), '{}\n', 'utf8');
 
     syncSkillPackages(skillsDir, distDir, ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-guide', 'kami-design-tokens']);
-    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-tokens']) {
+    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-tokens', 'kami-design-guide']) {
       assert.ok(existsSync(join(distDir, skill, 'templates', 'kami-ui', 'components.html')), skill);
     }
-    assert.ok(!existsSync(join(distDir, 'kami-design-guide', 'templates', 'kami-ui')));
     assert.ok(existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')));
     assert.ok(
       existsSync(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui', 'vendor', 'basecoat-1.1.0', 'integrity.json')),

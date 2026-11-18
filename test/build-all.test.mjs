@@ -154,3 +154,39 @@ test('runBuildAll refuses a scaffold snapshot with missing shared UI', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('runBuildAll packages the guide workspace-view script, assets and shared UI', () => {
+  const root = mkdtempSync(join(tmpdir(), 'build-all-guide-'));
+  try {
+    const skillsDir = join(root, 'src', 'skills');
+    const guide = join(skillsDir, 'kami-design-guide');
+    mkdirSync(join(guide, 'scripts'), { recursive: true });
+    writeFileSync(join(guide, 'SKILL.md'), '# guide\n', 'utf8');
+    writeFileSync(join(guide, 'scripts', 'workspace-view.ts'), 'export {};\n', 'utf8');
+    mkdirSync(join(guide, 'assets', 'workspace-explorer'), { recursive: true });
+    writeFileSync(
+      join(guide, 'assets', 'workspace-explorer', 'index.html'),
+      '<!doctype html><html></html>\n',
+      'utf8',
+    );
+    writeSharedUi(root);
+    const passes = [];
+    runBuildAll([], {
+      root,
+      runVite: (pass) => {
+        passes.push(pass);
+        mkdirSync(dirname(pass.output), { recursive: true });
+        writeFileSync(pass.output, 'export {};\n', 'utf8');
+      },
+    });
+    const staged = join(root, 'skills', 'kami-design-guide');
+    assert.ok(existsSync(join(staged, 'scripts', 'workspace-view.mjs')));
+    assert.ok(existsSync(join(staged, 'assets', 'workspace-explorer', 'index.html')));
+    assert.ok(existsSync(join(staged, 'templates', 'kami-ui', 'components.html')));
+    assert.ok(
+      passes.some((pass) => pass.env.SKILL_ENTRY === 'kami-design-guide/scripts/workspace-view'),
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

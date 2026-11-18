@@ -91,6 +91,7 @@ export default tseslint.config(
       'src/skills/kami-design-prototype/assets/examples/**/*.js',
       'src/skills/kami-design-prototype/assets/examples/**/project/**/*.ts',
       'src/skills/kami-design-site-plan/assets/sitemap-review/workspace/*.js',
+      'src/skills/kami-design-guide/assets/workspace-explorer/*.js',
       'src/shared/templates/kami-ui/dom.js',
       '.kami-design/prototypes/*/src/**/*.js',
     ],

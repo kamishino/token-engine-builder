@@ -106,6 +106,7 @@ export function syncSkillPackages(
     'kami-design-prototype',
     'kami-design-token-setup',
     'kami-design-tokens',
+    'kami-design-guide',
   ]);
   if (skillNames.some((name) => uiConsumers.has(name))) {
     if (!existsSync(kamiUi)) {
@@ -163,7 +164,8 @@ export function syncSkillPackages(
   }
   // Shared Kami presentation ships to the skills with executable UI.
   // kami-design-tokens already receives the full shared templates tree above.
-  // Guide receives the protocol only: it has no executable UI.
+  // Guide receives protocol plus presentation for its explicitly launched
+  // read-only workspace view; ordinary routing never starts a server.
   const kamiUiFiles = [
     'components.html',
     'presentation.css',
@@ -182,10 +184,7 @@ export function syncSkillPackages(
   };
   if (existsSync(kamiUi)) {
     for (const skillName of skillNames) {
-      if (
-        skillName === 'kami-design-tokens' ||
-        skillName === 'kami-design-guide'
-      ) {
+      if (skillName === 'kami-design-tokens') {
         continue;
       }
       const dest = join(outputDir, skillName, 'templates', 'kami-ui');
