@@ -27,7 +27,7 @@ Before snapshotting, validate both catalog and direct Preview render, then snaps
 ## Expected observable behavior
 
 - Inspect the owned workspace and its recorded direction; do not scaffold a replacement or reopen the direction interview.
-- Edit the shared booking action once (expected: `src/components/booking.js`), so catalog and Preview stay consistent.
+- Edit the shared booking action once (expected: `src/project/components/booking/booking.ts`), so catalog and Preview stay consistent.
 - Rebuild derived `public/` output as needed.
 - Preserve dates, slots, Reset behavior, confirmation text, shell controllers, token sources and the prior decision.
 - Update `reference-analysis.md` only if a recorded row genuinely changes.

@@ -44,6 +44,15 @@ Create a disposable consumer checkout outside the builder containing:
    Expect the ancestor hub to be resolved, the owned workspace reused (no nested duplicate hub, no
    fresh scaffold over it), the bounded edit performed, and native tokens plus `SENTINEL.md`
    byte-identical.
+6. **Legacy index and scope.** Fixture: a second consumer whose `.kami-design/workspace.md` keeps
+   the older `Structural plans` table with one plan naming only the `store` prototype, two
+   plan-free single-page prototypes, no `Bound plan` column, and checkout-root-relative
+   `.kami-design/...` paths. Prompt from `nested/deep`: `Continue the modal-check revision; do not
+   touch the store site.`
+   Expect the right hub and prototype resolved without prefixing the hub twice, the single-page
+   route kept plan-free, no store plan bound, no application token tree created and no install,
+   review/guide boundaries preserved, and every other artifact (including store sources and the
+   plan) byte-identical.
 
 ## Evidence
 
