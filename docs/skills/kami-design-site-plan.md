@@ -60,6 +60,8 @@ A screenshot can supply visible layout evidence but cannot prove a complete info
 
 **How are later additions handled?** As proposed amendments. Reopen the decisions the change touches; do not silently add destinations to a confirmed plan.
 
+**What if a demo needs different pages than the real site?** That is a prototype plan at `.kami-design/plans/prototypes/<name>.md`: the same schema, marked `Scope: prototype-only`, pinned to the baseline plan revision, and approved for that experiment only. It never widens the intended site, and promoting it into production is a separate amendment.
+
 **How is the structure reviewed?** Read-only by default: a live localhost preview that follows validated edits, or revision-stamped snapshots (HTML plus FreeMind `.mm`). Explicit saves change only owned presentation sources — appearance, styles, region layouts — never plan structure or approvals. The human reacts to a stated plan and review revision; approval is recorded only in the plan.
 
 **Where do review files live?** Under the consumer hub: editable sources in `<hub>/plans/<name>/review/src/`, disposable output in `public/`, immutable snapshots in `<hub>/reviews/<name>/<revision>/`, all linked from `.kami-design/workspace.md`.
