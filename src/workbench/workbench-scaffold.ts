@@ -15,15 +15,15 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
-  realpathSync,
   renameSync,
   rmdirSync,
   rmSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { basename, dirname, join, parse, resolve, sep } from 'node:path';
+import { dirname, join, parse, resolve } from 'node:path';
 import { EXIT, type ExitCode } from '../shared/exit-codes.js';
 import { validateWorkbenchOutput, WorkbenchBuildError } from './workbench-build.js';
+import { canonicalize, isWithin } from './workbench-paths.js';
 
 export class WorkbenchScaffoldError extends Error {
   readonly code: ExitCode;
@@ -54,14 +54,16 @@ export const SCAFFOLD_EXAMPLES = ['sample-library', 'booking', 'electronics-stor
 const REQUIRED_SCAFFOLD_FILES = [
   'index.html',
   'preview.html',
+  'tsconfig.json',
   'components/main.js',
-  'components/project.js',
   'components/website.js',
   'components/color-tools.mjs',
   'styles/main.css',
-  'styles/project.css',
   'styles/ui-bindings.css',
-  'pages/foundation.html',
+  'project/index.ts',
+  'project/env.d.ts',
+  'project/styles.css',
+  'project/pages/foundation.html',
   'ui/components.html',
   'ui/presentation.css',
   'ui/dom.js',
@@ -82,40 +84,30 @@ const REQUIRED_SCAFFOLD_FILES = [
   'tokens/shell/overrides/mobile.tokens.json',
 ] as const;
 
-const REQUIRED_EXAMPLE_FILES = ['components/project.js', 'styles/project.css'] as const;
-
-function foldCase(p: string): string {
-  return process.platform === 'win32' || process.platform === 'darwin' ? p.toLowerCase() : p;
-}
-
-/**
- * Canonicalize a path by resolving symlinks in its deepest existing
- * ancestor and appending any remaining segments unchanged.
- */
-function canonicalize(p: string): string {
-  const abs = resolve(p);
-  let current = abs;
-  const suffix: string[] = [];
-  for (;;) {
-    try {
-      const real = realpathSync(current);
-      return suffix.length > 0 ? join(real, ...suffix.reverse()) : real;
-    } catch {
-      const parent = dirname(current);
-      if (parent === current) return abs;
-      suffix.push(basename(current));
-      current = parent;
-    }
-  }
-}
-
-function isWithin(child: string, parent: string): boolean {
-  const c = foldCase(child);
-  const p = foldCase(parent);
-  if (c === p) return true;
-  const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
-  return c.startsWith(prefix);
-}
+/** Each worked example overlays only its project subtree; the scaffold entry stays unless replaced. */
+const REQUIRED_EXAMPLE_FILES: Record<(typeof SCAFFOLD_EXAMPLES)[number], readonly string[]> = {
+  booking: [
+    'project/index.ts',
+    'project/styles.css',
+    'project/pages/booking.html',
+    'project/components/booking/booking.ts',
+    'project/components/booking/booking.html',
+    'project/components/booking/booking.css',
+  ],
+  'sample-library': [
+    'project/index.ts',
+    'project/styles.css',
+    'project/components/sample-library/sample-specimens.ts',
+  ],
+  'electronics-store': [
+    'project/index.ts',
+    'project/styles.css',
+    'project/components/site/site.ts',
+    'project/components/storefront/storefront.ts',
+    'project/components/storefront/storefront.css',
+    'website-plan.md',
+  ],
+};
 
 function scaffoldFail(message: string, options?: ErrorOptions): never {
   throw new WorkbenchScaffoldError(EXIT.GENERIC, message, options);
@@ -319,7 +311,7 @@ export function scaffoldWorkbench(options: ScaffoldWorkbenchOptions): ScaffoldWo
   let exampleDir: string | undefined;
   if (example !== undefined) {
     exampleDir = join(skillRoot, 'assets', 'examples', example);
-    for (const rel of REQUIRED_EXAMPLE_FILES) {
+    for (const rel of REQUIRED_EXAMPLE_FILES[example as (typeof SCAFFOLD_EXAMPLES)[number]]) {
       requireRegularFile(join(exampleDir, ...rel.split('/')));
     }
   }
@@ -341,7 +333,7 @@ export function scaffoldWorkbench(options: ScaffoldWorkbenchOptions): ScaffoldWo
     copyTree(scaffoldDir, join(staging, 'src'));
     copyTree(templatesDir, join(staging, 'public'));
     if (exampleDir !== undefined) {
-      copyTree(exampleDir, join(staging, 'src'));
+      copyTree(join(exampleDir, 'project'), join(staging, 'src', 'project'));
     }
 
     // Recheck absence/emptiness immediately before rename: never remove an

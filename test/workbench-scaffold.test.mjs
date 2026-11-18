@@ -25,14 +25,16 @@ const EXAMPLE_LINE = 'Example sources applied; run build before reviewing public
 const SCAFFOLD_FILES = [
   'index.html',
   'preview.html',
+  'tsconfig.json',
   'components/main.js',
-  'components/project.js',
   'components/website.js',
   'components/color-tools.mjs',
   'styles/main.css',
-  'styles/project.css',
   'styles/ui-bindings.css',
-  'pages/foundation.html',
+  'project/index.ts',
+  'project/env.d.ts',
+  'project/styles.css',
+  'project/pages/foundation.html',
   'ui/components.html',
   'ui/presentation.css',
   'ui/dom.js',
@@ -84,11 +86,25 @@ function makeSkill() {
     'assets/templates/.workbench-output.json',
     `${JSON.stringify({ owner: 'prototype-workbench', files }, null, 2)}\n`,
   );
-  writeText(skillRoot, 'assets/examples/booking/components/project.js', 'booking project\n');
-  writeText(skillRoot, 'assets/examples/booking/components/booking.js', 'booking component\n');
-  writeText(skillRoot, 'assets/examples/booking/styles/project.css', '/* booking */\n');
-  writeText(skillRoot, 'assets/examples/sample-library/components/project.js', 'library project\n');
-  writeText(skillRoot, 'assets/examples/sample-library/styles/project.css', '/* library */\n');
+  writeText(skillRoot, 'assets/examples/booking/project/index.ts', 'booking project\n');
+  writeText(skillRoot, 'assets/examples/booking/project/styles.css', '@import "./components/booking/booking.css";\n');
+  writeText(skillRoot, 'assets/examples/booking/project/pages/booking.html', '<template id="b"></template>\n');
+  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.ts', 'booking component\n');
+  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.html', '<template id="f"></template>\n');
+  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.css', '/* booking */\n');
+  writeText(skillRoot, 'assets/examples/sample-library/project/index.ts', 'library project\n');
+  writeText(skillRoot, 'assets/examples/sample-library/project/styles.css', '/* library */\n');
+  writeText(
+    skillRoot,
+    'assets/examples/sample-library/project/components/sample-library/sample-specimens.ts',
+    'library specimens\n',
+  );
+  writeText(skillRoot, 'assets/examples/electronics-store/project/index.ts', 'store project\n');
+  writeText(skillRoot, 'assets/examples/electronics-store/project/styles.css', '/* store */\n');
+  writeText(skillRoot, 'assets/examples/electronics-store/project/components/site/site.ts', 'store site\n');
+  writeText(skillRoot, 'assets/examples/electronics-store/project/components/storefront/storefront.ts', 'store renderers\n');
+  writeText(skillRoot, 'assets/examples/electronics-store/project/components/storefront/storefront.css', '/* store */\n');
+  writeText(skillRoot, 'assets/examples/electronics-store/website-plan.md', '# plan\n');
   return skillRoot;
 }
 
@@ -204,13 +220,15 @@ test('example overlay applies onto src/ and sets needsBuild', () => {
     const result = scaffoldWorkbench({ root: dest, skillRoot, example: 'booking' });
     assert.equal(result.needsBuild, true);
     assert.equal(
-      readFileSync(join(dest, 'src', 'components', 'project.js'), 'utf8'),
+      readFileSync(join(dest, 'src', 'project', 'index.ts'), 'utf8'),
       'booking project\n',
     );
     assert.equal(
-      readFileSync(join(dest, 'src', 'components', 'booking.js'), 'utf8'),
+      readFileSync(join(dest, 'src', 'project', 'components', 'booking', 'booking.ts'), 'utf8'),
       'booking component\n',
     );
+    assert.ok(!existsSync(join(dest, 'src', 'components', 'project.js')));
+    assert.ok(!existsSync(join(dest, 'src', 'styles', 'project.css')));
     assert.equal(
       readFileSync(join(dest, 'src', 'components', 'main.js'), 'utf8'),
       'scaffold:components/main.js\n',
@@ -409,7 +427,7 @@ test('CLI copied-skill success exits 0 and prints the example line only with an 
     assert.equal(withExample.status, 0, withExample.stderr);
     assert.ok(withExample.stdout.includes(EXAMPLE_LINE));
     assert.equal(
-      readFileSync(join(parent, 'ex', 'src', 'components', 'project.js'), 'utf8'),
+      readFileSync(join(parent, 'ex', 'src', 'project', 'index.ts'), 'utf8'),
       'booking project\n',
     );
   } finally {

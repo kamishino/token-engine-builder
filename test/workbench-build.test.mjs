@@ -336,16 +336,38 @@ test('buildWorkbench emits identical public trees across workspace roots and reb
   t.after(() => rmSync(first, { recursive: true, force: true }));
   const second = makeWorkspace();
   t.after(() => rmSync(second, { recursive: true, force: true }));
-  // Mirror the real scaffold: components import each other by relative path.
+  // Mirror the managed scaffold: the project subtree imports by relative path.
   // Verified by probe: this shape makes bundler region labels root-dependent.
   for (const root of [first, second]) {
-    writeText(root, 'src/components/project.js', 'export const y = 2;\n');
+    writeText(root, 'src/project/index.ts', 'export const y = 2;\n');
+    writeText(
+      root,
+      'src/tsconfig.json',
+      `${JSON.stringify(
+        {
+          compilerOptions: {
+            target: 'ES2022',
+            lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+            module: 'ESNext',
+            moduleResolution: 'Bundler',
+            strict: true,
+            noEmit: true,
+            isolatedModules: true,
+            allowImportingTsExtensions: true,
+            types: [],
+          },
+          include: ['project/**/*.ts', 'project/**/*.d.ts'],
+        },
+        null,
+        2,
+      )}\n`,
+    );
     writeFileSync(
       join(root, 'src/components/main.js'),
       "import 'virtual:workbench-tokens';\n" +
         "import 'virtual:workbench-tokens.css';\n" +
         "import '../styles/main.css';\n" +
-        "import './project.js';\n" +
+        "import '../project/index.ts';\n" +
         'export const x = 1;\n',
     );
     writeText(root, 'src/assets/notes/readme.txt', 'hello\n');

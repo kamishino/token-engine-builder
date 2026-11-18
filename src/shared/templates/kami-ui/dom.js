@@ -50,6 +50,10 @@ function part(root, name) {
 /**
  * Render a native button. The label is caller data, bound as text.
  * No click behavior is attached: the owner binds its own handler.
+ *
+ * @param {Document} doc
+ * @param {{ label: string, variant?: 'primary' | 'secondary' | 'inverted' | 'outlined' | 'ghost' | 'danger', type?: 'button' | 'submit' | 'reset' }} [options]
+ * @returns {HTMLButtonElement}
  */
 export function createUiButton(doc, { label, variant = 'primary', type = 'button' } = {}) {
   if (!VARIANTS.includes(variant)) throw new Error(`unknown button variant: ${variant}`);
@@ -72,6 +76,24 @@ function setDescribedBy(control, id, help) {
  * Render a labeled native control with help/error wiring. Returns
  * `{ element, control, help, error }`; `control` is the fieldset for a
  * radio group and the native control otherwise.
+ *
+ * @param {Document} doc
+ * @param {{
+ *   id: string,
+ *   label: string,
+ *   type?: 'text' | 'email' | 'password' | 'number' | 'file' | 'textarea' | 'select' | 'checkbox' | 'radio',
+ *   help?: string,
+ *   required?: boolean,
+ *   disabled?: boolean,
+ *   readOnly?: boolean,
+ *   options?: Array<string | { value: string, label: string }>,
+ *   value?: string,
+ *   min?: number | string,
+ *   max?: number | string,
+ *   step?: number | string,
+ *   accept?: string,
+ * }} [options]
+ * @returns {{ element: HTMLElement, control: HTMLElement, help: HTMLElement, error: HTMLElement }}
  */
 export function createUiField(
   doc,

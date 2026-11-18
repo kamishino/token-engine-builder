@@ -1,23 +1,31 @@
-import { createUiButton, createUiField } from '../ui/dom.js';
-import { renderButtonSpecimen } from './foundations.js';
+import { createUiButton, createUiField } from '../../../ui/dom.js';
+import { renderButtonSpecimen } from '../../../components/foundations.js';
 
-function el(tag, className, text) {
+type HeadingTag = 'h2' | 'h3';
+type RegionTag = 'header' | 'main' | 'section' | 'footer';
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
-let mountSequence = 0;
-const mountId = (kind) => `workbench-${kind}-${++mountSequence}`;
 
-export function renderForms(container) {
+let mountSequence = 0;
+
+export function renderForms(container: HTMLElement): void {
   const ownerDoc = container.ownerDocument ?? document;
-  const id = mountId('forms');
+  const id = `workbench-forms-${++mountSequence}`;
   const atoms = el('section', 'sample-form-atoms');
   atoms.append(el('h3', 'sample-h3', 'Field atoms'));
   const fields = el('div', 'sample-form-fields');
   fields.append(
-    createUiField(ownerDoc, { id: `${id}-text`, label: 'Name', help: 'Use your preferred name.' }).element,
+    createUiField(ownerDoc, { id: `${id}-text`, label: 'Name', help: 'Use your preferred name.' })
+      .element,
     createUiField(ownerDoc, {
       id: `${id}-email`,
       label: 'Email',
@@ -38,7 +46,8 @@ export function renderForms(container) {
       type: 'select',
       options: ['General', 'Design', 'Accessibility'],
     }).element,
-    createUiField(ownerDoc, { id: `${id}-checkbox`, label: 'Include updates', type: 'checkbox' }).element,
+    createUiField(ownerDoc, { id: `${id}-checkbox`, label: 'Include updates', type: 'checkbox' })
+      .element,
     createUiField(ownerDoc, {
       id: `${id}-radio`,
       label: 'Contact preference',
@@ -58,8 +67,10 @@ export function renderForms(container) {
       help: 'This value can be selected, not edited.',
     }).element,
   );
-  fields.querySelector(`#${id}-readonly`).value = 'Read-only value';
+  const readOnly = fields.querySelector<HTMLInputElement>(`#${id}-readonly`);
+  if (readOnly) readOnly.value = 'Read-only value';
   atoms.append(fields);
+
   const molecule = el('section', 'sample-form-molecule');
   molecule.append(el('h3', 'sample-h3', 'Form molecule · local validation'));
   const form = el('form', 'sample-validation-form');
@@ -71,11 +82,15 @@ export function renderForms(container) {
     required: true,
     help: 'Nothing is sent or stored.',
   });
-  const field = validateField.element;
-  const input = validateField.control;
+  const field: HTMLElement = validateField.element;
+  const input = validateField.control as HTMLInputElement;
   input.autocomplete = 'email';
-  const error = validateField.error;
-  const submit = createUiButton(ownerDoc, { label: 'Validate email', variant: 'primary', type: 'submit' });
+  const error: HTMLElement = validateField.error;
+  const submit = createUiButton(ownerDoc, {
+    label: 'Validate email',
+    variant: 'primary',
+    type: 'submit',
+  });
   const status = el('p', 'sample-form-status');
   status.setAttribute('role', 'status');
   form.append(field, submit, status);
@@ -99,10 +114,11 @@ export function renderForms(container) {
     }
   });
   molecule.append(form);
+
   container.replaceChildren(atoms, molecule);
 }
 
-export function renderCard(container, headingTag = 'h3') {
+export function renderCard(container: HTMLElement, headingTag: HeadingTag = 'h3'): void {
   const card = el('article', 'sample-card');
   const heading = el(headingTag, 'sample-h3', 'Layout study');
   const body = el(
@@ -115,7 +131,8 @@ export function renderCard(container, headingTag = 'h3') {
   card.append(heading, body, host);
   container.replaceChildren(card);
 }
-export function renderCollection(container, headingTag = 'h2') {
+
+export function renderCollection(container: HTMLElement, headingTag: HeadingTag = 'h2'): void {
   const wrap = el('div', 'page-grid-layout sample-collection');
   const first = el('div', 'sample-collection-item');
   const second = el('div', 'sample-collection-item');
@@ -124,7 +141,8 @@ export function renderCollection(container, headingTag = 'h2') {
   wrap.append(first, second);
   container.replaceChildren(wrap);
 }
-function pageRegion(container, tag, content) {
+
+function pageRegion(container: HTMLElement, tag: RegionTag, content: Node[]): HTMLElement {
   const region = el(tag, 'page-grid');
   region.dataset.pageGrid = '';
   const inner = el('div');
@@ -133,7 +151,8 @@ function pageRegion(container, tag, content) {
   container.append(region);
   return region;
 }
-export function renderSamplePreview(container) {
+
+export function renderSamplePreview(container: HTMLElement): void {
   const headerContent = [el('p', 'sample-body', 'Sample library header')];
   const title = el('h1', 'sample-h1', 'Sample library');
   const collection = el('div');

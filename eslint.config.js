@@ -87,7 +87,9 @@ export default tseslint.config(
     files: [
       'src/skills/kami-design-prototype/assets/scaffold/components/*.js',
       'src/skills/kami-design-prototype/assets/scaffold/pages/**/*.js',
+      'src/skills/kami-design-prototype/assets/scaffold/project/**/*.ts',
       'src/skills/kami-design-prototype/assets/examples/**/*.js',
+      'src/skills/kami-design-prototype/assets/examples/**/project/**/*.ts',
       'src/skills/kami-design-site-plan/assets/sitemap-review/workspace/*.js',
       'src/shared/templates/kami-ui/dom.js',
       '.kami-design/prototypes/*/src/**/*.js',

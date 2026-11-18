@@ -19,6 +19,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,6 +49,26 @@ export const WORKBENCH_OUTPUT_FILES = [
 ] as const;
 const OUTPUT_MARKER = '.workbench-output.json';
 const REQUIRED_OUTPUT_FILES = new Set<string>(WORKBENCH_OUTPUT_FILES);
+
+/** Files a consumer Preview may load, shared by the static origin and client export. */
+export const WORKBENCH_PREVIEW_FILES = [
+  'preview.html',
+  'build/workbench.js',
+  'build/workbench.css',
+] as const;
+
+/**
+ * True for a file that belongs to the Preview payload: one of the Preview
+ * documents or a validated `assets/` descendant. Membership is not path
+ * safety; callers still validate the path and the output inventory.
+ */
+export function isPreviewOutputFile(relativePath: string): boolean {
+  if ((WORKBENCH_PREVIEW_FILES as readonly string[]).includes(relativePath)) return true;
+  if (!relativePath.startsWith('assets/')) return false;
+  const rest = relativePath.slice('assets/'.length);
+  if (rest === '') return false;
+  return !rest.split('/').some((segment) => segment === '' || segment === '.' || segment === '..');
+}
 
 export class WorkbenchBuildError extends Error {
   readonly code: number;
@@ -337,6 +358,108 @@ export interface BuildWorkbenchOptions {
   sitePlan?: string | undefined;
 }
 
+export interface ResolvedTypeScriptCompiler {
+  /** Directory containing the resolved TypeScript package. */
+  dir: string;
+  version: string;
+}
+
+/** Resolve TypeScript beside the selected Vite toolchain; never install or fall back. */
+export function resolveTypeScriptCompiler(
+  toolchain: ResolvedViteToolchain,
+): ResolvedTypeScriptCompiler {
+  const candidate = join(dirname(toolchain.dir), 'typescript');
+  let manifest: { name?: unknown; version?: unknown };
+  try {
+    manifest = JSON.parse(readFileSync(join(candidate, 'package.json'), 'utf8')) as {
+      name?: unknown;
+      version?: unknown;
+    };
+  } catch {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      `TypeScript not found beside the Vite toolchain (${candidate}); install TypeScript 5+ where Vite 8 is available, then retry`,
+    );
+  }
+  if (manifest.name !== 'typescript' || typeof manifest.version !== 'string') {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      `TypeScript package metadata is unusable at ${candidate}`,
+    );
+  }
+  if (majorOf(manifest.version) < 5) {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      `unsupported TypeScript ${manifest.version} at ${candidate} (TypeScript 5 required)`,
+    );
+  }
+  return { dir: candidate, version: manifest.version };
+}
+
+/**
+ * Check authored project TypeScript for a managed workspace. A workspace is
+ * managed once it owns `src/project/`; legacy workspaces keep their Vite-only
+ * behavior. Diagnostics fail the build before anything is staged or published.
+ */
+export function checkManagedProjectTypes(
+  srcDir: string,
+  toolchain: ResolvedViteToolchain,
+): void {
+  const projectDir = join(srcDir, 'project');
+  const isManaged = (): boolean => {
+    try {
+      return lstatSync(projectDir).isDirectory() && !lstatSync(projectDir).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  };
+  if (!isManaged()) return;
+
+  const configPath = join(srcDir, 'tsconfig.json');
+  const configIsFile = (): boolean => {
+    try {
+      return lstatSync(configPath).isFile() && !lstatSync(configPath).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  };
+  if (!configIsFile()) {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      `managed project workspace requires ${configPath} (copy it from the packaged scaffold)`,
+    );
+  }
+
+  const compiler = resolveTypeScriptCompiler(toolchain);
+  const run = spawnSync(
+    process.execPath,
+    [
+      join(compiler.dir, 'bin', 'tsc'),
+      '--project',
+      configPath,
+      '--noEmit',
+      '--incremental',
+      'false',
+      '--pretty',
+      'false',
+    ],
+    { encoding: 'utf8', cwd: srcDir },
+  );
+  if (run.error !== undefined) {
+    throw new WorkbenchBuildError(
+      EXIT.USAGE,
+      `could not run TypeScript ${compiler.version} from ${compiler.dir}: ${run.error.message}`,
+    );
+  }
+  if (run.status !== 0) {
+    const output = `${run.stdout ?? ''}${run.stderr ?? ''}`.split(`${srcDir}${sep}`).join('');
+    throw new WorkbenchBuildError(
+      EXIT.VALIDATION,
+      `project TypeScript check failed:\n${output.trim() || `tsc exited with ${run.status}`}`,
+    );
+  }
+}
+
 export interface BuildWorkbenchResult {
   root: string;
   viteVersion: string;
@@ -404,6 +527,7 @@ export async function buildWorkbench(
     );
   }
   const toolchain = resolveViteToolchain(root, options.toolchain);
+  checkManagedProjectTypes(srcDir, toolchain);
 
   // Stage beside the workspace so the final rename stays on one filesystem.
   mkdirSync(root, { recursive: true });

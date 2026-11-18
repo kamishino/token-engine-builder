@@ -1,7 +1,7 @@
 /**
  * Optional multi-page website composition for a workbench project.
  *
- * A website project exports `website` from components/project.js. This module
+ * A website project exports `website` from project/index.ts. This module
  * validates that descriptor, routes pages inside the existing Preview sandbox,
  * and renders the developer-facing sitemap/coverage overview. Single-page
  * projects keep using renderPreview and never import this module.
@@ -15,6 +15,10 @@ function fail(message) {
 
 /**
  * Bind validated plan metadata to page renderers.
+ *
+ * @param {unknown} plan validated plan metadata from `virtual:workbench-site-plan`
+ * @param {{ stage: 'style-trial' | 'website-overview', renderers?: Record<string, Function>, createState?: () => unknown }} [options]
+ * @returns {Record<string, unknown>} bound website descriptor for the shell runtime
  *
  * Structure (title, entry, pages, flows) comes from the website Markdown
  * plan; this function only supplies the browser-owned parts: stage, renderer
