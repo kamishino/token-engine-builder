@@ -8,9 +8,10 @@ The sandbox owns its own authored token sources, component implementations, styl
 
 The central boundary is:
 
-- Authored inputs live under the workspace’s `src/`.
+- Authored inputs live under the workspace’s `src/`; reusable components and page templates live in `src/project/` as TypeScript, native HTML and CSS.
 - The served snapshot lives under `public/`.
 - The browser loads one generated pair, `build/workbench.js` and `build/workbench.css`.
+- A client snapshot is a separate, uploadable copy written by `export`; it is not the workbench itself.
 - Session trials are reversible evidence; adopting tokens into an application is separate.
 
 ## When to reach for it
@@ -30,7 +31,7 @@ The skill is model-invoked. A fresh scaffold is not a revision, and a review is 
 
 - **Node** for the packaged `workbench.mjs` CLI. The skill declares `>=node-22.12`.
 - **Prebuilt pages** can be served without installing application dependencies.
-- **Rebuilding edited sources** requires an existing Vite 8 toolchain, supplied by the consumer project or an explicit `--toolchain` directory. The skill never installs it automatically.
+- **Rebuilding edited sources** requires an existing Vite 8 toolchain, supplied by the consumer project or an explicit `--toolchain` directory; a managed `src/project/` workspace also needs TypeScript 5+ beside it, because the build type-checks that subtree. The skill never installs either automatically.
 - **Whole-website route:** a confirmed plan, normally `.kami-design/site-plan.md`, passed on every rebuild with `--site-plan`.
 - **No application token setup or adoption is required** for a standalone sandbox; its DTCG sources are its own authority.
 
@@ -74,7 +75,9 @@ These are examples, not recorded evaluation runs.
 
 **Does it need the application’s token pipeline?** No. It compiles its own authored sandbox token sources. Application adoption is not implied.
 
-**Can I rebuild without installing Vite?** No. Rebuilding edited sources needs an available Vite 8 toolchain. Serving prebuilt output does not.
+**Can I rebuild without installing Vite?** No. Rebuilding edited sources needs an available Vite 8 toolchain, plus TypeScript for a managed `src/project/` workspace. Serving and exporting prebuilt output need neither.
+
+**How do I let a client look at it?** Serve `--surface preview` so only the Preview surface is reachable, then `export` to an absent folder for upload to a static host. A view of a login screen is not evidence the protected Preview works.
 
 **Do I need a site plan for one page?** No. A single-page workspace needs no plan. A whole-website workspace does.
 
@@ -87,6 +90,7 @@ These are examples, not recorded evaluation runs.
 Expected by contract:
 
 - Dashboard and direct Preview URLs load from `public/`, and the requested interactions work at desktop and mobile widths.
+- `serve --surface preview` exposes the Preview payload only, and `export` writes a folder whose `index.html` is the Preview.
 - Edits under `public/` are not treated as source; authored changes go under `src/`.
 - A whole-site build reads the confirmed plan and exposes only the declared coverage.
 - Review-only returns findings without rebuilding or starting a server.

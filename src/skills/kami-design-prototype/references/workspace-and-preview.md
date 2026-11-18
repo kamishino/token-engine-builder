@@ -19,13 +19,48 @@ node <skill-root>/scripts/workbench.mjs build --root <workspace> [--site-plan <p
 
 A website workspace imports `virtual:workbench-site-plan`, so its rebuild must pass `--site-plan` with the confirmed plan path from the design hub. The plan stays outside `src/assets` because that directory is published. A single-page workspace needs no plan.
 
-It copies the editable foundation into `<workspace>/src/` and the prebuilt served output into `<workspace>/public/`. An `--example` applies only that worked-example overlay into `src/` and reports that a rebuild is required before reviewing `public/`. The only new layout is `<root>/src/{index.html,preview.html,components/,styles/,tokens/,assets/}` and `<root>/public/{index.html,preview.html,build/,assets/,.workbench-output.json}`; `src/assets/` and `public/assets/` are optional when unused. An old flat workspace is refused with migration guidance: scaffold a new workspace and transfer authored inputs into `src/`.
+It copies the editable foundation into `<workspace>/src/` and the prebuilt served output into `<workspace>/public/`. An `--example` applies only that worked-example overlay into `src/` and reports that a rebuild is required before reviewing `public/`. The only new layout is `<root>/src/{index.html,preview.html,tsconfig.json,components/,project/,styles/,tokens/,assets/}` and `<root>/public/{index.html,preview.html,build/,assets/,.workbench-output.json}`; `project/` holds the consumer entry, co-located reusable components, page templates, browser TypeScript config and the project stylesheet; `src/assets/` and `public/assets/` are optional when unused. An old flat workspace is refused with migration guidance: scaffold a new workspace and transfer authored inputs into `src/`.
 
 The two directories are the source/output boundary, not two projects. `src/` is the edit target: HTML, components, styles, token JSON, and authored static assets live only there. A website's canonical plan is not copied into `src/`; the build reads it from the hub path passed to `--site-plan`. `public/` is a complete generated snapshot (HTML, compiled pair, copied assets, ownership marker) that is safe to serve on its own, because the browser never reads token JSON or imports authored files directly. `build` copies the HTML/assets and compiles the pair into a new snapshot — edits under `src/` stay invisible until a rebuild succeeds, and manual edits under `public/` are overwritten by the next build.
 
 ## Serve it
 
-Start the preview yourself — never make the human launch a server or open HTML files. Serve `<workspace>/public/`, never the workspace root or `src/`. Reuse a healthy project dev server only when its own routes actually serve this workspace's dashboard, direct Preview, and built `build/workbench.js`/`build/workbench.css` pair from `public/`; otherwise start a suitable project command. For a vanilla workspace without one, discover an installed Python 3 runtime in order `python3`, `python`, `py -3` (probe the version first) and start it with `-u -m http.server 0 --bind 127.0.0.1 --directory "<absolute-workspace-path>/public"`. Let the OS assign the port, read it from the output, and start it as a named long-lived service or integrated-terminal task so it survives handoff. Never use a blocking call or a subprocess that dies with the tool call; never install anything; never terminate or reconfigure another owner's server.
+Start the preview yourself — never make the human launch a server or open HTML files. Serve `<workspace>/public/`, never the workspace root or `src/`. The packaged origin is the default fallback:
+
+```text
+node <skill-root>/scripts/workbench.mjs serve --root <workspace> [--surface workbench|preview] [--port <0..65535>]
+```
+
+Use `--surface preview` when the endpoint is a client-facing link: it exposes only `preview.html`, the compiled pair and inventoried `assets/`, redirects `/` to `preview.html`, and refuses the workbench index. The full surface serves the catalog too. Both bind `127.0.0.1` only, send `no-store`, and follow a successful rebuild without restarting. A port conflict is a real conflict: stop and ask rather than killing another listener.
+
+Reuse an existing healthy project dev server only when its own routes actually serve this workspace's dashboard, direct Preview, and built `build/workbench.js`/`build/workbench.css` pair from `public/`, with equivalent cache behaviour. An existing user-owned or non-compliant server is not silently stopped or reconfigured: state the limitation and offer the compliant owned endpoint without pretending an already-shared tunnel moved. Never use a blocking call or a subprocess that dies with the tool call; never install anything.
+
+## Export an uploadable client
+
+```text
+node <skill-root>/scripts/workbench.mjs export --root <workspace> --out <empty-directory>
+```
+
+`export` copies a validated `public/` tree into a static client snapshot: `index.html` and `preview.html` both hold the Preview document, plus the compiled pair and inventoried assets. The workbench index, marker, plans, source and token files are never copied, so the folder can be uploaded to a generic static host as-is. It needs no toolchain and never builds; run `build` first when sources changed.
+
+- Write each new snapshot to its own absent directory, normally `<workspace>/exports/<YYYYMMDDTHHmmssZ>/`. A nonempty destination is refused, never overwritten, so earlier snapshots survive later rebuilds.
+- The exported bundle is not a secrecy boundary: it contains the same browser code the workbench uses. Route restrictions hide catalog pages; they do not remove code.
+- Static-host readiness is not offline independence. Authored CDN fonts and media stay external, and root-absolute URLs still need domain-root hosting; disclose both instead of silently downloading or rewriting them.
+- Serve or upload over HTTP. Opening the export through `file://` is not a review.
+
+## Delivery
+
+Record delivery once in the experiment's existing `reference-analysis.md`, not in the index and not in a second database:
+
+- audience (`local review` or `client Preview`) and the agreed scope it may show;
+- intended-site baseline path and `planRevision`, plus the bound plan path and `planRevision` when a prototype plan is in use;
+- source and served roots, the selected workbench/Preview URLs, and the owned restart commands with their actual ports;
+- an existing external URL and which local origin it targets, without credentials or reviewer addresses;
+- the last observed `build/workbench.js`/`build/workbench.css` hashes, the export path when one exists, what was checked, and which legs remain unverified.
+
+On resume, read that record and the actual listener state before starting anything. A handed-off endpoint keeps its origin for its lifetime: restart the owned server on its recorded port, especially when an external link targets it. A different healthy port is not a restoration of the shared link. The update loop is yours: edit `src/`, rebuild with the recorded effective plan, compare the selected origin's HTML and pair against disk, refresh the affected surfaces, export if asked, then hand back the same links. Source edits never refresh a browser by themselves.
+
+For an existing externally shared URL, check through that URL when reachable. A login page or `302` proves only the access gate, never the protected Preview, its assets or the signed-in experience; if you cannot complete authentication, name that leg as unverified. Setting up or changing DNS, access policies, tunnels, services or hosting is a separate, explicitly authorized task — the design skill hands off the selected origin and expected surface, not credentials or provider-specific workarounds.
 
 ## Prove it
 
