@@ -1,21 +1,24 @@
 /**
- * kami-design-prototype command entry: `build`, `grid` and `scaffold`.
+ * kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`
+ * and `serve`.
  *
- * Help/grid/scaffold run with Node alone; `build` of edited workspace
- * sources requires an available Vite 8 toolchain (see
- * references/build-and-tokens.md).
+ * Help/grid/scaffold/serve/export run with Node alone; `build` of edited
+ * workspace sources requires an available Vite 8 toolchain, plus TypeScript
+ * for a managed `src/project/` workspace (see references/build-and-tokens.md).
  */
 import { EXIT } from '../../../shared/exit-codes.js';
 import { fromCwd, getArg, hasFlag, isMainModule, skillRoot } from '../../../shared/paths.js';
 import { buildWorkbench, WorkbenchBuildError } from '../../../workbench/workbench-build.js';
 import { calculateGrid } from '../../../workbench/workbench-grid.js';
+import { exportWorkbenchPreview } from '../../../workbench/workbench-export.js';
 import {
   scaffoldWorkbench,
   WorkbenchScaffoldError,
 } from '../../../workbench/workbench-scaffold.js';
+import { startWorkbenchServer, type WorkbenchSurface } from '../../../workbench/workbench-server.js';
 
 export const WORKBENCH_USAGE = [
-  'Usage: workbench.mjs <build|grid|scaffold|--help> [options]',
+  'Usage: workbench.mjs <build|export|grid|scaffold|serve|--help> [options]',
   '',
   'Commands:',
   '  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]',
@@ -24,6 +27,12 @@ export const WORKBENCH_USAGE = [
   '      resolved from --toolchain or the workspace/ancestor node_modules.',
   '      --site-plan supplies the confirmed Markdown website plan whose typed',
   '      json block owns page and journey structure.',
+  '  serve --root <workspace> [--surface workbench|preview] [--port <0..65535>]',
+  '      Serve the published public/ tree on 127.0.0.1. Preview mode exposes',
+  '      only preview.html, the compiled pair and inventoried assets.',
+  '  export --root <workspace> --out <empty-directory>',
+  '      Write an uploadable static Preview client: index.html and preview.html',
+  '      hold the Preview document; only the compiled pair and assets are copied.',
   '  grid --width <number> --columns <integer> --gutter <number>',
   '      Print grid geometry JSON (W = N x C + (N-1) x G).',
   '  scaffold --root <workspace> [--example sample-library|booking|electronics-store]',
@@ -113,6 +122,75 @@ function parseScaffoldArgs(args: string[]): { root: string; example?: string } {
   return example === undefined ? { root } : { root, example };
 }
 
+/** Strict flag scan shared by the serve/export commands. */
+function parseStrictFlags(
+  args: string[],
+  valued: readonly string[],
+  required: readonly string[],
+): Map<string, string> {
+  const allowed = new Set(valued);
+  const values = new Map<string, string>();
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    const eq = arg.indexOf('=');
+    const flag = eq === -1 ? arg : arg.slice(0, eq);
+    if (!allowed.has(flag)) throw new RangeError(`unknown argument: ${arg}`);
+    if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
+    let value: string;
+    if (eq !== -1) {
+      value = arg.slice(eq + 1);
+    } else {
+      const next = args[i + 1];
+      if (next === undefined || next.startsWith('-')) {
+        throw new RangeError(`missing value for ${flag}`);
+      }
+      value = next;
+      i++;
+    }
+    if (value === '') throw new RangeError(`missing value for ${flag}`);
+    values.set(flag, value);
+  }
+  for (const flag of required) {
+    if (!values.has(flag)) throw new RangeError(`${flag} is required`);
+  }
+  return values;
+}
+
+function flagValue(values: Map<string, string>, flag: string): string {
+  const value = values.get(flag);
+  if (value === undefined) throw new RangeError(`${flag} is required`);
+  return value;
+}
+
+interface ServeArgs {
+  root: string;
+  surface: WorkbenchSurface;
+  port: number;
+}
+
+function parseServeArgs(args: string[]): ServeArgs {
+  const values = parseStrictFlags(args, ['--root', '--surface', '--port'], ['--root']);
+  const surface = values.get('--surface') ?? 'workbench';
+  if (surface !== 'workbench' && surface !== 'preview') {
+    throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
+  }
+  const portText = values.get('--port') ?? '0';
+  if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
+  const port = Number(portText);
+  if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
+  return { root: fromCwd(flagValue(values, '--root')), surface, port };
+}
+
+interface ExportArgs {
+  root: string;
+  out: string;
+}
+
+function parseExportArgs(args: string[]): ExportArgs {
+  const values = parseStrictFlags(args, ['--root', '--out'], ['--root', '--out']);
+  return { root: fromCwd(flagValue(values, '--root')), out: fromCwd(flagValue(values, '--out')) };
+}
+
 function numericArg(args: string[], flag: string): number {
   const raw = getArg(args, flag);
   if (raw === undefined) throw new RangeError(`Missing ${flag}`);
@@ -157,6 +235,69 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
       return EXIT.OK;
     } catch (error) {
       if (error instanceof WorkbenchScaffoldError) {
+        console.error(error.message);
+        return error.code;
+      }
+      console.error(error instanceof Error ? error.message : String(error));
+      return EXIT.GENERIC;
+    }
+  }
+
+  if (command === 'serve') {
+    let parsed: ServeArgs;
+    try {
+      parsed = parseServeArgs(rest);
+    } catch (error) {
+      console.error(error instanceof RangeError ? error.message : String(error));
+      return EXIT.USAGE;
+    }
+    let server: Awaited<ReturnType<typeof startWorkbenchServer>>;
+    try {
+      server = await startWorkbenchServer(parsed);
+    } catch (error) {
+      if (error instanceof WorkbenchBuildError) {
+        console.error(error.message);
+        return error.code;
+      }
+      console.error(error instanceof Error ? error.message : String(error));
+      return error instanceof RangeError ? EXIT.USAGE : EXIT.GENERIC;
+    }
+    console.log(`workbench ${parsed.surface} live at ${server.url}`);
+    const stop = (code: number): void => {
+      void server.close().then(
+        () => {
+          process.exitCode = code;
+        },
+        () => {
+          process.exitCode = EXIT.GENERIC;
+        },
+      );
+    };
+    process.once('SIGINT', () => stop(EXIT.OK));
+    process.once('SIGTERM', () => stop(EXIT.OK));
+    return EXIT.OK;
+  }
+
+  if (command === 'export') {
+    let parsed: ExportArgs;
+    try {
+      parsed = parseExportArgs(rest);
+    } catch (error) {
+      console.error(error instanceof RangeError ? error.message : String(error));
+      return EXIT.USAGE;
+    }
+    try {
+      const result = exportWorkbenchPreview({
+        root: parsed.root,
+        out: parsed.out,
+        skillRoot: skillRoot(import.meta.url),
+      });
+      console.log(
+        `workbench client exported -> ${result.outDir} (${result.files.length} files; index.html is Preview)`,
+      );
+      return EXIT.OK;
+    } catch (error) {
+      if (error instanceof WorkbenchBuildError) {
         console.error(error.message);
         return error.code;
       }
