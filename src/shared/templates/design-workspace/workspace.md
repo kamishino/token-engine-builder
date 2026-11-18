@@ -19,9 +19,11 @@ Replace the `none` values with the project's native paths when adoption is autho
 
 ## Prototypes
 
-| Name | Source                              | Record                                               | Status |
-| ---- | ----------------------------------- | ---------------------------------------------------- | ------ |
-| —    | prototypes/&lt;name&gt;/src/ | prototypes/&lt;name&gt;/reference-analysis.md | —      |
+| Name | Source | Record | Bound plan | Status |
+| ---- | ------ | ------ | ---------- | ------ |
+| —    | prototypes/&lt;name&gt;/src/ | prototypes/&lt;name&gt;/reference-analysis.md | — | — |
+
+`Primary plan` is the intended site's authority. `Bound plan` is the plan a prototype actually builds against: normally the primary plan or one of its briefs, and a prototype plan when this experiment was approved with different structure. A prototype plan is an independent approved snapshot, not a synchronized copy; the exact revisions and approval evidence live in the linked record, so the index stays an artifact index rather than a second approval database.
 
 ## Handoffs
 
@@ -39,8 +41,8 @@ Owned review workspaces (`plans/<name>/review/`) hold editable presentation sour
 
 ## Rules
 
-- One editable owner per fact. Plans own structure; prototype records own style evidence and reactions; authored token JSON owns adopted token values; the project-local engine owns derived output. `tokens.config.json` is an optional bootstrap proposal, never a live override.
+- One editable owner per fact. Plans own structure; prototype records own style evidence and reactions; authored token JSON owns adopted token values; the project-local engine owns derived output. `tokens.config.json` is an optional bootstrap proposal, never a live override. An intended-site plan and a prototype plan own different scopes rather than the same facts, which is why one may diverge from the other deliberately.
 - Link artifacts by path. Newly written paths are relative to this index's directory (native application paths such as `../app/tokens/`, or absolute on another volume). Do not copy active plans, token trees or decisions into a second file.
-- Generated output is disposable: prototype `public/` snapshots, build staging and exported views.
+- Generated output is disposable: prototype `public/` snapshots, `exports/<timestamp>/` client snapshots, build staging and exported views.
 - Structural approval, style acceptance and adoption authorization are separate human decisions. A successful build, valid plan or passing audit supplies none of them.
 - When a fact must change in another skill's artifact, send a scoped handoff to its owner instead of editing it in place.

@@ -37,6 +37,16 @@ workspace.
    keep their documented review-root-relative meaning. Read older entries
    using their stated context; do not rewrite historical records to normalize
    notation.
+
+   For a prototype, resolve what it actually builds against before defaulting
+   to the primary plan: an explicit `--site-plan`, the index's `Bound plan`, or
+   the binding recorded in its `reference-analysis.md`. Older indexes and rows
+   have no `Bound plan` column and may record checkout-root-relative paths
+   such as `.kami-design/plans/<brief>.md`; follow the recorded convention
+   instead of prefixing the hub twice, and read a missing newer field as
+   missing metadata, not as a missing artifact or approval. Ask once only when
+   conflicting artifacts leave the binding genuinely unclear. A single-page
+   experiment stays plan-free.
 5. Before new writes, inspect relevant existing plan, review, prototype,
    handoff, and native token/build paths. Reuse one unambiguous matching
    artifact; ask when several unrelated briefs or experiments could be
@@ -75,10 +85,12 @@ workspace.
 | ------------------------------------------- | -------------------------------------------------------- |
 | Single primary plan                         | `.kami-design/site-plan.md`                              |
 | Additional unrelated brief                  | `.kami-design/plans/<brief>.md`                          |
+| Approved plan for one prototype's scope      | `.kami-design/plans/prototypes/<prototype-name>.md`      |
 | Unapproved amendment                        | `.kami-design/plans/proposals/<brief>.md`                |
 | Review root (authored `src/`, generated `public/`, `review.json`) | `.kami-design/plans/<name>/review/`       |
 | Fixed review export                         | `.kami-design/reviews/<name>/<reviewRevision>/`          |
 | Prototype (`src/`, `public/`, `reference-analysis.md`) | `.kami-design/prototypes/<name>/`           |
+| Generated client export                     | `.kami-design/prototypes/<name>/exports/<timestamp>/`    |
 | Scoped handoffs                             | `.kami-design/handoffs/`                                 |
 | Project-local token engine                  | `.kami-design/tools/token-engine/`                       |
 | Inactive history                            | `.kami-design/archive/`                                  |

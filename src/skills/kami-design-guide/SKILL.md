@@ -32,7 +32,7 @@ Classify the request against these needs:
 | Application token authoring or repair | `kami-design-tokens` | "Set up the palette", "Fix contrast", "Adopt these tokens" |
 | Missing toolchain, formatter or compiler prerequisites | `kami-design-token-setup` (human-invoked) | No token build, no stylelint, no Sass structure |
 
-If the request spans several, name the order and the approval each one needs. Structure precedes visual exploration; adoption follows accepted evidence and its own authorization.
+If the request spans several, name the order and the approval each one needs. Structure precedes visual exploration; adoption follows accepted evidence and its own authorization. A sandbox experiment that needs different destinations still goes to `kami-design-site-plan`, which records a separately approved prototype plan; it never widens the intended site by implication, and layout or component work with unchanged journeys needs no plan.
 
 Before handing off: a confirmed plan is reused, never rediscovered; an approved direction keeps its approval unless the request changes a material decision; review-only work returns findings and stops; and a missing prerequisite sends the human to the hand-invoked `kami-design-token-setup`, never an install impersonation. Ask only when the workspace index or artifacts cannot answer, and state the recommendation with the question.
 

@@ -139,6 +139,15 @@ _Avoid_: Approved token, saved change
 **Website plan**: The structural record of a website's purpose, sitemap, page types, journeys and required states, which may be proposed or confirmed; visual style and implementation decisions remain separate.
 _Avoid_: Wireframe, style guide, specification of the design
 
+**Prototype plan**: The separately approved structure of one design experiment, which may differ from the intended site without changing its requirements.
+_Avoid_: Production amendment, synchronized copy
+
+**Client Preview**: The consumer-facing presentation of the agreed prototype scope, distinct from the local Design System and from application adoption.
+_Avoid_: Secret site, second website
+
+**Client export**: A portable snapshot of the Client Preview prepared for static hosting; it neither deploys nor approves a design.
+_Avoid_: Deployment, published release
+
 **Sitemap**: The planned hierarchy and relationships of a website's destinations; not an SEO `sitemap.xml` export.
 _Avoid_: URL list, crawl output
 

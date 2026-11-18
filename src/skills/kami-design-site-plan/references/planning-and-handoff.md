@@ -64,6 +64,12 @@ The confirmed plan is the structural authority. Hand off with a design-handoff e
 - Each journey's success condition and blocking states.
 - Open decisions that affect what may be built.
 
+Separate the intended-site authority from what the prototype actually binds. A prototype that needs different destinations than the intended site gets its own approved plan under `.kami-design/plans/prototypes/`, with the same typed block and `Scope: prototype-only`, `Baseline: <path> @ <planRevision>` and `Prototype: <path>` metadata. Its handoff names both the baseline revision and the prototype plan revision, because a bundle built from the right path but the wrong revision is still the wrong structure. Do not amend the intended-site plan to describe sandbox pages, and do not treat a prototype plan as an adoption decision.
+
+A prototype plan is an independent approved snapshot: preserve retained page IDs, make additions and omissions explicit, and never synchronize it automatically with later baseline edits. When the baseline moves, the prototype does not silently rebase; reconcile or re-confirm deliberately.
+
+Work that changes no destination or journey — typography, layout, component variants, in-page regions, demo content policies and local state — belongs in the experiment's `reference-analysis.md`, not in either plan.
+
 The workbench reads the plan, owns visual composition, renderers and sandbox tokens, and records style reactions in that experiment's `reference-analysis.md`, so rejecting a style never discards the structure.
 
 A structural amendment returns here in the other direction: the workbench proposes the affected page or journey IDs, this skill updates the typed block after the human confirms the changed scope, and the workbench rebuilds. Never ask the workbench to edit the plan directly, and never ask it to rediscover coverage from a screenshot when a confirmed plan exists. Never hand off a plan whose structural approval is missing; finish confirmation first.
