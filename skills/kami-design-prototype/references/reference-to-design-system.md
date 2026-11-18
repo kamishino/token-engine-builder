@@ -74,13 +74,9 @@ Build isolated live specimens for every inventory type and compose organisms/tem
 
 ## 5. Typography and rhythm checks
 
-- Check semantic outline, display scale, body leading, line length, adjacent text-block relationships and narrow-screen wrapping separately.
-- Keep documentation headings as the catalog outline; rendered type-class examples may use spans when another page heading would corrupt the outline.
-- Separate micro-spacing (control insets, icon/label, help/error and component content gaps) from macro-spacing (containers, sections, templates and header/footer rhythm). Reuse primitive sizes through semantic/component responsibilities; preserve measured exceptions rather than snapping them to an arbitrary grid unless the human authorizes that normalization for the specific case. Check actual specimen and page gaps.
-- Product names, prices and actions must not collide; repeated controls align; crops preserve object silhouettes.
-- Verify actual token consumption on isolated specimens AND assembled Preview: button block/inline padding, shared radius choices on fields/badges/cards, container gutters, section gaps and footer padding. A declared token is not proof a component uses it; inspect computed styles on the real shared components in both surfaces. Keep measured geometry when replacing literals with aliases, and keep shell tokens independent.
+Keep documentation headings as the catalog outline; rendered type-class examples may use spans when another page heading would corrupt the outline. Preserve measured reference geometry and exceptions rather than snapping them to an arbitrary grid unless normalization is authorized for that case.
 
-Specimen spacing evidence: the measured micro/macro readouts beside real Atomic specimens follow the binding contract in [agent-authoring.md](agent-authoring.md); keep the detailed measurement rules there. Never count evidence annotations as extra Atomic types.
+Measure and report the affected consumer compositions through the single contract in [presentation-rules.md](presentation-rules.md#consumer-composition-evidence): resolved typography roles, micro/macro spacing against authored tokens, and measured contrast on the real composed surface. Specimen spacing readouts stay beside real Atomic specimens per [agent-authoring.md](agent-authoring.md); evidence annotations are never extra Atomic types.
 
 ## 6. Fidelity gate
 

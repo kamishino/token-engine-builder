@@ -1,6 +1,50 @@
 /* Electronics-store example: shared sample data, site chrome and page renderers. */
 
-export const PRODUCTS = [
+export interface Product {
+  readonly id: string;
+  readonly name: string;
+  readonly price: number;
+  readonly summary: string;
+  readonly condition: string;
+  readonly warranty: string;
+  readonly image: string;
+  readonly imageAlt: string;
+}
+
+export interface CartLine {
+  id: string;
+  quantity: number;
+}
+
+export interface SimulatedOrder {
+  name: string;
+  email: string;
+  city: string;
+  total: number;
+  items: number;
+}
+
+export interface StoreState {
+  cart: CartLine[];
+  order: SimulatedOrder | null;
+}
+
+export interface PageContext<S> {
+  state: S;
+  params: URLSearchParams;
+  navigate(id: string, params?: Record<string, string>): void;
+}
+
+export interface PageView {
+  element: HTMLElement;
+  destroy?(): void;
+}
+
+export interface SiteShell extends PageView {
+  updateCart(): void;
+}
+
+export const PRODUCTS: readonly Product[] = [
   {
     id: 'atlas-14',
     name: 'Atlas 14 laptop',
@@ -36,26 +80,31 @@ export const PRODUCTS = [
   },
 ];
 
-export function productById(id) {
+export function productById(id: string): Product | null {
   return PRODUCTS.find((product) => product.id === id) ?? null;
 }
 
-export function formatPrice(value) {
+export function formatPrice(value: number): string {
   return `$${value.toLocaleString('en-US')}`;
 }
 
-function el(doc, tag, className, text) {
+function el<K extends keyof HTMLElementTagNameMap>(
+  doc: Document,
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
   const node = doc.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function cartCount(state) {
+function cartCount(state: StoreState): number {
   return state.cart.reduce((sum, line) => sum + line.quantity, 0);
 }
 
-function cartTotal(state) {
+function cartTotal(state: StoreState): number {
   return state.cart.reduce((sum, line) => {
     const product = productById(line.id);
     return sum + (product ? product.price * line.quantity : 0);
@@ -63,7 +112,7 @@ function cartTotal(state) {
 }
 
 /** Shared header, main region and footer for every page of the site. */
-export function renderSite(doc, state, content) {
+export function renderSite(doc: Document, state: StoreState, content: HTMLElement): SiteShell {
   const page = el(doc, 'div', 'site-page');
   const header = el(doc, 'header', 'site-header page-grid');
   header.dataset.pageGrid = '';
@@ -76,7 +125,7 @@ export function renderSite(doc, state, content) {
     ['Laptops', 'listing'],
     ['Cart', 'cart'],
     ['Support', 'support'],
-  ]) {
+  ] as const) {
     const link = el(doc, 'a', 'site-nav-link', label);
     link.href = `#/${id}`;
     nav.append(link);
@@ -102,16 +151,15 @@ export function renderSite(doc, state, content) {
   );
   page.append(header, main, footer);
 
-  const updateCart = () => {
-    const count = cartCount(state);
-    cart.textContent = `Cart · ${count}`;
+  const updateCart = (): void => {
+    cart.textContent = `Cart · ${cartCount(state)}`;
   };
   updateCart();
 
   return { element: page, updateCart, destroy() {} };
 }
 
-function productCard(doc, product) {
+function productCard(doc: Document, product: Product): HTMLElement {
   const card = el(doc, 'article', 'site-card');
   const image = el(doc, 'img', 'site-card-image');
   image.src = product.image;
@@ -126,7 +174,7 @@ function productCard(doc, product) {
   return card;
 }
 
-export function renderHome(doc, { state }) {
+export function renderHome(doc: Document, { state }: PageContext<StoreState>): SiteShell {
   const wrap = el(doc, 'div', 'site-home');
   const hero = el(doc, 'section', 'site-hero');
   hero.append(
@@ -160,13 +208,13 @@ export function renderHome(doc, { state }) {
   const featured = el(doc, 'section', 'site-section');
   featured.append(el(doc, 'h2', 'site-h2', 'Two models people ask about'));
   const grid = el(doc, 'div', 'site-grid');
-  for (const product of [PRODUCTS[0], PRODUCTS[1]]) grid.append(productCard(doc, product));
+  for (const product of PRODUCTS.slice(0, 2)) grid.append(productCard(doc, product));
   featured.append(grid);
   wrap.append(featured);
   return renderSite(doc, state, wrap);
 }
 
-export function renderListing(doc, { state }) {
+export function renderListing(doc: Document, { state }: PageContext<StoreState>): SiteShell {
   const wrap = el(doc, 'div', 'site-listing');
   wrap.append(el(doc, 'h1', 'site-title', 'All refurbished laptops'));
   wrap.append(
@@ -183,7 +231,10 @@ export function renderListing(doc, { state }) {
   return renderSite(doc, state, wrap);
 }
 
-export function renderProduct(doc, { state, params }) {
+export function renderProduct(
+  doc: Document,
+  { state, params }: PageContext<StoreState>,
+): SiteShell {
   const product = productById(params.get('item') ?? '');
   const wrap = el(doc, 'div', 'site-product');
   if (!product) {
@@ -224,7 +275,7 @@ export function renderProduct(doc, { state, params }) {
   return site;
 }
 
-export function renderCart(doc, { state }) {
+export function renderCart(doc: Document, { state }: PageContext<StoreState>): SiteShell {
   const wrap = el(doc, 'div', 'site-cart-page');
   wrap.append(el(doc, 'h1', 'site-title', 'Your cart'));
   const body = el(doc, 'div', 'site-cart-body');
@@ -233,7 +284,7 @@ export function renderCart(doc, { state }) {
   const site = renderSite(doc, state, wrap);
   wrap.append(body, status);
 
-  const renderLines = () => {
+  const renderLines = (): void => {
     body.replaceChildren();
     if (state.cart.length === 0) {
       body.append(
@@ -277,7 +328,16 @@ export function renderCart(doc, { state }) {
   return site;
 }
 
-export function renderCheckout(doc, { state, navigate }) {
+interface CheckoutField {
+  group: HTMLElement;
+  input: HTMLInputElement;
+  error: HTMLElement;
+}
+
+export function renderCheckout(
+  doc: Document,
+  { state, navigate }: PageContext<StoreState>,
+): SiteShell {
   const wrap = el(doc, 'div', 'site-checkout');
   wrap.append(el(doc, 'h1', 'site-title', 'Checkout'));
   const site = renderSite(doc, state, wrap);
@@ -298,7 +358,7 @@ export function renderCheckout(doc, { state, navigate }) {
   );
   const form = el(doc, 'form', 'site-form');
   form.noValidate = true;
-  const field = (name, label, type = 'text') => {
+  const field = (name: string, label: string, type = 'text'): CheckoutField => {
     const group = el(doc, 'div', 'site-field');
     const labelNode = el(doc, 'label', '', label);
     labelNode.htmlFor = `checkout-${name}`;
@@ -324,7 +384,7 @@ export function renderCheckout(doc, { state, navigate }) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     let valid = true;
-    const check = (control, condition, message) => {
+    const check = (control: CheckoutField, condition: boolean, message: string): void => {
       control.error.textContent = condition ? '' : message;
       control.input.setAttribute('aria-invalid', String(!condition));
       if (!condition) valid = false;
@@ -355,7 +415,10 @@ export function renderCheckout(doc, { state, navigate }) {
   return site;
 }
 
-export function renderConfirmation(doc, { state }) {
+export function renderConfirmation(
+  doc: Document,
+  { state }: PageContext<StoreState>,
+): SiteShell {
   const wrap = el(doc, 'div', 'site-confirmation');
   wrap.append(el(doc, 'h1', 'site-title', 'Order simulation'));
   const site = renderSite(doc, state, wrap);
@@ -389,7 +452,7 @@ export function renderConfirmation(doc, { state }) {
   return site;
 }
 
-export function renderSupport(doc, { state }) {
+export function renderSupport(doc: Document, { state }: PageContext<StoreState>): SiteShell {
   const wrap = el(doc, 'div', 'site-support');
   wrap.append(
     el(doc, 'h1', 'site-title', 'Laptop support'),

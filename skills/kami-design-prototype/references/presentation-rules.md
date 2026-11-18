@@ -33,6 +33,18 @@ Central catalog presentation contract for kami-design-prototype. Apply these rul
 - Names: `Enter fullscreen` ↔ `Exit fullscreen` (synced to the iframe itself being in fullscreen, including Escape; rejected requests keep correct state and error status), `Desktop`, `Tablet`, `Phone`, `Show page grid` ↔ `Hide page grid` (synced to pressed state).
 - Fullscreen is the live iframe at the real viewport (100vw/100dvh, no frame); Escape restores the previous preset and focus. The page grid guide is one continuous page-height layer with no text inside the page; the toolbar shows one measured summary.
 
+## Consumer composition evidence
+
+Catalog rules never prove a composed page. This section carries the same authority as the taste gate and applies to prompt-only work as well as visual references.
+
+- An initial delivery checks the compositions you authored. A revision checks what it changed, the shared components behind it, and the navigation or readiness those changes could disturb — at 1440×900 and 390×844. A label-only edit does not trigger unrelated ramp, grid, fullscreen or whole-site checks.
+- Append compact rows under `Revision verification` in `reference-analysis.md`: `Surface / viewport | Relationship or state | Resolved measurement and authored token binding | Result or limitation`.
+- Record, for the affected regions: normal text against its real background at 4.5:1 or better; enabled icons and control boundaries at 3:1; any inactive exemption named as such; the resolved heading/card/body/meta family, size, weight and leading against the confirmed direction; and the actual micro/macro gaps against the numbered spacing tokens. Keep a measured reference exception unless normalization is confirmed.
+- Resolve transparency to the composed surface before measuring. Where an image or gradient makes the pair unknowable, record the limitation instead of a pass. Use `appendSpacingEvidence` for real specimen relationships and the packaged `color-tools.mjs` `contrastStatus` for opaque colour pairs; do not add another measurement engine.
+- On a dark or inverse region, inspect the computed text, muted copy, links, icons and button states there. Where shared Kami atoms are reused, project CSS rebinds the inherited `--kami-ui-surface`, `--kami-ui-ink`, `--kami-ui-muted`, `--kami-ui-border`, `--kami-ui-action`, `--kami-ui-action-ink` and `--kami-ui-focus` roles to that region's project semantic/component aliases. A token declared but unused by CSS proves nothing. Prefer a supplied inverse logo asset over fabricating a plate behind a dark logo.
+- Check list markers after resets, grouped control edges and icon alignment when those structures changed.
+- Hierarchy — which element dominates the composition — stays a human judgment. Record what you measured; never turn it into an invented acceptance score.
+
 ## Taste gate
 
 The canonical checklist for a completed delivery; other references point here instead of keeping their own copy. For a revision, check the items its change can affect. A review-only request audits existing output against these items and reports what it cannot confirm.

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
 import * as actualFS from "node:fs";
-import _fs, { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, writeFileSync } from "node:fs";
+import _fs, { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, parse, posix, resolve, sep, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import process$1 from "node:process";
 import os, { homedir } from "node:os";
@@ -14,6 +15,7 @@ import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promise
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
+import { createServer } from "node:http";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
 //#endregion
@@ -37675,6 +37677,24 @@ var WORKBENCH_OUTPUT_FILES = [
 ];
 var OUTPUT_MARKER = ".workbench-output.json";
 var REQUIRED_OUTPUT_FILES = new Set(WORKBENCH_OUTPUT_FILES);
+/** Files a consumer Preview may load, shared by the static origin and client export. */
+var WORKBENCH_PREVIEW_FILES = [
+	"preview.html",
+	"build/workbench.js",
+	"build/workbench.css"
+];
+/**
+* True for a file that belongs to the Preview payload: one of the Preview
+* documents or a validated `assets/` descendant. Membership is not path
+* safety; callers still validate the path and the output inventory.
+*/
+function isPreviewOutputFile(relativePath) {
+	if (WORKBENCH_PREVIEW_FILES.includes(relativePath)) return true;
+	if (!relativePath.startsWith("assets/")) return false;
+	const rest = relativePath.slice(7);
+	if (rest === "") return false;
+	return !rest.split("/").some((segment) => segment === "" || segment === "." || segment === "..");
+}
 var WorkbenchBuildError = class extends Error {
 	code;
 	constructor(code, message) {
@@ -37830,6 +37850,66 @@ function copyAssetsTree(srcAssets, destAssets) {
 	walk(srcAssets, "");
 	return copied;
 }
+/** Resolve TypeScript beside the selected Vite toolchain; never install or fall back. */
+function resolveTypeScriptCompiler(toolchain) {
+	const candidate = join(dirname(toolchain.dir), "typescript");
+	let manifest;
+	try {
+		manifest = JSON.parse(readFileSync(join(candidate, "package.json"), "utf8"));
+	} catch {
+		throw new WorkbenchBuildError(EXIT.USAGE, `TypeScript not found beside the Vite toolchain (${candidate}); install TypeScript 5+ where Vite 8 is available, then retry`);
+	}
+	if (manifest.name !== "typescript" || typeof manifest.version !== "string") throw new WorkbenchBuildError(EXIT.USAGE, `TypeScript package metadata is unusable at ${candidate}`);
+	if (majorOf(manifest.version) < 5) throw new WorkbenchBuildError(EXIT.USAGE, `unsupported TypeScript ${manifest.version} at ${candidate} (TypeScript 5 required)`);
+	return {
+		dir: candidate,
+		version: manifest.version
+	};
+}
+/**
+* Check authored project TypeScript for a managed workspace. A workspace is
+* managed once it owns `src/project/`; legacy workspaces keep their Vite-only
+* behavior. Diagnostics fail the build before anything is staged or published.
+*/
+function checkManagedProjectTypes(srcDir, toolchain) {
+	const projectDir = join(srcDir, "project");
+	const isManaged = () => {
+		try {
+			return lstatSync(projectDir).isDirectory() && !lstatSync(projectDir).isSymbolicLink();
+		} catch {
+			return false;
+		}
+	};
+	if (!isManaged()) return;
+	const configPath = join(srcDir, "tsconfig.json");
+	const configIsFile = () => {
+		try {
+			return lstatSync(configPath).isFile() && !lstatSync(configPath).isSymbolicLink();
+		} catch {
+			return false;
+		}
+	};
+	if (!configIsFile()) throw new WorkbenchBuildError(EXIT.USAGE, `managed project workspace requires ${configPath} (copy it from the packaged scaffold)`);
+	const compiler = resolveTypeScriptCompiler(toolchain);
+	const run = spawnSync(process.execPath, [
+		join(compiler.dir, "bin", "tsc"),
+		"--project",
+		configPath,
+		"--noEmit",
+		"--incremental",
+		"false",
+		"--pretty",
+		"false"
+	], {
+		encoding: "utf8",
+		cwd: srcDir
+	});
+	if (run.error !== void 0) throw new WorkbenchBuildError(EXIT.USAGE, `could not run TypeScript ${compiler.version} from ${compiler.dir}: ${run.error.message}`);
+	if (run.status !== 0) {
+		const output = `${run.stdout ?? ""}${run.stderr ?? ""}`.split(`${srcDir}${sep}`).join("");
+		throw new WorkbenchBuildError(EXIT.VALIDATION, `project TypeScript check failed:\n${output.trim() || `tsc exited with ${run.status}`}`);
+	}
+}
 /**
 * Build `public/build/workbench.js` + `public/build/workbench.css` (plus the
 * source HTML and static assets) for one workspace authored under `src/`.
@@ -37866,6 +37946,7 @@ async function buildWorkbench(options) {
 		throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
 	}
 	const toolchain = resolveViteToolchain(root, options.toolchain);
+	checkManagedProjectTypes(srcDir, toolchain);
 	mkdirSync(root, { recursive: true });
 	const tmpParent = mkdtempSync(join(root, ".workbench-tmp-"));
 	const tmpPublic = join(tmpParent, "public");
@@ -38028,6 +38109,145 @@ function calculateGrid(overallWidth, columns, gutterWidth) {
 	};
 }
 //#endregion
+//#region src/workbench/workbench-paths.ts
+/**
+* Path containment helpers shared by project-owned runtime capabilities
+* (scaffold, static server, client export). They canonicalize through the
+* deepest existing ancestor so a not-yet-created destination is still checked
+* against its real parent.
+*/
+function foldCase(path) {
+	return process.platform === "win32" || process.platform === "darwin" ? path.toLowerCase() : path;
+}
+/**
+* Canonicalize a path by resolving symlinks in its deepest existing
+* ancestor and appending any remaining segments unchanged.
+*/
+function canonicalize(path) {
+	const abs = resolve(path);
+	let current = abs;
+	const suffix = [];
+	for (;;) try {
+		const real = realpathSync(current);
+		return suffix.length > 0 ? join(real, ...suffix.reverse()) : real;
+	} catch {
+		const parent = dirname(current);
+		if (parent === current) return abs;
+		suffix.push(basename(current));
+		current = parent;
+	}
+}
+/** True when `child` is `parent` or beneath it, case-folded on Windows/macOS. */
+function isWithin(child, parent) {
+	const c = foldCase(child);
+	const p = foldCase(parent);
+	if (c === p) return true;
+	const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
+	return c.startsWith(prefix);
+}
+//#endregion
+//#region src/workbench/workbench-export.ts
+/**
+* Export an uploadable static Preview client from a published workbench
+* workspace. Reads only `<root>/public`; never builds, installs, watches or
+* publishes a hostname.
+*/
+var MARKER$1 = ".workbench-output.json";
+var PREVIEW_PAGE = "preview.html";
+function refuse(message) {
+	throw new WorkbenchBuildError(EXIT.REFUSAL, message);
+}
+function usage(message) {
+	throw new WorkbenchBuildError(EXIT.USAGE, message);
+}
+function exportWorkbenchPreview(options) {
+	if (typeof options.root !== "string" || options.root.trim() === "") usage("export requires --root <workspace>");
+	if (typeof options.out !== "string" || options.out.trim() === "") usage("export requires --out <empty-directory>");
+	const workspaceRoot = resolve(options.root);
+	const canonicalRoot = canonicalize(workspaceRoot);
+	const srcDir = join(canonicalRoot, "src");
+	const publicDir = join(workspaceRoot, "public");
+	if (!existsSync(publicDir)) usage(`workspace "${workspaceRoot}" has no published workbench output; run workbench.mjs build --root ${workspaceRoot} first`);
+	const inventory = validateWorkbenchOutput(publicDir);
+	const payload = [];
+	for (const file of inventory) {
+		if (file === MARKER$1 || file === "index.html") continue;
+		if (!isPreviewOutputFile(file)) refuse(`unsupported file in workbench output for export: ${file}`);
+		payload.push(file);
+	}
+	if (!payload.includes(PREVIEW_PAGE)) refuse(`workbench output is missing ${PREVIEW_PAGE}`);
+	const canonicalOut = canonicalize(options.out);
+	if (canonicalOut === parse(canonicalOut).root) refuse(`refusing to export at filesystem root: ${canonicalOut}`);
+	if (canonicalOut === canonicalize(homedir())) refuse(`refusing to export at home directory: ${canonicalOut}`);
+	if (isWithin(canonicalOut, canonicalize(options.skillRoot))) refuse(`refusing to export inside the installed skill directory: ${canonicalOut}`);
+	if (canonicalOut === canonicalRoot || isWithin(canonicalRoot, canonicalOut)) refuse(`refusing to export into the workspace or its ancestor: ${canonicalOut}`);
+	if (isWithin(canonicalOut, srcDir) || isWithin(canonicalOut, join(canonicalRoot, "public"))) refuse(`refusing to export into authored source or published output: ${canonicalOut}`);
+	try {
+		const stats = lstatSync(canonicalOut);
+		if (stats.isSymbolicLink()) refuse(`refusing to export at a symlink: ${canonicalOut}`);
+		if (!stats.isDirectory()) refuse(`refusing to export at a non-directory: ${canonicalOut}`);
+		if (readdirSync(canonicalOut).length > 0) refuse(`refusing to export at a nonempty destination: ${canonicalOut}`);
+	} catch (error) {
+		if (error instanceof WorkbenchBuildError) throw error;
+		if (error.code !== "ENOENT") throw error;
+	}
+	let ancestor = dirname(canonicalOut);
+	for (;;) try {
+		if (!statSync(ancestor).isDirectory()) refuse(`refusing to export below a non-directory: ${ancestor}`);
+		break;
+	} catch (error) {
+		if (error instanceof WorkbenchBuildError) throw error;
+		if (error.code !== "ENOENT") throw error;
+		const parent = dirname(ancestor);
+		if (parent === ancestor) break;
+		ancestor = parent;
+	}
+	mkdirSync(dirname(canonicalOut), { recursive: true });
+	const markerBefore = readFileSync(join(publicDir, MARKER$1), "utf8");
+	const identityBefore = statSync(publicDir);
+	const staging = mkdtempSync(join(dirname(canonicalOut), ".workbench-export-"));
+	let published = false;
+	try {
+		const preview = readFileSync(join(publicDir, PREVIEW_PAGE));
+		writeFileSync(join(staging, "index.html"), preview);
+		writeFileSync(join(staging, PREVIEW_PAGE), preview);
+		const files = ["index.html", PREVIEW_PAGE];
+		for (const file of payload) {
+			if (file === PREVIEW_PAGE) continue;
+			const target = join(staging, ...file.split("/"));
+			mkdirSync(dirname(target), { recursive: true });
+			copyFileSync(join(publicDir, ...file.split("/")), target);
+			files.push(file);
+		}
+		const identityAfter = statSync(publicDir);
+		if (readFileSync(join(publicDir, MARKER$1), "utf8") !== markerBefore || identityAfter.dev !== identityBefore.dev || identityAfter.ino !== identityBefore.ino) refuse("workbench output changed during export; rebuild and export again");
+		const state = existsSync(canonicalOut) ? readdirSync(canonicalOut).length : -1;
+		if (state > 0) refuse(`refusing to export at a nonempty destination: ${canonicalOut}`);
+		if (state === 0) rmdirSync(canonicalOut);
+		try {
+			renameSync(staging, canonicalOut);
+		} catch (error) {
+			if (state === 0 && !existsSync(canonicalOut)) try {
+				mkdirSync(canonicalOut);
+			} catch {}
+			throw error;
+		}
+		published = true;
+		return {
+			outDir: canonicalOut,
+			files: files.slice().sort()
+		};
+	} catch (error) {
+		if (error instanceof WorkbenchBuildError) throw error;
+		throw new WorkbenchBuildError(EXIT.GENERIC, `workbench export failed: ${error instanceof Error ? error.message : String(error)}`);
+	} finally {
+		if (!published) rmSync(staging, {
+			recursive: true,
+			force: true
+		});
+	}
+}
+//#endregion
 //#region src/workbench/workbench-scaffold.ts
 /**
 * Deterministic workbench workspace scaffolding.
@@ -38054,14 +38274,16 @@ var SCAFFOLD_EXAMPLES = [
 var REQUIRED_SCAFFOLD_FILES = [
 	"index.html",
 	"preview.html",
+	"tsconfig.json",
 	"components/main.js",
-	"components/project.js",
 	"components/website.js",
 	"components/color-tools.mjs",
 	"styles/main.css",
-	"styles/project.css",
 	"styles/ui-bindings.css",
-	"pages/foundation.html",
+	"project/index.ts",
+	"project/env.d.ts",
+	"project/styles.css",
+	"project/pages/foundation.html",
 	"ui/components.html",
 	"ui/presentation.css",
 	"ui/dom.js",
@@ -38081,35 +38303,30 @@ var REQUIRED_SCAFFOLD_FILES = [
 	"tokens/shell/component.tokens.json",
 	"tokens/shell/overrides/mobile.tokens.json"
 ];
-var REQUIRED_EXAMPLE_FILES = ["components/project.js", "styles/project.css"];
-function foldCase(p) {
-	return process.platform === "win32" || process.platform === "darwin" ? p.toLowerCase() : p;
-}
-/**
-* Canonicalize a path by resolving symlinks in its deepest existing
-* ancestor and appending any remaining segments unchanged.
-*/
-function canonicalize(p) {
-	const abs = resolve(p);
-	let current = abs;
-	const suffix = [];
-	for (;;) try {
-		const real = realpathSync(current);
-		return suffix.length > 0 ? join(real, ...suffix.reverse()) : real;
-	} catch {
-		const parent = dirname(current);
-		if (parent === current) return abs;
-		suffix.push(basename(current));
-		current = parent;
-	}
-}
-function isWithin(child, parent) {
-	const c = foldCase(child);
-	const p = foldCase(parent);
-	if (c === p) return true;
-	const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
-	return c.startsWith(prefix);
-}
+/** Each worked example overlays only its project subtree; the scaffold entry stays unless replaced. */
+var REQUIRED_EXAMPLE_FILES = {
+	booking: [
+		"project/index.ts",
+		"project/styles.css",
+		"project/pages/booking.html",
+		"project/components/booking/booking.ts",
+		"project/components/booking/booking.html",
+		"project/components/booking/booking.css"
+	],
+	"sample-library": [
+		"project/index.ts",
+		"project/styles.css",
+		"project/components/sample-library/sample-specimens.ts"
+	],
+	"electronics-store": [
+		"project/index.ts",
+		"project/styles.css",
+		"project/components/site/site.ts",
+		"project/components/storefront/storefront.ts",
+		"project/components/storefront/storefront.css",
+		"website-plan.md"
+	]
+};
 function scaffoldFail(message, options) {
 	throw new WorkbenchScaffoldError(EXIT.GENERIC, message, options);
 }
@@ -38221,7 +38438,7 @@ function scaffoldWorkbench(options) {
 	let exampleDir;
 	if (example !== void 0) {
 		exampleDir = join(skillRoot, "assets", "examples", example);
-		for (const rel of REQUIRED_EXAMPLE_FILES) requireRegularFile(join(exampleDir, ...rel.split("/")));
+		for (const rel of REQUIRED_EXAMPLE_FILES[example]) requireRegularFile(join(exampleDir, ...rel.split("/")));
 	}
 	const parent = dirname(canonicalDest);
 	let staging;
@@ -38235,7 +38452,7 @@ function scaffoldWorkbench(options) {
 	try {
 		copyTree(scaffoldDir, join(staging, "src"));
 		copyTree(templatesDir, join(staging, "public"));
-		if (exampleDir !== void 0) copyTree(exampleDir, join(staging, "src"));
+		if (exampleDir !== void 0) copyTree(join(exampleDir, "project"), join(staging, "src", "project"));
 		const state = checkDestination(resolvedDest, canonicalDest, skillCanonical);
 		if (state.exists) try {
 			rmdirSync(canonicalDest);
@@ -38265,16 +38482,213 @@ function scaffoldWorkbench(options) {
 	};
 }
 //#endregion
+//#region src/workbench/workbench-server.ts
+/**
+* Local static origin for one published workbench workspace.
+*
+* Serves only `<root>/public` over `127.0.0.1`: either the full workbench
+* surface or the Preview-only surface a client is given. Every response is
+* `no-store`, the owned output inventory is revalidated when its marker
+* changes, and nothing is built, watched or mutated here.
+*/
+var MARKER = ".workbench-output.json";
+var CORE_FILES = {
+	"index.html": true,
+	"preview.html": true,
+	"build/workbench.js": true,
+	"build/workbench.css": true
+};
+var MIME = {
+	".html": "text/html; charset=utf-8",
+	".js": "text/javascript; charset=utf-8",
+	".mjs": "text/javascript; charset=utf-8",
+	".css": "text/css; charset=utf-8",
+	".json": "application/json; charset=utf-8",
+	".svg": "image/svg+xml",
+	".png": "image/png",
+	".jpg": "image/jpeg",
+	".jpeg": "image/jpeg",
+	".webp": "image/webp",
+	".avif": "image/avif",
+	".gif": "image/gif",
+	".ico": "image/x-icon",
+	".woff": "font/woff",
+	".woff2": "font/woff2",
+	".ttf": "font/ttf",
+	".otf": "font/otf",
+	".mp4": "video/mp4",
+	".webm": "video/webm"
+};
+function readInventory(publicDir) {
+	const files = validateWorkbenchOutput(publicDir);
+	return {
+		marker: readFileSync(join(publicDir, MARKER), "utf8"),
+		files: new Set(files)
+	};
+}
+async function startWorkbenchServer(options) {
+	const root = resolve(options.root);
+	const surface = options.surface ?? "workbench";
+	if (surface !== "workbench" && surface !== "preview") throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
+	const port = options.port ?? 0;
+	if (!Number.isInteger(port) || port < 0 || port > 65535) throw new RangeError(`port must be an integer from 0 to 65535, got ${JSON.stringify(port)}`);
+	const publicDir = join(root, "public");
+	const canonicalPublic = canonicalize(publicDir);
+	let inventory = readInventory(publicDir);
+	const current = () => {
+		let marker;
+		try {
+			marker = readFileSync(join(publicDir, MARKER), "utf8");
+		} catch {
+			return null;
+		}
+		if (marker === inventory.marker) return inventory;
+		try {
+			const next = readInventory(publicDir);
+			inventory = next;
+			return next;
+		} catch {
+			return null;
+		}
+	};
+	const headers = (contentType) => ({
+		"Content-Type": contentType,
+		"Cache-Control": "no-store",
+		"X-Content-Type-Options": "nosniff",
+		...surface === "preview" ? { "X-Robots-Tag": "noindex, nofollow" } : {}
+	});
+	const send = (res, status, body, type = "text/plain; charset=utf-8") => {
+		res.writeHead(status, headers(type));
+		res.end(res.req.method === "HEAD" ? void 0 : body);
+	};
+	const server = createServer((req, res) => {
+		if (req.method !== "GET" && req.method !== "HEAD") {
+			res.setHeader("Allow", "GET, HEAD");
+			send(res, 405, "Method Not Allowed\n");
+			return;
+		}
+		const rawPath = (req.url ?? "/").split("?")[0] ?? "";
+		if (/%(2f|5c)/i.test(rawPath)) {
+			send(res, 400, "Bad Request\n");
+			return;
+		}
+		let decoded;
+		try {
+			decoded = decodeURIComponent(rawPath);
+		} catch {
+			send(res, 400, "Bad Request\n");
+			return;
+		}
+		if (decoded.includes("\0") || decoded.includes("\\")) {
+			send(res, 400, "Bad Request\n");
+			return;
+		}
+		if (decoded === "/") {
+			if (surface === "preview") {
+				res.writeHead(302, {
+					...headers("text/plain; charset=utf-8"),
+					Location: "/preview.html"
+				});
+				res.end();
+				return;
+			}
+			serveFile("index.html", req, res);
+			return;
+		}
+		serveFile(decoded.replace(/^\//, ""), req, res);
+	});
+	function serveFile(relative, req, res) {
+		const segments = relative.split("/");
+		if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
+			send(res, 404, "Not Found\n");
+			return;
+		}
+		if (!isPreviewOutputFile(relative) && relative !== "index.html") {
+			send(res, 404, "Not Found\n");
+			return;
+		}
+		if (surface === "preview" && !isPreviewOutputFile(relative)) {
+			send(res, 404, "Not Found\n");
+			return;
+		}
+		const active = current();
+		if (active === null || !active.files.has(relative)) {
+			if (CORE_FILES[relative] === true) {
+				send(res, 503, "Workbench output unavailable; rebuild and retry.\n");
+				return;
+			}
+			send(res, 404, "Not Found\n");
+			return;
+		}
+		let real;
+		let stats;
+		try {
+			real = realpathSync(join(publicDir, ...segments));
+			stats = lstatSync(real);
+		} catch {
+			send(res, 503, "Workbench output unavailable; rebuild and retry.\n");
+			return;
+		}
+		if (!isWithin(real, canonicalPublic) || stats.isSymbolicLink() || !stats.isFile()) {
+			send(res, 404, "Not Found\n");
+			return;
+		}
+		let body;
+		try {
+			body = readFileSync(real);
+		} catch {
+			send(res, 503, "Workbench output unavailable; rebuild and retry.\n");
+			return;
+		}
+		const type = MIME[relative.slice(relative.lastIndexOf(".")).toLowerCase()] ?? "application/octet-stream";
+		res.writeHead(200, {
+			...headers(type),
+			"Content-Length": String(body.byteLength)
+		});
+		res.end(req.method === "HEAD" ? void 0 : body);
+	}
+	const sockets = /* @__PURE__ */ new Set();
+	server.on("connection", (socket) => {
+		sockets.add(socket);
+		socket.on("close", () => sockets.delete(socket));
+	});
+	let closed = false;
+	const close = async () => {
+		if (closed) return;
+		closed = true;
+		for (const socket of [...sockets]) socket.destroy();
+		sockets.clear();
+		await new Promise((done) => server.close(() => done()));
+	};
+	await new Promise((resolveListen, rejectListen) => {
+		server.once("error", rejectListen);
+		server.listen(port, "127.0.0.1", () => {
+			server.removeListener("error", rejectListen);
+			resolveListen();
+		});
+	});
+	const address = server.address();
+	if (address === null || typeof address === "string") {
+		await close();
+		throw new WorkbenchBuildError(EXIT.GENERIC, "workbench server did not bind a TCP port");
+	}
+	return {
+		url: `http://127.0.0.1:${address.port}/`,
+		close
+	};
+}
+//#endregion
 //#region src/skills/kami-design-prototype/scripts/workbench.ts
 /**
-* kami-design-prototype command entry: `build`, `grid` and `scaffold`.
+* kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`
+* and `serve`.
 *
-* Help/grid/scaffold run with Node alone; `build` of edited workspace
-* sources requires an available Vite 8 toolchain (see
-* references/build-and-tokens.md).
+* Help/grid/scaffold/serve/export run with Node alone; `build` of edited
+* workspace sources requires an available Vite 8 toolchain, plus TypeScript
+* for a managed `src/project/` workspace (see references/build-and-tokens.md).
 */
 var WORKBENCH_USAGE = [
-	"Usage: workbench.mjs <build|grid|scaffold|--help> [options]",
+	"Usage: workbench.mjs <build|export|grid|scaffold|serve|--help> [options]",
 	"",
 	"Commands:",
 	"  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]",
@@ -38283,6 +38697,12 @@ var WORKBENCH_USAGE = [
 	"      resolved from --toolchain or the workspace/ancestor node_modules.",
 	"      --site-plan supplies the confirmed Markdown website plan whose typed",
 	"      json block owns page and journey structure.",
+	"  serve --root <workspace> [--surface workbench|preview] [--port <0..65535>]",
+	"      Serve the published public/ tree on 127.0.0.1. Preview mode exposes",
+	"      only preview.html, the compiled pair and inventoried assets.",
+	"  export --root <workspace> --out <empty-directory>",
+	"      Write an uploadable static Preview client: index.html and preview.html",
+	"      hold the Preview document; only the compiled pair and assets are copied.",
 	"  grid --width <number> --columns <integer> --gutter <number>",
 	"      Print grid geometry JSON (W = N x C + (N-1) x G).",
 	"  scaffold --root <workspace> [--example sample-library|booking|electronics-store]",
@@ -38362,6 +38782,60 @@ function parseScaffoldArgs(args) {
 		example
 	};
 }
+/** Strict flag scan shared by the serve/export commands. */
+function parseStrictFlags(args, valued, required) {
+	const allowed = new Set(valued);
+	const values = /* @__PURE__ */ new Map();
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		const eq = arg.indexOf("=");
+		const flag = eq === -1 ? arg : arg.slice(0, eq);
+		if (!allowed.has(flag)) throw new RangeError(`unknown argument: ${arg}`);
+		if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
+		let value;
+		if (eq !== -1) value = arg.slice(eq + 1);
+		else {
+			const next = args[i + 1];
+			if (next === void 0 || next.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
+			value = next;
+			i++;
+		}
+		if (value === "") throw new RangeError(`missing value for ${flag}`);
+		values.set(flag, value);
+	}
+	for (const flag of required) if (!values.has(flag)) throw new RangeError(`${flag} is required`);
+	return values;
+}
+function flagValue(values, flag) {
+	const value = values.get(flag);
+	if (value === void 0) throw new RangeError(`${flag} is required`);
+	return value;
+}
+function parseServeArgs(args) {
+	const values = parseStrictFlags(args, [
+		"--root",
+		"--surface",
+		"--port"
+	], ["--root"]);
+	const surface = values.get("--surface") ?? "workbench";
+	if (surface !== "workbench" && surface !== "preview") throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
+	const portText = values.get("--port") ?? "0";
+	if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
+	const port = Number(portText);
+	if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
+	return {
+		root: fromCwd(flagValue(values, "--root")),
+		surface,
+		port
+	};
+}
+function parseExportArgs(args) {
+	const values = parseStrictFlags(args, ["--root", "--out"], ["--root", "--out"]);
+	return {
+		root: fromCwd(flagValue(values, "--root")),
+		out: fromCwd(flagValue(values, "--out"))
+	};
+}
 function numericArg(args, flag) {
 	const raw = getArg(args, flag);
 	if (raw === void 0) throw new RangeError(`Missing ${flag}`);
@@ -38394,6 +38868,62 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 			return EXIT.OK;
 		} catch (error) {
 			if (error instanceof WorkbenchScaffoldError) {
+				console.error(error.message);
+				return error.code;
+			}
+			console.error(error instanceof Error ? error.message : String(error));
+			return EXIT.GENERIC;
+		}
+	}
+	if (command === "serve") {
+		let parsed;
+		try {
+			parsed = parseServeArgs(rest);
+		} catch (error) {
+			console.error(error instanceof RangeError ? error.message : String(error));
+			return EXIT.USAGE;
+		}
+		let server;
+		try {
+			server = await startWorkbenchServer(parsed);
+		} catch (error) {
+			if (error instanceof WorkbenchBuildError) {
+				console.error(error.message);
+				return error.code;
+			}
+			console.error(error instanceof Error ? error.message : String(error));
+			return error instanceof RangeError ? EXIT.USAGE : EXIT.GENERIC;
+		}
+		console.log(`workbench ${parsed.surface} live at ${server.url}`);
+		const stop = (code) => {
+			server.close().then(() => {
+				process.exitCode = code;
+			}, () => {
+				process.exitCode = EXIT.GENERIC;
+			});
+		};
+		process.once("SIGINT", () => stop(EXIT.OK));
+		process.once("SIGTERM", () => stop(EXIT.OK));
+		return EXIT.OK;
+	}
+	if (command === "export") {
+		let parsed;
+		try {
+			parsed = parseExportArgs(rest);
+		} catch (error) {
+			console.error(error instanceof RangeError ? error.message : String(error));
+			return EXIT.USAGE;
+		}
+		try {
+			const result = exportWorkbenchPreview({
+				root: parsed.root,
+				out: parsed.out,
+				skillRoot: skillRoot(import.meta.url)
+			});
+			console.log(`workbench client exported -> ${result.outDir} (${result.files.length} files; index.html is Preview)`);
+			return EXIT.OK;
+		} catch (error) {
+			if (error instanceof WorkbenchBuildError) {
 				console.error(error.message);
 				return error.code;
 			}

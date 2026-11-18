@@ -16,13 +16,16 @@ The build reads the plan's typed `json` block, so page and journey facts exist o
 
 Keep the canonical plan where the planner put it, normally `<consumer-project>/.kami-design/site-plan.md` (or `.kami-design/plans/<brief>.md` for unrelated briefs) and listed in `.kami-design/workspace.md`. Do not copy or rewrite it into the workspace, and never place it under `src/assets` — that directory is published. In the experiment's `reference-analysis.md` record:
 
-- the plan path and its structural status;
+- the intended-site baseline path, its structural status and `planRevision`;
+- the plan this prototype actually binds, its path and `planRevision`, and its scoped approval evidence — the same file as the baseline unless a prototype plan was approved;
 - the active style reference and whether the direction is proposed or accepted;
 - the representative page IDs used for the style trial;
 - human reactions and the pages they concern;
-- what was actually verified.
+- what was actually verified, and the delivery record described in [workspace-and-preview.md](workspace-and-preview.md).
 
 Style decisions live there, separate from structural approval. Rejecting a style never re-opens the plan: record the rejected direction with its reaction, keep its evidence rows marked as rejected rather than deleting them, and add the replacement as `proposed` until the human accepts it.
+
+A website workspace imports `virtual:workbench-site-plan`, so every rebuild passes `--site-plan` with the recorded bound path. Compare both revisions before editing: a changed bound plan is a structural change to reconcile and confirm before structural authoring, while a changed baseline never silently rebases an independently approved prototype — bounded visual work may continue with the divergence disclosed in the record. A prototype plan is an approved snapshot, not a live copy of the baseline.
 
 A style revision on an already-expanded overview keeps the `website-overview` stage and its built pages. Reviewing the new direction still starts from the representative set; do not delete destinations, demote the stage, or build a parallel site to compare looks.
 
@@ -39,11 +42,11 @@ Structure discovered during design work is an amendment sent back to `kami-desig
 
 ## Project wiring
 
-`src/components/project.js` exports `website` alongside `mountCatalog(root)`. Build it from the plan metadata plus the browser-owned parts:
+`src/project/index.ts` exports `website` alongside `mountCatalog(root)`. Build it from the plan metadata plus the browser-owned parts; from `src/project/components/site/` the runtime imports as `../../../components/website.js`:
 
 ```js
 import sitePlan from 'virtual:workbench-site-plan';
-import { bindWebsitePlan } from './website.js';
+import { bindWebsitePlan } from '../../../components/website.js';
 
 const renderers = {
   home: mount(renderHome),

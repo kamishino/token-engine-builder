@@ -1,18 +1,21 @@
-import { appendSpacingEvidence } from './spacing-evidence.js';
-import { formatPrice, PRODUCTS, renderCheckout, renderSite } from './storefront.js';
+import { appendSpacingEvidence } from '../components/spacing-evidence.js';
+import {
+  formatPrice,
+  PRODUCTS,
+  renderCheckout,
+  renderSite,
+  type PageContext,
+  type StoreState,
+} from './components/storefront/storefront.ts';
+import { website } from './components/site/site.ts';
 
-export { website } from './site.js';
+export { website };
 
-export const typeAliases = {
-  small: 'body-sm',
-  lead: 'body-lg',
-  title: 'h2',
-  heading: 'h3',
-  price: 'body-lg',
-  'card-title': 'body',
-};
+interface ProjectView {
+  destroy(): void;
+}
 
-function section(doc, id, label, chip) {
+function section(doc: Document, id: string, label: string, chip?: string): HTMLElement {
   const node = doc.createElement('section');
   node.id = id;
   node.className = 'chapter';
@@ -34,14 +37,14 @@ function section(doc, id, label, chip) {
   return node;
 }
 
-function note(doc, text) {
+function note(doc: Document, text: string): HTMLElement {
   const node = doc.createElement('p');
   node.className = 'section-note';
   node.textContent = text;
   return node;
 }
 
-function cardMarkup(doc, product) {
+function cardMarkup(doc: Document, product: (typeof PRODUCTS)[number]): HTMLElement {
   const card = doc.createElement('article');
   card.className = 'site-card';
   const image = doc.createElement('img');
@@ -66,7 +69,7 @@ function cardMarkup(doc, product) {
   return card;
 }
 
-export function mountCatalog(root) {
+export function mountCatalog(root: HTMLElement): ProjectView {
   if (!root || typeof root.replaceChildren !== 'function') {
     throw new Error('mountCatalog requires an HTMLElement root (#project-catalog)');
   }
@@ -106,8 +109,13 @@ export function mountCatalog(root) {
   const checkoutHost = doc.createElement('div');
   checkoutHost.className = 'site-checkout-demo';
   checkoutHost.setAttribute('lang', 'en');
-  const demoState = { cart: [{ id: PRODUCTS[0].id, quantity: 1 }], order: null };
-  const checkoutView = renderCheckout(doc, { state: demoState, navigate: () => {} });
+  const demoState: StoreState = { cart: [{ id: PRODUCTS[0].id, quantity: 1 }], order: null };
+  const demoContext: PageContext<StoreState> = {
+    state: demoState,
+    params: new URLSearchParams(),
+    navigate: () => {},
+  };
+  const checkoutView = renderCheckout(doc, demoContext);
   checkoutHost.append(checkoutView.element);
   checkoutSection.append(checkoutHost);
 
@@ -127,12 +135,10 @@ export function mountCatalog(root) {
   );
   const headerHost = doc.createElement('div');
   headerHost.className = 'site-header-demo';
-  const siteView = renderSite(
-    doc,
-    { cart: [{ id: PRODUCTS[0].id, quantity: 2 }] },
-    doc.createElement('div'),
-  );
-  headerHost.append(siteView.element.querySelector('.site-header'));
+  const headerState: StoreState = { cart: [{ id: PRODUCTS[0].id, quantity: 2 }], order: null };
+  const siteView = renderSite(doc, headerState, doc.createElement('div'));
+  const header = siteView.element.querySelector('.site-header');
+  if (header) headerHost.append(header);
   headerSection.append(headerHost);
 
   const pages = section(doc, 'store-pages', 'Website pages', 'templates');
@@ -152,7 +158,7 @@ export function mountCatalog(root) {
     ['Checkout', 'checkout'],
     ['Order simulation', 'confirmation'],
     ['Laptop support', 'support'],
-  ]) {
+  ] as const) {
     const item = doc.createElement('li');
     const link = doc.createElement('a');
     link.href = `./preview.html#/${route}`;
@@ -190,8 +196,9 @@ export function mountCatalog(root) {
   root.replaceChildren(atoms, cards, checkoutSection, listing, headerSection, pages);
   return {
     destroy() {
-      for (const node of [atoms, cards, checkoutSection, listing, headerSection, pages])
+      for (const node of [atoms, cards, checkoutSection, listing, headerSection, pages]) {
         node.remove();
+      }
     },
   };
 }

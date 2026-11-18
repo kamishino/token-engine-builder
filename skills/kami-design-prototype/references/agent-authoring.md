@@ -13,11 +13,13 @@ The one reached recipe for turning a confirmed prompt into a workbench. Scaffold
 | `templates/design-workspace/` | Shared workspace index and handoff templates, packaged from one authored source. These are protocol references, not workbench source or served output. |
 | `assets/templates/` (generated) | The prebuilt served output copied into a workspace's `public/`. Never edit, never author into it. |
 
-Examples are source overlays (`components/`, `styles/`) applied into `src/`; they never replace the scaffold shell controllers. If neither example matches the prompt, author the project modules from scratch using the scaffold contract below.
+Examples are source overlays applied into the workspace's `src/project/`; they never replace the scaffold shell controllers. If neither example matches the prompt, author the project modules from scratch using the scaffold contract below.
 
 ## Confirm before authoring
 
 For a prompt-only request, extract the confirmed prompt into project components, compositions, content/data, and interaction acceptance cases. Propose the direction from the prompt, marking each proposed choice, and **wait for the human's confirmation before authoring**. A supplied visual reference additionally follows the reference-analysis flow ([reference-to-design-system.md](reference-to-design-system.md)).
+
+Record the Preview audience with that direction: local design review, or a client-facing Preview. One consumer Preview shows one chosen composition and the agreed controls — alternative and future specimens stay available in the local Design System rather than beside the consumer page. For a client Preview, omit future badges, layout comparison switches and repetitive SAMPLE or developer captions from the composed page, keeping accessible labels, validation and truthful local-only/no-send outcomes where an action could otherwise imply a real transaction. Fixture provenance and asset limitations move into `reference-analysis.md`; do not add per-component audience conditionals or maintain a second internal build.
 
 This reference owns the record: both routes place their inventory in the workspace-root `reference-analysis.md`. One row per reusable type, using the same nine columns — the visual-reference flow adds its measurement ledger beside it, not a second inventory:
 
@@ -44,9 +46,9 @@ Author project content only through these scaffold exports and roots; never edit
 
 Project entry modules:
 
-- `src/components/project.js` exports `mountCatalog(root)` and one preview mode: either `renderPreview(root)` for a single page, or `website` for a multi-page site. Both receive an `HTMLElement` (respectively `#project-catalog` and `#preview-root`) and return `{ destroy() }` to release owned nodes and listeners. Use `website` when a confirmed website plan defines multiple destinations: import `virtual:workbench-site-plan`, supply renderers through `bindWebsitePlan`, and rebuild with `--site-plan <path>`. Its contract lives in [website-preview.md](website-preview.md). A website project does not also need `renderPreview`, and it never restates page facts the plan already owns.
-- `src/pages/foundation.html` holds the neutral starter markup; `project.js` clones it and binds data. Move real project composition into project-owned templates/modules after the direction is confirmed.
-- Project components live in `src/components/` and are imported by `project.js` so catalog specimens and Preview share the same implementation. `styles/project.css` (imported last) holds prompt-specific rules scoped to `.sandbox`; tokens stay under `src/tokens/`.
+- `src/project/index.ts` exports `mountCatalog(root)` and one preview mode: either `renderPreview(root)` for a single page, or `website` for a multi-page site. Both receive an `HTMLElement` (respectively `#project-catalog` and `#preview-root`) and return `{ destroy() }` to release owned nodes and listeners. Use `website` when a confirmed website plan defines multiple destinations: import `virtual:workbench-site-plan`, supply renderers through `bindWebsitePlan`, and rebuild with `--site-plan <path>`. Its contract lives in [website-preview.md](website-preview.md). A website project does not also need `renderPreview`, and it never restates page facts the plan already owns.
+- `src/project/pages/foundation.html` holds the neutral starter markup; the project entry clones it and binds data. Move real project composition into project-owned templates/modules after the direction is confirmed.
+- Project components live in `src/project/components/<name>/` and are imported by `src/project/index.ts` so catalog specimens and Preview share the same implementation. `src/project/styles.css` (imported last by `styles/main.css`) aggregates component and page CSS scoped to `.sandbox`; tokens stay under `src/tokens/`. The authoring recipe lives in [native-components.md](native-components.md).
 - Each catalog section is a direct-child `section[id][data-catalog-section][aria-labelledby]` of `#project-catalog` whose referenced heading exists inside it with nonempty text. Empty inventory produces no project navigation links.
 
 ### Measured specimen spacing
@@ -86,7 +88,7 @@ Required foundation DOM/token hooks stay intact: foundation sections and readout
 
 ## Build, serve, verify
 
-1. Author `project.js`, project modules, `styles/project.css`, and tokens under `src/tokens/`. Adjust project titles in `src/*.html`.
+1. Author `src/project/index.ts`, project modules, `src/project/styles.css`, and tokens under `src/tokens/`. Adjust project titles in `src/*.html`.
 2. Rebuild into `public/` (see [build-and-tokens.md](build-and-tokens.md)); source edits are not visible until a rebuild succeeds. Serve `public/`, never the workspace root.
 3. Exercise each promised interaction in the catalog and in Preview at desktop and mobile widths, plus the acceptance checks from the inventory. Report uncovered inventory before any completion claim.
 4. Never claim design acceptance from a functional pass; mechanics passing is not the human's visual review.

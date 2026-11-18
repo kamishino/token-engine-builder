@@ -9,4 +9,4 @@
 @import './forms.css';
 @import './grid-guides.css';
 @import './ui-bindings.css';
-@import './project.css';
+@import '../project/styles.css';

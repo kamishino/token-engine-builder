@@ -4,7 +4,7 @@ import '../ui/vendor/basecoat-1.1.0/basecoat.min.js';
 import '../ui/vendor/basecoat-1.1.0/sidebar.min.js';
 import tokenMetadata from 'virtual:workbench-tokens';
 import { mountPreview } from './preview.js';
-import * as project from './project.js';
+import * as project from '../project/index.ts';
 import { createTokenModel } from './token-model.js';
 import { mountWorkbench } from './workbench.js';
 

@@ -1,23 +1,18 @@
 import { createUiButton } from '../ui/dom.js';
-import { renderButtonSpecimen } from './foundations.js';
+import { renderButtonSpecimen } from '../components/foundations.js';
+import { appendSpacingEvidence } from '../components/spacing-evidence.js';
 import {
   renderCard,
   renderCollection,
   renderForms,
   renderSamplePreview,
-} from './sample-specimens.js';
-import { appendSpacingEvidence } from './spacing-evidence.js';
+} from './components/sample-library/sample-specimens.ts';
 
-export const typeAliases = {
-  small: 'body-sm',
-  lead: 'body-lg',
-  title: 'h2',
-  heading: 'h3',
-  price: 'body-lg',
-  'card-title': 'body',
-};
+interface ProjectView {
+  destroy(): void;
+}
 
-function section(doc, id, label, chip) {
+function section(doc: Document, id: string, label: string, chip?: string): HTMLElement {
   const node = doc.createElement('section');
   node.id = id;
   node.className = 'chapter';
@@ -39,14 +34,14 @@ function section(doc, id, label, chip) {
   return node;
 }
 
-function specimen(doc, id, className) {
+function specimen(doc: Document, id: string, className?: string): HTMLElement {
   const host = doc.createElement('div');
   host.id = id;
   if (className) host.className = className;
   return host;
 }
 
-export function mountCatalog(root) {
+export function mountCatalog(root: HTMLElement): ProjectView {
   if (!root || typeof root.replaceChildren !== 'function') {
     throw new Error('mountCatalog requires an HTMLElement root (#project-catalog)');
   }
@@ -59,7 +54,11 @@ export function mountCatalog(root) {
   const secondary = specimen(doc, 'button-secondary');
   const inverted = specimen(doc, 'button-inverted');
   const outlined = specimen(doc, 'button-outlined');
-  const disabled = createUiButton(doc, { label: 'Unavailable', variant: 'secondary', type: 'button' });
+  const disabled = createUiButton(doc, {
+    label: 'Unavailable',
+    variant: 'secondary',
+    type: 'button',
+  }) as HTMLButtonElement;
   disabled.disabled = true;
   buttonRow.append(primary, secondary, inverted, outlined, disabled);
   buttons.append(buttonRow);
@@ -156,7 +155,7 @@ export function mountCatalog(root) {
   };
 }
 
-export function renderPreview(root) {
+export function renderPreview(root: HTMLElement): ProjectView {
   if (!root || typeof root.replaceChildren !== 'function') {
     throw new Error('renderPreview requires an HTMLElement root (#preview-root)');
   }

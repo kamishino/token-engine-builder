@@ -2,6 +2,15 @@
 
 Structural plan for: {project or website name} Status: {proposed | confirmed} — updated {YYYY-MM-DD} Owner: {who confirmed the structure}
 
+Scope: {intended site | prototype-only}
+
+For a prototype-only plan, add these lines and keep the intended-site plan untouched:
+
+- Baseline: {path relative to this file} @ {planRevision}
+- Prototype: {owned prototype path}
+- Differs from the baseline: {destinations/journeys added, omitted or changed, and why}
+- Intended-site requirements and application adoption are unchanged.
+
 ## Purpose and audience
 
 What this website is for, who it serves, and what a successful visit changes for them.

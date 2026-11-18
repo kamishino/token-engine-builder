@@ -24,6 +24,8 @@ Resolve the consumer hub and owned artifacts through the Workspace first procedu
 
 The plan contains no wireframes, colours or fonts. Visual decisions belong in the prototype's experiment record.
 
+A second artifact answers a different question: an experiment or client demo whose destinations differ from the intended site needs an approved **prototype plan**, not an amendment to the intended-site plan. See §5 and "Prototype plans".
+
 Planning can succeed without a workbench. If the human only wanted the structure, stop there. A question about which pages are needed is answered in chat; persisting a plan or opening its review needs the corresponding authorization.
 
 ## 1. Inspect
@@ -82,9 +84,25 @@ The initial proposed document was written before visualization in §4, at the ag
 
 Then hand off: state the plan path, the confirmed required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; this skill builds planning views and content-region templates, not functioning application pages or consumer-brand prototypes.
 
+Three kinds of change arrive here, and only the first two touch a plan:
+
+1. **Intended-site structure** — different destinations or journeys for the real website. Use the amendment route under "Revising a plan"; only the human's confirmation replaces the canonical plan.
+2. **Prototype-only structure** — an experiment or client demo that needs other destinations or journeys while the intended site stays as confirmed. Write a prototype plan (§"Prototype plans"); the intended-site plan stays byte-identical.
+3. **Prototype presentation and content** — typography, layout, component variants, in-page regions, demo prices or copy, and local state that change no destination or journey outcome. Keep these in the experiment's `reference-analysis.md`; a content policy that contradicts the baseline is recorded there as a prototype-only difference, not as a plan.
+
+## Prototype plans
+
+A prototype plan is a complete, independently approved snapshot of one experiment's structure. It is not a synchronized copy of the intended site, not an amendment, and never a production requirement.
+
+- Path: `.kami-design/plans/prototypes/<prototype-name>.md`, where `<prototype-name>` matches the owned experiment. An existing clearly owned experiment plan elsewhere is reused and indexed in place, never relocated implicitly; an unrelated occupied target stops that write branch for an ownership decision.
+- Schema: the same [templates/website-plan.md](templates/website-plan.md) and the same single typed block. Outside the block, state `Scope: prototype-only`, `Baseline: <path> @ <planRevision>`, `Prototype: <owned prototype path>`, what differs from the baseline and why, and that intended-site requirements and application adoption are unchanged. Links resolve relative to the file that contains them; index paths keep the hub-relative convention. Revisions are `websitePlanMetadata(readWebsitePlan(path)).planRevision`, never a timestamp or a whole-document hash.
+- Content: only the goals, destinations, journeys and external boundaries the experiment actually needs. Retained destinations keep their intended-site IDs; additions and omissions are explicit. The typed block alone owns this prototype's structure, and nothing propagates between it and the baseline automatically.
+- Approval: a prototype scope still needs a real human decision, recorded with date and decisions in its own Structural approval section. Proportional is the rule — a structured question and recorded answer is enough; the sitemap review workspace is optional when the human asks for it.
+- Representative set: `trialPageIds` stays the genuinely representative style sample. Do not inflate it to unlock demo routes; an approved demo whose scope differs is described by this plan, and the existing `website-overview` stage is complete once this plan's required internal destinations and flows work. Report coverage as "complete against prototype plan", never as complete intended-site coverage.
+
 ## Revising a plan
 
-A revision changes only the affected goals, destinations or journeys. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
+A revision changes only the affected goals, destinations or journeys. This route is for the intended site: an experiment that needs other structure gets a prototype plan instead, so a sandbox wish never becomes a production requirement by accident. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
 
 For an already-confirmed plan, preserve the canonical file byte-for-byte while the amendment is undecided. Put the full proposed revision at `.kami-design/plans/proposals/<brief>.md`, with proposed status and a rationale reference to its confirmed baseline and revision; derive `<brief>` from the confirmed filename without `.md`. If an unrelated proposal already occupies that name, stop that write branch and resolve ownership; never overwrite it implicitly. Review the proposal through its own review workspace, never as the confirmed baseline: the review name is derived from the plan filename, so scaffold proposals with an explicit `--name <brief>-proposal` to keep their root, hub block and snapshots distinct from the baseline's `<brief>` review.
 

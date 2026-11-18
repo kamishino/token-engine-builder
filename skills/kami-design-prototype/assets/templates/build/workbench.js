@@ -6781,65 +6781,66 @@ function D(e, { id: t, label: n, type: r = "text", help: i = "", required: a = !
 	};
 }
 //#endregion
-//#region pages/foundation.html?raw
-var ee = "<!-- Neutral foundation project: working Catalog/Preview examples with no\n  sample brand. The agent replaces this file's content after the user's\n  direction is confirmed; scaffolding alone is not a completed design. -->\n<template id=\"foundation-catalog\">\n  <section class=\"chapter\" data-catalog-section aria-labelledby=\"\">\n    <h2 class=\"section-heading\" tabindex=\"-1\"></h2>\n    <p class=\"section-note\">Shared foundation controls in a project-owned specimen.</p>\n    <div data-foundation=\"button\"></div>\n    <div data-foundation=\"field\"></div>\n  </section>\n</template>\n\n<template id=\"foundation-preview\">\n  <main class=\"page-grid\" data-page-grid>\n    <h1 class=\"sample-h1\"></h1>\n    <p class=\"sample-body\">Shared foundation controls. This is not a completed consumer design.</p>\n    <div data-foundation=\"button\"></div>\n    <div data-foundation=\"field\"></div>\n  </main>\n</template>\n", O = /* @__PURE__ */ t({
+//#region project/pages/foundation.html?raw
+var ee = "<!-- Neutral foundation project: working Catalog/Preview examples with no\n  sample brand. The agent replaces this file's content after the user's\n  direction is confirmed; scaffolding alone is not a completed design. -->\n<template id=\"foundation-catalog\">\n  <section class=\"chapter\" data-catalog-section aria-labelledby=\"\">\n    <h2 class=\"section-heading\" tabindex=\"-1\"></h2>\n    <p class=\"section-note\">Shared foundation controls in a project-owned specimen.</p>\n    <div data-foundation=\"button\"></div>\n    <div data-foundation=\"field\"></div>\n  </section>\n</template>\n\n<template id=\"foundation-preview\">\n  <main class=\"page-grid\" data-page-grid>\n    <h1 class=\"sample-h1\"></h1>\n    <p class=\"sample-body\">Shared foundation controls. This is not a completed consumer design.</p>\n    <div data-foundation=\"button\"></div>\n    <div data-foundation=\"field\"></div>\n  </main>\n</template>\n", te = /* @__PURE__ */ t({
 	mountCatalog: () => M,
-	renderPreview: () => N,
-	typeAliases: () => te
-}), k = 0;
-function A(e) {
+	renderPreview: () => re
+}), O = 0;
+function k(e, t) {
+	let n = e.get(t);
+	if (!n) throw Error(`foundation project is missing template #${t}`);
+	return n;
+}
+function A(e, t) {
+	let n = e.querySelector(t);
+	if (!n) throw Error(`foundation project is missing ${t}`);
+	return n;
+}
+function ne(e) {
 	let t = e.createElement("div");
 	t.innerHTML = ee;
 	let n = /* @__PURE__ */ new Map();
-	for (let e of t.querySelectorAll("template[id]")) n.set(e.id, e);
+	for (let e of t.querySelectorAll("template[id]")) e instanceof HTMLTemplateElement && n.set(e.id, e);
 	return n;
 }
 function j(e, t, n) {
-	let r = `${n}-${++k}`;
+	let r = `${n}-${++O}`;
 	t.id = `${r}-section`;
-	let i = t.querySelector("h2, h1");
+	let i = A(t, "h2, h1");
 	i.id = `${r}-heading`, i.textContent = i.tagName === "H1" ? "Foundations preview" : "Foundations demo", t.tagName === "SECTION" && t.setAttribute("aria-labelledby", `${r}-heading`);
 	let a = { value: !1 }, o = T(e, {
 		label: "Save",
 		variant: "primary"
 	});
 	o.setAttribute("aria-pressed", "false"), o.addEventListener("click", () => {
-		a.value = !a.value, o.setAttribute("aria-pressed", String(a.value)), o.querySelector("[data-ui-part=\"label\"]").textContent = a.value ? "Saved" : "Save";
-	}), t.querySelector("[data-foundation=\"button\"]").replaceWith(o), t.querySelector("[data-foundation=\"field\"]").replaceWith(D(e, {
+		a.value = !a.value, o.setAttribute("aria-pressed", String(a.value));
+		let e = A(o, "[data-ui-part=\"label\"]");
+		e.textContent = a.value ? "Saved" : "Save";
+	}), A(t, "[data-foundation=\"button\"]").replaceWith(o), A(t, "[data-foundation=\"field\"]").replaceWith(D(e, {
 		id: `${r}-field`,
 		label: "Foundation field",
 		help: "A shared control with local state only."
 	}).element);
 }
-var te = {
-	small: "body-sm",
-	lead: "body-lg",
-	title: "h2",
-	heading: "h3",
-	price: "body-lg",
-	"card-title": "body"
-};
 function M(e) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("mountCatalog requires an HTMLElement root (#project-catalog)");
-	let t = e.ownerDocument ?? document, n = A(t).get("foundation-catalog");
-	if (!n) throw Error("foundation project is missing template #foundation-catalog");
-	let r = n.content.cloneNode(!0).firstElementChild;
-	return j(t, r, "foundations-demo"), e.replaceChildren(r), { destroy() {
-		r.remove();
+	let t = e.ownerDocument ?? document, n = k(ne(t), "foundation-catalog").content.cloneNode(!0).firstElementChild;
+	if (!(n instanceof HTMLElement)) throw Error("foundation-catalog has no element");
+	return j(t, n, "foundations-demo"), e.replaceChildren(n), { destroy() {
+		n.remove();
 	} };
 }
-function N(e) {
+function re(e) {
 	if (!e || typeof e.replaceChildren != "function") throw Error("renderPreview requires an HTMLElement root (#preview-root)");
-	let t = e.ownerDocument ?? document, n = A(t).get("foundation-preview");
-	if (!n) throw Error("foundation project is missing template #foundation-preview");
-	let r = n.content.cloneNode(!0).firstElementChild;
-	return j(t, r, "preview-foundation"), e.replaceChildren(r), { destroy() {
-		r.remove();
+	let t = e.ownerDocument ?? document, n = k(ne(t), "foundation-preview").content.cloneNode(!0).firstElementChild;
+	if (!(n instanceof HTMLElement)) throw Error("foundation-preview has no element");
+	return j(t, n, "preview-foundation"), e.replaceChildren(n), { destroy() {
+		n.remove();
 	} };
 }
 //#endregion
 //#region components/token-model.js
-function ne(e, t = null) {
+function ie(e, t = null) {
 	return e ? Array.isArray(e) ? e.every((e) => e && typeof e == "object" && !("query" in e) && !("media" in e) && !("entries" in e)) ? [{
 		query: t,
 		entries: e
@@ -6854,7 +6855,7 @@ function ne(e, t = null) {
 		entries: Array.isArray(t) ? t : [t]
 	})) : [] : [];
 }
-function re(e, t, n) {
+function ae(e, t, n) {
 	if (typeof e == "string") {
 		let t = /^\{([^}]+)\}$/.exec(e.trim());
 		return t ? `var(${n(t[1])})` : e;
@@ -6883,9 +6884,9 @@ function re(e, t, n) {
 	}
 	return String(e);
 }
-function ie(e, { matches: t = () => !1, query: n = null } = {}) {
+function oe(e, { matches: t = () => !1, query: n = null } = {}) {
 	if (!e || !Array.isArray(e.entries)) throw Error("createTokenModel requires namespace metadata with an entries array");
-	let r = [...e.entries], i = ne(e.overrides, n), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+	let r = [...e.entries], i = ie(e.overrides, n), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
 	for (let e of r) a.set(e.cssName, e), o.set(e.path, e);
 	function s() {
 		let e = new Map(r.map((e) => [e.cssName, e]));
@@ -6913,7 +6914,7 @@ function ie(e, { matches: t = () => !1, query: n = null } = {}) {
 			let t = /* @__PURE__ */ new Map();
 			for (let n of e ?? []) {
 				let e = c(n.path);
-				t.set(e, re(n.$value, n.$type, c));
+				t.set(e, ae(n.$value, n.$type, c));
 			}
 			return t;
 		}
@@ -6921,7 +6922,7 @@ function ie(e, { matches: t = () => !1, query: n = null } = {}) {
 }
 //#endregion
 //#region components/icons.js
-var ae = {
+var N = {
 	minus: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14\"/>",
 	menu: "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>",
 	"panel-left-close": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18m7-6l-3-3l3-3\"/></g>",
@@ -6946,9 +6947,9 @@ var ae = {
 	copy: "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/></g>"
 };
 function P(e, { label: t } = {}) {
-	if (!Object.hasOwn(ae, e)) throw Error(`Unknown local Lucide icon: ${e}`);
+	if (!Object.hasOwn(N, e)) throw Error(`Unknown local Lucide icon: ${e}`);
 	let n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = ae[e], n;
+	return n.setAttribute("viewBox", "0 0 24 24"), n.setAttribute("width", "24"), n.setAttribute("height", "24"), n.setAttribute("focusable", "false"), n.classList.add("sample-icon"), t ? (n.setAttribute("role", "img"), n.setAttribute("aria-label", t)) : n.setAttribute("aria-hidden", "true"), n.innerHTML = N[e], n;
 }
 //#endregion
 //#region components/foundations.js
@@ -6956,14 +6957,14 @@ function F(e, t, n) {
 	let r = document.createElement(e);
 	return t && (r.className = t), n !== void 0 && (r.textContent = n), r;
 }
-var oe = 0, se = (e) => `workbench-${e}-${++oe}`, ce = [
+var se = 0, ce = (e) => `workbench-${e}-${++se}`, le = [
 	"primary",
 	"secondary",
 	"inverted",
 	"outlined"
 ];
-function le(e, t = "primary") {
-	if (!ce.includes(t)) throw Error(`Unknown button variant: ${t}`);
+function ue(e, t = "primary") {
+	if (!le.includes(t)) throw Error(`Unknown button variant: ${t}`);
 	let n = e.ownerDocument ?? document, r = { value: !1 }, i = T(n, {
 		label: "Save",
 		variant: t
@@ -6972,16 +6973,16 @@ function le(e, t = "primary") {
 		r.value = !r.value, i.setAttribute("aria-pressed", String(r.value)), i.querySelector("[data-ui-part=\"label\"]").textContent = r.value ? "Saved" : "Save";
 	}), e.replaceChildren(i);
 }
-function ue(e) {
-	let t = e.ownerDocument ?? document, n = se("overview"), r = (e) => {
+function de(e) {
+	let t = e.ownerDocument ?? document, n = ce("overview"), r = (e) => {
 		let t = F("section", "overview-tile overview-control-specimen");
 		return t.append(F("h3", "sample-label", e)), t;
 	}, i = r("Button variants"), a = F("div", "sample-button-variants");
-	for (let e of ce) {
+	for (let e of le) {
 		let t = F("div", "sample-button-variant");
 		t.append(F("span", "sample-caption", e));
 		let n = F("div");
-		le(n, e), t.append(n), a.append(t);
+		ue(n, e), t.append(n), a.append(t);
 	}
 	let o = F("button", "sample-button", "Disabled");
 	o.type = "button", o.disabled = !0, a.append(o), i.append(a);
@@ -7044,14 +7045,14 @@ function ue(e) {
 		help: "Shared field spacing aliases."
 	}).element), e.replaceChildren(i, s, h, v);
 }
-function de(e) {
+function fe(e) {
 	if (!e) throw Error("mountFoundations requires a document");
 	let t = e.querySelector("#overview-controls");
 	if (!t) throw Error("mountFoundations: missing required root #overview-controls");
 	let n = e.querySelector("#spacing-micro");
 	if (!n) throw Error("mountFoundations: missing required root #spacing-micro");
 	let r = t.querySelector(".overview-type");
-	ue(t), r && t.prepend(r);
+	de(t), r && t.prepend(r);
 	let i = [...t.children].filter((e) => e !== r), a = F("button", "sample-button sample-button-secondary spacing-icon-control");
 	a.type = "button", a.append(P("check"), F("span", "", "Save"));
 	let o = D(e, {
@@ -7066,7 +7067,7 @@ function de(e) {
 }
 //#endregion
 //#region components/color-tools.mjs
-function fe(e, t) {
+function pe(e, t) {
 	return e[0] * t[0] + e[1] * t[1] + e[2] * t[2];
 }
 function I(e, t, n = [
@@ -7074,57 +7075,57 @@ function I(e, t, n = [
 	0,
 	0
 ]) {
-	let r = fe(e, t[0]), i = fe(e, t[1]), a = fe(e, t[2]);
+	let r = pe(e, t[0]), i = pe(e, t[1]), a = pe(e, t[2]);
 	return n[0] = r, n[1] = i, n[2] = a, n;
 }
-function pe(e) {
-	return me(e) === "string";
-}
 function me(e) {
+	return he(e) === "string";
+}
+function he(e) {
 	return (Object.prototype.toString.call(e).match(/^\[object\s+(.*?)\]$/)[1] || "").toLowerCase();
 }
-function he(e, { precision: t = 16, unit: n }) {
-	return L(e) ? "none" : (e = +ge(e, t), e + (n ?? ""));
+function ge(e, { precision: t = 16, unit: n }) {
+	return L(e) ? "none" : (e = +_e(e, t), e + (n ?? ""));
 }
 function L(e) {
 	return e === null;
 }
-function ge(e, t) {
+function _e(e, t) {
 	if (e === 0) return 0;
 	let n = ~~e, r = 0;
 	n && t && (r = ~~Math.log10(Math.abs(n)) + 1);
 	let i = 10 ** (t - r);
 	return Math.floor(e * i + .5) / i;
 }
-function _e(e, t, n) {
+function ve(e, t, n) {
 	return L(e) || isNaN(e) ? t : L(t) || isNaN(t) ? e : e + (t - e) * n;
 }
-function ve(e, t, n) {
+function ye(e, t, n) {
 	return (n - e) / (t - e);
 }
-function ye(e, t, n) {
-	return !e || !t || e === t || e[0] === t[0] && e[1] === t[1] || isNaN(n) || n === null ? n : _e(t[0], t[1], ve(e[0], e[1], n));
+function be(e, t, n) {
+	return !e || !t || e === t || e[0] === t[0] && e[1] === t[1] || isNaN(n) || n === null ? n : ve(t[0], t[1], ye(e[0], e[1], n));
 }
 function R(e, t, n) {
 	return Math.max(Math.min(n, t), e);
 }
-function be(e, t) {
+function xe(e, t) {
 	return Math.sign(e) === Math.sign(t) ? e : -e;
 }
 function z(e, t) {
-	return be(Math.abs(e) ** t, e);
+	return xe(Math.abs(e) ** t, e);
 }
-function xe(e, t) {
+function Se(e, t) {
 	return t === 0 ? 0 : e / t;
 }
-function Se(e, t, n = 0, r = e.length) {
+function Ce(e, t, n = 0, r = e.length) {
 	for (; n < r;) {
 		let i = n + r >> 1;
 		e[i] < t ? n = i + 1 : r = i;
 	}
 	return n;
 }
-function Ce(e, t) {
+function we(e, t) {
 	if (e instanceof t) return !0;
 	let n = t.name;
 	for (; e;) {
@@ -7135,7 +7136,7 @@ function Ce(e, t) {
 	}
 	return !1;
 }
-var we = class {
+var Te = class {
 	type;
 	coordMeta;
 	coordRange;
@@ -7158,11 +7159,11 @@ var we = class {
 	resolve(e) {
 		if (this.type === "<angle>") return e;
 		let t = this.computedRange, n = this.coordRange;
-		return this.type === "<percentage>" && (n ??= this.percentageRange()), ye(t, n, e);
+		return this.type === "<percentage>" && (n ??= this.percentageRange()), be(t, n, e);
 	}
 	serialize(e, t) {
 		let n = this.type === "<percentage>" ? this.percentageRange(100) : this.computedRange, r = this.unit;
-		return e = ye(this.coordRange, n, e), he(e, {
+		return e = be(this.coordRange, n, e), ge(e, {
 			unit: r,
 			precision: t
 		});
@@ -7180,9 +7181,9 @@ var we = class {
 		return t = this.coordMeta && this.coordMeta.range || this.coordRange && this.coordRange[0] >= 0 ? [0, 1] : [-1, 1], [t[0] * e, t[1] * e];
 	}
 	static get(e, t) {
-		return Ce(e, this) ? e : new this(e, t);
+		return we(e, this) ? e : new this(e, t);
 	}
-}, Te = Symbol("instance"), Ee = class e {
+}, Ee = Symbol("instance"), De = class e {
 	type;
 	name;
 	spaceCoords;
@@ -7190,16 +7191,16 @@ var we = class {
 	id;
 	alpha;
 	constructor(e, t = e.space) {
-		e[Te] = this, this.type = "function", this.name = "color", Object.assign(this, e), this.space = t, this.type !== "custom" && (this.spaceCoords = Object.values(t.coords), this.coords ||= this.spaceCoords.map((e) => {
+		e[Ee] = this, this.type = "function", this.name = "color", Object.assign(this, e), this.space = t, this.type !== "custom" && (this.spaceCoords = Object.values(t.coords), this.coords ||= this.spaceCoords.map((e) => {
 			let t = ["<number>", "<percentage>"];
 			return e.type === "angle" && t.push("<angle>"), t;
 		}), this.coords = this.coords.map((e, t) => {
 			let n = this.spaceCoords[t];
-			return typeof e == "string" && (e = e.trim().split(/\s*\|\s*/)), e.map((e) => we.get(e, n));
+			return typeof e == "string" && (e = e.trim().split(/\s*\|\s*/)), e.map((e) => Te.get(e, n));
 		}));
 	}
 	serializeCoords(e, t, n) {
-		return n = e.map((e, t) => we.get(n?.[t] ?? this.coords[t][0], this.spaceCoords[t])), e.map((e, r) => n[r].serialize(e, t));
+		return n = e.map((e, t) => Te.get(n?.[t] ?? this.coords[t][0], this.spaceCoords[t])), e.map((e, r) => n[r].serialize(e, t));
 	}
 	coerceCoords(e, t) {
 		return Object.entries(this.space.coords).map(([n, r], i) => {
@@ -7220,9 +7221,9 @@ var we = class {
 		return null;
 	}
 	static get(t, ...n) {
-		return !t || Ce(t, this) ? t : t[Te] ? t[Te] : new e(t, ...n);
+		return !t || we(t, this) ? t : t[Ee] ? t[Ee] : new e(t, ...n);
 	}
-}, De = new class {
+}, Oe = new class {
 	add(e, t, n) {
 		if (typeof arguments[0] != "string") for (var e in arguments[0]) this.add(e, arguments[0][e], arguments[1]);
 		else (Array.isArray(e) ? e : [e]).forEach(function(e) {
@@ -7246,11 +7247,11 @@ var we = class {
 		.3583 / .329
 	]
 };
-function Oe(e) {
+function ke(e) {
 	return Array.isArray(e) ? e : B[e];
 }
-function ke(e, t, n, r = {}) {
-	if (e = Oe(e), t = Oe(t), !e || !t) throw TypeError(`Missing white point to convert ${e ? "" : "from"}${!e && !t ? "/" : ""}${t ? "" : "to"}`);
+function Ae(e, t, n, r = {}) {
+	if (e = ke(e), t = ke(t), !e || !t) throw TypeError(`Missing white point to convert ${e ? "" : "from"}${!e && !t ? "/" : ""}${t ? "" : "to"}`);
 	if (e === t) return n;
 	let i = {
 		W1: e,
@@ -7258,7 +7259,7 @@ function ke(e, t, n, r = {}) {
 		XYZ: n,
 		options: r
 	};
-	if (De.run("chromatic-adaptation-start", i), i.M || (i.W1 === B.D65 && i.W2 === B.D50 ? i.M = [
+	if (Oe.run("chromatic-adaptation-start", i), i.M || (i.W1 === B.D65 && i.W2 === B.D50 ? i.M = [
 		[
 			1.0479297925449969,
 			.022946870601609652,
@@ -7290,10 +7291,10 @@ function ke(e, t, n, r = {}) {
 			-.020507649298898964,
 			1.330365926242124
 		]
-	])), De.run("chromatic-adaptation-end", i), i.M) return I(i.XYZ, i.M);
+	])), Oe.run("chromatic-adaptation-end", i), i.M) return I(i.XYZ, i.M);
 	throw TypeError("Only Bradford CAT with white points D50 and D65 supported for now.");
 }
-var Ae = {
+var je = {
 	gamut_mapping: "css",
 	precision: 5,
 	deltaE: "76",
@@ -7302,13 +7303,13 @@ var Ae = {
 		this.verbose && globalThis?.console?.warn?.(e);
 	}
 };
-function je(e, t) {
+function Me(e, t) {
 	let n = {
 		str: String(e)?.trim(),
 		options: t
 	};
-	if (De.run("parse-start", n), n.color) return n.color;
-	n.parsed = Fe(n.str);
+	if (Oe.run("parse-start", n), n.color) return n.color;
+	n.parsed = Ie(n.str);
 	let r, i = n.options ? n.options.parseMeta ?? n.options.meta : null;
 	if (n.parsed) {
 		let t = n.parsed.name, a, o, s = n.parsed.args, c = s.map((e, t) => n.parsed.argMeta[t]?.type);
@@ -7328,7 +7329,7 @@ function je(e, t) {
 				}
 				throw TypeError(`Cannot parse ${n.str}. ` + (t ?? "Missing a plugin?"));
 			}
-			o = a.space, a.id.startsWith("--") && !r.startsWith("--") && Ae.warn(`${o.name} is a non-standard space and not currently supported in the CSS spec. Use prefixed color(${a.id}) instead of color(${r}).`), r.startsWith("--") && !a.id.startsWith("--") && Ae.warn(`${o.name} is a standard space and supported in the CSS spec. Use color(${a.id}) instead of prefixed color(${r}).`);
+			o = a.space, a.id.startsWith("--") && !r.startsWith("--") && je.warn(`${o.name} is a non-standard space and not currently supported in the CSS spec. Use prefixed color(${a.id}) instead of color(${r}).`), r.startsWith("--") && !a.id.startsWith("--") && je.warn(`${o.name} is a standard space and supported in the CSS spec. Use color(${a.id}) instead of prefixed color(${r}).`);
 		} else a = H.findFormat({
 			name: t,
 			type: "function"
@@ -7363,32 +7364,32 @@ function je(e, t) {
 	if (!r) throw TypeError(`Could not parse ${e} as a color. Missing a plugin?`);
 	return r.alpha = L(r.alpha) ? r.alpha : r.alpha === void 0 ? 1 : R(0, r.alpha, 1), r;
 }
-var Me = {
+var Ne = {
 	"%": .01,
 	deg: 1,
 	grad: .9,
 	rad: 180 / Math.PI,
 	turn: 360
-}, Ne = {
+}, Pe = {
 	function: /^([a-z]+)\(((?:calc\(NaN\)|.)+?)\)$/i,
 	number: /^([-+]?(?:[0-9]*\.)?[0-9]+(e[-+]?[0-9]+)?)$/i,
-	unitValue: RegExp(`(${Object.keys(Me).join("|")})$`),
+	unitValue: RegExp(`(${Object.keys(Ne).join("|")})$`),
 	singleArgument: /\/?\s*(none|NaN|calc\(NaN\)|[-+\w.]+(?:%|deg|g?rad|turn)?)/g
 };
-function Pe(e) {
-	let t = {}, n = e.match(Ne.unitValue)?.[0], r = t.raw = e;
-	return n ? (t.type = n === "%" ? "<percentage>" : "<angle>", t.unit = n, t.unitless = Number(r.slice(0, -n.length)), r = t.unitless * Me[n]) : Ne.number.test(r) ? (r = Number(r), t.type = "<number>") : r === "none" ? r = null : r === "NaN" || r === "calc(NaN)" ? (r = NaN, t.type = "<number>") : t.type = "<ident>", {
+function Fe(e) {
+	let t = {}, n = e.match(Pe.unitValue)?.[0], r = t.raw = e;
+	return n ? (t.type = n === "%" ? "<percentage>" : "<angle>", t.unit = n, t.unitless = Number(r.slice(0, -n.length)), r = t.unitless * Ne[n]) : Pe.number.test(r) ? (r = Number(r), t.type = "<number>") : r === "none" ? r = null : r === "NaN" || r === "calc(NaN)" ? (r = NaN, t.type = "<number>") : t.type = "<ident>", {
 		value: r,
 		meta: t
 	};
 }
-function Fe(e) {
+function Ie(e) {
 	if (!e) return;
 	e = e.trim();
-	let t = e.match(Ne.function);
+	let t = e.match(Pe.function);
 	if (t) {
-		let e = [], n = [], r = !1, i = t[1].toLowerCase(), a = t[2].replace(Ne.singleArgument, (t, a) => {
-			let { value: o, meta: s } = Pe(a);
+		let e = [], n = [], r = !1, i = t[1].toLowerCase(), a = t[2].replace(Pe.singleArgument, (t, a) => {
+			let { value: o, meta: s } = Fe(a);
 			return (t.startsWith("/") || i !== "color" && e.length === 3) && (r = !0), e.push(o), n.push(s), "";
 		});
 		return {
@@ -7405,11 +7406,11 @@ function Fe(e) {
 function V(e, t) {
 	if (Array.isArray(e)) return e.map((e) => V(e, t));
 	if (!e) throw TypeError("Empty color reference");
-	pe(e) && (e = je(e, t));
+	me(e) && (e = Me(e, t));
 	let n = e.space || e.spaceId;
 	return typeof n == "string" && (e.space = H.get(n)), e.alpha === void 0 && (e.alpha = 1), e;
 }
-var Ie = 75e-6, H = class e {
+var Le = 75e-6, H = class e {
 	constructor(t) {
 		this.id = t.id, this.name = t.name, this.base = t.base ? e.get(t.base) : null, this.aliases = t.aliases, this.displaySpaces = t.displaySpaces?.map((t) => e.get(t)), this.bases = [];
 		for (let e = this.base; e; e = e.base) this.bases.push(e);
@@ -7418,7 +7419,7 @@ var Ie = 75e-6, H = class e {
 		for (let e in n) "name" in n[e] || (n[e].name = e);
 		this.coords = n;
 		let r = t.white ?? this.base.white ?? "D65";
-		this.white = Oe(r), this.formats = t.formats ?? {};
+		this.white = ke(r), this.formats = t.formats ?? {};
 		for (let e in this.formats) {
 			let t = this.formats[e];
 			t.type ||= "function", t.name ||= e;
@@ -7427,13 +7428,13 @@ var Ie = 75e-6, H = class e {
 			...this.formats.color ?? {},
 			id: t.cssId || this.id
 		}), this.gamutSpace = t.gamutSpace ? t.gamutSpace === "self" ? this : e.get(t.gamutSpace) : this.isPolar ? this.base : this, this.gamutSpace.isUnbounded && (this.inGamut = (e, t) => !0), this.M = t.M ?? {}, this.referred = t.referred, Object.defineProperty(this, "path", {
-			value: Le(this).reverse(),
+			value: Re(this).reverse(),
 			writable: !1,
 			enumerable: !0,
 			configurable: !0
-		}), De.run("colorspace-init-end", this);
+		}), Oe.run("colorspace-init-end", this);
 	}
-	inGamut(e, { epsilon: t = Ie } = {}) {
+	inGamut(e, { epsilon: t = Le } = {}) {
 		if (!this.equals(this.gamutSpace)) return e = this.to(this.gamutSpace, e), this.gamutSpace.inGamut(e, { epsilon: t });
 		let n = Object.values(this.coords);
 		return e.every((e, r) => {
@@ -7465,7 +7466,7 @@ var Ie = 75e-6, H = class e {
 	getFormat(e) {
 		if (!e) return null;
 		e === "default" ? e = Object.values(this.formats)[0] : typeof e == "string" && (e = this.formats[e]);
-		let t = Ee.get(e, this);
+		let t = De.get(e, this);
 		return t !== e && e.name in this.formats && (this.formats[e.name] = t), t;
 	}
 	equals(e) {
@@ -7513,8 +7514,8 @@ var Ie = 75e-6, H = class e {
 		return t;
 	}
 	static get(t, ...n) {
-		if (!t || Ce(t, this)) return t;
-		if (me(t) === "string") {
+		if (!t || we(t, this)) return t;
+		if (he(t) === "string") {
 			let n = e.registry[t.toLowerCase()];
 			if (!n) throw TypeError(`No color space found with id = "${t}"`);
 			return n;
@@ -7533,16 +7534,16 @@ var Ie = 75e-6, H = class e {
 				i &&= n.some((t) => e.includes(t));
 			}
 			if (i) {
-				let t = Ee.get(r, e);
+				let t = De.get(r, e);
 				return t !== r && (e.formats[r.name] = t), t;
 			}
 		}
 		return null;
 	}
 	static resolveCoord(t, n) {
-		let r = me(t), i, a;
+		let r = he(t), i, a;
 		if (r === "string" ? t.includes(".") ? [i, a] = t.split(".") : [i, a] = [, t] : Array.isArray(t) ? [i, a] = t : (i = t.space, a = t.coordId), i = e.get(i), i ||= n, !i) throw TypeError(`Cannot resolve coordinate reference ${t}: No color space specified and relative references are not allowed here`);
-		if (r = me(a), r === "number" || r === "string" && a >= 0) {
+		if (r = he(a), r === "number" || r === "string" && a >= 0) {
 			let e = Object.entries(i.coords)[a];
 			if (e) return {
 				space: i,
@@ -7570,7 +7571,7 @@ var Ie = 75e-6, H = class e {
 		name: "color"
 	};
 };
-function Le(e) {
+function Re(e) {
 	let t = [e];
 	for (let n = e; n = n.base;) t.push(n);
 	return t;
@@ -7595,7 +7596,7 @@ var U = new H({
 	white: "D65",
 	formats: { color: { ids: ["xyz-d65", "xyz"] } },
 	aliases: ["xyz"]
-}), Re = class extends H {
+}), ze = class extends H {
 	constructor(e) {
 		e.coords ||= {
 			r: {
@@ -7616,19 +7617,19 @@ var U = new H({
 	}
 	toBase(e) {
 		let t = I(e, this.M.toXYZ);
-		return this.white !== this.base.white && (t = ke(this.white, this.base.white, t)), t;
+		return this.white !== this.base.white && (t = Ae(this.white, this.base.white, t)), t;
 	}
 	fromBase(e) {
-		return e = ke(this.base.white, this.white, e), I(e, this.M.fromXYZ);
+		return e = Ae(this.base.white, this.white, e), I(e, this.M.fromXYZ);
 	}
-}, ze = new H({
+}, Be = new H({
 	id: "xyz-d50",
 	name: "XYZ D50",
 	white: "D50",
 	base: U,
-	fromBase: (e) => ke(U.white, "D50", e),
-	toBase: (e) => ke("D50", U.white, e)
-}), Be = 216 / 24389, Ve = 24 / 116, He = 24389 / 27, Ue = B.D50, W = new H({
+	fromBase: (e) => Ae(U.white, "D50", e),
+	toBase: (e) => Ae("D50", U.white, e)
+}), Ve = 216 / 24389, He = 24 / 116, Ue = 24389 / 27, We = B.D50, W = new H({
 	id: "lab",
 	name: "Lab",
 	coords: {
@@ -7639,10 +7640,10 @@ var U = new H({
 		a: { refRange: [-125, 125] },
 		b: { refRange: [-125, 125] }
 	},
-	white: Ue,
-	base: ze,
+	white: We,
+	base: Be,
 	fromBase(e) {
-		let t = e.map((e, t) => e / Ue[t]).map((e) => e > Be ? Math.cbrt(e) : (He * e + 16) / 116);
+		let t = e.map((e, t) => e / We[t]).map((e) => e > Ve ? Math.cbrt(e) : (Ue * e + 16) / 116);
 		return [
 			116 * t[1] - 16,
 			500 * (t[0] - t[1]),
@@ -7652,10 +7653,10 @@ var U = new H({
 	toBase(e) {
 		let [t, n, r] = e, i = [];
 		return i[1] = (t + 16) / 116, i[0] = n / 500 + i[1], i[2] = i[1] - r / 200, [
-			i[0] > Ve ? i[0] ** 3 : (116 * i[0] - 16) / He,
-			e[0] > 8 ? ((e[0] + 16) / 116) ** 3 : e[0] / He,
-			i[2] > Ve ? i[2] ** 3 : (116 * i[2] - 16) / He
-		].map((e, t) => e * Ue[t]);
+			i[0] > He ? i[0] ** 3 : (116 * i[0] - 16) / Ue,
+			e[0] > 8 ? ((e[0] + 16) / 116) ** 3 : e[0] / Ue,
+			i[2] > He ? i[2] ** 3 : (116 * i[2] - 16) / Ue
+		].map((e, t) => e * We[t]);
 	},
 	formats: { lab: { coords: [
 		"<percentage> | <number>",
@@ -7663,7 +7664,7 @@ var U = new H({
 		"<number> | <percentage>"
 	] } }
 });
-function We(e) {
+function Ge(e) {
 	return typeof e == "number" ? (e % 360 + 360) % 360 : e;
 }
 var G = new H({
@@ -7690,7 +7691,7 @@ var G = new H({
 			let e = Object.values(this.base.coords)[1].refRange, t = e[1] - e[0];
 			this.ε = t / 1e5;
 		}
-		let [t, n, r] = e, i = Math.abs(n) < this.ε && Math.abs(r) < this.ε, a = i ? null : We(Math.atan2(r, n) * 180 / Math.PI);
+		let [t, n, r] = e, i = Math.abs(n) < this.ε && Math.abs(r) < this.ε, a = i ? null : Ge(Math.atan2(r, n) * 180 / Math.PI);
 		return [
 			t,
 			i ? 0 : Math.sqrt(n ** 2 + r ** 2),
@@ -7710,12 +7711,12 @@ var G = new H({
 		"<number> | <percentage>",
 		"<number> | <angle>"
 	] } }
-}), Ge = 25 ** 7, Ke = Math.PI, qe = 180 / Ke, Je = Ke / 180;
-function Ye(e) {
+}), Ke = 25 ** 7, qe = Math.PI, Je = 180 / qe, Ye = qe / 180;
+function Xe(e) {
 	let t = e * e;
 	return t * t * t * e;
 }
-function Xe(e, t, { kL: n = 1, kC: r = 1, kH: i = 1 } = {}) {
+function Ze(e, t, { kL: n = 1, kC: r = 1, kH: i = 1 } = {}) {
 	[e, t] = V([e, t]);
 	let [a, o, s] = W.from(e), c = G.from(W, [
 		a,
@@ -7727,18 +7728,18 @@ function Xe(e, t, { kL: n = 1, kC: r = 1, kH: i = 1 } = {}) {
 		d
 	])[1];
 	c < 0 && (c = 0), f < 0 && (f = 0);
-	let p = Ye((c + f) / 2), m = .5 * (1 - Math.sqrt(p / (p + Ge))), h = (1 + m) * o, g = (1 + m) * u, _ = Math.sqrt(h ** 2 + s ** 2), v = Math.sqrt(g ** 2 + d ** 2), y = h === 0 && s === 0 ? 0 : Math.atan2(s, h), b = g === 0 && d === 0 ? 0 : Math.atan2(d, g);
-	y < 0 && (y += 2 * Ke), b < 0 && (b += 2 * Ke), y *= qe, b *= qe;
+	let p = Xe((c + f) / 2), m = .5 * (1 - Math.sqrt(p / (p + Ke))), h = (1 + m) * o, g = (1 + m) * u, _ = Math.sqrt(h ** 2 + s ** 2), v = Math.sqrt(g ** 2 + d ** 2), y = h === 0 && s === 0 ? 0 : Math.atan2(s, h), b = g === 0 && d === 0 ? 0 : Math.atan2(d, g);
+	y < 0 && (y += 2 * qe), b < 0 && (b += 2 * qe), y *= Je, b *= Je;
 	let x = l - a, S = v - _, C = b - y, w = y + b, T = Math.abs(C), E;
-	_ * v === 0 ? E = 0 : T <= 180 ? E = C : C > 180 ? E = C - 360 : C < -180 ? E = C + 360 : Ae.warn("the unthinkable has happened");
-	let D = 2 * Math.sqrt(v * _) * Math.sin(E * Je / 2), ee = (a + l) / 2, O = (_ + v) / 2, k = Ye(O), A;
-	A = _ * v === 0 ? w : T <= 180 ? w / 2 : w < 360 ? (w + 360) / 2 : (w - 360) / 2;
-	let j = (ee - 50) ** 2, te = 1 + .015 * j / Math.sqrt(20 + j), M = 1 + .045 * O, N = 1;
-	N -= .17 * Math.cos((A - 30) * Je), N += .24 * Math.cos(2 * A * Je), N += .32 * Math.cos((3 * A + 6) * Je), N -= .2 * Math.cos((4 * A - 63) * Je);
-	let ne = 1 + .015 * O * N, re = 30 * Math.exp(-1 * ((A - 275) / 25) ** 2), ie = 2 * Math.sqrt(k / (k + Ge)), ae = -1 * Math.sin(2 * re * Je) * ie, P = (x / (n * te)) ** 2;
-	return P += (S / (r * M)) ** 2, P += (D / (i * ne)) ** 2, P += ae * (S / (r * M)) * (D / (i * ne)), Math.sqrt(P);
+	_ * v === 0 ? E = 0 : T <= 180 ? E = C : C > 180 ? E = C - 360 : C < -180 ? E = C + 360 : je.warn("the unthinkable has happened");
+	let D = 2 * Math.sqrt(v * _) * Math.sin(E * Ye / 2), ee = (a + l) / 2, te = (_ + v) / 2, O = Xe(te), k;
+	k = _ * v === 0 ? w : T <= 180 ? w / 2 : w < 360 ? (w + 360) / 2 : (w - 360) / 2;
+	let A = (ee - 50) ** 2, ne = 1 + .015 * A / Math.sqrt(20 + A), j = 1 + .045 * te, M = 1;
+	M -= .17 * Math.cos((k - 30) * Ye), M += .24 * Math.cos(2 * k * Ye), M += .32 * Math.cos((3 * k + 6) * Ye), M -= .2 * Math.cos((4 * k - 63) * Ye);
+	let re = 1 + .015 * te * M, ie = 30 * Math.exp(-1 * ((k - 275) / 25) ** 2), ae = 2 * Math.sqrt(O / (O + Ke)), oe = -1 * Math.sin(2 * ie * Ye) * ae, N = (x / (n * ne)) ** 2;
+	return N += (S / (r * j)) ** 2, N += (D / (i * re)) ** 2, N += oe * (S / (r * j)) * (D / (i * re)), Math.sqrt(N);
 }
-var Ze = {
+var Qe = {
 	XYZtoLMS: [
 		[
 			.819022437996703,
@@ -7820,14 +7821,14 @@ var Ze = {
 	},
 	white: "D65",
 	base: U,
-	M: Ze,
+	M: Qe,
 	fromBase(e) {
-		let t = I(e, Ze.XYZtoLMS);
-		return t[0] = Math.cbrt(t[0]), t[1] = Math.cbrt(t[1]), t[2] = Math.cbrt(t[2]), I(t, Ze.LMStoLab, t);
+		let t = I(e, Qe.XYZtoLMS);
+		return t[0] = Math.cbrt(t[0]), t[1] = Math.cbrt(t[1]), t[2] = Math.cbrt(t[2]), I(t, Qe.LMStoLab, t);
 	},
 	toBase(e) {
-		let t = I(e, Ze.LabtoLMS);
-		return t[0] **= 3, t[1] **= 3, t[2] **= 3, I(t, Ze.LMStoXYZ, t);
+		let t = I(e, Qe.LabtoLMS);
+		return t[0] **= 3, t[1] **= 3, t[2] **= 3, I(t, Qe.LMStoXYZ, t);
 	},
 	formats: { oklab: { coords: [
 		"<percentage> | <number>",
@@ -7835,13 +7836,13 @@ var Ze = {
 		"<number> | <percentage>"
 	] } }
 });
-function Qe(e, t) {
+function $e(e, t) {
 	[e, t] = V([e, t]);
 	let [n, r, i] = K.from(e), [a, o, s] = K.from(t), c = n - a, l = r - o, u = i - s;
 	return Math.sqrt(c ** 2 + l ** 2 + u ** 2);
 }
-var $e = 75e-6;
-function q(e, t, { epsilon: n = $e } = {}) {
+var et = 75e-6;
+function q(e, t, { epsilon: n = et } = {}) {
 	e = V(e), t ||= e.space, t = H.get(t);
 	let r = e.coords;
 	return t !== e.space && (r = t.from(e)), t.inGamut(r, { epsilon: n });
@@ -7853,18 +7854,18 @@ function J(e, t, { inGamut: n } = {}) {
 		coords: r,
 		alpha: e.alpha
 	};
-	return n && (i = Ur(i, n === !0 ? void 0 : n)), i;
+	return n && (i = Wr(i, n === !0 ? void 0 : n)), i;
 }
 J.returns = "color";
-function et(e, t) {
+function tt(e, t) {
 	e = V(e);
 	let n = H.get(t, t?.space), r = t?.precision, i;
-	return i = !n || e.space.equals(n) ? e.coords.slice() : n.from(e), r === void 0 ? i : i.map((e) => ge(e, r));
+	return i = !n || e.space.equals(n) ? e.coords.slice() : n.from(e), r === void 0 ? i : i.map((e) => _e(e, r));
 }
-function tt(e, t) {
+function nt(e, t) {
 	if (e = V(e), t === "alpha") return e.alpha ?? 1;
 	let { space: n, index: r } = H.resolveCoord(t, e.space);
-	return et(e, n)[r];
+	return tt(e, n)[r];
 }
 var Y = new H({
 	id: "oklch",
@@ -7894,34 +7895,34 @@ var Y = new H({
 		"<number> | <angle>"
 	] } }
 });
-function nt(e, t, n, r) {
+function rt(e, t, n, r) {
 	return e = V(e), Array.isArray(t) && ([t, n, r] = [
 		e.space,
 		t,
 		n
 	]), t = H.get(t), e.coords = t === e.space ? n.slice() : t.to(e.space, n), r !== void 0 && (e.alpha = r), e;
 }
-nt.returns = "color";
-function rt(e, t, n) {
-	if (e = V(e), arguments.length === 2 && me(arguments[1]) === "object") {
+rt.returns = "color";
+function it(e, t, n) {
+	if (e = V(e), arguments.length === 2 && he(arguments[1]) === "object") {
 		let t = arguments[1];
-		for (let n in t) rt(e, n, t[n]);
-	} else if (typeof n == "function" && (n = n(tt(e, t))), t === "alpha") e.alpha = n;
+		for (let n in t) it(e, n, t[n]);
+	} else if (typeof n == "function" && (n = n(nt(e, t))), t === "alpha") e.alpha = n;
 	else {
-		let { space: r, index: i } = H.resolveCoord(t, e.space), a = et(e, r);
-		a[i] = n, nt(e, r, a);
+		let { space: r, index: i } = H.resolveCoord(t, e.space), a = tt(e, r);
+		a[i] = n, rt(e, r, a);
 	}
 	return e;
 }
-rt.returns = "color";
-function it(e) {
+it.returns = "color";
+function at(e) {
 	return {
 		space: e.space,
 		coords: e.coords.slice(),
 		alpha: e.alpha
 	};
 }
-function at(e, t, n = "lab") {
+function ot(e, t, n = "lab") {
 	n = H.get(n);
 	let r = n.from(e), i = n.from(t);
 	return Math.sqrt(r.reduce((e, t, n) => {
@@ -7929,11 +7930,11 @@ function at(e, t, n = "lab") {
 		return L(t) || L(r) ? e : e + (r - t) ** 2;
 	}, 0));
 }
-function ot(e, t) {
-	return at(e, t, "lab");
+function st(e, t) {
+	return ot(e, t, "lab");
 }
-var st = Math.PI / 180;
-function ct(e, t, { l: n = 2, c: r = 1 } = {}) {
+var ct = Math.PI / 180;
+function lt(e, t, { l: n = 2, c: r = 1 } = {}) {
 	[e, t] = V([e, t]);
 	let [i, a, o] = W.from(e), [, s, c] = G.from(W, [
 		i,
@@ -7948,11 +7949,11 @@ function ct(e, t, { l: n = 2, c: r = 1 } = {}) {
 	let p = i - l, m = s - f, h = a - u, g = o - d, _ = h ** 2 + g ** 2 - m ** 2, v = .511;
 	i >= 16 && (v = .040975 * i / (1 + .01765 * i));
 	let y = .0638 * s / (1 + .0131 * s) + .638, b;
-	L(c) && (c = 0), b = c >= 164 && c <= 345 ? .56 + Math.abs(.2 * Math.cos((c + 168) * st)) : .36 + Math.abs(.4 * Math.cos((c + 35) * st));
+	L(c) && (c = 0), b = c >= 164 && c <= 345 ? .56 + Math.abs(.2 * Math.cos((c + 168) * ct)) : .36 + Math.abs(.4 * Math.cos((c + 35) * ct));
 	let x = s ** 4, S = Math.sqrt(x / (x + 1900)), C = y * (S * b + 1 - S), w = (p / (n * v)) ** 2;
 	return w += (m / (r * y)) ** 2, w += _ / C ** 2, Math.sqrt(w);
 }
-var lt = 203, ut = new H({
+var ut = 203, dt = new H({
 	id: "xyz-abs-d65",
 	cssId: "--xyz-abs-d65",
 	name: "Absolute XYZ D65",
@@ -7972,12 +7973,12 @@ var lt = 203, ut = new H({
 	},
 	base: U,
 	fromBase(e) {
-		return e.map((e) => e * lt);
+		return e.map((e) => e * ut);
 	},
 	toBase(e) {
-		return e.map((e) => e / lt);
+		return e.map((e) => e / ut);
 	}
-}), dt = 1.15, ft = .66, pt = 2610 / 2 ** 14, mt = 2 ** 14 / 2610, ht = 3424 / 4096, gt = 2413 / 128, _t = 2392 / 128, vt = 1.7 * 2523 / 32, yt = 32 / (1.7 * 2523), bt = -.56, xt = 16295499532821565e-27, St = {
+}), ft = 1.15, pt = .66, mt = 2610 / 2 ** 14, ht = 2 ** 14 / 2610, gt = 3424 / 4096, _t = 2413 / 128, vt = 2392 / 128, yt = 1.7 * 2523 / 32, bt = 32 / (1.7 * 2523), xt = -.56, St = 16295499532821565e-27, Ct = {
 	XYZtoCone: [
 		[
 			.41478972,
@@ -8046,7 +8047,7 @@ var lt = 203, ut = new H({
 			-.811891896056039
 		]
 	]
-}, Ct = new H({
+}, wt = new H({
 	id: "jzczhz",
 	name: "JzCzHz",
 	coords: {
@@ -8075,33 +8076,33 @@ var lt = 203, ut = new H({
 			az: { refRange: [-.21, .21] },
 			bz: { refRange: [-.21, .21] }
 		},
-		base: ut,
-		M: St,
+		base: dt,
+		M: Ct,
 		fromBase(e) {
 			let [t, n, r] = e, [i, a, o] = I(I([
-				dt * t - .1499999999999999 * r,
-				ft * n - -.33999999999999997 * t,
+				ft * t - .1499999999999999 * r,
+				pt * n - -.33999999999999997 * t,
 				r
-			], St.XYZtoCone).map(function(e) {
-				return z((ht + gt * z(e / 1e4, pt)) / (1 + _t * z(e / 1e4, pt)), vt);
-			}), St.ConetoIab);
+			], Ct.XYZtoCone).map(function(e) {
+				return z((gt + _t * z(e / 1e4, mt)) / (1 + vt * z(e / 1e4, mt)), yt);
+			}), Ct.ConetoIab);
 			return [
-				.43999999999999995 * i / (1 + bt * i) - xt,
+				.43999999999999995 * i / (1 + xt * i) - St,
 				a,
 				o
 			];
 		},
 		toBase(e) {
 			let [t, n, r] = e, [i, a, o] = I(I([
-				(t + xt) / (.43999999999999995 - bt * (t + xt)),
+				(t + St) / (.43999999999999995 - xt * (t + St)),
 				n,
 				r
-			], St.IabtoCone).map(function(e) {
-				return 1e4 * z((ht - z(e, yt)) / (_t * z(e, yt) - gt), mt);
-			}), St.ConetoXYZ), s = (i + .1499999999999999 * o) / dt;
+			], Ct.IabtoCone).map(function(e) {
+				return 1e4 * z((gt - z(e, bt)) / (vt * z(e, bt) - _t), ht);
+			}), Ct.ConetoXYZ), s = (i + .1499999999999999 * o) / ft;
 			return [
 				s,
-				(a + -.33999999999999997 * s) / ft,
+				(a + -.33999999999999997 * s) / pt,
 				o
 			];
 		},
@@ -8119,14 +8120,14 @@ var lt = 203, ut = new H({
 		"<number> | <angle>"
 	] } }
 });
-function wt(e, t) {
+function Tt(e, t) {
 	[e, t] = V([e, t]);
-	let [n, r, i] = Ct.from(e), [a, o, s] = Ct.from(t), c = n - a, l = r - o;
+	let [n, r, i] = wt.from(e), [a, o, s] = wt.from(t), c = n - a, l = r - o;
 	L(i) && L(s) ? (i = 0, s = 0) : L(i) ? i = s : L(s) && (s = i);
 	let u = i - s, d = 2 * Math.sqrt(r * o) * Math.sin(u / 2 * (Math.PI / 180));
 	return Math.sqrt(c ** 2 + l ** 2 + d ** 2);
 }
-var Tt = 3424 / 4096, Et = 2413 / 128, Dt = 2392 / 128, Ot = 2610 / 16384, kt = 2523 / 32, At = 16384 / 2610, jt = 32 / 2523, Mt = {
+var Et = 3424 / 4096, Dt = 2413 / 128, Ot = 2392 / 128, kt = 2610 / 16384, At = 2523 / 32, jt = 16384 / 2610, Mt = 32 / 2523, Nt = {
 	XYZtoLMS: [
 		[
 			.3592832590121217,
@@ -8195,7 +8196,7 @@ var Tt = 3424 / 4096, Et = 2413 / 128, Dt = 2392 / 128, Ot = 2610 / 16384, kt = 
 			1.1880659249923042
 		]
 	]
-}, Nt = new H({
+}, Pt = new H({
 	id: "ictcp",
 	name: "ICTCP",
 	coords: {
@@ -8212,13 +8213,13 @@ var Tt = 3424 / 4096, Et = 2413 / 128, Dt = 2392 / 128, Ot = 2610 / 16384, kt = 
 			name: "CP"
 		}
 	},
-	base: ut,
-	M: Mt,
+	base: dt,
+	M: Nt,
 	fromBase(e) {
-		return Pt(I(e, Mt.XYZtoLMS));
+		return Ft(I(e, Nt.XYZtoLMS));
 	},
 	toBase(e) {
-		return I(Ft(e), Mt.LMStoXYZ);
+		return I(It(e), Nt.LMStoXYZ);
 	},
 	formats: { ictcp: { coords: [
 		"<percentage> | <number>",
@@ -8226,27 +8227,27 @@ var Tt = 3424 / 4096, Et = 2413 / 128, Dt = 2392 / 128, Ot = 2610 / 16384, kt = 
 		"<number> | <percentage>"
 	] } }
 });
-function Pt(e) {
-	return I(e.map(function(e) {
-		return ((Tt + Et * (e / 1e4) ** Ot) / (1 + Dt * (e / 1e4) ** Ot)) ** kt;
-	}), Mt.LMStoIPT);
-}
 function Ft(e) {
-	return I(e, Mt.IPTtoLMS).map(function(e) {
-		return 1e4 * (Math.max(e ** jt - Tt, 0) / (Et - Dt * e ** jt)) ** At;
+	return I(e.map(function(e) {
+		return ((Et + Dt * (e / 1e4) ** kt) / (1 + Ot * (e / 1e4) ** kt)) ** At;
+	}), Nt.LMStoIPT);
+}
+function It(e) {
+	return I(e, Nt.IPTtoLMS).map(function(e) {
+		return 1e4 * (Math.max(e ** Mt - Et, 0) / (Dt - Ot * e ** Mt)) ** jt;
 	});
 }
-function It(e, t) {
+function Lt(e, t) {
 	[e, t] = V([e, t]);
-	let [n, r, i] = Nt.from(e), [a, o, s] = Nt.from(t);
+	let [n, r, i] = Pt.from(e), [a, o, s] = Pt.from(t);
 	return 720 * Math.sqrt((n - a) ** 2 + .25 * (r - o) ** 2 + (i - s) ** 2);
 }
-function Lt(e, t) {
+function Rt(e, t) {
 	[e, t] = V([e, t]);
 	let [n, r, i] = K.from(e), [a, o, s] = K.from(t), c = n - a, l = 2 * (r - o), u = 2 * (i - s);
 	return Math.sqrt(c ** 2 + l ** 2 + u ** 2);
 }
-var Rt = B.D65, zt = .42, Bt = 1 / zt, Vt = 2 * Math.PI, Ht = {
+var zt = B.D65, Bt = .42, Vt = 1 / Bt, Ht = 2 * Math.PI, Ut = {
 	cat16: [
 		[
 			.401288,
@@ -8298,7 +8299,7 @@ var Rt = B.D65, zt = .42, Bt = 1 / zt, Vt = 2 * Math.PI, Ht = {
 			-6300
 		]
 	]
-}, Ut = {
+}, Wt = {
 	dark: [
 		.8,
 		.525,
@@ -8336,48 +8337,48 @@ var Rt = B.D65, zt = .42, Bt = 1 / zt, Vt = 2 * Math.PI, Ht = {
 		300,
 		400
 	]
-}, Wt = 180 / Math.PI, Gt = Math.PI / 180;
-function Kt(e, t) {
+}, Gt = 180 / Math.PI, Kt = Math.PI / 180;
+function qt(e, t) {
 	return e.map((e) => {
-		let n = z(t * Math.abs(e) * .01, zt);
-		return 400 * be(n, e) / (n + 27.13);
+		let n = z(t * Math.abs(e) * .01, Bt);
+		return 400 * xe(n, e) / (n + 27.13);
 	});
 }
-function qt(e, t) {
-	let n = 100 / t * 27.13 ** Bt;
+function Jt(e, t) {
+	let n = 100 / t * 27.13 ** Vt;
 	return e.map((e) => {
 		let t = Math.abs(e);
-		return be(n * z(t / (400 - t), Bt), e);
+		return xe(n * z(t / (400 - t), Vt), e);
 	});
 }
-function Jt(e) {
-	let t = We(e);
+function Yt(e) {
+	let t = Ge(e);
 	t <= X.h[0] && (t += 360);
-	let n = Se(X.h, t) - 1, [r, i] = X.h.slice(n, n + 2), [a, o] = X.e.slice(n, n + 2), s = X.H[n], c = (t - r) / a;
+	let n = Ce(X.h, t) - 1, [r, i] = X.h.slice(n, n + 2), [a, o] = X.e.slice(n, n + 2), s = X.H[n], c = (t - r) / a;
 	return s + 100 * c / (c + (i - t) / o);
 }
-function Yt(e) {
+function Xt(e) {
 	let t = (e % 400 + 400) % 400, n = Math.floor(.01 * t);
 	t %= 100;
 	let [r, i] = X.h.slice(n, n + 2), [a, o] = X.e.slice(n, n + 2);
-	return We((t * (o * r - a * i) - 100 * r * o) / (t * (o - a) - 100 * o));
+	return Ge((t * (o * r - a * i) - 100 * r * o) / (t * (o - a) - 100 * o));
 }
-function Xt(e, t, n, r, i) {
+function Zt(e, t, n, r, i) {
 	let a = {};
 	a.discounting = i, a.refWhite = e, a.surround = r;
 	let o = e.map((e) => e * 100);
 	a.la = t, a.yb = n;
-	let s = o[1], c = I(o, Ht.cat16), l = Ut[a.surround], u = l[0];
+	let s = o[1], c = I(o, Ut.cat16), l = Wt[a.surround], u = l[0];
 	a.c = l[1], a.nc = l[2];
 	let d = (1 / (5 * a.la + 1)) ** 4;
 	a.fl = d * a.la + .1 * (1 - d) * (1 - d) * Math.cbrt(5 * a.la), a.flRoot = a.fl ** .25, a.n = a.yb / s, a.z = 1.48 + Math.sqrt(a.n), a.nbb = .725 * a.n ** -.2, a.ncb = a.nbb;
 	let f = i ? 1 : Math.max(Math.min(u * (1 - 1 / 3.6 * Math.exp((-a.la - 42) / 92)), 1), 0);
-	a.dRgb = c.map((e) => _e(1, s / e, f)), a.dRgbInv = a.dRgb.map((e) => 1 / e);
-	let p = Kt(c.map((e, t) => e * a.dRgb[t]), a.fl);
+	a.dRgb = c.map((e) => ve(1, s / e, f)), a.dRgbInv = a.dRgb.map((e) => 1 / e);
+	let p = qt(c.map((e, t) => e * a.dRgb[t]), a.fl);
 	return a.aW = a.nbb * (2 * p[0] + p[1] + .05 * p[2]), a;
 }
-var Zt = Xt(Rt, 64 / Math.PI * .2, 20, "average", !1);
-function Qt(e, t) {
+var Qt = Zt(zt, 64 / Math.PI * .2, 20, "average", !1);
+function $t(e, t) {
 	if (!(e.J !== void 0 ^ e.Q !== void 0)) throw Error("Conversion requires one and only one: 'J' or 'Q'");
 	if (!(e.C !== void 0 ^ e.M !== void 0 ^ e.s !== void 0)) throw Error("Conversion requires one and only one: 'C', 'M' or 's'");
 	if (!(e.h !== void 0 ^ e.H !== void 0)) throw Error("Conversion requires one and only one: 'h' or 'H'");
@@ -8387,20 +8388,20 @@ function Qt(e, t) {
 		0
 	];
 	let n = 0;
-	n = e.h === void 0 ? Yt(e.H) * Gt : We(e.h) * Gt;
+	n = e.h === void 0 ? Xt(e.H) * Kt : Ge(e.h) * Kt;
 	let r = Math.cos(n), i = Math.sin(n), a = 0;
 	e.J === void 0 ? e.Q !== void 0 && (a = .25 * t.c * e.Q / ((t.aW + 4) * t.flRoot)) : a = z(e.J, 1 / 2) * .1;
 	let o = 0;
 	e.C === void 0 ? e.M === void 0 ? e.s !== void 0 && (o = 4e-4 * e.s ** 2 * (t.aW + 4) / t.c) : o = e.M / t.flRoot / a : o = e.C / a;
-	let s = z(o * (1.64 - .29 ** t.n) ** -.73, 10 / 9), c = .25 * (Math.cos(n + 2) + 3.8), l = t.aW * z(a, 2 / t.c / t.z), u = 5e4 / 13 * t.nc * t.ncb * c, d = l / t.nbb, f = 23 * (d + .305) * xe(s, 23 * u + s * (11 * r + 108 * i));
-	return I(qt(I([
+	let s = z(o * (1.64 - .29 ** t.n) ** -.73, 10 / 9), c = .25 * (Math.cos(n + 2) + 3.8), l = t.aW * z(a, 2 / t.c / t.z), u = 5e4 / 13 * t.nc * t.ncb * c, d = l / t.nbb, f = 23 * (d + .305) * Se(s, 23 * u + s * (11 * r + 108 * i));
+	return I(Jt(I([
 		d,
 		f * r,
 		f * i
-	], Ht.m1).map((e) => e * 1 / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), Ht.cat16Inv).map((e) => e / 100);
+	], Ut.m1).map((e) => e * 1 / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), Ut.cat16Inv).map((e) => e / 100);
 }
-function $t(e, t) {
-	let n = Kt(I(e.map((e) => e * 100), Ht.cat16).map((e, n) => e * t.dRgb[n]), t.fl), r = n[0] + (-12 * n[1] + n[2]) / 11, i = (n[0] + n[1] - 2 * n[2]) / 9, a = (Math.atan2(i, r) % Vt + Vt) % Vt, o = .25 * (Math.cos(a + 2) + 3.8), s = z(5e4 / 13 * t.nc * t.ncb * xe(o * Math.sqrt(r ** 2 + i ** 2), n[0] + n[1] + 1.05 * n[2] + .305), .9) * (1.64 - .29 ** t.n) ** .73, c = z(t.nbb * (2 * n[0] + n[1] + .05 * n[2]) / t.aW, .5 * t.c * t.z), l = 100 * z(c, 2), u = 4 / t.c * c * (t.aW + 4) * t.flRoot, d = s * c, f = d * t.flRoot, p = We(a * Wt), m = Jt(p);
+function en(e, t) {
+	let n = qt(I(e.map((e) => e * 100), Ut.cat16).map((e, n) => e * t.dRgb[n]), t.fl), r = n[0] + (-12 * n[1] + n[2]) / 11, i = (n[0] + n[1] - 2 * n[2]) / 9, a = (Math.atan2(i, r) % Ht + Ht) % Ht, o = .25 * (Math.cos(a + 2) + 3.8), s = z(5e4 / 13 * t.nc * t.ncb * Se(o * Math.sqrt(r ** 2 + i ** 2), n[0] + n[1] + 1.05 * n[2] + .305), .9) * (1.64 - .29 ** t.n) ** .73, c = z(t.nbb * (2 * n[0] + n[1] + .05 * n[2]) / t.aW, .5 * t.c * t.z), l = 100 * z(c, 2), u = 4 / t.c * c * (t.aW + 4) * t.flRoot, d = s * c, f = d * t.flRoot, p = Ge(a * Gt), m = Yt(p);
 	return {
 		J: l,
 		C: d,
@@ -8431,10 +8432,10 @@ new H({
 		}
 	},
 	base: U,
-	M: Ht,
+	M: Ut,
 	fromBase(e) {
 		this.ε === void 0 && (this.ε = Object.values(this.coords)[1].refRange[1] / 1e5);
-		let t = $t(e, Zt), n = Math.abs(t.M) < this.ε;
+		let t = en(e, Qt), n = Math.abs(t.M) < this.ε;
 		return [
 			t.J,
 			n ? 0 : t.M,
@@ -8442,28 +8443,28 @@ new H({
 		];
 	},
 	toBase(e) {
-		return Qt({
+		return $t({
 			J: e[0],
 			M: e[1],
 			h: e[2]
-		}, Zt);
+		}, Qt);
 	}
 });
-var en = B.D65, tn = 216 / 24389, nn = 24389 / 27;
-function rn(e) {
-	return 116 * (e > tn ? Math.cbrt(e) : (nn * e + 16) / 116) - 16;
-}
+var tn = B.D65, nn = 216 / 24389, rn = 24389 / 27;
 function an(e) {
-	return e > 8 ? ((e + 16) / 116) ** 3 : e / nn;
+	return 116 * (e > nn ? Math.cbrt(e) : (rn * e + 16) / 116) - 16;
 }
-function on(e, t) {
+function on(e) {
+	return e > 8 ? ((e + 16) / 116) ** 3 : e / rn;
+}
+function sn(e, t) {
 	let [n, r, i] = e, a = [], o = 0;
 	if (i === 0) return [
 		0,
 		0,
 		0
 	];
-	let s = an(i);
+	let s = on(i);
 	o = i > 0 ? .00379058511492914 * i ** 2 + .608983189401032 * i + .9155088574762233 : 9514440756550361e-21 * i ** 2 + .08693057439788597 * i - 21.928975842194614;
 	let c = 0, l = Infinity, u = [
 		0,
@@ -8471,7 +8472,7 @@ function on(e, t) {
 		0
 	];
 	for (; c <= 15;) {
-		a = Qt({
+		a = $t({
 			J: o,
 			C: r,
 			h: n
@@ -8485,21 +8486,21 @@ function on(e, t) {
 	}
 	return u;
 }
-function sn(e, t) {
-	let n = rn(e[1]);
+function cn(e, t) {
+	let n = an(e[1]);
 	if (n === 0) return [
 		0,
 		0,
 		0
 	];
-	let r = $t(e, cn);
+	let r = en(e, ln);
 	return [
-		We(r.h),
+		Ge(r.h),
 		r.C,
 		n
 	];
 }
-var cn = Xt(en, 200 / Math.PI * an(50), an(50) * 100, "average", !1), ln = new H({
+var ln = Zt(tn, 200 / Math.PI * on(50), on(50) * 100, "average", !1), un = new H({
 	id: "hct",
 	name: "HCT",
 	coords: {
@@ -8520,11 +8521,11 @@ var cn = Xt(en, 200 / Math.PI * an(50), an(50) * 100, "average", !1), ln = new H
 	base: U,
 	fromBase(e) {
 		this.ε === void 0 && (this.ε = Object.values(this.coords)[1].refRange[1] / 1e5);
-		let t = sn(e, cn);
+		let t = cn(e, ln);
 		return t[1] < this.ε && (t[1] = 0, t[0] = null), t;
 	},
 	toBase(e) {
-		return on(e, cn);
+		return sn(e, ln);
 	},
 	formats: { color: {
 		id: "--hct",
@@ -8534,26 +8535,26 @@ var cn = Xt(en, 200 / Math.PI * an(50), an(50) * 100, "average", !1), ln = new H
 			"<percentage> | <number>"
 		]
 	} }
-}), un = Math.PI / 180, dn = [
+}), dn = Math.PI / 180, fn = [
 	1,
 	.007,
 	.0228
 ];
-function fn(e) {
-	e[1] < 0 && (e = ln.fromBase(ln.toBase(e)));
-	let t = Math.log(Math.max(1 + dn[2] * e[1] * cn.flRoot, 1)) / dn[2], n = e[0] * un, r = t * Math.cos(n), i = t * Math.sin(n);
+function pn(e) {
+	e[1] < 0 && (e = un.fromBase(un.toBase(e)));
+	let t = Math.log(Math.max(1 + fn[2] * e[1] * ln.flRoot, 1)) / fn[2], n = e[0] * dn, r = t * Math.cos(n), i = t * Math.sin(n);
 	return [
 		e[2],
 		r,
 		i
 	];
 }
-function pn(e, t) {
+function mn(e, t) {
 	[e, t] = V([e, t]);
-	let [n, r, i] = fn(ln.from(e)), [a, o, s] = fn(ln.from(t));
+	let [n, r, i] = pn(un.from(e)), [a, o, s] = pn(un.from(t));
 	return Math.sqrt((n - a) ** 2 + (r - o) ** 2 + (i - s) ** 2);
 }
-var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = Math, yn = [
+var { cos: Z, sin: Q, sqrt: hn, atan2: $, exp: gn, abs: _n, pow: vn, PI: yn } = Math, bn = [
 	[
 		1.000042977349746,
 		20718877053183e-18,
@@ -8569,7 +8570,7 @@ var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = 
 		12875204405137254e-21,
 		.9997859822609763
 	]
-], bn = [
+], xn = [
 	[
 		.9999570254019492,
 		-2071874272730964e-20,
@@ -8585,7 +8586,7 @@ var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = 
 		-1287824596735154e-20,
 		1.000214063706999
 	]
-], xn = [
+], Sn = [
 	[
 		.7212986433113499,
 		.45344826541531813,
@@ -8601,7 +8602,7 @@ var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = 
 		.45765588659459255,
 		1.2922045513917677
 	]
-], Sn = [
+], Cn = [
 	[
 		1.065107295808859,
 		-.3150044075301121,
@@ -8617,19 +8618,19 @@ var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = 
 		-.1736709363194979,
 		.7719790382558294
 	]
-], Cn = [
+], wn = [
 	.47229813098762524,
 	.5149184096354483,
 	.5113233386366979
-], wn = [
+], Tn = [
 	2.1173067060606283,
 	1.9420552485353544,
 	1.9557096741686448
-], Tn = {
-	CAT_TO_HELM: yn,
-	CAT_FROM_HELM: bn,
-	M1: xn,
-	M1_INV: Sn,
+], En = {
+	CAT_TO_HELM: bn,
+	CAT_FROM_HELM: xn,
+	M1: Sn,
+	M1_INV: Cn,
 	M2: [
 		[
 			-.26355622180094096,
@@ -8664,111 +8665,111 @@ var { cos: Z, sin: Q, sqrt: mn, atan2: $, exp: hn, abs: gn, pow: _n, PI: vn } = 
 			.012506037355220951
 		]
 	]
-}, En = -.02833024015436984, Dn = -.21131429516166544, On = .2189784817615645, kn = -.06871898981942523, An = .005506053349515315, jn = -.0641329861299175, Mn = -.053592461436994296, Nn = -.00954137464208059, Pn = .2676231133101982, Fn = .8934892185255707, In = .7173169828841472, Ln = .6915224124600773, Rn = .48647127559605596, zn = .9853124591201782, Bn = .5385456675962418, Vn = .12508858146241716, Hn = .6768950256217603, Un = -.4963251525324449, Wn = -.09564696283240552, Gn = -.029053748937210654, Kn = 1.3346761652952872, qn = -.1698908144723919, Jn = -.195370576218515, Yn = .5330819227283227, Xn = .08863325582067766, Zn = .9365540137751136, Qn = .13789738139719568, $n = .061650260197979936, er = .0641970862504494, tr = -.027401052793571013, nr = -.09900209889026965, rr = .059635520647228726, ir = -.013586499967803128, ar = .2253393118474472, or = -1.5239477450767043, sr = -1.751157310240011, cr = -.43576378069144767, lr = 1.060094063845983, ur = .47931193034584496, dr = -.2622579649434462, fr = .13610794232685908, pr = .1168702235362288, mr = -.01617739641422492, hr = .038145638815030566, gr = -28.2 * vn / 180, _r = Z(gr), vr = Q(gr);
-function yr(e) {
-	return En * Z(e) + Dn * Q(e) + On * Z(2 * e) + kn * Q(2 * e) + An * Z(3 * e) + jn * Q(3 * e) + Mn * Z(4 * e) + Nn * Q(4 * e);
-}
+}, Dn = -.02833024015436984, On = -.21131429516166544, kn = .2189784817615645, An = -.06871898981942523, jn = .005506053349515315, Mn = -.0641329861299175, Nn = -.053592461436994296, Pn = -.00954137464208059, Fn = .2676231133101982, In = .8934892185255707, Ln = .7173169828841472, Rn = .6915224124600773, zn = .48647127559605596, Bn = .9853124591201782, Vn = .5385456675962418, Hn = .12508858146241716, Un = .6768950256217603, Wn = -.4963251525324449, Gn = -.09564696283240552, Kn = -.029053748937210654, qn = 1.3346761652952872, Jn = -.1698908144723919, Yn = -.195370576218515, Xn = .5330819227283227, Zn = .08863325582067766, Qn = .9365540137751136, $n = .13789738139719568, er = .061650260197979936, tr = .0641970862504494, nr = -.027401052793571013, rr = -.09900209889026965, ir = .059635520647228726, ar = -.013586499967803128, or = .2253393118474472, sr = -1.5239477450767043, cr = -1.751157310240011, lr = -.43576378069144767, ur = 1.060094063845983, dr = .47931193034584496, fr = -.2622579649434462, pr = .13610794232685908, mr = .1168702235362288, hr = -.01617739641422492, gr = .038145638815030566, _r = -28.2 * yn / 180, vr = Z(_r), yr = Q(_r);
 function br(e) {
-	return .02833024015436984 * Q(e) + Dn * Z(e) + -2 * On * Q(2 * e) + 2 * kn * Z(2 * e) + -3 * An * Q(3 * e) + 3 * jn * Z(3 * e) + -4 * Mn * Q(4 * e) + 4 * Nn * Z(4 * e);
+	return Dn * Z(e) + On * Q(e) + kn * Z(2 * e) + An * Q(2 * e) + jn * Z(3 * e) + Mn * Q(3 * e) + Nn * Z(4 * e) + Pn * Q(4 * e);
 }
 function xr(e) {
-	return hn(Jn * Z(e) + Yn * Q(e) + Xn * Z(2 * e) + Zn * Q(2 * e) + Qn * Z(3 * e) + $n * Q(3 * e) + er * Z(4 * e) + tr * Q(4 * e));
+	return .02833024015436984 * Q(e) + On * Z(e) + -2 * kn * Q(2 * e) + 2 * An * Z(2 * e) + -3 * jn * Q(3 * e) + 3 * Mn * Z(3 * e) + -4 * Nn * Q(4 * e) + 4 * Pn * Z(4 * e);
 }
 function Sr(e) {
+	return gn(Yn * Z(e) + Xn * Q(e) + Zn * Z(2 * e) + Qn * Q(2 * e) + $n * Z(3 * e) + er * Q(3 * e) + tr * Z(4 * e) + nr * Q(4 * e));
+}
+function Cr(e) {
 	let t = e - .5;
-	return hn(R(-30, or * t + sr * t * t, 30));
+	return gn(R(-30, sr * t + cr * t * t, 30));
 }
-function Cr(e, t) {
-	let n = cr * Z(e) + lr * Q(e) + ur * Z(2 * e) + dr * Q(2 * e);
-	return hn(R(-30, (t - .5) * n, 30));
-}
-function wr(e) {
-	return hn(fr * Z(e) + pr * Q(e) + mr * Z(2 * e) + hr * Q(2 * e));
+function wr(e, t) {
+	let n = lr * Z(e) + ur * Q(e) + dr * Z(2 * e) + fr * Q(2 * e);
+	return gn(R(-30, (t - .5) * n, 30));
 }
 function Tr(e) {
-	return 1 + nr * Z(e) + rr * Q(e) + ir * Z(2 * e) + ar * Q(2 * e);
+	return gn(pr * Z(e) + mr * Q(e) + hr * Z(2 * e) + gr * Q(2 * e));
 }
-function Er(e, t) {
-	let n = e * (1 - e), r = e + Bn * n + Vn * n * (.5 - e) + Hn * n * n;
-	return r += n * (Un * Z(t) + Wn * Q(t)), r;
+function Er(e) {
+	return 1 + rr * Z(e) + ir * Q(e) + ar * Z(2 * e) + or * Q(2 * e);
 }
 function Dr(e, t) {
-	let n = Un * Z(t) + Wn * Q(t), r = e;
-	for (let t = 0; t < 15; t++) {
-		let t = r * (1 - r), i = 1 - 2 * r, a = r + (Bn + n) * t + Vn * t * (.5 - r) + Hn * t * t - e, o = 1 + (Bn + n) * i + Vn * (i * (.5 - r) - t) + Hn * 2 * t * i;
-		gn(o) < 1e-10 && (o = 1), r -= a / o;
-	}
-	return r;
+	let n = e * (1 - e), r = e + Vn * n + Hn * n * (.5 - e) + Un * n * n;
+	return r += n * (Wn * Z(t) + Gn * Q(t)), r;
 }
 function Or(e, t) {
-	let n = Gn + Kn * Z(t) + qn * Q(t), r = e < 1 ? 1 - e : 0;
-	return e * hn(R(-30, n * e * r * r, 30));
-}
-function kr(e, t) {
-	let n = Gn + Kn * Z(t) + qn * Q(t), r = e;
-	for (let t = 0; t < 12; t++) {
-		let t = r < 1 ? 1 - r : 0, i = hn(R(-30, n * r * t * t, 30)), a = r * i - e, o = n * t * (1 - 3 * r), s = i * (1 + r * o);
-		gn(s) < 1e-10 && (s = 1), r -= a / s;
+	let n = Wn * Z(t) + Gn * Q(t), r = e;
+	for (let t = 0; t < 15; t++) {
+		let t = r * (1 - r), i = 1 - 2 * r, a = r + (Vn + n) * t + Hn * t * (.5 - r) + Un * t * t - e, o = 1 + (Vn + n) * i + Hn * (i * (.5 - r) - t) + Un * 2 * t * i;
+		_n(o) < 1e-10 && (o = 1), r -= a / o;
 	}
 	return r;
 }
-var Ar = function(e) {
-	let [t, n, r] = I(I(e, Tn.CAT_TO_HELM), Tn.M1), [i, a, o] = I([
-		z(t, Cn[0]),
-		z(n, Cn[1]),
-		z(r, Cn[2])
-	], Tn.M2), s = $(o, a), c = mn(a * a + o * o), l = yr(s), u = s + l;
+function kr(e, t) {
+	let n = Kn + qn * Z(t) + Jn * Q(t), r = e < 1 ? 1 - e : 0;
+	return e * gn(R(-30, n * e * r * r, 30));
+}
+function Ar(e, t) {
+	let n = Kn + qn * Z(t) + Jn * Q(t), r = e;
+	for (let t = 0; t < 12; t++) {
+		let t = r < 1 ? 1 - r : 0, i = gn(R(-30, n * r * t * t, 30)), a = r * i - e, o = n * t * (1 - 3 * r), s = i * (1 + r * o);
+		_n(s) < 1e-10 && (s = 1), r -= a / s;
+	}
+	return r;
+}
+var jr = function(e) {
+	let [t, n, r] = I(I(e, En.CAT_TO_HELM), En.M1), [i, a, o] = I([
+		z(t, wn[0]),
+		z(n, wn[1]),
+		z(r, wn[2])
+	], En.M2), s = $(o, a), c = hn(a * a + o * o), l = br(s), u = s + l;
 	a = c * Z(u), o = c * Q(u);
-	let d = Pn * _n(mn(a * a + o * o), R(.01, Fn, 10)), f = $(o, a), p = 1 + In * Z(f) + Ln * Q(f) + Rn * Z(2 * f) + zn * Q(2 * f);
-	i += d * p, s = $(o, a), i = Er(i, s), s = $(o, a), i = Or(i, s), s = $(o, a);
-	let m = xr(s);
-	a *= m, o *= m, s = $(o, a), c = mn(a * a + o * o);
-	let h = Tr(s), g = c > 0 ? _n(c, h) : 0;
+	let d = Fn * vn(hn(a * a + o * o), R(.01, In, 10)), f = $(o, a), p = 1 + Ln * Z(f) + Rn * Q(f) + zn * Z(2 * f) + Bn * Q(2 * f);
+	i += d * p, s = $(o, a), i = Dr(i, s), s = $(o, a), i = kr(i, s), s = $(o, a);
+	let m = Sr(s);
+	a *= m, o *= m, s = $(o, a), c = hn(a * a + o * o);
+	let h = Er(s), g = c > 0 ? vn(c, h) : 0;
 	a = g * Z(s), o = g * Q(s);
-	let _ = Sr(i);
+	let _ = Cr(i);
 	a *= _, o *= _, s = $(o, a);
-	let v = Cr(s, i);
-	a *= v, o *= v, s = $(o, a), i *= wr(s);
-	let y = a * _r - o * vr, b = a * vr + o * _r;
+	let v = wr(s, i);
+	a *= v, o *= v, s = $(o, a), i *= Tr(s);
+	let y = a * vr - o * yr, b = a * yr + o * vr;
 	return [
 		i,
 		y,
 		b
 	];
-}, jr = function(e) {
-	let [t, n, r] = e, i = n * _r + r * vr, a = -n * vr + r * _r;
+}, Mr = function(e) {
+	let [t, n, r] = e, i = n * vr + r * yr, a = -n * yr + r * vr;
 	n = i, r = a;
 	let o = $(r, n);
-	t /= wr(o), o = $(r, n);
-	let s = Cr(o, t);
+	t /= Tr(o), o = $(r, n);
+	let s = wr(o, t);
 	n /= s, r /= s;
-	let c = Sr(t);
+	let c = Cr(t);
 	n /= c, r /= c, o = $(r, n);
-	let l = mn(n * n + r * r), u = Tr(o), d = l > 0 ? _n(l, 1 / u) : 0;
+	let l = hn(n * n + r * r), u = Er(o), d = l > 0 ? vn(l, 1 / u) : 0;
 	n = d * Z(o), r = d * Q(o), o = $(r, n);
-	let f = xr(o);
-	n /= f, r /= f, o = $(r, n), t = kr(t, o), o = $(r, n), t = Dr(t, o);
-	let p = Pn * _n(mn(n * n + r * r), R(.01, Fn, 10)), m = $(r, n), h = 1 + In * Z(m) + Ln * Q(m) + Rn * Z(2 * m) + zn * Q(2 * m);
+	let f = Sr(o);
+	n /= f, r /= f, o = $(r, n), t = Ar(t, o), o = $(r, n), t = Or(t, o);
+	let p = Fn * vn(hn(n * n + r * r), R(.01, In, 10)), m = $(r, n), h = 1 + Ln * Z(m) + Rn * Q(m) + zn * Z(2 * m) + Bn * Q(2 * m);
 	t -= p * h;
 	let g = $(r, n);
-	l = mn(n * n + r * r);
+	l = hn(n * n + r * r);
 	let _ = g;
 	for (let e = 0; e < 8; e++) {
-		let e = _ + yr(_) - g, t = 1 + br(_);
-		gn(t) < 1e-10 && (t = 1), _ -= e / t;
+		let e = _ + br(_) - g, t = 1 + xr(_);
+		_n(t) < 1e-10 && (t = 1), _ -= e / t;
 	}
 	n = l * Z(_), r = l * Q(_);
 	let [v, y, b] = I([
 		t,
 		n,
 		r
-	], Tn.M2_INV);
+	], En.M2_INV);
 	return I(I([
-		z(v, wn[0]),
-		z(y, wn[1]),
-		z(b, wn[2])
-	], Tn.M1_INV), Tn.CAT_FROM_HELM);
-}, Mr = new H({
+		z(v, Tn[0]),
+		z(y, Tn[1]),
+		z(b, Tn[2])
+	], En.M1_INV), En.CAT_FROM_HELM);
+}, Nr = new H({
 	id: "helmlab-metric",
 	name: "Helmlab MetricSpace",
 	cssId: "--helmlab-metric",
@@ -8782,34 +8783,34 @@ var Ar = function(e) {
 	},
 	white: "D65",
 	base: U,
-	M: Tn,
+	M: En,
 	fromBase(e) {
-		return Ar(e);
+		return jr(e);
 	},
 	toBase(e) {
-		return jr(e);
+		return Mr(e);
 	}
-}), Nr = -.9155125151657894, Pr = 2.9268353744941558, Fr = 3.966003089807536, Ir = 1.9737081170404969, Lr = 52.473130649294724, Rr = .47897301074925214;
-function zr(e, t) {
+}), Pr = -.9155125151657894, Fr = 2.9268353744941558, Ir = 3.966003089807536, Lr = 1.9737081170404969, Rr = 52.473130649294724, zr = .47897301074925214;
+function Br(e, t) {
 	[e, t] = V([e, t]);
-	let [n, r, i] = Mr.from(e), [a, o, s] = Mr.from(t), c = n - a, l = r - o, u = i - s, d = 1 + Nr * ((n + a) * .5 - .5) ** 2, f = 1 + Pr * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + Fr * (l ** 2 + u ** 2) / f ** 2) ** (Ir / 2);
-	return (p / (1 + Lr * p)) ** Rr;
+	let [n, r, i] = Nr.from(e), [a, o, s] = Nr.from(t), c = n - a, l = r - o, u = i - s, d = 1 + Pr * ((n + a) * .5 - .5) ** 2, f = 1 + Fr * ((Math.sqrt(r ** 2 + i ** 2) + Math.sqrt(o ** 2 + s ** 2)) * .5), p = (c ** 2 / d ** 2 + Ir * (l ** 2 + u ** 2) / f ** 2) ** (Lr / 2);
+	return (p / (1 + Rr * p)) ** zr;
 }
-var Br = {
-	deltaE76: ot,
-	deltaECMC: ct,
-	deltaE2000: Xe,
-	deltaEJz: wt,
-	deltaEITP: It,
-	deltaEOK: Qe,
-	deltaEOK2: Lt,
-	deltaEHCT: pn,
-	deltaEHelmlab: zr
+var Vr = {
+	deltaE76: st,
+	deltaECMC: lt,
+	deltaE2000: Ze,
+	deltaEJz: Tt,
+	deltaEITP: Lt,
+	deltaEOK: $e,
+	deltaEOK2: Rt,
+	deltaEHCT: mn,
+	deltaEHelmlab: Br
 };
-function Vr(e) {
+function Hr(e) {
 	return Math.max(parseFloat(`1e${(e ? Math.floor(Math.log10(Math.abs(e))) : 0) - 2}`), 1e-6);
 }
-var Hr = {
+var Ur = {
 	hct: {
 		method: "hct.c",
 		jnd: 2,
@@ -8827,29 +8828,29 @@ var Hr = {
 		}
 	}
 };
-function Ur(e, { method: t = Ae.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
-	if (e = V(e), pe(arguments[1]) ? n = arguments[1] : n ||= e.space, n = H.get(n), q(e, n, { epsilon: 0 })) return e;
+function Wr(e, { method: t = je.gamut_mapping, space: n = void 0, deltaEMethod: r = "", jnd: i = 2, blackWhiteClamp: a = void 0 } = {}) {
+	if (e = V(e), me(arguments[1]) ? n = arguments[1] : n ||= e.space, n = H.get(n), q(e, n, { epsilon: 0 })) return e;
 	let o;
-	if (t === "css") o = Gr(e, { space: n });
-	else if (t === "raytrace") o = qr(e, { space: n });
+	if (t === "css") o = Kr(e, { space: n });
+	else if (t === "raytrace") o = Jr(e, { space: n });
 	else {
 		if (t !== "clip") {
-			Object.prototype.hasOwnProperty.call(Hr, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = Hr[t]);
-			let s = Xe;
+			Object.prototype.hasOwnProperty.call(Ur, t) && ({method: t, jnd: i, deltaEMethod: r, blackWhiteClamp: a} = Ur[t]);
+			let s = Ze;
 			if (r !== "") {
-				for (let e in Br) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
-					s = Br[e];
+				for (let e in Vr) if ("deltae" + r.toLowerCase() === e.toLowerCase()) {
+					s = Vr[e];
 					break;
 				}
 			}
 			i === 0 && (i = 1e-16);
-			let c = Ur(J(e, n), {
+			let c = Wr(J(e, n), {
 				method: "clip",
 				space: n
 			});
 			if (s(e, c) > i) {
 				if (a && Object.keys(a).length === 3) {
-					let t = H.resolveCoord(a.channel), n = tt(J(e, t.space), t.id);
+					let t = H.resolveCoord(a.channel), n = nt(J(e, t.space), t.id);
 					if (L(n) && (n = 0), n >= a.max) return J({
 						space: "xyz-d65",
 						coords: B.D65
@@ -8867,13 +8868,13 @@ function Ur(e, { method: t = Ae.gamut_mapping, space: n = void 0, deltaEMethod: 
 				u.coords.forEach((e, t) => {
 					L(e) && (u.coords[t] = 0);
 				});
-				let d = (r.range || r.refRange)[0], f = Vr(i), p = d, m = tt(u, l);
+				let d = (r.range || r.refRange)[0], f = Hr(i), p = d, m = nt(u, l);
 				for (; m - p > f;) {
-					let e = it(u);
-					e = Ur(e, {
+					let e = at(u);
+					e = Wr(e, {
 						space: n,
 						method: "clip"
-					}), s(u, e) - i < f ? p = tt(u, l) : m = tt(u, l), rt(u, l, (p + m) / 2);
+					}), s(u, e) - i < f ? p = nt(u, l) : m = nt(u, l), it(u, l, (p + m) / 2);
 				}
 				o = J(u, n);
 			} else o = c;
@@ -8888,8 +8889,8 @@ function Ur(e, { method: t = Ae.gamut_mapping, space: n = void 0, deltaEMethod: 
 	}
 	return n !== e.space && (o = J(o, e.space)), e.coords = o.coords, e;
 }
-Ur.returns = "color";
-var Wr = {
+Wr.returns = "color";
+var Gr = {
 	WHITE: {
 		space: K,
 		coords: [
@@ -8909,16 +8910,16 @@ var Wr = {
 		alpha: 1
 	}
 };
-function Gr(e, { space: t } = {}) {
+function Kr(e, { space: t } = {}) {
 	let n = .02, r = 1e-4;
 	if (e = V(e), t ||= e.space, t = H.get(t), t.isUnbounded) return J(e, t);
 	let i = J(e, Y), a = i.coords[0];
 	if (a >= 1) {
-		let n = J(Wr.WHITE, t);
+		let n = J(Gr.WHITE, t);
 		return n.alpha = e.alpha, J(n, t);
 	}
 	if (a <= 0) {
-		let n = J(Wr.BLACK, t);
+		let n = J(Gr.BLACK, t);
 		return n.alpha = e.alpha, J(n, t);
 	}
 	if (q(i, t, { epsilon: 0 })) return J(i, t);
@@ -8932,19 +8933,19 @@ function Gr(e, { space: t } = {}) {
 			return e;
 		}), n;
 	}
-	let s = 0, c = i.coords[1], l = !0, u = it(i), d = o(u), f = Qe(d, u);
+	let s = 0, c = i.coords[1], l = !0, u = at(i), d = o(u), f = $e(d, u);
 	if (f < n) return d;
 	for (; c - s > r;) {
 		let e = (s + c) / 2;
 		if (u.coords[1] = e, l && q(u, t, { epsilon: 0 })) s = e;
-		else if (d = o(u), f = Qe(d, u), f < n) {
+		else if (d = o(u), f = $e(d, u), f < n) {
 			if (n - f < r) break;
 			l = !1, s = e;
 		} else c = e;
 	}
 	return d;
 }
-function Kr(e, t, n = [
+function qr(e, t, n = [
 	0,
 	0,
 	0
@@ -8967,19 +8968,19 @@ function Kr(e, t, n = [
 		e[2] + o[2] * a
 	];
 }
-function qr(e, { space: t } = {}) {
+function Jr(e, { space: t } = {}) {
 	if (e = V(e), t ||= e.space, t = H.get(t), t.isUnbounded) return J(e, t);
 	let n = J(e, Y), [r, i, a] = n.coords;
 	if (r >= 1) {
-		let n = J(Wr.WHITE, t);
+		let n = J(Gr.WHITE, t);
 		return n.alpha = e.alpha, J(n, t);
 	}
 	if (r <= 0) {
-		let n = J(Wr.BLACK, t);
+		let n = J(Gr.BLACK, t);
 		return n.alpha = e.alpha, J(n, t);
 	}
 	let o = t, s = t.rgbGamut;
-	if (s !== void 0 && (t = s), !Ce(t, Re)) throw Error("An RGB gamut is required");
+	if (s !== void 0 && (t = s), !we(t, ze)) throw Error("An RGB gamut is required");
 	let [c, l] = Object.values(t.coords)[0].range, u = [
 		l,
 		l,
@@ -9013,7 +9014,7 @@ function qr(e, { space: t } = {}) {
 				let e = J(p, Y);
 				e.coords[0] = r, e.coords[2] = a, p = J(e, t);
 			}
-			let c = Kr(e, p.coords, f, u);
+			let c = qr(e, p.coords, f, u);
 			if (c.length === 0) {
 				p.coords = [...o];
 				break;
@@ -9031,11 +9032,11 @@ function qr(e, { space: t } = {}) {
 		return e;
 	}), p;
 }
-function Jr(e, t = {}) {
-	let { precision: n = Ae.precision, format: r, inGamut: i = !0, coords: a, alpha: o, commas: s } = t, c, l = V(e), u = r, d = l.parseMeta;
+function Yr(e, t = {}) {
+	let { precision: n = je.precision, format: r, inGamut: i = !0, coords: a, alpha: o, commas: s } = t, c, l = V(e), u = r, d = l.parseMeta;
 	d && !r && (d.format.canSerialize() && (r = d.format, u = d.formatId), a ??= d.types, o ??= d.alphaType, s ??= d.commas), u && (r = l.space.getFormat(r) ?? H.findFormat(u)), r || (r = l.space.getFormat("default") ?? H.DEFAULT_FORMAT, u = r.name), r && r.space && r.space !== l.space && (l = J(l, r.space));
 	let f = l.coords.slice();
-	if (i ||= r.toGamut, i && !q(l) && (f = Ur(it(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
+	if (i ||= r.toGamut, i && !q(l) && (f = Wr(at(l), i === !0 ? void 0 : i).coords), r.type === "custom") {
 		if (r.serialize) c = r.serialize(f, l.alpha, t);
 		else throw TypeError(`format ${u} can only be used to parse colors, not for serialization`);
 	} else {
@@ -9050,7 +9051,7 @@ function Jr(e, t = {}) {
 		if (s ??= r.commas, d) {
 			if (n !== null) {
 				let e;
-				u === "<percentage>" && (e = "%", i *= 100), i = he(i, {
+				u === "<percentage>" && (e = "%", i *= 100), i = ge(i, {
 					precision: n,
 					unit: e
 				});
@@ -9061,7 +9062,7 @@ function Jr(e, t = {}) {
 	}
 	return c;
 }
-var Yr = new Re({
+var Xr = new ze({
 	id: "srgb-linear",
 	name: "Linear sRGB",
 	white: "D65",
@@ -9101,7 +9102,7 @@ var Yr = new Re({
 			]
 		]
 	}
-}), Xr = {
+}), Zr = {
 	aliceblue: [
 		240 / 255,
 		248 / 255,
@@ -9842,19 +9843,19 @@ var Yr = new Re({
 		205 / 255,
 		50 / 255
 	]
-}, Zr = [
+}, Qr = [
 	,
 	,
 	,
-].fill("<percentage> | <number>[0, 255]"), Qr = [
+].fill("<percentage> | <number>[0, 255]"), $r = [
 	,
 	,
 	,
-].fill("<number>[0, 255]"), $r = new Re({
+].fill("<number>[0, 255]"), ei = new ze({
 	id: "srgb",
 	name: "sRGB",
-	base: Yr,
-	linearGamut: Yr,
+	base: Xr,
+	linearGamut: Xr,
 	fromBase: (e) => e.map((e) => {
 		let t = e < 0 ? -1 : 1, n = e * t;
 		return n > .0031308 ? t * (1.055 * n ** (1 / 2.4) - .055) : 12.92 * e;
@@ -9864,23 +9865,23 @@ var Yr = new Re({
 		return n <= .04045 ? e / 12.92 : t * ((n + .055) / 1.055) ** 2.4;
 	}),
 	formats: {
-		rgb: { coords: Zr },
+		rgb: { coords: Qr },
 		rgb_number: {
 			name: "rgb",
 			commas: !0,
-			coords: Qr,
+			coords: $r,
 			alpha: !1
 		},
 		color: {},
 		rgba: {
-			coords: Zr,
+			coords: Qr,
 			commas: !0,
 			alpha: !0
 		},
 		rgba_number: {
 			name: "rgba",
 			commas: !0,
-			coords: Qr
+			coords: $r
 		},
 		hex: {
 			type: "custom",
@@ -9913,25 +9914,25 @@ var Yr = new Re({
 					coords: null,
 					alpha: 1
 				};
-				if (e === "transparent" ? (t.coords = Xr.black, t.alpha = 0) : t.coords = Xr[e], t.coords) return t;
+				if (e === "transparent" ? (t.coords = Zr.black, t.alpha = 0) : t.coords = Zr[e], t.coords) return t;
 			}
 		}
 	}
 });
-function ei(e) {
-	return tt(e, [U, "y"]);
+function ti(e) {
+	return nt(e, [U, "y"]);
 }
-function ti(e, t) {
+function ni(e, t) {
 	e = V(e), t = V(t);
-	let n = Math.max(ei(e), 0), r = Math.max(ei(t), 0);
+	let n = Math.max(ti(e), 0), r = Math.max(ti(t), 0);
 	return r > n && ([n, r] = [r, n]), (n + .05) / (r + .05);
 }
-var ni = !1;
-function ri() {
-	ni ||= (H.register($r), H.register(Y), !0);
+var ri = !1;
+function ii() {
+	ri ||= (H.register(ei), H.register(Y), !0);
 }
-function ii(e) {
-	return ri(), {
+function ai(e) {
+	return ii(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -9941,9 +9942,9 @@ function ii(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function ai(e) {
-	ri();
-	let t = J(je(e), Y), [n, r, i] = t.coords;
+function oi(e) {
+	ii();
+	let t = J(Me(e), Y), [n, r, i] = t.coords;
 	return {
 		l: n ?? 0,
 		c: r ?? 0,
@@ -9951,8 +9952,8 @@ function ai(e) {
 		alpha: t.alpha ?? 1
 	};
 }
-function oi(e) {
-	if (typeof e == "string") return ai(e);
+function si(e) {
+	if (typeof e == "string") return oi(e);
 	let [t, n, r] = e.components;
 	if (e.colorSpace === "oklch") return {
 		l: t,
@@ -9960,7 +9961,7 @@ function oi(e) {
 		h: r,
 		alpha: e.alpha ?? 1
 	};
-	ri();
+	ii();
 	let i = J({
 		spaceId: "srgb",
 		coords: [
@@ -9977,21 +9978,21 @@ function oi(e) {
 		alpha: i.alpha ?? 1
 	};
 }
-function si(e) {
-	return ri(), Jr(ii(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
-}
 function ci(e) {
-	return ri(), Jr(J(ii(e), $r), { format: "hex" });
+	return ii(), Yr(ai(e)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (e, t) => `/ ${Number((Number(t) * 100).toFixed(2))}%)`);
 }
 function li(e) {
-	return ri(), !!q(ii(e), $r);
+	return ii(), Yr(J(ai(e), ei), { format: "hex" });
 }
 function ui(e) {
-	if (li(e)) return e;
+	return ii(), !!q(ai(e), ei);
+}
+function di(e) {
+	if (ui(e)) return e;
 	let t = 0, n = e.c;
 	for (let r = 0; r < 24; r++) {
 		let r = (t + n) / 2;
-		li({
+		ui({
 			...e,
 			c: r
 		}) ? t = r : n = r;
@@ -10003,19 +10004,19 @@ function ui(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-var di = !1;
-function fi() {
-	di ||= (H.register($r), H.register(Y), !0);
+var fi = !1;
+function pi() {
+	fi ||= (H.register(ei), H.register(Y), !0);
 }
-function pi(e) {
-	let t = ai(e);
+function mi(e) {
+	let t = oi(e);
 	if (t.alpha !== 1) throw RangeError("Contrast requires opaque colors");
 	return t;
 }
-function mi(e, t = "hex") {
+function hi(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = ai(e);
-	return t === "hex" ? ci(n) : t === "oklch" ? si(n) : Jr(J({
+	let n = oi(e);
+	return t === "hex" ? li(n) : t === "oklch" ? ci(n) : Yr(J({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -10023,16 +10024,16 @@ function mi(e, t = "hex") {
 			n.h
 		],
 		alpha: n.alpha ?? 1
-	}, $r), { format: "rgb" });
+	}, ei), { format: "rgb" });
 }
-function hi(e, t) {
+function gi(e, t) {
 	let n = e.toFixed(t);
 	return n.includes(".") && (n = n.replace(/0+$/, "").replace(/\.$/, "")), Number(n) === 0 && (n = "0"), n;
 }
-function gi(e, t = "hex") {
+function _i(e, t = "hex") {
 	if (t !== "hex" && t !== "oklch" && t !== "rgb") throw RangeError(`Unknown color format: ${String(t)}`);
-	let n = ai(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${hi(r * 100, 1)}%` : "";
-	if (t === "hex") return ci(n).toUpperCase();
+	let n = oi(e), r = n.alpha ?? 1, i = r < 1 ? ` / ${gi(r * 100, 1)}%` : "";
+	if (t === "hex") return li(n).toUpperCase();
 	if (t === "rgb") {
 		let [e, t, a] = J({
 			spaceId: "oklch",
@@ -10042,15 +10043,15 @@ function gi(e, t = "hex") {
 				n.h
 			],
 			alpha: r
-		}, $r).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
+		}, ei).coords, o = (e) => Math.min(255, Math.max(0, Math.round(e * 255)));
 		return `${o(e)} ${o(t)} ${o(a)}${i}`;
 	}
-	let a = hi(n.l * 100, 1), o = hi(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
-	return hi(s, 1) === "360" && (s = 0), `${a}% ${o} ${hi(s, 1)}°${i}`;
+	let a = gi(n.l * 100, 1), o = gi(n.c, 3), s = n.c < 5e-4 ? 0 : (n.h % 360 + 360) % 360;
+	return gi(s, 1) === "360" && (s = 0), `${a}% ${o} ${gi(s, 1)}°${i}`;
 }
-function _i(e, t) {
-	fi();
-	let n = pi(e), r = pi(t), i = ti({
+function vi(e, t) {
+	pi();
+	let n = mi(e), r = mi(t), i = ni({
 		spaceId: "oklch",
 		coords: [
 			n.l,
@@ -10073,7 +10074,7 @@ function _i(e, t) {
 		aaa: i >= 7
 	};
 }
-var vi = [
+var yi = [
 	50,
 	100,
 	200,
@@ -10086,8 +10087,8 @@ var vi = [
 	900,
 	950
 ];
-function yi(e) {
-	return fi(), {
+function bi(e) {
+	return pi(), {
 		spaceId: "oklch",
 		coords: [
 			e.l,
@@ -10097,10 +10098,10 @@ function yi(e) {
 		alpha: e.alpha ?? 1
 	};
 }
-function bi(e) {
-	return fi(), !!q(yi(e), $r);
+function xi(e) {
+	return pi(), !!q(bi(e), ei);
 }
-function xi(e, t) {
+function Si(e, t) {
 	let { lightnessMin: n, lightnessMax: r, clampSrgb: i, baseStep: a = 500 } = t, o = (e, t) => {
 		if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
 	};
@@ -10110,33 +10111,33 @@ function xi(e, t) {
 	if (s < 0 || s > 1) throw RangeError("anchor.alpha must be between 0 and 1");
 	if (o(n, "lightnessMin"), o(r, "lightnessMax"), n < 0 || r > 1) throw RangeError("lightness endpoints must be between 0 and 1");
 	if (!(n < e.l && e.l < r)) throw RangeError("lightnessMin must be below anchor.l and lightnessMax above it");
-	if (!vi.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
+	if (!yi.includes(a)) throw RangeError(`baseStep must be an interior ramp step, not ${a}`);
 	if (a === 50 || a === 950) throw RangeError(`Boundary base step ${a} is unsupported for anchored ramps`);
-	let c = (e.h % 360 + 360) % 360, l = vi.indexOf(a);
-	return vi.map((t, a) => {
+	let c = (e.h % 360 + 360) % 360, l = yi.indexOf(a);
+	return yi.map((t, a) => {
 		let o;
-		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (vi.length - 1 - l);
+		o = a <= l ? a === l ? e.l : e.l + (r - e.l) * (l - a) / l : e.l - (e.l - n) * (a - l) / (yi.length - 1 - l);
 		let u = {
 			l: o,
 			c: e.c,
 			h: c,
 			alpha: s
-		}, d = i ? ui(u) : { ...u }, f = i ? d : u;
+		}, d = i ? di(u) : { ...u }, f = i ? d : u;
 		return {
 			step: t,
 			source: u,
 			effective: d,
-			css: si(f),
-			hex: ci(f).toUpperCase(),
+			css: ci(f),
+			hex: li(f).toUpperCase(),
 			clamped: d.c < u.c - 1e-9,
-			inSrgb: bi(f)
+			inSrgb: xi(f)
 		};
 	});
 }
 //#endregion
 //#region components/spacing-evidence.js
-var Si = /* @__PURE__ */ new WeakMap();
-function Ci(e, t) {
+var Ci = /* @__PURE__ */ new WeakMap();
+function wi(e, t) {
 	let n = String(e ?? "").trim();
 	if (n === "0") return 0;
 	if (n.endsWith("px")) {
@@ -10149,24 +10150,24 @@ function Ci(e, t) {
 	}
 	return null;
 }
-function wi(e) {
+function Ti(e) {
 	return `${Math.round(e * 100) / 100}px`;
 }
-function Ti(e, t) {
+function Ei(e, t) {
 	try {
 		return e.querySelector(t);
 	} catch {
 		return null;
 	}
 }
-function Ei(e, t) {
+function Di(e, t) {
 	let n = t.ownerDocument ?? document;
 	if (e.kind === "property") {
-		let r = Ti(t, e.target);
+		let r = Ei(t, e.target);
 		if (!r) return { status: `Unavailable: no element matches ${e.target}` };
 		let i = n.defaultView?.getComputedStyle(r);
 		if (!i) return { status: "Unavailable: no computed style" };
-		let a = n.defaultView?.getComputedStyle(n.documentElement)?.fontSize, o = e.token ? Ci(i.getPropertyValue(e.token), Number.parseFloat(a ?? "") || null) : null, s = Ci(i.getPropertyValue(e.property), Number.parseFloat(a ?? "") || null);
+		let a = n.defaultView?.getComputedStyle(n.documentElement)?.fontSize, o = e.token ? wi(i.getPropertyValue(e.token), Number.parseFloat(a ?? "") || null) : null, s = wi(i.getPropertyValue(e.property), Number.parseFloat(a ?? "") || null);
 		return s === null ? { status: `Unavailable: cannot measure ${e.property}` } : e.token ? o === null ? {
 			status: `Unavailable: token ${e.token} is not a length`,
 			measured: s
@@ -10179,7 +10180,7 @@ function Ei(e, t) {
 			measured: s
 		};
 	}
-	let r = Ti(t, e.from), i = Ti(t, e.to);
+	let r = Ei(t, e.from), i = Ei(t, e.to);
 	if (!r || !i) return { status: `Unavailable: missing ${r ? e.to : e.from}` };
 	if (r.parentElement !== i.parentElement) return { status: "Unavailable: relationship elements are not siblings" };
 	let a = r.getBoundingClientRect(), o = i.getBoundingClientRect();
@@ -10189,7 +10190,7 @@ function Ei(e, t) {
 		status: "Unmapped",
 		measured: s
 	};
-	let c = r.parentElement, l = n.defaultView?.getComputedStyle(c), u = Ci(l?.getPropertyValue(e.token), Number.parseFloat(n.defaultView?.getComputedStyle(n.documentElement)?.fontSize ?? "") || null);
+	let c = r.parentElement, l = n.defaultView?.getComputedStyle(c), u = wi(l?.getPropertyValue(e.token), Number.parseFloat(n.defaultView?.getComputedStyle(n.documentElement)?.fontSize ?? "") || null);
 	return u === null ? {
 		status: `Unavailable: token ${e.token} is not a length on the parent`,
 		measured: s
@@ -10199,17 +10200,17 @@ function Ei(e, t) {
 		declared: u
 	};
 }
-function Di(e) {
+function Oi(e) {
 	if (e && typeof e.querySelectorAll == "function") for (let t of e.querySelectorAll(".specimen-spacing-values")) {
-		let e = Si.get(t);
+		let e = Ci.get(t);
 		if (!e) continue;
-		let n = Ei(e.binding, e.specimen);
-		e.measuredChip.textContent = n.measured === void 0 ? "measured n/a" : wi(n.measured), e.declaredChip.textContent = n.declared === void 0 ? (e.binding.token, "declared n/a") : wi(n.declared), e.status.textContent = n.status;
+		let n = Di(e.binding, e.specimen);
+		e.measuredChip.textContent = n.measured === void 0 ? "measured n/a" : Ti(n.measured), e.declaredChip.textContent = n.declared === void 0 ? (e.binding.token, "declared n/a") : Ti(n.declared), e.status.textContent = n.status;
 	}
 }
 //#endregion
 //#region components/inspector.js
-var Oi = "--sandbox-semantic-color-", ki = [
+var ki = "--sandbox-semantic-color-", Ai = [
 	[
 		"canvas",
 		"Canvas",
@@ -10336,7 +10337,7 @@ var Oi = "--sandbox-semantic-color-", ki = [
 		"Read-only control text"
 	]
 ].map(([e, t, n]) => ({
-	token: Oi + e,
+	token: ki + e,
 	label: t,
 	usedFor: n,
 	evidence: "Proposed",
@@ -10347,7 +10348,7 @@ var Oi = "--sandbox-semantic-color-", ki = [
 		"info"
 	].includes(e) ? "feedback" : "regular"
 }));
-function Ai({ root: e, model: t, session: n, copy: r } = {}) {
+function ji({ root: e, model: t, session: n, copy: r } = {}) {
 	if (!e) throw Error("mountInspector requires a root element");
 	if (!t || typeof t.definitions != "function") throw Error("mountInspector requires a token model");
 	if (!n) throw Error("mountInspector requires a trial session");
@@ -10382,7 +10383,7 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 		return f(s, n);
 	}
 	function p(e, t) {
-		let n = mi(e, t);
+		let n = hi(e, t);
 		return /^#[0-9a-fA-F]{3,8}$/.test(n) ? n.toUpperCase() : n;
 	}
 	function m(e) {
@@ -10476,11 +10477,11 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			e.style.width = t, e.style.display = t ? "" : "none";
 		}
 		let n = i.querySelector(".spacing-icon-control");
-		Di(e), n && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(n).columnGap}; field gap ${u("--sandbox-semantic-micro-field-gap")}; control inset ${u("--sandbox-semantic-micro-control-inset-block")} / ${u("--sandbox-semantic-micro-control-inset-inline")}`);
+		Oi(e), n && (i.querySelector("#spacing-micro-readout").textContent = `Icon gap ${getComputedStyle(n).columnGap}; field gap ${u("--sandbox-semantic-micro-field-gap")}; control inset ${u("--sandbox-semantic-micro-control-inset-block")} / ${u("--sandbox-semantic-micro-control-inset-inline")}`);
 		let r = i.querySelector("#spacing-macro");
 		if (r && r.children.length >= 2) {
 			let e = r.children, t = e[1].getBoundingClientRect().top - e[0].getBoundingClientRect().bottom;
-			i.querySelector("#spacing-macro-readout").textContent = `Section gap ${k(t)}; container gutter ${getComputedStyle(r).paddingLeft}; declared ${u("--sandbox-semantic-macro-section-gap")} / ${u("--sandbox-semantic-macro-container-gutter")}`;
+			i.querySelector("#spacing-macro-readout").textContent = `Section gap ${O(t)}; container gutter ${getComputedStyle(r).paddingLeft}; declared ${u("--sandbox-semantic-macro-section-gap")} / ${u("--sandbox-semantic-macro-container-gutter")}`;
 		}
 	}
 	function T() {
@@ -10506,10 +10507,10 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 		} catch (e) {
 			c = /* @__PURE__ */ new Map(), s = e.message;
 		}
-		let l = new Set(ki.map((e) => e.token));
-		for (let e of c.keys()) e.startsWith(Oi) && l.add(e);
+		let l = new Set(Ai.map((e) => e.token));
+		for (let e of c.keys()) e.startsWith(ki) && l.add(e);
 		a = [...l].map((e) => {
-			let r = ki.find((t) => t.token === e), i = e.slice(25), a = {
+			let r = Ai.find((t) => t.token === e), i = e.slice(25), a = {
 				token: e,
 				label: i.replaceAll("-", " "),
 				usedFor: "Consumer-defined",
@@ -10536,7 +10537,7 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			let r = i.createElement("td");
 			r.append(v(e.evidence)), t.append(y(e.label), h(e.token), e.error ? y(e.error) : h(e.alias), n, e.error ? y(e.error) : h(e.formatted), y(e.usedFor), r), u.append(t);
 		}
-		S(a.filter((e) => e.error).map((e) => e.error).join("; ")), D(c), ee(), O();
+		S(a.filter((e) => e.error).map((e) => e.error).join("; ")), D(c), ee(), te();
 	}
 	function D(t = d()) {
 		let n = i.querySelector("#color-ramps"), r = i.querySelector("#color-singletons"), a = getComputedStyle(e), o = C(), c = Number(i.querySelector("#ramp-steps").value), l = c === 5 ? [
@@ -10630,7 +10631,7 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 				c.className = "ramp-value";
 				let l = t.error || t.formatted, u = l;
 				if (!t.error && o !== "hex") try {
-					u = gi(t.formatValue ?? t.value, o);
+					u = _i(t.formatValue ?? t.value, o);
 				} catch {
 					u = l;
 				}
@@ -10687,16 +10688,16 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 				"info"
 			]
 		]) {
-			let o = a.find((e) => e.token === Oi + n), s = a.find((e) => e.token === Oi + r);
+			let o = a.find((e) => e.token === ki + n), s = a.find((e) => e.token === ki + r);
 			if (!s) continue;
 			let c = i.createElement("div");
 			c.className = "practical-color", c.append(b(s), i.createTextNode(t)), o && !o.error && !s.error ? (c.style.color = o.value, c.style.background = s.value, c.append(i.createTextNode(" · actual foreground / background"))) : c.append(i.createTextNode(" · foreground unspecified; no passing pair assumed")), e.append(c);
 		}
 	}
-	function O() {
+	function te() {
 		let e = i.querySelector("#contrast-rows");
 		e.replaceChildren();
-		let t = (e) => a.find((t) => t.token === Oi + e), n = [
+		let t = (e) => a.find((t) => t.token === ki + e), n = [
 			[
 				"Body text",
 				"text",
@@ -10783,7 +10784,7 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			l.className = "contrast-sample";
 			try {
 				if (!n || !s || n.error || s.error) throw Error("Missing or invalid color token");
-				let e = _i(n.formatValue ?? n.value, s.formatValue ?? s.value);
+				let e = vi(n.formatValue ?? n.value, s.formatValue ?? s.value);
 				l.textContent = "Aa · Sample text", l.style.color = n.value, l.style.background = s.value, c.append(l, y(`${e.ratio.toFixed(2)}:1`), _(e.aa), _(e.aaa));
 			} catch (e) {
 				c.append(l, y(`Unavailable: ${e.message}`), _(null), _(null));
@@ -10791,17 +10792,17 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			e.append(c);
 		}
 	}
-	function k(e) {
+	function O(e) {
 		let t = Number.isInteger(e);
 		return `${t ? "" : "≈ "}${t ? String(e) : e.toFixed(2)}px`;
 	}
-	function A() {
+	function k() {
 		let e = (e) => e.trim().replace(/^['"]|['"]$/g, ""), t = e(u("--sandbox-semantic-page-grid-system")), n = e(u("--sandbox-semantic-page-grid-reference"));
 		return t ? `${t}${n ? ` · ${n}` : ""}` : "Grid system unspecified";
 	}
-	function j() {
+	function A() {
 		let e = i.querySelector("#grid-identity");
-		e && (e.textContent = A());
+		e && (e.textContent = k());
 		let t = i.querySelector("#grid-measurements tbody");
 		t.replaceChildren();
 		for (let e of i.querySelectorAll("[data-grid-specimen]")) {
@@ -10809,10 +10810,10 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			let n = o(e);
 			if (!n) continue;
 			let { width: r, gutter: a, tracks: s } = n, c = Math.min(...s), u = Math.max(...s), d = i.createElement("tr");
-			d.append(y(e.dataset.gridName || "Grid"), h(k(r)), h(String(s.length)), h(c === u ? k(u) : `${k(c)} – ${k(u)}`), h(k(a))), t.append(d);
+			d.append(y(e.dataset.gridName || "Grid"), h(O(r)), h(String(s.length)), h(c === u ? O(u) : `${O(c)} – ${O(u)}`), h(O(a))), t.append(d);
 		}
 	}
-	function te() {
+	function ne() {
 		let e = i.querySelector("#system-overview");
 		if (!e) return;
 		let t = getComputedStyle(i.querySelector("#sample-display")), n = getComputedStyle(i.querySelector("#sample-body"));
@@ -10840,31 +10841,31 @@ function Ai({ root: e, model: t, session: n, copy: r } = {}) {
 			}
 			n.append(a, c), r.append(n);
 		}
-		let o = a.find((e) => e.token === Oi + "canvas"), c = i.createElement("p");
+		let o = a.find((e) => e.token === ki + "canvas"), c = i.createElement("p");
 		c.append(b(o), i.createTextNode("Canvas · "), o?.formatted ? m(o.formatted) : i.createTextNode("Unavailable")), r.append(c);
 	}
-	let M = () => E(), N = () => {
-		E(), te();
-	}, ne = (e) => {
+	let j = () => E(), M = () => {
+		E(), ne();
+	}, re = (e) => {
 		let t = e.currentTarget;
-		t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")), j();
-	}, re = () => F(), ie, ae = () => {
-		clearTimeout(ie), ie = setTimeout(F, 100);
+		t.setAttribute("aria-pressed", String(t.getAttribute("aria-pressed") !== "true")), A();
+	}, ie = () => N(), ae, oe = () => {
+		clearTimeout(ae), ae = setTimeout(N, 100);
 	};
-	i.querySelector("#ramp-steps")?.addEventListener("change", M), i.querySelector("#color-refresh")?.addEventListener("click", re), i.querySelector("#color-format")?.addEventListener("change", N), i.querySelector("#grid-guides-toggle")?.addEventListener("click", ne), window.addEventListener("resize", ae), i.fonts?.ready.then(() => F());
-	function F() {
-		c || (w(), T(), E(), j(), te());
+	i.querySelector("#ramp-steps")?.addEventListener("change", j), i.querySelector("#color-refresh")?.addEventListener("click", ie), i.querySelector("#color-format")?.addEventListener("change", M), i.querySelector("#grid-guides-toggle")?.addEventListener("click", re), window.addEventListener("resize", oe), i.fonts?.ready.then(() => N());
+	function N() {
+		c || (w(), T(), E(), A(), ne());
 	}
 	return {
-		refresh: F,
+		refresh: N,
 		destroy() {
-			c = !0, clearTimeout(ie), i.querySelector("#ramp-steps")?.removeEventListener("change", M), i.querySelector("#color-format")?.removeEventListener("change", N), i.querySelector("#grid-guides-toggle")?.removeEventListener("click", ne), i.querySelector("#color-refresh")?.removeEventListener("click", re), window.removeEventListener("resize", ae);
+			c = !0, clearTimeout(ae), i.querySelector("#ramp-steps")?.removeEventListener("change", j), i.querySelector("#color-format")?.removeEventListener("change", M), i.querySelector("#grid-guides-toggle")?.removeEventListener("click", re), i.querySelector("#color-refresh")?.removeEventListener("click", ie), window.removeEventListener("resize", oe);
 		}
 	};
 }
 //#endregion
 //#region components/navigation.js
-function ji({ document: e, onDesignVisible: t } = {}) {
+function Mi({ document: e, onDesignVisible: t } = {}) {
 	if (!e) throw Error("mountNavigation requires a document");
 	let n = e.querySelector("#sidebar"), r = e.querySelector("#menu-button"), i = e.querySelector("#design-nav"), a = e.querySelector("#preview-nav"), o = e.querySelector("#design-system"), s = e.querySelector("#preview-panel"), c = e.querySelector("#mode-design"), l = e.querySelector("#mode-preview");
 	if (!n || !r || !i || !a || !o || !s || !c || !l) throw Error("mountNavigation: missing required navigation roots");
@@ -10955,12 +10956,12 @@ function ji({ document: e, onDesignVisible: t } = {}) {
 }
 //#endregion
 //#region components/preview-controls.js
-var Mi = {
+var Ni = {
 	desktop: [1440, 900],
 	tablet: [768, 1024],
 	phone: [390, 844]
 };
-function Ni({ frame: e, model: t, session: n } = {}) {
+function Pi({ frame: e, model: t, session: n } = {}) {
 	if (!e) throw Error("mountPreviewControls requires a preview frame element");
 	if (!t) throw Error("mountPreviewControls requires a token model");
 	if (!n) throw Error("mountPreviewControls requires a trial session");
@@ -11011,7 +11012,7 @@ function Ni({ frame: e, model: t, session: n } = {}) {
 		r.querySelector("[data-preview-mode=\"desktop\"]")?.replaceChildren(P("monitor")), r.querySelector("[data-preview-mode=\"tablet\"]")?.replaceChildren(P("tablet")), r.querySelector("[data-preview-mode=\"phone\"]")?.replaceChildren(P("smartphone")), f(), p();
 	}
 	function h(t) {
-		let i = Mi[t];
+		let i = Ni[t];
 		if (!i) throw Error(`Unknown preview preset: ${t}`);
 		let [a, o] = i;
 		e.width = String(a), e.height = String(o), e.style.width = `${a}px`, e.style.height = `${o}px`;
@@ -11049,7 +11050,7 @@ function Ni({ frame: e, model: t, session: n } = {}) {
 }
 //#endregion
 //#region components/trial-session.js
-function Pi({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
+function Fi({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {}) {
 	if (!e) throw Error("createTrialSession requires a root element");
 	if (!n || typeof n.toCss != "function") throw Error("createTrialSession requires a token model with toCss");
 	let i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new WeakMap(), o = null, s = /* @__PURE__ */ new Map();
@@ -11167,7 +11168,7 @@ function Pi({ root: e, frame: t = null, model: n, onChange: r = () => {} } = {})
 }
 //#endregion
 //#region components/font-trials.js
-var Fi = [
+var Ii = [
 	{
 		id: "manrope-manrope",
 		name: "Manrope / Manrope",
@@ -11196,12 +11197,12 @@ var Fi = [
 		note: "Humanist sans with broad language coverage."
 	}
 ];
-function Ii(e) {
-	return Fi.find((t) => t.id === e) ?? null;
+function Li(e) {
+	return Ii.find((t) => t.id === e) ?? null;
 }
 //#endregion
 //#region components/type-trials.js
-var Li = [
+var Ri = [
 	"display",
 	"h1",
 	"h2",
@@ -11215,11 +11216,11 @@ var Li = [
 	"label",
 	"note"
 ];
-function Ri(e, t) {
+function zi(e, t) {
 	if (typeof e != "number" || !Number.isFinite(e)) throw RangeError(`${t} must be a finite number`);
 }
-function zi({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
-	if (Ri(e, "basePx"), Ri(t, "ratio"), Ri(n, "headingLeading"), Ri(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
+function Bi({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeading: r = 1.5 } = {}) {
+	if (zi(e, "basePx"), zi(t, "ratio"), zi(n, "headingLeading"), zi(r, "bodyLeading"), e < 12 || e > 24) throw RangeError("basePx must be 12..24");
 	if (t < 1.067 || t > 1.333) throw RangeError("ratio must be 1.067..1.333");
 	if (n < 1.05 || n > 1.6) throw RangeError("headingLeading must be 1.05..1.6");
 	if (r < 1.3 || r > 2) throw RangeError("bodyLeading must be 1.3..2.0");
@@ -11236,7 +11237,7 @@ function zi({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeadi
 	}, s = Math.max(12, i / t);
 	o["body-sm"] = s, o.label = s, o.note = s;
 	let c = {};
-	for (let e of Li) {
+	for (let e of Ri) {
 		let t = a(o[e]), i = [
 			"display",
 			"h1",
@@ -11253,7 +11254,7 @@ function zi({ basePx: e = 16, ratio: t = 1.2, headingLeading: n = 1.2, bodyLeadi
 	}
 	return c;
 }
-function Bi(e) {
+function Vi(e) {
 	let t = [];
 	for (let [n, { sizePx: r, leadingPx: i }] of Object.entries(e)) t.push({
 		path: `primitive.type.size.${n}`,
@@ -11272,20 +11273,20 @@ function Bi(e) {
 	});
 	return t;
 }
-function Vi(e) {
+function Hi(e) {
 	return Array.isArray(e) ? [...e] : String(e).split(",").map((e) => e.trim().replace(/^'|'$/g, "").replace(/^"|"$/g, "")).filter(Boolean);
 }
-function Hi(e) {
+function Ui(e) {
 	return [
 		{
 			path: "primitive.type.font.display",
 			$type: "fontFamily",
-			$value: Vi(e.display)
+			$value: Hi(e.display)
 		},
 		{
 			path: "primitive.type.font.body",
 			$type: "fontFamily",
-			$value: Vi(e.body)
+			$value: Hi(e.body)
 		},
 		{
 			path: "primitive.type.weight.semibold",
@@ -11296,7 +11297,7 @@ function Hi(e) {
 }
 //#endregion
 //#region components/trials.js
-function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
+function Wi({ root: e, dialog: t, model: n, session: r } = {}) {
 	if (!e) throw Error("mountTrials requires a root element");
 	if (!t) throw Error("mountTrials requires a dialog element");
 	if (!n || typeof n.definitions != "function") throw Error("mountTrials requires a token model");
@@ -11325,7 +11326,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 	function h() {
 		let e = i.querySelector("#font-comparison-grid");
 		e.replaceChildren();
-		for (let t of Fi) {
+		for (let t of Ii) {
 			let n = i.createElement("div");
 			n.className = "font-card";
 			let r = i.createElement("p");
@@ -11343,8 +11344,8 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 		}
 	}
 	function g(e) {
-		let t = Ii(e);
-		t && r.set("typography", Hi(t), { pairing: e });
+		let t = Li(e);
+		t && r.set("typography", Ui(t), { pairing: e });
 	}
 	function _() {
 		r.clear("typography");
@@ -11354,17 +11355,17 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 	}
 	function y() {
 		let e = i.querySelector("#trial-panel-select").value;
-		i.querySelector("#trial-panel-typography").hidden = e !== "typography", i.querySelector("#trial-panel-color").hidden = e !== "color", e === "color" && j(), e === "typography" && b();
+		i.querySelector("#trial-panel-typography").hidden = e !== "typography", i.querySelector("#trial-panel-color").hidden = e !== "color", e === "color" && A(), e === "typography" && b();
 	}
 	function b() {
 		let e = i.querySelector("#type-pairing");
 		if (!e.options.length) {
 			e.append(new Option("No pairing (recorded fonts)", ""));
-			for (let t of Fi) e.append(new Option(t.name, t.id));
+			for (let t of Ii) e.append(new Option(t.name, t.id));
 		}
 		let t;
 		try {
-			t = zi({
+			t = Bi({
 				basePx: Number(i.querySelector("#type-base").value),
 				ratio: Number(i.querySelector("#type-ratio").value),
 				headingLeading: Number(i.querySelector("#type-heading-leading").value),
@@ -11381,7 +11382,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			let t = i.createElement("tr");
 			t.append(f(e), p(`${r}px`), p(`${a}px`)), n.append(t);
 		}
-		let r = i.querySelector("#type-trial-preview"), a = e.value ? Ii(e.value) : null;
+		let r = i.querySelector("#type-trial-preview"), a = e.value ? Li(e.value) : null;
 		r.replaceChildren(Object.assign(i.createElement("p"), {
 			className: "sample-display",
 			textContent: "Display",
@@ -11445,8 +11446,8 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 	function w() {
 		if (!c) return;
 		let e = i.querySelector("#color-anchor-readout"), t = (c.alpha ?? 1) === 1 ? "" : `, opacity ${((c.alpha ?? 1) * 100).toFixed(2)}%`;
-		e.textContent = `${S(c)}${bi(c) ? "" : " (sRGB fallback)"}${t}`;
-		let n = mi(S({
+		e.textContent = `${S(c)}${xi(c) ? "" : " (sRGB fallback)"}${t}`;
+		let n = hi(S({
 			...c,
 			alpha: 1
 		}), "hex");
@@ -11481,7 +11482,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			alpha: t
 		};
 		for (let e of x) i.querySelector(e.range).value = i.querySelector(e.input).value;
-		return w(), M(), !0;
+		return w(), j(), !0;
 	}
 	function ee(e, t) {
 		if (!c) return;
@@ -11489,9 +11490,9 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 		c = {
 			...c,
 			[e.key]: e.toDraft(n)
-		}, i.querySelector(e.input).value = String(n), i.querySelector(e.range).value = String(n), i.querySelector(e.input).removeAttribute("aria-invalid"), w(), M();
+		}, i.querySelector(e.input).value = String(n), i.querySelector(e.range).value = String(n), i.querySelector(e.input).removeAttribute("aria-invalid"), w(), j();
 	}
-	function O() {
+	function te() {
 		let e = /* @__PURE__ */ new Map();
 		for (let t of n.definitions().keys()) {
 			let n = /^--sandbox-primitive-color-(.+)-(\d+)$/.exec(t);
@@ -11499,7 +11500,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 		}
 		return [...e.keys()];
 	}
-	function k(t) {
+	function O(t) {
 		let n = e?.dataset?.[`rampBase${t.charAt(0).toUpperCase()}${t.slice(1)}`];
 		if (n === void 0 || n === "") return {
 			base: 500,
@@ -11526,10 +11527,10 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			error: ""
 		};
 	}
-	function A(e, t, i) {
+	function k(e, t, i) {
 		let a = r.patches().find((n) => n.path === `primitive.color.${e}.${t}`), o = a ? a.$value : n.token(i)?.$value;
 		if (o == null) throw Error(`No stored value for ${i}; cannot load anchor`);
-		let s = oi(o);
+		let s = si(o);
 		if (![
 			s.l,
 			s.c,
@@ -11541,40 +11542,40 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			baseValue: o
 		};
 	}
-	function j() {
+	function A() {
 		s = null, c = null, l.clear(), i.querySelector("#color-trial-preview").replaceChildren(), i.querySelector("#color-trial-status").textContent = "", i.querySelector("#color-anchor-readout").textContent = "";
-		let e = i.querySelector("#color-family"), t = O();
+		let e = i.querySelector("#color-family"), t = te();
 		if (!e.options.length) for (let n of t) e.append(new Option(n, n));
 		let n = e.value || t[0], r = i.querySelector("#color-trial-error");
 		if (!n) {
 			r.textContent = "No stored families", i.querySelector("#color-apply").disabled = !0, C(!1);
 			return;
 		}
-		let { base: a, error: o } = k(n);
+		let { base: a, error: o } = O(n);
 		if (o || a === null || a === 50 || a === 950) {
 			r.textContent = o || `Base step ${a} is a boundary step and cannot anchor a ramp`, i.querySelector("#color-apply").disabled = !0, C(!1);
 			return;
 		}
 		let u = `--sandbox-primitive-color-${n}-${a}`;
 		try {
-			let { anchor: e, baseValue: t } = A(n, a, u);
+			let { anchor: e, baseValue: t } = k(n, a, u);
 			s = {
 				family: n,
 				base: a,
 				baseToken: u,
 				anchor: e,
 				baseValue: t
-			}, c = { ...e }, C(!0), T(), M();
+			}, c = { ...e }, C(!0), T(), j();
 		} catch (e) {
 			s = null, c = null, r.textContent = `${e.message}; no fake default palette`, i.querySelector("#color-apply").disabled = !0, C(!1);
 		}
 	}
-	function te() {
+	function ne() {
 		if (!s || !c) throw Error("No color anchor loaded; select a family first");
 		let e = { ...c };
 		return {
 			anchor: e,
-			ramp: xi(e, {
+			ramp: Si(e, {
 				lightnessMin: Number(i.querySelector("#color-dark-min").value) / 100,
 				lightnessMax: Number(i.querySelector("#color-light-max").value) / 100,
 				clampSrgb: i.querySelector("#color-guard").checked,
@@ -11582,11 +11583,11 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			})
 		};
 	}
-	function M() {
+	function j() {
 		let e = i.querySelector("#color-trial-preview"), t = i.querySelector("#color-trial-status"), n = i.querySelector("#color-trial-error");
 		if (!s || !c || l.size) i.querySelector("#color-apply").disabled = !0;
 		else try {
-			let { ramp: r } = te(), a = r.filter((e) => e.clamped), o = r.filter((e) => !e.inSrgb);
+			let { ramp: r } = ne(), a = r.filter((e) => e.clamped), o = r.filter((e) => !e.inSrgb);
 			t.textContent = `Clamped ${a.length} of ${r.length} stops${o.length ? `; out-of-sRGB (HEX is sRGB fallback): ${o.map((e) => e.step).join(", ")}` : ""}`, n.textContent = "", i.querySelector("#color-apply").disabled = !1, e.replaceChildren(...r.map((e) => {
 				let t = i.createElement("span");
 				return t.className = "swatch", t.style.background = e.hex, t.title = `${e.step}: ${e.css} ${e.hex}${e.clamped ? " (clamped)" : ""}`, t;
@@ -11595,7 +11596,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 			e.replaceChildren(), n.textContent = r.message, i.querySelector("#color-apply").disabled = !0, t.textContent = "";
 		}
 	}
-	function N() {
+	function M() {
 		if (o) return;
 		let e = r.overrides().size, t = i.querySelector("#trial-status");
 		t && (t.textContent = e ? `${r.groupCount()} trial group(s) applied — not saved` : "No applied trials — not saved");
@@ -11616,13 +11617,13 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 	]) d(i.querySelector(e), "input", b);
 	d(i.querySelector("#type-apply"), "click", () => {
 		try {
-			let e = Bi(zi({
+			let e = Vi(Bi({
 				basePx: Number(i.querySelector("#type-base").value),
 				ratio: Number(i.querySelector("#type-ratio").value),
 				headingLeading: Number(i.querySelector("#type-heading-leading").value),
 				bodyLeading: Number(i.querySelector("#type-body-leading").value)
 			})), t = i.querySelector("#type-pairing").value;
-			t && e.push(...Hi(Ii(t))), r.set("typography", e, {
+			t && e.push(...Ui(Li(t))), r.set("typography", e, {
 				basePx: i.querySelector("#type-base").value,
 				ratio: i.querySelector("#type-ratio").value,
 				headingLeading: i.querySelector("#type-heading-leading").value,
@@ -11632,29 +11633,29 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 		} catch (e) {
 			i.querySelector("#type-trial-error").textContent = e.message;
 		}
-	}), d(i.querySelector("#type-reset"), "click", _), d(i.querySelector("#color-family"), "input", j);
+	}), d(i.querySelector("#type-reset"), "click", _), d(i.querySelector("#color-family"), "input", A);
 	for (let e of x) d(i.querySelector(e.input), "input", D), d(i.querySelector(e.range), "input", (t) => ee(e, Number(t.currentTarget.value))), d(i.querySelector(e.range), "keydown", (t) => {
 		let n = t.key === "ArrowRight" || t.key === "ArrowUp" ? e.delta : t.key === "ArrowLeft" || t.key === "ArrowDown" ? -e.delta : null;
 		n !== null && (t.preventDefault(), ee(e, Number(t.currentTarget.value) + n));
 	});
 	d(i.querySelector("#color-anchor-picker"), "input", (e) => {
 		if (!c) return;
-		let t = oi(e.currentTarget.value);
+		let t = si(e.currentTarget.value);
 		c = {
 			l: t.l,
 			c: t.c,
 			h: t.h,
 			alpha: c.alpha ?? 1
-		}, T(), M();
+		}, T(), j();
 	});
 	for (let e of [
 		"#color-light-max",
 		"#color-dark-min",
 		"#color-guard"
-	]) d(i.querySelector(e), "input", M);
+	]) d(i.querySelector(e), "input", j);
 	return d(i.querySelector("#color-apply"), "click", () => {
 		if (s && c && !l.size) try {
-			let { anchor: e, ramp: t } = te(), n = s.family, a = s.base, o = i.querySelector("#color-guard").checked, c = Math.abs(e.l - s.anchor.l) < 1e-6 && Math.abs(e.c - s.anchor.c) < 1e-6 && Math.abs(e.h - s.anchor.h) < 1e-6 && Math.abs((e.alpha ?? 1) - (s.anchor.alpha ?? 1)) < 1e-6, l = (e) => ({
+			let { anchor: e, ramp: t } = ne(), n = s.family, a = s.base, o = i.querySelector("#color-guard").checked, c = Math.abs(e.l - s.anchor.l) < 1e-6 && Math.abs(e.c - s.anchor.c) < 1e-6 && Math.abs(e.h - s.anchor.h) < 1e-6 && Math.abs((e.alpha ?? 1) - (s.anchor.alpha ?? 1)) < 1e-6, l = (e) => ({
 				colorSpace: "oklch",
 				components: [
 					e.effective.l,
@@ -11699,20 +11700,20 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 				clampSrgb: o,
 				baseStep: a,
 				clamped: t.filter((e) => e.clamped).map((e) => e.step)
-			}), j();
+			}), A();
 		} catch (e) {
 			i.querySelector("#color-trial-error").textContent = e.message;
 		}
 	}), d(i.querySelector("#color-reset-family"), "click", () => {
-		r.clear(`color:${i.querySelector("#color-family").value}`), j();
+		r.clear(`color:${i.querySelector("#color-family").value}`), A();
 	}), d(i.querySelector("#trial-copy-brief"), "click", async () => {
 		let e = r.revisionBrief();
 		e && (await m(e, "Revision brief copied — not saved") || (i.querySelector("#trial-brief-fallback").hidden = !1, i.querySelector("#trial-brief-text").value = e, t.open || v("typography", i.querySelector("#trial-copy-brief"))));
 	}), d(i.querySelector("#trial-reset"), "click", () => {
-		r.clearAll(), j();
+		r.clearAll(), A();
 	}), h(), b(), {
 		copy: m,
-		refreshStatus: N,
+		refreshStatus: M,
 		destroy() {
 			o = !0;
 			for (let e of u.splice(0)) e();
@@ -11721,7 +11722,7 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 }
 //#endregion
 //#region components/workbench.js
-function Wi({ document: e, project: t, model: n } = {}) {
+function Gi({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
 	if (!n) throw Error("mountWorkbench requires a token model");
@@ -11733,7 +11734,7 @@ function Wi({ document: e, project: t, model: n } = {}) {
 	if (!a) throw Error("mountWorkbench: missing required root #preview-frame");
 	let o = e.querySelector("#trial-dialog");
 	if (!o) throw Error("mountWorkbench: missing required root #trial-dialog");
-	let s = de(e), c = t.mountCatalog(i), l = null;
+	let s = fe(e), c = t.mountCatalog(i), l = null;
 	if (t.website) {
 		let n = () => {
 			try {
@@ -11751,27 +11752,27 @@ function Wi({ document: e, project: t, model: n } = {}) {
 			}
 		}), i.prepend(l.section);
 	}
-	let u, d, f = Pi({
+	let u, d, f = Fi({
 		root: r,
 		frame: a,
 		model: n,
 		onChange: () => {
 			u?.refresh(), d?.refreshStatus();
 		}
-	}), p = ji({
+	}), p = Mi({
 		document: e,
 		onDesignVisible: () => u?.refresh()
-	}), m = Ni({
+	}), m = Pi({
 		frame: a,
 		model: n,
 		session: f
 	});
-	return d = Ui({
+	return d = Wi({
 		root: r,
 		dialog: o,
 		model: n,
 		session: f
-	}), u = Ai({
+	}), u = ji({
 		root: r,
 		model: n,
 		session: f,
@@ -11783,18 +11784,18 @@ function Wi({ document: e, project: t, model: n } = {}) {
 //#endregion
 //#region components/main.js
 window.basecoat && typeof window.basecoat.initAll == "function" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => window.basecoat.initAll()) : window.basecoat.initAll());
-var Gi = document.documentElement.dataset.workbenchView;
-if (Gi !== "catalog" && Gi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Gi ?? "none"})`);
-var Ki = ie(n.namespaces.sandbox, {
+var Ki = document.documentElement.dataset.workbenchView;
+if (Ki !== "catalog" && Ki !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Ki ?? "none"})`);
+var qi = oe(n.namespaces.sandbox, {
 	matches: (e) => window.matchMedia(e).matches,
 	query: "(width <= 767px)"
 });
-Gi === "catalog" ? Wi({
+Ki === "catalog" ? Gi({
 	document,
-	project: O,
-	model: Ki
+	project: te,
+	model: qi
 }) : _({
 	document,
-	project: O
+	project: te
 });
 //#endregion

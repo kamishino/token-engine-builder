@@ -19,7 +19,8 @@ Central authoring and build contract for kami-design-prototype. Token and build 
 
 ## Rebuild
 
-- Serve the ready-to-serve pair without any install. Rebuilding edited sources requires an available Vite 8 toolchain — the consumer project or an explicitly selected checkout (`--toolchain`). A missing or invalid toolchain is a prerequisite error with an actionable message; never attempt an automatic install, and never fall back from an explicit invalid path.
+- Serve the ready-to-serve pair without any install. Rebuilding edited sources requires an available Vite 8 toolchain — the consumer project or an explicitly selected checkout (`--toolchain`). A managed workspace (`src/project/` present) also needs TypeScript 5+ beside that toolchain, because the build type-checks `src/project/` against the copied `src/tsconfig.json` before publishing; TypeScript diagnostics fail the build and leave the previous pair intact, and a missing compiler is a prerequisite error. Never attempt an automatic install, and never fall back from an explicit invalid path. Legacy workspaces without `src/project/` keep their Vite-only build.
+- Viewing, serving and exporting need no toolchain; only rebuilding authored sources does.
 - Public rebuild:
 
   ```text
