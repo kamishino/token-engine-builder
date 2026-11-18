@@ -72,6 +72,11 @@ workspace.
    That authorization covers only creating and serving the derived review;
    saving presentation edits and recording structural approval remain
    separate decisions.
+
+   A request to see skill handoffs or the workspace's observed artifacts may
+   open the guide's read-only workspace explorer. It is optional inspection,
+   not a prerequisite: it reads the index and recognized metadata, serves no
+   artifact bodies, writes nothing, and grants no approval.
 7. Follow the owning skill's remaining gates. Token setup remains human-invoked
    and its install/seed/config plan gate still precedes those operations; the
    guide routes rather than authors. Tokens stay in the native application

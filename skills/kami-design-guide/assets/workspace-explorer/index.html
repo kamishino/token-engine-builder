@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kami Design workspace explorer</title>
+    <link rel="stylesheet" href="/ui/basecoat.css" />
+    <link rel="stylesheet" href="/ui/presentation.css" />
+    <link rel="stylesheet" href="/explorer.css" />
+  </head>
+  <body class="kami-ui">
+    <main class="explorer">
+      <header class="explorer__header">
+        <div class="explorer__intro">
+          <p class="eyebrow">Developer view · read-only</p>
+          <h1>Kami Design workspace explorer</h1>
+          <p class="explorer__lede">
+            The workspace indexes artifacts; it does not execute skills or approve work.
+          </p>
+        </div>
+        <div class="explorer__meta">
+          <p class="explorer__hub" id="hub-path">Reading workspace…</p>
+          <p class="explorer__time">Observed <span id="observed-at">—</span></p>
+          <button
+            id="refresh"
+            class="btn kami-button"
+            data-kami-variant="secondary"
+            type="button"
+          >
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <nav class="explorer__views" aria-label="Explorer views">
+        <button
+          class="btn kami-button view-button"
+          data-kami-variant="secondary"
+          data-view="map"
+          type="button"
+          aria-pressed="true"
+        >
+          How skills connect
+        </button>
+        <button
+          class="btn kami-button view-button"
+          data-kami-variant="secondary"
+          data-view="workspace"
+          type="button"
+          aria-pressed="false"
+        >
+          This workspace
+        </button>
+      </nav>
+
+      <p id="status" class="explorer__status" role="status" aria-live="polite"></p>
+
+      <div class="explorer__layout">
+        <section class="explorer__main" aria-label="Skill relationships">
+          <div id="map-panel">
+            <div class="explorer-map" id="map-desktop">
+              <svg
+                id="map-svg"
+                viewBox="0 0 640 400"
+                role="img"
+                aria-labelledby="map-title map-desc"
+              >
+                <title id="map-title">Five skills and their permitted handoffs</title>
+                <desc id="map-desc">
+                  Guide recommends a discipline; the site plan hands a confirmed plan to the
+                  prototype; changed structure returns to the planner; accepted evidence with
+                  adoption authorization may reach the token owner; missing prerequisites are
+                  invoked by the human.
+                </desc>
+                <defs>
+                  <marker
+                    id="edge-arrow"
+                    viewBox="0 0 8 8"
+                    refX="7"
+                    refY="4"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto"
+                  >
+                    <path d="M0 0 L8 4 L0 8 z" fill="context-stroke" />
+                  </marker>
+                </defs>
+                <g id="map-edges"></g>
+              </svg>
+              <div id="map-nodes"></div>
+            </div>
+            <ul class="explorer-list" id="skill-list" aria-label="Skills and their connections"></ul>
+          </div>
+
+          <div id="workspace-panel" hidden>
+            <section class="workspace-block" aria-labelledby="application-title">
+              <h2 id="application-title">Application target</h2>
+              <div id="application-fields"></div>
+            </section>
+            <div id="workspace-owners"></div>
+            <details class="workspace-warnings" id="warnings" hidden>
+              <summary>Observation warnings</summary>
+              <ul id="warnings-list"></ul>
+            </details>
+          </div>
+        </section>
+
+        <aside class="explorer__detail kami-card" aria-labelledby="detail-title">
+          <h2 id="detail-title">Select a skill</h2>
+          <div id="detail-body"></div>
+        </aside>
+      </div>
+
+      <noscript>
+        <p class="explorer__status">This view needs JavaScript to read the workspace index.</p>
+      </noscript>
+    </main>
+    <script type="module" src="/explorer.js"></script>
+  </body>
+</html>
