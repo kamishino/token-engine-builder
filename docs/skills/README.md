@@ -44,7 +44,7 @@ Token setup → Tokens
 - **Planning can stop.** A confirmed site plan is useful without a prototype. If the human only wanted structure, the flow ends there.
 - **Prototyping does not adopt tokens.** A sandbox can use its own authored token sources and session trials. Production adoption remains a separate token workflow.
 - **Token setup is conditional.** It is for missing toolchain, formatter/linter, engine, or token seeds. A project with a working engine and authored token tree can go directly to Tokens.
-- **The guide owns no plan or token state.** It reads the project, hands off, and stops.
+- **The guide owns no plan or token state.** It reads the project, hands off, and stops. On an explicit request it may also open its read-only workspace explorer, which displays indexed artifacts and skill handoffs without executing anything or recording approval.
 
 A project may use the optional design workspace at `.kami-design/workspace.md` to index the canonical plan, prototype records, handoffs, and native application paths. The workspace is an index, not a replacement for the artifacts. See the [workspace template](../../src/shared/templates/design-workspace/workspace.md) and [handoff template](../../src/shared/templates/design-workspace/handoff.md).
 

@@ -31,7 +31,17 @@ The guide is hand-invoked metadata (`disable-model-invocation: true`, `allow_imp
 
 None beyond a project to inspect. A design workspace is optional; when the index is absent, the guide may propose the default hub but must not create it without authorization.
 
-The guide needs no engine, no build, and no prototype. It reads files and returns a routing decision.
+Ordinary routing needs no engine, build or server. The optional workspace explorer is an explicit inspection surface: it serves a read-only localhost view of the skill handoffs and the indexed artifacts, and never writes, executes a skill or supplies approval.
+
+## Workspace explorer
+
+When you ask to *see* how the skills connect or what the workspace contains, the guide can open a packaged read-only view:
+
+```sh
+node <skill-root>/scripts/workspace-view.mjs serve --workspace <hub>
+```
+
+It reads the index plus recognized metadata (a linked plan's structural revision and explicit recorded fields, and a review descriptor), groups artifacts by their owning discipline, and labels every value as recorded or observed. It serves no artifact bodies and offers no edit, run or approve controls; Refresh re-reads on request, and a failed read stays visibly stale. The full contract is in [`references/workspace-explorer.md`](../../src/skills/kami-design-guide/references/workspace-explorer.md).
 
 ## How routing works
 
@@ -57,7 +67,7 @@ These are examples, not recorded runs.
 
 **Can it create the workspace?** It may propose the default hub and the shared workspace template, but creation requires authorization. It never keeps separate project state.
 
-**Can it infer approval?** No. Structural approval, style acceptance, and adoption authorization remain separate decisions owned by their disciplines.
+**Can it infer approval?** No. Structural approval, style acceptance, and adoption authorization remain separate decisions owned by their disciplines. The workspace explorer displays recorded status as recorded text; it never turns it into a verdict.
 
 **What if the workspace is missing but the artifacts exist?** Read the artifacts the request names. Propose recording the index only after the owning decisions are clear; do not invent paths or approvals.
 

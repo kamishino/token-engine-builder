@@ -238,5 +238,8 @@ _Avoid_: Smoke test, unit test
 **Kami Design**: The five-skill family shipped from this package — guide, site plan, prototype, tokens and token setup. A family name, not a skill: each member keeps its own artifact ownership and invocation permission.
 _Avoid_: Suite (when precision matters), design system
 
+**Workspace explorer**: A derived reading of skill handoffs and a design workspace's owned artifacts; it grants no execution or approval authority.
+_Avoid_: Project dashboard, approval console
+
 **Adoption authorization**: The human decision permitting accepted design evidence to become application token values through the owning token workflow.
 _Avoid_: Compilation, build success
