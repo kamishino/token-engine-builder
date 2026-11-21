@@ -1,0 +1,9 @@
+# Revising a plan
+
+Read when a confirmed plan's goals, destinations or journeys must change for the intended site, or when a new destination is discovered after confirmation.
+
+A revision changes only the affected goals, destinations or journeys. This route is for the intended site: an experiment that needs other structure gets a prototype plan instead, so a sandbox wish never becomes a production requirement by accident. Reopen the decisions those changes touch, keep the rest of the confirmed structure intact, and say what changed and why.
+
+For an already-confirmed plan, preserve the canonical file byte-for-byte while the amendment is undecided. Put the full proposed revision at `.kami-design/plans/proposals/<brief>.md`, with proposed status and a rationale reference to its confirmed baseline and revision; derive `<brief>` from the confirmed filename without `.md`. If an unrelated proposal already occupies that name, stop that write branch and resolve ownership; never overwrite it implicitly. Review the proposal through its own review workspace, never as the confirmed baseline: the review name is derived from the plan filename, so scaffold proposals with an explicit `--name <brief>-proposal` to keep their root, hub block and snapshots distinct from the baseline's `<brief>` review.
+
+New destinations discovered later — during design exploration or implementation — are amendments proposed to the human, not silent additions. A change to confirmed scope stays proposed until the human confirms it; only the human's actual confirmation permits canonical replacement and prototype handoff. When accepted, apply only the approved source changes, record approval evidence in the canonical plan, mark the proposal superseded in its rationale, and leave previously shared snapshots unchanged.

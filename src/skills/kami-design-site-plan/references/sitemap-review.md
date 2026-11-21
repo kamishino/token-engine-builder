@@ -1,5 +1,7 @@
 # Sitemap review
 
+Read before scaffolding, building, serving or exporting a review workspace.
+
 A connected, editable planning view of one website plan: revision-identified HTML plus a FreeMind `.mm` companion. The plan stays the single structural authority; the workspace holds editable presentation sources and disposable output, and snapshots are immutable once shared.
 
 ## Entry conditions
@@ -7,6 +9,9 @@ A connected, editable planning view of one website plan: revision-identified HTM
 - One agreed source path: the proposed draft or, when the human asks for it, the confirmed plan file. Default to proposed drafts; a confirmed baseline is served or exported only on explicit request.
 - Authorize the planning-file paths separately from structural approval. An explicit request to create or revise these files covers that scope; ask only when ownership or the path is unclear.
 - Read back the workspace root, source path, plan revision, and review revision before presenting anything (visual read-back gate): the human reacts to a stated revision, not to an unnamed view.
+- Scaffold the agreed plan into `<hub>/plans/<name>/review/`, serve that root live, and open the actual rendered UI; never describe a view you did not open.
+- Authorization to create and serve the review does not authorize presentation saves or structural confirmation.
+- Scaffold or serve only the agreed source path, defaulting to proposed drafts. Saved presentation edits change planning sources, never plan structure or approvals.
 - A review is not approval. Approval is recorded only in the source plan as a structural status with date and decisions. A revised draft shown in review must not be presented as the confirmed baseline.
 
 ## Commands
@@ -21,7 +26,7 @@ node <skill-root>/scripts/sitemap-review.mjs serve --root <review-workspace>
 node <skill-root>/scripts/sitemap-review.mjs export --root <review-workspace> [--out <empty-directory>]
 ```
 
-`--plan`, `--workspace`, `--root`, and `--out` resolve from the current directory. `inspect` validates the plan and prints its revision and structural counts without creating or touching a workspace. The default hub is cwd-relative `.kami-design`; the review root is `<hub>/plans/<name>/review/`. `export` without `--out` writes to `<hub>/reviews/<name>/<full-reviewRevision>/`.
+`--plan`, `--workspace`, `--root`, and `--out` resolve from the current directory. `inspect` validates the plan and prints its revision and structural counts without creating or touching a workspace. None of these commands creates or edits the plan itself. The default hub is cwd-relative `.kami-design`; the review root is `<hub>/plans/<name>/review/`. `export` without `--out` writes to `<hub>/reviews/<name>/<full-reviewRevision>/`.
 
 Review names derive from the plan filename, so a proposal at `plans/proposals/<brief>.md` would collide with the baseline's `<brief>` review. Scaffold proposals with `--name <brief>-proposal`; reuse an existing matching proposal review instead of inventing a numbered alias or overwriting the baseline workspace.
 

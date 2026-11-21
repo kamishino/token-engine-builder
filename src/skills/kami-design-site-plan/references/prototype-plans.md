@@ -1,0 +1,13 @@
+# Prototype plans
+
+Read when an experiment or client demo needs destinations or journeys that differ from the intended site.
+
+Such an experiment needs an approved **prototype plan**, not an amendment to the intended-site plan. A prototype plan is a complete, independently approved snapshot of one experiment's structure. It is not a synchronized copy of the intended site, not an amendment, and never a production requirement. The intended-site plan stays byte-identical.
+
+- Path: `.kami-design/plans/prototypes/<prototype-name>.md`, where `<prototype-name>` matches the owned experiment. An existing clearly owned experiment plan elsewhere is reused and indexed in place, never relocated implicitly; an unrelated occupied target stops that write branch for an ownership decision.
+- Schema: the same [../templates/website-plan.md](../templates/website-plan.md) and the same single typed block. Outside the block, state `Scope: prototype-only`, `Baseline: <path> @ <planRevision>`, `Prototype: <owned prototype path>`, what differs from the baseline and why, and that intended-site requirements and application adoption are unchanged. Links resolve relative to the file that contains them; index paths keep the hub-relative convention. Revisions are the `revision` printed by `sitemap-review.mjs inspect --plan <file.md>`, never a timestamp, a whole-document hash or a hand-computed value.
+- Content: only the goals, destinations, journeys and external boundaries the experiment actually needs. Retained destinations keep their intended-site IDs; additions and omissions are explicit. The typed block alone owns this prototype's structure, and nothing propagates between it and the baseline automatically.
+- Approval: a prototype scope still needs a real human decision, recorded with date and decisions in its own Structural approval section. Proportional is the rule — a structured question and recorded answer is enough; the sitemap review workspace is optional when the human asks for it.
+- Representative set: `trialPageIds` stays the genuinely representative style sample. Do not inflate it to unlock demo routes; an approved demo whose scope differs is described by this plan, and the existing `website-overview` stage is complete once this plan's required internal destinations and flows work. Report coverage as "complete against prototype plan", never as complete intended-site coverage.
+
+Typography, layout, component variants, in-page regions, demo prices or copy, and local state that change no destination or journey outcome are not a plan at all. Keep them in the experiment's `reference-analysis.md`; a content policy that contradicts the baseline is recorded there as a prototype-only difference.

@@ -1,5 +1,7 @@
 # Planning and Handoff
 
+Read when deriving a plan and before handing a confirmed plan to kami-design-prototype.
+
 Domain prompts, evidence discipline and the handoff to kami-design-prototype. The template in [../templates/website-plan.md](../templates/website-plan.md) owns the document schema; this reference owns how to fill it defensibly.
 
 ## Domain prompts
@@ -27,6 +29,12 @@ Rules:
 - A theme demo or template gallery proves that a pattern exists, not that this project needs it.
 - A supplied plan overrides inference until the human changes it.
 - Keep provenance and approval separate: approval records a decision, and never converts an estimate into an observation.
+
+## Telling types, instances and states apart
+
+Distinguish page types from page instances and from interaction states: many product or article URLs are instances of one type. A cart may be a drawer, a step or a page; decide from the journey, then name it precisely. Separate `internal` destinations from `external boundary` steps the prototype cannot own, such as real payment, authentication or delivery tracking.
+
+The representative set should vary in composition, content density and controls. Add alternate and error states where their absence would hide an uncompletable task; do not enumerate state combinations.
 
 ## Coverage test
 
