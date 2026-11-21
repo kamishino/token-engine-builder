@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { composeStyleSpec } from '../src/shared/extract.ts';
+import { composeStyleSpec } from '../src/shared/extract-compose.ts';
 
 test('composeStyleSpec builds a three-role palette from evidence', () => {
   const composed = composeStyleSpec({

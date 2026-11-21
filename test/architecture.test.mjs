@@ -40,7 +40,7 @@ test('src/shared modules contain no argv parsing, usage generation, or console c
 // Size guard: oversized shared modules hide seams. When a file trips this,
 // split it along a seam (flat, prefixed, like audit-*/compiler-*) — do not
 // raise this number.
-const MAX_SHARED_LINES = 900;
+const MAX_SHARED_LINES = 500;
 
 test('no src/shared module exceeds the size guard', () => {
   for (const name of sources) {

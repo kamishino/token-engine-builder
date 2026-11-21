@@ -3,16 +3,16 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import test from 'node:test';
+import { rankCandidates } from '../src/shared/extract-compose.ts';
+import { scanRenderedTarget } from '../src/shared/extract-render.ts';
 import {
   createScanState,
   findSourceFiles,
   nameScore,
   parseDesignFrontmatter,
-  rankCandidates,
   scanFile,
-  scanRenderedTarget,
   scanTextColors,
-} from '../src/shared/extract.ts';
+} from '../src/shared/extract-scan.ts';
 
 test('scanFile reads Tailwind v3 and v4 palettes into roles', () => {
   const state = createScanState();
