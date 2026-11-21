@@ -217,21 +217,12 @@ var KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function kebabCase$1(segment) {
 	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 }
-//#endregion
-//#region src/shared/website-plan.ts
-/**
-* Website plan: the single source of structural facts for a multi-page prototype.
-*
-* The reviewed Markdown document keeps its narrative and exactly one fenced
-* `json` block. This module extracts and validates that block at build time so
-* the browser never parses prose or re-declares page structure by hand.
-*/
-var EVIDENCE = {
-	observed: true,
-	estimated: true,
-	proposed: true,
-	unknown: true
-};
+var EVIDENCE = Object.fromEntries([
+	"observed",
+	"estimated",
+	"proposed",
+	"unknown"
+].map((label) => [label, true]));
 var PAGE_KEYS = {
 	id: true,
 	label: true,

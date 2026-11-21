@@ -28,7 +28,7 @@ Read `templates/design-workspace/entry.md` from the resolved installed skill roo
 
 ### 1. Inspect and route
 
-Read the request with package/config files, styles, the token tree, and brand documents; read [references/discovery-and-evidence.md](references/discovery-and-evidence.md) when the evidence conflicts or is unclear. Run `node <engine> route --root . --json` and `diagnose --root .`. Treat their recommendations as evidence, not authorization.
+Read the request with package/config files, styles, the token tree, and brand documents; read [references/discovery-and-evidence.md](references/discovery-and-evidence.md) when the evidence conflicts or is unclear. Run `node <engine> route --root . --json` and `diagnose --root .`. Treat their recommendations as evidence, not authorization. The engine reports state; you choose the route. In the `route --json` output, `state.tokens.status` of `missing`, or `present` with an empty `themes` list, means `create`; a present tree with at least one theme means `improve`; `review` is chosen by the request, never by the engine. `nextActions` suggest a command or skill to consider, not a route.
 
 Present a short brief: `"<path>: <fact>"` evidence lines, the route — `create` (no usable token tree), `improve` (preserve and repair), or `review` (report only) — why, and what stays versus changes. Never ask for a fact you can read. Conflicting canonical sources pause for the human's choice; nothing is written.
 

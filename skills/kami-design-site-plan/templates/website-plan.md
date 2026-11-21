@@ -65,6 +65,7 @@ The single `json` block below is the only source of page and journey facts. Do n
 
 Rules:
 
+- Only the fields named in this template are accepted; any other field fails validation.
 - `id` and flow `id` are stable kebab-case and are the references used by parents and journeys.
 - `parentId` is omitted for root destinations; hierarchy and cycle integrity are validated at build time.
 - `required` is `true` for every destination a confirmed journey or obligation needs; every page states a `reason`.
@@ -72,7 +73,9 @@ Rules:
 - `external` marks a boundary the prototype cannot own, such as a payment provider. An external page is required, has boundary text, and never has a renderer.
 - `content` describes representative content. `params` records the instance identifier a prototype should deep-link to, for example `{"item":"atlas-14"}`.
 - `evidence` is `observed`, `estimated`, `proposed` or `unknown`.
-- `trialPageIds` is the representative style-trial subset; it must include `entry`.
+- `entry` names an internal page; it cannot be an external boundary.
+- Every flow lists at least one page in `pageIds`, and every id it lists exists in `pages`.
+- `trialPageIds` is the representative style-trial subset; it must include `entry` and may not include an external page.
 - The block carries no code, renderer names, stage or approval flag. Those belong to the implementation and the humans.
 
 ## Rationale

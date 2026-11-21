@@ -86,6 +86,19 @@ workspace.
    or prototypes, and a prototype task does not create an application token
    tree.
 
+## Evidence labels
+
+Every Kami Design skill labels a material claim about a project, a reference or a design with one of four words:
+
+| Label       | Means                                                          |
+| ----------- | -------------------------------------------------------------- |
+| `observed`  | Inspected directly in the project, a loaded reference or a run |
+| `estimated` | Inferred from visible material, and labelled as an inference   |
+| `proposed`  | Your recommendation, awaiting the human                        |
+| `unknown`   | Not determinable from the available material                   |
+
+A review finding uses `observed`, `estimated` or `unknown`; a finding is never `proposed`. A label records how a claim is known. It is not an approval: a recorded human decision is a separate fact. The guide's workspace explorer describes what its view displays with its own Recorded, Observed and Unknown wording, defined in its reference.
+
 ## Folder roles for new consumer artifacts
 
 | Artifact                                                                             | Path                                                  |

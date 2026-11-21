@@ -18,12 +18,7 @@ Always ask what success looks like. "A user can buy a product" needs a confirmat
 
 ## Evidence discipline
 
-| Label       | Means                                                      |
-| ----------- | ---------------------------------------------------------- |
-| `observed`  | Inspected in the project or a loaded reference destination |
-| `estimated` | Inferred from visible material, labelled as inference      |
-| `proposed`  | Your recommendation, awaiting the human                    |
-| `unknown`   | Not determinable from available material                   |
+Use the four evidence labels defined in `templates/design-workspace/entry.md`: `observed`, `estimated`, `proposed` and `unknown`.
 
 Rules:
 
