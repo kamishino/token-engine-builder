@@ -209,32 +209,6 @@ function isMainModule(importMetaUrl) {
 	}
 }
 //#endregion
-//#region src/shared/html.ts
-/** Escape `& < > " '` for interpolation into HTML text or attribute values. */
-function escapeHtmlText(value) {
-	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-//#endregion
-//#region src/shared/ui.ts
-/**
-* Bind a template with `{{text:name}}` (HTML-escaped) and `{{html:name}}`
-* (trusted, already-rendered source fragment) markers. Unknown or missing
-* markers throw naming the marker; nothing is silently emitted.
-*/
-function renderKamiTemplate(template, text, fragments = {}) {
-	return template.replace(/\{\{([A-Za-z]+):([A-Za-z0-9_-]+)\}\}/g, (match, kind, name) => {
-		if (kind !== "text" && kind !== "html") throw new Error(`shared UI template marker unknown: ${match}`);
-		if (kind === "text") {
-			const value = text[name];
-			if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
-			return escapeHtmlText(value);
-		}
-		const value = fragments[name];
-		if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
-		return value;
-	});
-}
-//#endregion
 //#region src/shared/naming.ts
 /** Lowercase kebab-case identifier: a-z, 0-9, single hyphens between segments. */
 var KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -480,6 +454,68 @@ function websitePlanMetadata(plan) {
 		...JSON.parse(canonical),
 		planRevision: createHash("sha256").update(canonical).digest("hex")
 	};
+}
+/** Deterministic structural facts a handoff states; computed from the validated plan only. */
+function summarizeWebsitePlan(plan) {
+	const validated = { ...plan };
+	delete validated.planRevision;
+	const byType = /* @__PURE__ */ new Map();
+	for (const page of plan.pages) {
+		if (page.external !== void 0 || !page.required) continue;
+		const ids = byType.get(page.type) ?? [];
+		if (ids.length === 0) byType.set(page.type, ids);
+		ids.push(page.id);
+	}
+	return {
+		planRevision: websitePlanMetadata(validated).planRevision,
+		title: plan.title,
+		entry: plan.entry,
+		pages: {
+			total: plan.pages.length,
+			required: plan.pages.filter((page) => page.external === void 0 && page.required).length,
+			optional: plan.pages.filter((page) => !page.required).length,
+			external: plan.pages.filter((page) => page.external !== void 0).length
+		},
+		requiredByType: [...byType].map(([type, pageIds]) => ({
+			type,
+			pageIds
+		})),
+		externalPageIds: plan.pages.filter((page) => page.external !== void 0).map((page) => page.id),
+		flows: plan.flows.map((flow) => ({
+			id: flow.id,
+			label: flow.label,
+			pageIds: [...flow.pageIds],
+			success: flow.success,
+			requiredStates: flow.requiredStates === void 0 ? [] : [...flow.requiredStates]
+		})),
+		trialPageIds: [...plan.trialPageIds]
+	};
+}
+//#endregion
+//#region src/shared/html.ts
+/** Escape `& < > " '` for interpolation into HTML text or attribute values. */
+function escapeHtmlText(value) {
+	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+//#endregion
+//#region src/shared/ui.ts
+/**
+* Bind a template with `{{text:name}}` (HTML-escaped) and `{{html:name}}`
+* (trusted, already-rendered source fragment) markers. Unknown or missing
+* markers throw naming the marker; nothing is silently emitted.
+*/
+function renderKamiTemplate(template, text, fragments = {}) {
+	return template.replace(/\{\{([A-Za-z]+):([A-Za-z0-9_-]+)\}\}/g, (match, kind, name) => {
+		if (kind !== "text" && kind !== "html") throw new Error(`shared UI template marker unknown: ${match}`);
+		if (kind === "text") {
+			const value = text[name];
+			if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
+			return escapeHtmlText(value);
+		}
+		const value = fragments[name];
+		if (value === void 0) throw new Error(`shared UI template marker missing: ${match}`);
+		return value;
+	});
 }
 //#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
@@ -39733,17 +39769,23 @@ async function startSitemapReview(options) {
 //#endregion
 //#region src/skills/kami-design-site-plan/scripts/sitemap-review.ts
 /**
-* kami-design-site-plan review command: `scaffold`, `build`, `serve` and
-* `export` for an organized sitemap review workspace.
+* kami-design-site-plan review command: `inspect`, `scaffold`, `build`,
+* `serve` and `export` for an organized sitemap review workspace.
 *
-* Scaffold copies editable presentation sources, build regenerates disposable
-* public output, serve runs the live local review, and export writes immutable
-* snapshots. None of these commands write the website plan or Git state.
+* Inspect prints a plan's revision and structural facts without touching a
+* workspace. Scaffold copies editable presentation sources, build regenerates
+* disposable public output, serve runs the live local review, and export
+* writes immutable snapshots. None of these commands write the website plan
+* or Git state.
 */
 var SITEMAP_REVIEW_USAGE = [
-	"Usage: sitemap-review.mjs <scaffold|build|serve|export|--help> [options]",
+	"Usage: sitemap-review.mjs <inspect|scaffold|build|serve|export|--help> [options]",
 	"",
 	"Commands:",
+	"  inspect --plan <file.md> [--json]",
+	"      Print the plan revision and the structural facts a handoff states:",
+	"      page counts, required pages by type, journeys and the representative",
+	"      set. Read-only: writes nothing and needs no review workspace.",
 	"  scaffold --plan <file.md> [--workspace <hub>] [--name <kebab-name>]",
 	"      Copy editable presentation sources for the plan into",
 	"      <hub>/plans/<name>/review/ (default hub is cwd-relative",
@@ -39766,6 +39808,11 @@ var SITEMAP_REVIEW_USAGE = [
 	"5 unreadable or invalid plan/presentation, 1 runtime failure.",
 	""
 ].join("\n");
+var INSPECT_FLAGS = [{
+	flag: "--plan",
+	arg: "<file.md>",
+	required: true
+}, { flag: "--json" }];
 var SCAFFOLD_FLAGS = [
 	{
 		flag: "--plan",
@@ -39806,6 +39853,45 @@ async function runSitemapReview(argv = process.argv.slice(2)) {
 	const [command, ...rest] = argv;
 	if (command === void 0 || command === "--help" || command === "-h" || rest.includes("--help")) {
 		console.log(SITEMAP_REVIEW_USAGE);
+		return EXIT.OK;
+	}
+	if (command === "inspect") {
+		let parsed;
+		try {
+			parsed = parseFlags(rest, INSPECT_FLAGS, { command: "inspect" });
+		} catch (error) {
+			return report(error);
+		}
+		const planAbs = fromCwd(parsed.get("--plan"));
+		let plan;
+		try {
+			plan = readPlan(planAbs);
+		} catch (error) {
+			return report(error);
+		}
+		const summary = summarizeWebsitePlan(plan);
+		if (parsed.has("--json")) {
+			console.log(JSON.stringify({
+				plan: planAbs,
+				...summary
+			}, null, 2));
+			return EXIT.OK;
+		}
+		console.log(`plan: ${planAbs}`);
+		console.log(`revision: ${summary.planRevision}`);
+		console.log(`title: ${summary.title}`);
+		console.log(`entry: ${summary.entry}`);
+		console.log(`pages: ${summary.pages.total} total (${summary.pages.required} required, ${summary.pages.optional} optional, ${summary.pages.external} external boundaries)`);
+		console.log("required by type:");
+		for (const group of summary.requiredByType) console.log(`  ${group.type}: ${group.pageIds.join(", ")}`);
+		console.log(`external boundaries: ${summary.externalPageIds.length === 0 ? "none" : summary.externalPageIds.join(", ")}`);
+		console.log("journeys:");
+		for (const flow of summary.flows) {
+			console.log(`  ${flow.id} (${flow.label}): ${flow.pageIds.join(" > ")}`);
+			console.log(`    success: ${flow.success}`);
+			if (flow.requiredStates.length > 0) console.log(`    blocking states: ${flow.requiredStates.join("; ")}`);
+		}
+		console.log(`representative set: ${summary.trialPageIds.join(", ")}`);
 		return EXIT.OK;
 	}
 	if (command === "scaffold") {

@@ -23,6 +23,8 @@ Keep the canonical plan where the planner put it, normally `<consumer-project>/.
 - human reactions and the pages they concern;
 - what was actually verified, and the delivery record described in [workspace-and-preview.md](workspace-and-preview.md).
 
+Take the bound plan's `planRevision` from the `bound site plan:` line that `workbench.mjs build --site-plan` prints. When a prototype plan is bound, copy the baseline's revision from that plan's `Baseline:` line. Never compute a revision by hand.
+
 Style decisions live there, separate from structural approval. Rejecting a style never re-opens the plan: record the rejected direction with its reaction, keep its evidence rows marked as rejected rather than deleting them, and add the replacement as `proposed` until the human accepts it.
 
 A website workspace imports `virtual:workbench-site-plan`, so every rebuild passes `--site-plan` with the recorded bound path. Compare both revisions before editing: a changed bound plan is a structural change to reconcile and confirm before structural authoring, while a changed baseline never silently rebases an independently approved prototype — bounded visual work may continue with the divergence disclosed in the record. A prototype plan is an approved snapshot, not a live copy of the baseline.

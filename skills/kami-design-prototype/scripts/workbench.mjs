@@ -38085,11 +38085,12 @@ async function buildWorkbench(options) {
 	const publicDir = join(root, "public");
 	if (existsSync(publicDir)) validateWorkbenchOutput(publicDir);
 	let sitePlan = null;
+	let sitePlanPath = "";
 	if (options.sitePlan !== void 0) {
-		const planPath = resolve(options.sitePlan);
-		if (planPath.startsWith(join(srcDir, "assets") + sep)) throw new WorkbenchBuildError(EXIT.USAGE, `website plan "${planPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`);
+		sitePlanPath = resolve(options.sitePlan);
+		if (sitePlanPath.startsWith(join(srcDir, "assets") + sep)) throw new WorkbenchBuildError(EXIT.USAGE, `website plan "${sitePlanPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`);
 		try {
-			sitePlan = websitePlanMetadata(readWebsitePlan(planPath));
+			sitePlan = websitePlanMetadata(readWebsitePlan(sitePlanPath));
 		} catch (error) {
 			throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
 		}
@@ -38250,7 +38251,11 @@ async function buildWorkbench(options) {
 	return {
 		root,
 		viteVersion: toolchain.version,
-		files
+		files,
+		...sitePlan === null ? {} : { sitePlan: {
+			path: sitePlanPath,
+			planRevision: sitePlan.planRevision
+		} }
 	};
 }
 //#endregion
@@ -38836,6 +38841,7 @@ var WORKBENCH_USAGE = [
 	"      resolved from --toolchain or the workspace/ancestor node_modules.",
 	"      --site-plan supplies the confirmed Markdown website plan whose typed",
 	"      json block owns page and journey structure.",
+	"      Prints the bound plan path and revision.",
 	"  serve --root <workspace> [--surface workbench|preview] [--port <0..65535>]",
 	"      Serve the published public/ tree on 127.0.0.1. Preview mode exposes",
 	"      only preview.html, the compiled pair and inventoried assets.",
@@ -39046,6 +39052,7 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 		try {
 			const result = await buildWorkbench({ ...args });
 			console.log(`workbench built with Vite ${result.viteVersion} → ${result.root}/public`);
+			if (result.sitePlan !== void 0) console.log(`bound site plan: ${result.sitePlan.path} (plan ${result.sitePlan.planRevision})`);
 			return EXIT.OK;
 		} catch (error) {
 			if (error instanceof WorkbenchBuildError) {
