@@ -5788,6 +5788,16 @@ function setTokenLeaf(tree, segments, record) {
 	};
 }
 /**
+* The contract a sparse override leaf must satisfy against its baseline token:
+* the baseline exists, lives in the same tier, and keeps its type. Returns the
+* violation text (without a file prefix) or undefined when the override is valid.
+*/
+function overlayViolation(path, base, overlay) {
+	if (base === void 0) return `override "${path}" matches no baseline token`;
+	if (base.tier !== overlay.tier) return `override "${path}" belongs to ${base.tier} but is declared under ${overlay.tier}`;
+	if (base.type !== void 0 && overlay.type !== void 0 && base.type !== overlay.type) return `override "${path}" changes type from "${base.type}" to "${overlay.type}"`;
+}
+/**
 * Compose one appearance: shared primitive/semantic/component sources, then the
 * selected theme's sparse alias patches. Parsed/cache documents are never mutated.
 */
@@ -5825,12 +5835,14 @@ function loadTokenTree(tokensDir, options) {
 				tiers.set(leaf.path, file.tier);
 				continue;
 			}
-			if (base === void 0) throw new Error(`${file.path}: override "${leaf.path}" matches no baseline token`);
-			const ownerTier = tiers.get(leaf.path);
-			if (ownerTier !== file.tier) throw new Error(`${file.path}: override "${leaf.path}" belongs to ${ownerTier} but is declared under ${file.tier}`);
-			const baseType = base["$type"];
-			const overlayType = leaf.record["$type"];
-			if (typeof baseType === "string" && typeof overlayType === "string" && baseType !== overlayType) throw new Error(`${file.path}: override "${leaf.path}" changes type from "${baseType}" to "${overlayType}"`);
+			const violation = overlayViolation(leaf.path, base === void 0 ? void 0 : {
+				tier: tiers.get(leaf.path),
+				type: typeof base["$type"] === "string" ? base["$type"] : void 0
+			}, {
+				tier: file.tier,
+				type: typeof leaf.record["$type"] === "string" ? leaf.record["$type"] : void 0
+			});
+			if (violation !== void 0) throw new Error(`${file.path}: ${violation}`);
 			records.set(leaf.path, {
 				...base,
 				...leaf.record
@@ -7729,6 +7741,36 @@ function verifyBuildOutputs(buildDir) {
 		css: readFileSync(cssPath, "utf8"),
 		theme: readFileSync(themeCssPath, "utf8")
 	});
+}
+//#endregion
+//#region src/shared/compiler-dictionary.ts
+var ResolvedDictionary = class {
+	tokens;
+	values;
+	constructor(tokens) {
+		this.tokens = tokens;
+		const map = /* @__PURE__ */ new Map();
+		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
+		this.values = map;
+	}
+	optional(path, fallback) {
+		return this.values.get(path) ?? fallback;
+	}
+	require(path, formatName) {
+		const val = this.values.get(path);
+		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
+		return val;
+	}
+};
+function tokenValue(token) {
+	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
+}
+function extractAllTokens(dictionary) {
+	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
+		const list = dictionary.allTokens;
+		if (Array.isArray(list)) return list;
+	}
+	return [];
 }
 //#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
@@ -39489,36 +39531,6 @@ var StyleDictionary = class StyleDictionary extends Register {
 	}
 };
 //#endregion
-//#region src/shared/compiler-dictionary.ts
-var ResolvedDictionary = class {
-	tokens;
-	values;
-	constructor(tokens) {
-		this.tokens = tokens;
-		const map = /* @__PURE__ */ new Map();
-		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
-		this.values = map;
-	}
-	optional(path, fallback) {
-		return this.values.get(path) ?? fallback;
-	}
-	require(path, formatName) {
-		const val = this.values.get(path);
-		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
-		return val;
-	}
-};
-function tokenValue(token) {
-	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
-}
-function extractAllTokens(dictionary) {
-	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
-		const list = dictionary.allTokens;
-		if (Array.isArray(list)) return list;
-	}
-	return [];
-}
-//#endregion
 //#region src/shared/compiler-docs.ts
 /**
 * compiler-docs — Documentation formats: components.md specification tables
@@ -41454,13 +41466,132 @@ function runDiagnose(argv = process.argv.slice(2)) {
 	});
 }
 //#endregion
-//#region src/shared/extract.ts
+//#region src/shared/extract-baseline.ts
 /**
-* extract — scan an existing project (CSS/SCSS/JSON/JS/TS/HTML) for color,
-* font, and radius signals and write a candidate tokens.config.json.
-*
-* Extraction is evidence, not migration: nothing scanned is modified, and
-* the candidate must pass kami-design-tokens read-back before generation runs.
+* extract-baseline — Pre-audit contrast baseline: foreground/background pair
+* extraction from scanned CSS and the markdown report render.
+*/
+function extractColorPairs(files) {
+	const pairs = [];
+	const standaloneFg = [];
+	const detectedBg = [];
+	const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
+	const fgColorRegex = /(?:^|[^-])color\s*:\s*([^;!]+)/i;
+	const bgColorRegex = /(?:background-color|background)\s*:\s*([^;!]+)/i;
+	function determineRoleTag(selector) {
+		const s = selector.toLowerCase();
+		if (s.includes("button") || s.includes("btn")) return "button";
+		if (s.includes("card")) return "card";
+		if (s.includes("input") || s.includes("field") || s.includes("textbox")) return "input";
+		if (s.includes("dialog") || s.includes("modal")) return "dialog";
+		if (s.includes("badge") || s.includes("pill") || s.includes("tag")) return "badge";
+		if (s.includes("table") || s.includes("th") || s.includes("td")) return "table";
+		if (s.includes("alert") || s.includes("warning") || s.includes("error")) return "alert";
+		if (s.includes("muted") || s.includes("secondary") || s.includes("subdued")) return "text.secondary";
+		return "text.primary";
+	}
+	for (const { text, file } of files) for (const match of text.matchAll(ruleRegex)) {
+		const selector = match[1]?.trim() ?? "";
+		const body = match[2] ?? "";
+		const fgMatch = body.match(fgColorRegex);
+		const bgMatch = body.match(bgColorRegex);
+		let fgColor = null;
+		let bgColor = null;
+		if (fgMatch?.[1]) try {
+			fgColor = parseToOklch(fgMatch[1].trim());
+		} catch {}
+		if (bgMatch?.[1]) try {
+			bgColor = parseToOklch(bgMatch[1].trim());
+		} catch {}
+		if (bgColor) detectedBg.push(bgColor);
+		const roleTag = determineRoleTag(selector);
+		if (fgColor && bgColor) {
+			const fgHex = oklchToHex(clampToSrgb(fgColor));
+			const bgHex = oklchToHex(clampToSrgb(bgColor));
+			const check = checkContrast(selector, fgColor, selector, bgColor, DEFAULT_MIN_RATIO, 60);
+			pairs.push({
+				id: `${file}::${selector}`,
+				selector,
+				file,
+				fgHex,
+				bgHex,
+				wcagRatio: check.ratio,
+				apcaLc: check.apcaLc,
+				passWcag: check.ratio >= DEFAULT_MIN_RATIO,
+				passApca: check.apcaLc >= 60,
+				roleTag
+			});
+		} else if (fgColor) standaloneFg.push({
+			selector,
+			file,
+			color: fgColor,
+			roleTag
+		});
+	}
+	const dominantBg = detectedBg.length > 0 ? detectedBg[0] : parseToOklch("#ffffff");
+	for (const item of standaloneFg) {
+		const fgHex = oklchToHex(clampToSrgb(item.color));
+		const bgHex = oklchToHex(clampToSrgb(dominantBg));
+		const check = checkContrast(item.selector, item.color, "canvas", dominantBg, DEFAULT_MIN_RATIO, 60);
+		pairs.push({
+			id: `${item.file}::${item.selector}`,
+			selector: item.selector,
+			file: item.file,
+			fgHex,
+			bgHex,
+			wcagRatio: check.ratio,
+			apcaLc: check.apcaLc,
+			passWcag: check.ratio >= DEFAULT_MIN_RATIO,
+			passApca: check.apcaLc >= 60,
+			roleTag: item.roleTag
+		});
+	}
+	const total = pairs.length;
+	const passWcag = pairs.filter((p) => p.passWcag).length;
+	const failWcag = total - passWcag;
+	const passApca = pairs.filter((p) => p.passApca).length;
+	const failApca = total - passApca;
+	const avgRatio = total > 0 ? Number((pairs.reduce((sum, p) => sum + p.wcagRatio, 0) / total).toFixed(2)) : 0;
+	return {
+		timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+		pairs,
+		summary: {
+			total,
+			passWcag,
+			failWcag,
+			passApca,
+			failApca,
+			avgRatio
+		}
+	};
+}
+function renderPreAuditMarkdown(baseline) {
+	const lines = [
+		"# Pre-Audit Baseline Report (Production Contrast Debt)",
+		"",
+		"## Executive Summary",
+		`- Evaluated Production Pairs: ${baseline.summary.total}`,
+		`- WCAG 2.1 AA (≥ ${DEFAULT_MIN_RATIO}:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
+		`- APCA (|Lc| ≥ 60): ${baseline.summary.passApca} PASS, ${baseline.summary.failApca} FAIL`,
+		`- Average Contrast Ratio: ${baseline.summary.avgRatio}:1`,
+		"",
+		"## Evaluated Production Pairs",
+		"| Selector | File | Foreground | Background | WCAG Ratio | APCA | Status |",
+		"| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
+	];
+	for (const p of baseline.pairs) {
+		const status = p.passWcag ? "PASS" : "**FAIL**";
+		lines.push(`| \`${p.selector}\` | \`${p.file}\` | \`${p.fgHex}\` | \`${p.bgHex}\` | ${p.wcagRatio}:1 | ${p.apcaLc} | ${status} |`);
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+//#endregion
+//#region src/shared/extract-compose.ts
+/**
+* extract-compose — Extraction evidence model and candidate spec composition:
+* candidate ranking, Tailwind colour-role classification, and
+* ExtractionEvidence → StyleSpec.
 */
 /** Classify a Tailwind colour name (v3 config key or v4 custom-property name) into a palette role. */
 function roleForColorName(name) {
@@ -41594,6 +41725,12 @@ function composeStyleSpec(evidence) {
 		notes
 	};
 }
+//#endregion
+//#region src/shared/extract-scan.ts
+/**
+* extract-scan — Source-file scanning: colour, font and radius signal capture
+* into ScanState, plus the deterministic source-file walk.
+*/
 function createScanState() {
 	return {
 		candidates: /* @__PURE__ */ new Map(),
@@ -41762,6 +41899,12 @@ function findSourceFiles(rootDir) {
 		return SCAN_EXTS.has(extname(entry.name)) ? [path] : [];
 	});
 }
+//#endregion
+//#region src/shared/extract-render.ts
+/**
+* extract-render — Rendered-page capture (headless Chromium via the optional
+* playwright package) and its fallback scan into ScanState.
+*/
 /** Production capture: headless Chromium via the externally-bundled playwright package. */
 async function captureWithPlaywright(target) {
 	const playwrightModule = "playwright";
@@ -41843,121 +41986,18 @@ async function scanRenderedTarget(target, state, capture = captureWithPlaywright
 		};
 	}
 }
-function extractColorPairs(files) {
-	const pairs = [];
-	const standaloneFg = [];
-	const detectedBg = [];
-	const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
-	const fgColorRegex = /(?:^|[^-])color\s*:\s*([^;!]+)/i;
-	const bgColorRegex = /(?:background-color|background)\s*:\s*([^;!]+)/i;
-	function determineRoleTag(selector) {
-		const s = selector.toLowerCase();
-		if (s.includes("button") || s.includes("btn")) return "button";
-		if (s.includes("card")) return "card";
-		if (s.includes("input") || s.includes("field") || s.includes("textbox")) return "input";
-		if (s.includes("dialog") || s.includes("modal")) return "dialog";
-		if (s.includes("badge") || s.includes("pill") || s.includes("tag")) return "badge";
-		if (s.includes("table") || s.includes("th") || s.includes("td")) return "table";
-		if (s.includes("alert") || s.includes("warning") || s.includes("error")) return "alert";
-		if (s.includes("muted") || s.includes("secondary") || s.includes("subdued")) return "text.secondary";
-		return "text.primary";
-	}
-	for (const { text, file } of files) for (const match of text.matchAll(ruleRegex)) {
-		const selector = match[1]?.trim() ?? "";
-		const body = match[2] ?? "";
-		const fgMatch = body.match(fgColorRegex);
-		const bgMatch = body.match(bgColorRegex);
-		let fgColor = null;
-		let bgColor = null;
-		if (fgMatch?.[1]) try {
-			fgColor = parseToOklch(fgMatch[1].trim());
-		} catch {}
-		if (bgMatch?.[1]) try {
-			bgColor = parseToOklch(bgMatch[1].trim());
-		} catch {}
-		if (bgColor) detectedBg.push(bgColor);
-		const roleTag = determineRoleTag(selector);
-		if (fgColor && bgColor) {
-			const fgHex = oklchToHex(clampToSrgb(fgColor));
-			const bgHex = oklchToHex(clampToSrgb(bgColor));
-			const check = checkContrast(selector, fgColor, selector, bgColor, DEFAULT_MIN_RATIO, 60);
-			pairs.push({
-				id: `${file}::${selector}`,
-				selector,
-				file,
-				fgHex,
-				bgHex,
-				wcagRatio: check.ratio,
-				apcaLc: check.apcaLc,
-				passWcag: check.ratio >= DEFAULT_MIN_RATIO,
-				passApca: check.apcaLc >= 60,
-				roleTag
-			});
-		} else if (fgColor) standaloneFg.push({
-			selector,
-			file,
-			color: fgColor,
-			roleTag
-		});
-	}
-	const dominantBg = detectedBg.length > 0 ? detectedBg[0] : parseToOklch("#ffffff");
-	for (const item of standaloneFg) {
-		const fgHex = oklchToHex(clampToSrgb(item.color));
-		const bgHex = oklchToHex(clampToSrgb(dominantBg));
-		const check = checkContrast(item.selector, item.color, "canvas", dominantBg, DEFAULT_MIN_RATIO, 60);
-		pairs.push({
-			id: `${item.file}::${item.selector}`,
-			selector: item.selector,
-			file: item.file,
-			fgHex,
-			bgHex,
-			wcagRatio: check.ratio,
-			apcaLc: check.apcaLc,
-			passWcag: check.ratio >= DEFAULT_MIN_RATIO,
-			passApca: check.apcaLc >= 60,
-			roleTag: item.roleTag
-		});
-	}
-	const total = pairs.length;
-	const passWcag = pairs.filter((p) => p.passWcag).length;
-	const failWcag = total - passWcag;
-	const passApca = pairs.filter((p) => p.passApca).length;
-	const failApca = total - passApca;
-	const avgRatio = total > 0 ? Number((pairs.reduce((sum, p) => sum + p.wcagRatio, 0) / total).toFixed(2)) : 0;
-	return {
-		timestamp: (/* @__PURE__ */ new Date()).toISOString(),
-		pairs,
-		summary: {
-			total,
-			passWcag,
-			failWcag,
-			passApca,
-			failApca,
-			avgRatio
-		}
-	};
-}
-function renderPreAuditMarkdown(baseline) {
-	const lines = [
-		"# Pre-Audit Baseline Report (Production Contrast Debt)",
-		"",
-		"## Executive Summary",
-		`- Evaluated Production Pairs: ${baseline.summary.total}`,
-		`- WCAG 2.1 AA (≥ ${DEFAULT_MIN_RATIO}:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
-		`- APCA (|Lc| ≥ 60): ${baseline.summary.passApca} PASS, ${baseline.summary.failApca} FAIL`,
-		`- Average Contrast Ratio: ${baseline.summary.avgRatio}:1`,
-		"",
-		"## Evaluated Production Pairs",
-		"| Selector | File | Foreground | Background | WCAG Ratio | APCA | Status |",
-		"| :--- | :--- | :--- | :--- | :--- | :--- | :--- |"
-	];
-	for (const p of baseline.pairs) {
-		const status = p.passWcag ? "PASS" : "**FAIL**";
-		lines.push(`| \`${p.selector}\` | \`${p.file}\` | \`${p.fgHex}\` | \`${p.bgHex}\` | ${p.wcagRatio}:1 | ${p.apcaLc} | ${status} |`);
-	}
-	lines.push("");
-	return lines.join("\n");
-}
+//#endregion
+//#region src/shared/extract.ts
+/**
+* extract — scan an existing project (CSS/SCSS/JSON/JS/TS/HTML) for color,
+* font, and radius signals and write a candidate tokens.config.json.
+*
+* Extraction is evidence, not migration: nothing scanned is modified, and
+* the candidate must pass kami-design-tokens read-back before generation runs.
+* Sibling modules own the pieces: `extract-scan` (source scanning),
+* `extract-render` (rendered capture), `extract-compose` (spec composition),
+* `extract-baseline` (pre-audit baseline).
+*/
 async function extractSpec(opts) {
 	const { rootDir, url, htmlPath, outPath, auditBaseline = false, baselineOutPath, force = false, dryRun = false, log = console.log } = opts;
 	if (!existsSync(rootDir)) return {

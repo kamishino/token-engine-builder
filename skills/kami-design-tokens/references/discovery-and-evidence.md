@@ -29,7 +29,7 @@ Adapted from the kamiflow `design-system-tokens` Pass 0 discovery checklist; dec
 
 ## How extract scores candidates
 
-Read when interpreting extract output or questioning a candidate. Implemented in `src/shared/extract.ts` (builder repo); this file explains, never overrides.
+Read when interpreting extract output or questioning a candidate. Implemented in `src/shared/extract-scan.ts` and `src/shared/extract-compose.ts` (builder repo); this file explains, never overrides.
 
 ### Scan scope
 

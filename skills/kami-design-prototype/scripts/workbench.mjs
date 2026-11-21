@@ -37525,6 +37525,16 @@ function validateTierDependencies(tokens) {
 	}
 	return violations;
 }
+/**
+* The contract a sparse override leaf must satisfy against its baseline token:
+* the baseline exists, lives in the same tier, and keeps its type. Returns the
+* violation text (without a file prefix) or undefined when the override is valid.
+*/
+function overlayViolation(path, base, overlay) {
+	if (base === void 0) return `override "${path}" matches no baseline token`;
+	if (base.tier !== overlay.tier) return `override "${path}" belongs to ${base.tier} but is declared under ${overlay.tier}`;
+	if (base.type !== void 0 && overlay.type !== void 0 && base.type !== overlay.type) return `override "${path}" changes type from "${base.type}" to "${overlay.type}"`;
+}
 //#endregion
 //#region src/workbench/workbench-tokens.ts
 /**
@@ -37656,9 +37666,14 @@ function loadNamespace(rootDir, ns) {
 			const effective = new Map(flat);
 			for (const leaf of overrideLeaves) {
 				const base = byPath.get(leaf.path);
-				if (base === void 0) throw new Error(`${overridesRel}: override "${leaf.path}" matches no baseline token`);
-				if (base.tier !== leaf.tier) throw new Error(`${overridesRel}: override "${leaf.path}" belongs to ${base.tier} but is declared under ${leaf.tier}`);
-				if (base.$type !== void 0 && leaf.$type !== void 0 && base.$type !== leaf.$type) throw new Error(`${overridesRel}: override "${leaf.path}" changes type from "${base.$type}" to "${leaf.$type}"`);
+				const violation = overlayViolation(leaf.path, base === void 0 ? void 0 : {
+					tier: base.tier,
+					type: base.$type
+				}, {
+					tier: leaf.tier,
+					type: leaf.$type
+				});
+				if (violation !== void 0) throw new Error(`${overridesRel}: ${violation}`);
 				effective.set(leaf.path, {
 					value: leaf.$value,
 					tier: leaf.tier

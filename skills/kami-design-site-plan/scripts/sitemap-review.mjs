@@ -37622,6 +37622,16 @@ function setTokenLeaf(tree, segments, record) {
 	};
 }
 /**
+* The contract a sparse override leaf must satisfy against its baseline token:
+* the baseline exists, lives in the same tier, and keeps its type. Returns the
+* violation text (without a file prefix) or undefined when the override is valid.
+*/
+function overlayViolation(path, base, overlay) {
+	if (base === void 0) return `override "${path}" matches no baseline token`;
+	if (base.tier !== overlay.tier) return `override "${path}" belongs to ${base.tier} but is declared under ${overlay.tier}`;
+	if (base.type !== void 0 && overlay.type !== void 0 && base.type !== overlay.type) return `override "${path}" changes type from "${base.type}" to "${overlay.type}"`;
+}
+/**
 * Compose one appearance: shared primitive/semantic/component sources, then the
 * selected theme's sparse alias patches. Parsed/cache documents are never mutated.
 */
@@ -37659,12 +37669,14 @@ function loadTokenTree(tokensDir, options) {
 				tiers.set(leaf.path, file.tier);
 				continue;
 			}
-			if (base === void 0) throw new Error(`${file.path}: override "${leaf.path}" matches no baseline token`);
-			const ownerTier = tiers.get(leaf.path);
-			if (ownerTier !== file.tier) throw new Error(`${file.path}: override "${leaf.path}" belongs to ${ownerTier} but is declared under ${file.tier}`);
-			const baseType = base["$type"];
-			const overlayType = leaf.record["$type"];
-			if (typeof baseType === "string" && typeof overlayType === "string" && baseType !== overlayType) throw new Error(`${file.path}: override "${leaf.path}" changes type from "${baseType}" to "${overlayType}"`);
+			const violation = overlayViolation(leaf.path, base === void 0 ? void 0 : {
+				tier: tiers.get(leaf.path),
+				type: typeof base["$type"] === "string" ? base["$type"] : void 0
+			}, {
+				tier: file.tier,
+				type: typeof leaf.record["$type"] === "string" ? leaf.record["$type"] : void 0
+			});
+			if (violation !== void 0) throw new Error(`${file.path}: ${violation}`);
 			records.set(leaf.path, {
 				...base,
 				...leaf.record
