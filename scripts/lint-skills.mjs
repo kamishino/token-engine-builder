@@ -9,6 +9,10 @@
  *   - No README.md in skill directory; child entries ⊆ {scripts, templates, assets, examples, references, agents}.
  * - Plugin.json skills match src/skills directories.
  * - Flags documented in CLI COMMANDS appear in kami-design-tokens documentation.
+ * - Tier budgets: frontmatter description <= 300 chars, SKILL.md body <= 1200 words,
+ *   shared src/shared/templates/design-workspace/entry.md <= 600 words (checked once).
+ * - Every references/*.md opens with a "Read when ..." line; files over 100 lines carry "## Contents".
+ * - SKILL.md skeleton: a "## Rules" section, numbered "## <n>. " steps, each with a "**Done when**" line.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -113,6 +117,34 @@ export function runLint({ root = rootDir } = {}) {
           }
         }
       }
+      // Tier 3: every reference opens with a "Read when ..." line, and files
+      // over 100 lines carry a "## Contents" list.
+      if (existsSync(refsDir)) {
+        for (const sub of readdirSync(refsDir, { recursive: true, withFileTypes: true })) {
+          if (sub.isFile() && sub.name.endsWith('.md')) {
+            const parent = sub.parentPath ?? sub.path;
+            const fullPath = join(parent, sub.name);
+            const relPath = relative(skillDir, fullPath).replaceAll('\\', '/');
+            const normalized = readFileSync(fullPath, 'utf8').replace(/\r\n?/g, '\n');
+            const refLines = (
+              normalized.endsWith('\n') ? normalized.slice(0, -1) : normalized
+            ).split('\n');
+            const h1 = refLines.findIndex((line) => line.startsWith('# '));
+            const opener = refLines
+              .slice(h1 === -1 ? 0 : h1 + 1)
+              .find((line) => line.trim() !== '' && !line.startsWith('#'));
+            if (opener === undefined || !opener.startsWith('Read ')) {
+              fail(`${relPath}: must open with a "Read when ..." line saying when to load it`);
+            }
+            if (refLines.length > 100 && !refLines.some((line) => line === '## Contents')) {
+              fail(
+                `${relPath}: is ${refLines.length} lines; references over 100 lines need a "## Contents" list`,
+              );
+            }
+          }
+        }
+      }
+
       // Step citations in references must name an existing SKILL.md step heading.
       const stepTitles = new Map();
       for (const m of skillContent.matchAll(/^#{2,3} (\d+)\. (.+)$/gm)) {
@@ -217,6 +249,36 @@ export function runLint({ root = rootDir } = {}) {
         continue;
       }
 
+      // Skeleton: a "## Rules" section and numbered "## <n>. " steps, each
+      // closed by a "**Done when**" line before the next level-2 heading.
+      if (!/^## Rules$/m.test(skillContent)) {
+        fail('missing "## Rules" section');
+      }
+      const h2Indexes = [...skillContent.matchAll(/^## /gm)].map((heading) => heading.index);
+      const stepHeadings = [...skillContent.matchAll(/^## (\d+)\. (.+)$/gm)];
+      if (stepHeadings.length === 0) {
+        fail('no numbered "## <n>. " steps');
+      }
+      for (const step of stepHeadings) {
+        const nextH2 = h2Indexes.find((index) => index > step.index);
+        const section = skillContent.slice(step.index, nextH2 ?? skillContent.length);
+        if (!/^\*\*Done when\*\*/m.test(section)) {
+          fail(`step "${step[1]}. ${step[2]}" has no "**Done when**" line`);
+        }
+      }
+
+      // Tier budgets: 300 characters of description, 1200 words of body.
+      const bodyWords = skillContent
+        .slice(match.index + match[0].length)
+        .replace(/\r\n?/g, '\n')
+        .split(/\s+/)
+        .filter(Boolean).length;
+      if (bodyWords > 1200) {
+        fail(
+          `SKILL.md body is ${bodyWords} words; the tier-2 budget is 1200 (move conditional content to references/)`,
+        );
+      }
+
       const fields = new Map();
       for (const line of match[1].split('\n')) {
         const colon = line.indexOf(':');
@@ -234,6 +296,12 @@ export function runLint({ root = rootDir } = {}) {
 
       if (fields.get('name') !== entry.name) fail(`name is ${JSON.stringify(fields.get('name'))}`);
       if (!fields.get('description')) fail('description is missing or empty');
+      {
+        const unquoted = (fields.get('description') ?? '').replace(/^(["'])([\s\S]*)\1$/, '$2');
+        if (unquoted.length > 300) {
+          fail(`description is ${unquoted.length} characters; the tier-1 budget is 300`);
+        }
+      }
       if (!fields.get('license')) {
         fail('license is missing (Agent Skills spec optional field, required here)');
       } else if (fields.get('license') !== 'MIT') {
@@ -277,6 +345,20 @@ export function runLint({ root = rootDir } = {}) {
           fail(`relative link target "${target}" does not exist on disk`);
         }
       }
+    }
+  }
+
+  // The shared workspace entry is one tier-2 document; budget it once per run.
+  const sharedEntryPath = join(root, 'src', 'shared', 'templates', 'design-workspace', 'entry.md');
+  if (existsSync(sharedEntryPath)) {
+    const entryWords = readFileSync(sharedEntryPath, 'utf8')
+      .replace(/\r\n?/g, '\n')
+      .split(/\s+/)
+      .filter(Boolean).length;
+    if (entryWords > 600) {
+      failures.push(
+        `shared entry.md is ${entryWords} words; its budget is 600 (move detail to conventions.md)`,
+      );
     }
   }
 

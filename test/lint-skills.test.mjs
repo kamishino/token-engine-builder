@@ -83,11 +83,15 @@ allowed-tools: "Bash Read"
 
 Interface and implementation.
 
-## Process
+## Rules
 
-### 1. First Step
+- Keep the contract.
+
+## 1. First Step
+
 Do something.
-- **Done when**: Completed.
+
+**Done when**: Completed.
 
 ## Pre-Yield Checklist
 
@@ -104,7 +108,7 @@ test('runLint reports disallowed frontmatter key', () => {
     makeValidSkill(skillDir);
     writeFileSync(
       join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\ndeprecated: "Use something else"\n---\n\n## Architecture: Seams and Decoupling\n\n## Process\n\n### 1. Step\n- **Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
+      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\ndeprecated: "Use something else"\n---\n\n## Rules\n\n- Rule.\n\n## 1. Step\n\n**Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
       'utf8',
     );
     const failures = runLint({ root: dir });
@@ -123,7 +127,7 @@ test('runLint reports invalid license or compatibility format', () => {
     makeValidSkill(skillDir);
     writeFileSync(
       join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: Apache-2.0\ncompatibility: Node.js >=22.12\nallowed-tools: "Bash Read"\n---\n\n## Architecture: Seams and Decoupling\n\n## Process\n\n### 1. Step\n- **Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
+      `---\nname: demo\ndescription: 'Demo'\nlicense: Apache-2.0\ncompatibility: Node.js >=22.12\nallowed-tools: "Bash Read"\n---\n\n## Rules\n\n- Rule.\n\n## 1. Step\n\n**Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
       'utf8',
     );
     const failures = runLint({ root: dir });
@@ -141,7 +145,7 @@ test('runLint reports broken relative link target', () => {
     makeValidSkill(skillDir);
     writeFileSync(
       join(skillDir, 'SKILL.md'),
-      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\n---\n\n## Architecture: Seams and Decoupling\nSee [broken](references/nonexistent.md).\n\n## Process\n\n### 1. Step\n- **Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
+      `---\nname: demo\ndescription: 'Demo'\nlicense: MIT\ncompatibility: ">=node-22.12"\nallowed-tools: "Bash Read"\n---\n\n## Rules\n\n- Rule.\n\n## 1. Step\n\nSee [broken](references/nonexistent.md).\n\n**Done when**: done.\n\n## Pre-Yield Checklist\n- [ ] done\n`,
       'utf8',
     );
     const failures = runLint({ root: dir });
@@ -197,7 +201,11 @@ test('runLint reports orphan reference file not linked in SKILL.md', () => {
     makeValidSkill(skillDir);
     const refsDir = join(skillDir, 'references');
     mkdirSync(refsDir, { recursive: true });
-    writeFileSync(join(refsDir, 'extra.md'), '# Extra reference\n', 'utf8');
+    writeFileSync(
+      join(refsDir, 'extra.md'),
+      '# Extra reference\n\nRead when checking orphan detection.\n',
+      'utf8',
+    );
 
     const failures = runLint({ root: dir });
     assert.ok(
@@ -217,7 +225,11 @@ test('runLint reports linked reference containing forbidden style-spec literal',
     makeValidSkill(skillDir);
     const refsDir = join(skillDir, 'references');
     mkdirSync(refsDir, { recursive: true });
-    writeFileSync(join(refsDir, 'doc.md'), '# Doc\nUse style-spec for settings.\n', 'utf8');
+    writeFileSync(
+      join(refsDir, 'doc.md'),
+      '# Doc\n\nRead when checking literals.\n\nUse style-spec for settings.\n',
+      'utf8',
+    );
 
     // Link reference in SKILL.md to avoid orphan error
     const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
@@ -273,7 +285,7 @@ test('runLint reports forbidden Silent Triage literal in a linked reference', ()
     mkdirSync(refsDir, { recursive: true });
     writeFileSync(
       join(refsDir, 'doc.md'),
-      '# Doc\nRead during Phase 1 (Silent Triage) here.\n',
+      '# Doc\n\nRead during Phase 1 (Silent Triage) here.\n',
       'utf8',
     );
 
@@ -322,13 +334,25 @@ allowed-tools: "Bash Read"
 
 # Demo
 
+## Rules
+
+- Keep it ordinary.
+
 ## 1. Understand
+
+**Done when**: Understood.
 
 ## 2. Build
 
+**Done when**: Built.
+
 ## 3. Show
 
+**Done when**: Shown.
+
 ## 4. Iterate
+
+**Done when**: Iterated.
 
 Template: [assets/templates/index.html](assets/templates/index.html).
 `,
@@ -515,6 +539,168 @@ test('runLint accepts a matching step citation and Workspace first direction', (
     const failures = runLint({ root: dir });
     assert.ok(failures.every((f) => !f.includes('Workspace first procedure')));
     assert.ok(failures.every((f) => !f.includes('cites')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a description over the tier-1 budget', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-desc-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace("description: 'Valid Demo'", `description: '${'x'.repeat(301)}'`),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) => f.includes('description is 301 characters; the tier-1 budget is 300')),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a SKILL.md body over the tier-2 budget', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-body-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(join(skillDir, 'SKILL.md'), `${skillContent}\n${'word '.repeat(1201)}`, 'utf8');
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes('words; the tier-2 budget is 1200 (move conditional content to references/)'),
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a reference without a "Read when" opener', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-read-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const refsDir = join(skillDir, 'references');
+    mkdirSync(refsDir, { recursive: true });
+    writeFileSync(join(refsDir, 'plain.md'), '# Plain\n\nThis opens with prose.\n', 'utf8');
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'See [references/plain.md](references/plain.md).',
+      ),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes('references/plain.md: must open with a "Read when ..." line'),
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a reference over 100 lines without a Contents list', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-contents-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const refsDir = join(skillDir, 'references');
+    mkdirSync(refsDir, { recursive: true });
+    writeFileSync(
+      join(refsDir, 'long.md'),
+      ['# Long', '', 'Read when checking the contents rule.', ...Array(98).fill('line')].join('\n'),
+      'utf8',
+    );
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'See [references/long.md](references/long.md).',
+      ),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes(
+          'references/long.md: is 101 lines; references over 100 lines need a "## Contents" list',
+        ),
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a SKILL.md without a Rules section', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-rules-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace('## Rules\n\n- Keep the contract.\n\n', ''),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(failures.some((f) => f.includes('missing "## Rules" section')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a numbered step without a Done when line', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-donewhen-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace('**Done when**: Completed.\n\n', ''),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(failures.some((f) => f.includes('step "1. First Step" has no "**Done when**" line')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a shared entry.md over the 600-word budget once', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-entry-'));
+  try {
+    const sharedDir = join(dir, 'src', 'shared', 'templates', 'design-workspace');
+    mkdirSync(sharedDir, { recursive: true });
+    writeFileSync(join(sharedDir, 'entry.md'), `${'entry '.repeat(601)}\n`, 'utf8');
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes(
+          'shared entry.md is 601 words; its budget is 600 (move detail to conventions.md)',
+        ),
+      ),
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -329,6 +329,11 @@ test('syncSkillPackages ships shared UI and protocol to every skill that consume
     writeKamiUiFixture(kamiUi);
     mkdirSync(join(sharedTemplates, 'design-workspace'), { recursive: true });
     writeFileSync(join(sharedTemplates, 'design-workspace', 'entry.md'), '# entry\n', 'utf8');
+    writeFileSync(
+      join(sharedTemplates, 'design-workspace', 'conventions.md'),
+      '# conventions\n',
+      'utf8',
+    );
     mkdirSync(join(sharedTemplates, 'tokens'), { recursive: true });
     writeFileSync(join(sharedTemplates, 'tokens', 'seed.json'), '{}\n', 'utf8');
 
@@ -350,6 +355,11 @@ test('syncSkillPackages ships shared UI and protocol to every skill that consume
     }
     assert.ok(
       existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')),
+    );
+    assert.ok(
+      existsSync(
+        join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'conventions.md'),
+      ),
     );
     assert.ok(
       existsSync(

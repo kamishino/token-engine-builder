@@ -228,6 +228,33 @@ test('skill docs use one evidence vocabulary and point at its definition', () =>
   assert.ok(planning.includes('templates/design-workspace/entry.md'));
 });
 
+test('the shared workspace entry points at conventions.md, which owns folder roles', () => {
+  const sharedDir = join(repoRoot, 'src', 'shared', 'templates', 'design-workspace');
+  const entry = readFileSync(join(sharedDir, 'entry.md'), 'utf8');
+  assert.ok(entry.includes('conventions.md'), 'entry.md never names conventions.md');
+  const conventions = readFileSync(join(sharedDir, 'conventions.md'), 'utf8');
+  assert.ok(
+    conventions.includes('## Folder roles for new consumer artifacts'),
+    'conventions.md lost the folder-roles heading',
+  );
+});
+
+test('agents/openai.yaml short_description stays within its 60-character budget', () => {
+  for (const skill of readdirSync(join(repoRoot, 'src', 'skills'), { withFileTypes: true })) {
+    if (!skill.isDirectory()) continue;
+    const yaml = readFileSync(
+      join(repoRoot, 'src', 'skills', skill.name, 'agents', 'openai.yaml'),
+      'utf8',
+    );
+    const match = yaml.match(/^ {2}short_description:\s*(['"])([\s\S]*?)\1\s*$/m);
+    assert.ok(match, `${skill.name}/agents/openai.yaml has no quoted short_description`);
+    assert.ok(
+      match[2].length <= 60,
+      `${skill.name} short_description is ${match[2].length} characters (budget 60)`,
+    );
+  }
+});
+
 test('route state.tokens facts behind the tokens route instruction are real', () => {
   const empty = mkdtempSync(join(tmpdir(), 'route-state-empty-'));
   try {
