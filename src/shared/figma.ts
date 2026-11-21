@@ -7,9 +7,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { usageText } from './cli-flags.js';
 import { dtcgColorValue, oklchToHex, parseToOklch } from './colors.js';
-import { EXIT } from './exit-codes.js';
+import { EXIT, type ExitCode } from './exit-codes.js';
 import {
   assertSafeOutDir,
   checkTokensProvenance,
@@ -18,9 +17,8 @@ import {
   sha256Hex,
   writeTokensProvenance,
 } from './guard.js';
-import { fromCwd, getArg, hasFlag } from './paths.js';
 import { findTokenFiles, walkTokenLeaves, type JsonObject } from './tokens.js';
-import type { DtcgColorValue } from './types.js';
+import type { DtcgColorValue, Logger } from './types.js';
 
 function hexToFigmaRgb(hex: string): {
   rgb: { r: number; g: number; b: number; a: number };
@@ -316,104 +314,117 @@ export function fromFigmaFile(payload: unknown): {
 // -------------------------------------------------------------
 // 1. EXPORT: DTCG tokens -> Figma Variables JSON
 // -------------------------------------------------------------
-export function runFigma(argv = process.argv.slice(2)): number {
-  if (hasFlag(argv, '--help')) {
-    console.log(usageText('figma'));
-    return 0;
+export interface ExportFigmaOptions {
+  tokensDir: string;
+  outFile: string;
+  /** Path text printed in the success line; defaults to `outFile`. */
+  outLabel?: string | undefined;
+  log?: Logger | undefined;
+}
+
+export interface ExportFigmaResult {
+  code: ExitCode;
+  error?: string | undefined;
+  count?: number | undefined;
+}
+
+export function exportFigmaVariables(opts: ExportFigmaOptions): ExportFigmaResult {
+  const { tokensDir, outFile, outLabel = outFile, log = console.log } = opts;
+  if (!existsSync(tokensDir)) {
+    return { code: EXIT.USAGE, error: `tokens directory not found: ${tokensDir}` };
   }
 
-  const force = hasFlag(argv, '--force');
+  const files = findTokenFiles(tokensDir);
+  const collectionId = 'VariableCollectionId:1:1';
+  const defaultModeId = '1:0';
+  const loaded = loadTokenTrees(files);
+  for (const loss of loaded.losses) {
+    log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+  }
+  const { variables, losses } = dtcgTokensToFigma(loaded.trees, {
+    collectionId,
+    defaultModeId,
+  });
+  for (const loss of losses) {
+    log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+  }
+  const figmaPayload = toFigmaFile(variables, { collectionId, defaultModeId });
 
-  const toFigmaArg = getArg(argv, '--to-figma');
-  const fromFigmaArg = getArg(argv, '--from-figma');
-  const outArg = getArg(argv, '--out', toFigmaArg ? 'figma-variables.json' : 'tokens');
+  mkdirSync(dirname(outFile), { recursive: true });
+  writeFileSync(outFile, `${JSON.stringify(figmaPayload, null, 2)}\n`, 'utf8');
+  log(`exported ${variables.length} Figma variables → ${outLabel}`);
+  return { code: EXIT.OK, count: variables.length };
+}
 
-  if (!toFigmaArg && !fromFigmaArg) {
-    console.error('specify either --to-figma <tokens-dir> or --from-figma <figma-variables.json>');
-    return EXIT.USAGE;
+// -------------------------------------------------------------
+// 2. IMPORT: Figma Variables JSON -> DTCG tokens
+// -------------------------------------------------------------
+export interface ImportFigmaOptions {
+  figmaPath: string;
+  outTokensDir: string;
+  /** Directory the output path is validated against (the invoking process cwd). */
+  projectRoot: string;
+  /** Path text printed in the success line; defaults to `outTokensDir`. */
+  outLabel?: string | undefined;
+  force?: boolean | undefined;
+  log?: Logger | undefined;
+}
+
+export interface ImportFigmaResult {
+  code: ExitCode;
+  error?: string | undefined;
+}
+
+export function importFigmaVariables(opts: ImportFigmaOptions): ImportFigmaResult {
+  const {
+    figmaPath,
+    outTokensDir,
+    projectRoot,
+    outLabel = outTokensDir,
+    force = false,
+    log = console.log,
+  } = opts;
+  if (!existsSync(figmaPath)) {
+    return { code: EXIT.USAGE, error: `figma variables file not found: ${figmaPath}` };
   }
 
-  if (toFigmaArg) {
-    const tokensDir = fromCwd(toFigmaArg);
-    if (!existsSync(tokensDir)) {
-      console.error(`tokens directory not found: ${tokensDir}`);
-      return EXIT.USAGE;
-    }
-
-    const files = findTokenFiles(tokensDir);
-    const collectionId = 'VariableCollectionId:1:1';
-    const defaultModeId = '1:0';
-    const loaded = loadTokenTrees(files);
-    for (const loss of loaded.losses) {
-      console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-    }
-    const { variables, losses } = dtcgTokensToFigma(loaded.trees, {
-      collectionId,
-      defaultModeId,
-    });
-    for (const loss of losses) {
-      console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-    }
-    const figmaPayload = toFigmaFile(variables, { collectionId, defaultModeId });
-
-    const outFile = fromCwd(outArg);
-    mkdirSync(dirname(outFile), { recursive: true });
-    writeFileSync(outFile, `${JSON.stringify(figmaPayload, null, 2)}\n`, 'utf8');
-    console.log(`exported ${variables.length} Figma variables → ${outArg}`);
-    return EXIT.OK;
+  const { variables: vars, losses: payloadLosses } = fromFigmaFile(
+    JSON.parse(readFileSync(figmaPath, 'utf8')),
+  );
+  for (const loss of payloadLosses) {
+    log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
   }
 
-  if (fromFigmaArg) {
-    const figmaPath = fromCwd(fromFigmaArg);
-    if (!existsSync(figmaPath)) {
-      console.error(`figma variables file not found: ${figmaPath}`);
-      return EXIT.USAGE;
-    }
-
-    const { variables: vars, losses: payloadLosses } = fromFigmaFile(
-      JSON.parse(readFileSync(figmaPath, 'utf8')),
-    );
-    for (const loss of payloadLosses) {
-      console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-    }
-
-    if (vars.length === 0) {
-      console.error('no variables found in figma payload');
-      return EXIT.VALIDATION;
-    }
-
-    const outTokensDir = fromCwd(outArg);
-    const safeError = assertSafeOutDir(outTokensDir, process.cwd());
-    if (safeError !== null) {
-      console.error(safeError);
-      return EXIT.REFUSAL;
-    }
-
-    const { tokensTree: rootObj, losses } = figmaVariablesToDtcg(vars);
-    for (const loss of losses) {
-      console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-    }
-
-    const outPrimitive = join(outTokensDir, 'primitive');
-    const target = join(outPrimitive, 'figma-imported.tokens.json');
-    const tamper = existsSync(outTokensDir) ? checkTokensProvenance(outTokensDir) : null;
-    const decision = decideWrite({ paths: [target], tamper, force });
-    if (decision.kind === 'refuse') {
-      console.error(reportWriteRefusal(decision, outTokensDir, 'tokens'));
-      return EXIT.REFUSAL;
-    }
-    if (decision.replaces && force && tamper?.status !== 'absent') {
-      console.log('adopting existing tree: provenance manifest rewritten over the whole directory');
-    }
-
-    mkdirSync(outPrimitive, { recursive: true });
-    writeFileSync(target, `${JSON.stringify(rootObj, null, 2)}\n`, 'utf8');
-    writeTokensProvenance(outTokensDir, sha256Hex(readFileSync(figmaPath)));
-    console.log(
-      `imported ${vars.length} Figma variables → ${join(outArg, 'primitive/figma-imported.tokens.json')}`,
-    );
-    return EXIT.OK;
+  if (vars.length === 0) {
+    return { code: EXIT.VALIDATION, error: 'no variables found in figma payload' };
   }
 
-  return EXIT.OK;
+  const safeError = assertSafeOutDir(outTokensDir, projectRoot);
+  if (safeError !== null) {
+    return { code: EXIT.REFUSAL, error: safeError };
+  }
+
+  const { tokensTree: rootObj, losses } = figmaVariablesToDtcg(vars);
+  for (const loss of losses) {
+    log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+  }
+
+  const outPrimitive = join(outTokensDir, 'primitive');
+  const target = join(outPrimitive, 'figma-imported.tokens.json');
+  const tamper = existsSync(outTokensDir) ? checkTokensProvenance(outTokensDir) : null;
+  const decision = decideWrite({ paths: [target], tamper, force });
+  if (decision.kind === 'refuse') {
+    return { code: EXIT.REFUSAL, error: reportWriteRefusal(decision, outTokensDir, 'tokens') };
+  }
+  if (decision.replaces && force && tamper?.status !== 'absent') {
+    log('adopting existing tree: provenance manifest rewritten over the whole directory');
+  }
+
+  mkdirSync(outPrimitive, { recursive: true });
+  writeFileSync(target, `${JSON.stringify(rootObj, null, 2)}\n`, 'utf8');
+  writeTokensProvenance(outTokensDir, sha256Hex(readFileSync(figmaPath)));
+  log(
+    `imported ${vars.length} Figma variables → ${join(outLabel, 'primitive/figma-imported.tokens.json')}`,
+  );
+  return { code: EXIT.OK };
 }

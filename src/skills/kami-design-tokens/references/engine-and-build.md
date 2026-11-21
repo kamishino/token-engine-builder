@@ -150,6 +150,8 @@ For interchange limits and conversion expectations, read [figma-interoperability
 | `scaffold` | Companion formatter/linter/CSS configs | `--root`, `--formatter`, `--linter`, `--css`, `--force`, `--dry-run`, `--json` | 0, 2, 3 |
 | `figma` | Lossy import/export of Figma Variables JSON | `--to-figma`, `--from-figma`, `--out`, `--force` | 0, 2, 3, 5 |
 
+Flags are parsed strictly: an unknown, repeated, or valueless flag exits 2, and `--flag value` and `--flag=value` are equivalent.
+
 ---
 
 ## 9. UI library profiles

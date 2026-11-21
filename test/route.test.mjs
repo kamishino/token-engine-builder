@@ -4,10 +4,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runAudit } from '../src/shared/audit.ts';
+import { runAudit } from '../src/cli/commands/audit.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runGenerate } from '../src/shared/generate.ts';
-import { runRoute } from '../src/shared/route.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
+import { runRoute } from '../src/cli/commands/route.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 

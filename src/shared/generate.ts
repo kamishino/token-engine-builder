@@ -4,11 +4,9 @@
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { DEFAULT_MIN_RATIO } from './audit-policy.js';
-import { usageText } from './cli-flags.js';
-import { EXIT } from './exit-codes.js';
+import { EXIT, type ExitCode } from './exit-codes.js';
 import { assertSafeOutDir, specInputHash, writeTokensProvenance } from './guard.js';
-import { fromCwd, getArg, hasFlag, templatePath } from './paths.js';
+import { templatePath } from './paths.js';
 import { loadSpecOrError } from './spec.js';
 import { planTokenFiles, type PlannedTokenFile } from './token-plan.js';
 import type { Logger } from './types.js';
@@ -21,7 +19,7 @@ export interface GenerateTokensOptions {
 }
 
 export interface GenerateTokensResult {
-  code: number;
+  code: ExitCode;
   error?: string;
   specName?: string;
 }
@@ -102,34 +100,4 @@ export function generateTokens(opts: GenerateTokensOptions): GenerateTokensResul
   log(`generated 3-tier tokens for "${spec.name}" → ${outDir}`);
 
   return { code: EXIT.OK, specName: spec.name };
-}
-
-export function runGenerate(argv = process.argv.slice(2)): number {
-  if (hasFlag(argv, '--help')) {
-    console.log(usageText('generate'));
-    return 0;
-  }
-
-  const specPath = fromCwd(getArg(argv, '--spec', 'tokens.config.json'));
-  const outDir = fromCwd(getArg(argv, '--out', 'tokens'));
-  const dryRun = hasFlag(argv, '--dry-run');
-
-  const result = generateTokens({
-    specPath,
-    outDir,
-    dryRun,
-    log: console.log,
-  });
-
-  if (result.error) {
-    console.error(result.error);
-    return result.code;
-  }
-
-  if (!dryRun) {
-    const tokensOut = getArg(argv, '--out', 'tokens');
-    console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
-  }
-
-  return result.code;
 }

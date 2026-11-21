@@ -194,6 +194,51 @@ test('prototype freshness follows src/workbench without invalidating other skill
   }
 });
 
+test('CLI freshness follows src/cli without invalidating non-CLI skills', () => {
+  const rootDir = mkdtempSync(join(tmpdir(), 'build-engine-cli-'));
+  try {
+    const skills = [
+      'kami-design-guide',
+      'kami-design-prototype',
+      'kami-design-site-plan',
+      'kami-design-token-setup',
+      'kami-design-tokens',
+    ];
+    const sharedFile = join(rootDir, 'src', 'shared', 'types.ts');
+    const cliFile = join(rootDir, 'src', 'cli', 'index.ts');
+    mkdirSync(join(rootDir, 'src', 'shared'), { recursive: true });
+    mkdirSync(join(rootDir, 'src', 'cli'), { recursive: true });
+    writeFileSync(sharedFile, 'export type X = 1;\n', 'utf8');
+    writeFileSync(cliFile, 'export const cli = 1;\n', 'utf8');
+
+    for (const skill of skills) {
+      const packageRoot = join(rootDir, 'skills', skill);
+      mkdirSync(join(packageRoot, 'scripts'), { recursive: true });
+      writeFileSync(join(packageRoot, 'SKILL.md'), `# ${skill}\n`, 'utf8');
+      writeFileSync(join(packageRoot, 'scripts', 'entry.mjs'), `// ${skill}\n`, 'utf8');
+      const srcSkillDir = join(rootDir, 'src', 'skills', skill);
+      mkdirSync(srcSkillDir, { recursive: true });
+      writeFileSync(join(srcSkillDir, 'entry.ts'), `export const skill = '${skill}';\n`, 'utf8');
+      writeBuildStamp(rootDir, skill);
+    }
+
+    const staleSkills = () => skills.filter((skill) => isSkillStale(skill, { root: rootDir }));
+    assert.deepEqual(staleSkills(), []);
+
+    const past = new Date(Date.now() - 60_000);
+    const future = new Date(Date.now() + 60_000);
+
+    // A CLI adapter edit invalidates exactly the two token-engine skills.
+    utimesSync(cliFile, future, future);
+    assert.deepEqual(staleSkills(), ['kami-design-token-setup', 'kami-design-tokens']);
+
+    utimesSync(cliFile, past, past);
+    assert.deepEqual(staleSkills(), []);
+  } finally {
+    rmSync(rootDir, { recursive: true, force: true });
+  }
+});
+
 test('listSkills lists all directory names sorted', () => {
   const dir = mkdtempSync(join(tmpdir(), 'list-skills-test-'));
   try {

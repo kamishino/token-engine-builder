@@ -3,10 +3,10 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runAudit } from '../src/shared/audit.ts';
-import { runBuild } from '../src/shared/build.ts';
+import { runAudit } from '../src/cli/commands/audit.ts';
+import { runBuild } from '../src/cli/commands/build.ts';
 import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { resolveSystemPaths } from '../src/shared/system-state.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';

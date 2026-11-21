@@ -91,3 +91,21 @@ test('positionals are collected only when enabled', () => {
   assert.deepEqual(none.positionals, []);
   usageError(() => parseFlags(['stray'], FLAGS), 'unexpected argument: stray');
 });
+
+test('has and get reject undeclared flags with a plain Error', () => {
+  const parsed = parseFlags(['--name', 'ui'], FLAGS);
+  assert.throws(() => parsed.has('--undeclared'), {
+    name: 'Error',
+    message: 'flag not declared: --undeclared',
+  });
+  assert.throws(() => parsed.get('--undeclared'), {
+    name: 'Error',
+    message: 'flag not declared: --undeclared',
+  });
+  assert.throws(
+    () => parsed.has('--undeclared'),
+    (error) => !(error instanceof UsageError),
+  );
+  assert.equal(parsed.has('--force'), false);
+  assert.equal(parsed.get('--force'), undefined);
+});

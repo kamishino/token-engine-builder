@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runBuild } from '../src/shared/build.ts';
+import { runBuild } from '../src/cli/commands/build.ts';
 import { oklchToHex } from '../src/shared/colors.ts';
 import { guideFromSpec } from '../src/shared/compiler.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
@@ -71,7 +71,7 @@ test('runBuild supports --theme all, --selector, --package, and emits typed TS/J
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    const { runGenerate } = await import('../src/shared/generate.ts');
+    const { runGenerate } = await import('../src/cli/commands/generate.ts');
     runGenerate([
       '--spec',
       'src/shared/assets/tokens.config.example.json',
@@ -127,7 +127,7 @@ test('runBuild single theme succeeds from tokens directory outside process.cwd()
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    const { runGenerate } = await import('../src/shared/generate.ts');
+    const { runGenerate } = await import('../src/cli/commands/generate.ts');
     runGenerate([
       '--spec',
       'src/shared/assets/tokens.config.example.json',
@@ -152,8 +152,8 @@ test('runBuild single theme succeeds from tokens directory outside process.cwd()
 });
 
 test('runBuild refuses evidence audited below the explicitly requested policy', async () => {
-  const { runAudit } = await import('../src/shared/audit.ts');
-  const { runGenerate } = await import('../src/shared/generate.ts');
+  const { runAudit } = await import('../src/cli/commands/audit.ts');
+  const { runGenerate } = await import('../src/cli/commands/generate.ts');
   const { computeTreeHash } = await import('../src/shared/guard.ts');
   const { compileTokens } = await import('../src/shared/build.ts');
   const dir = mkdtempSync(join(tmpdir(), 'build-policy-'));

@@ -369,6 +369,9 @@ const TOOLCHAIN = [
   'package.json',
 ];
 
+/** The skills whose published package embeds the bundled `token-engine` CLI. */
+const CLI_BUNDLE_SKILLS = new Set(['kami-design-tokens', 'kami-design-token-setup']);
+
 /** Check if a built skill is stale relative to its sources or bundle bytes. */
 export function isSkillStale(skill, { root }) {
   const publishedMd = join(root, 'skills', skill, 'SKILL.md');
@@ -388,10 +391,15 @@ export function isSkillStale(skill, { root }) {
     skill === 'kami-design-prototype'
       ? newestMtime(join(root, 'src', 'workbench'))
       : Number.NEGATIVE_INFINITY;
+  // The token-engine CLI bundle ships inside the two token skills only.
+  const cliNewest = CLI_BUNDLE_SKILLS.has(skill)
+    ? newestMtime(join(root, 'src', 'cli'))
+    : Number.NEGATIVE_INFINITY;
   const sources = Math.max(
     newestMtime(join(root, 'src', 'skills', skill)),
     sharedNewest,
     workbenchNewest,
+    cliNewest,
   );
   const currentArtifactHash = computePackageHash(join(root, 'skills', skill));
   // Windows stamps mtimes from a coarser system tick than `Date.now()`, so a

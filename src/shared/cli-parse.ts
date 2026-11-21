@@ -96,9 +96,16 @@ export function parseFlags(
     }
   }
 
+  const declaredFlag = (flag: string): void => {
+    if (!declared.has(flag)) throw new Error(`flag not declared: ${flag}`);
+  };
   return {
-    has: (flag: string) => values.has(flag),
+    has: (flag: string) => {
+      declaredFlag(flag);
+      return values.has(flag);
+    },
     get: (flag: string) => {
+      declaredFlag(flag);
       const value = values.get(flag);
       return value === true ? undefined : value;
     },

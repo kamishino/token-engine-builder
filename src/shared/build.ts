@@ -5,9 +5,8 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { artifactNames, perThemeArtifactNames } from './artifacts.js';
 import { resolveAuditPolicy } from './audit-policy.js';
-import { usageText } from './cli-flags.js';
 import { buildMultiThemeTokens, buildTokens, verifyBuildOutputs } from './compiler.js';
-import { EXIT } from './exit-codes.js';
+import { EXIT, type ExitCode } from './exit-codes.js';
 import {
   assertSafeOutDir,
   checkAuditStamp,
@@ -16,7 +15,6 @@ import {
   publishCssOutputs,
   reportWriteRefusal,
 } from './guard.js';
-import { fromCwd, getArg, hasFlag } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS, type UiProfileId } from './profile-registry.js';
 import { loadSpecOrError } from './spec.js';
 import { loadTokenTree, tokensDirNotFound, tokenThemes, TOKEN_TIER_DIRS } from './tokens.js';
@@ -43,7 +41,7 @@ export interface CompileTokensOptions {
 }
 
 export interface CompileTokensResult {
-  code: number;
+  code: ExitCode;
   error?: string | undefined;
   artifacts?: string[] | undefined;
 }
@@ -299,50 +297,4 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
     for (const p of problems) log(`warning: ${p}`);
   }
   return { code: EXIT.OK, artifacts: emittedFiles };
-}
-
-export async function runBuild(argv = process.argv.slice(2)): Promise<number> {
-  if (hasFlag(argv, '--help')) {
-    console.log(usageText('build'));
-    return 0;
-  }
-
-  const tokensArg = getArg(argv, '--tokens', 'tokens');
-  const outArg = getArg(argv, '--out', 'build');
-  const theme = getArg(argv, '--theme', 'light');
-  const selector = getArg(argv, '--selector', ':root');
-  const formatArg = getArg(argv, '--format', 'all') as 'all' | 'css' | 'ts';
-  const hasPackage = hasFlag(argv, '--package');
-  const packageName = hasPackage ? getArg(argv, '--package') || 'tokens' : undefined;
-  const prefix = getArg(argv, '--prefix');
-  const force = hasFlag(argv, '--force');
-  const dryRun = hasFlag(argv, '--dry-run');
-  const visualizer = hasFlag(argv, '--visualizer');
-  const specArg = getArg(argv, '--spec');
-  const specPath = specArg !== undefined ? fromCwd(specArg) : undefined;
-  const profile = getArg(argv, '--profile');
-  const allowUnaudited = hasFlag(argv, '--allow-unaudited');
-
-  const result = await compileTokens({
-    tokensDir: fromCwd(tokensArg),
-    outDir: fromCwd(outArg),
-    theme,
-    selector,
-    format: formatArg,
-    packageName,
-    prefix,
-    profile,
-    force,
-    dryRun,
-    visualizer,
-    specPath,
-    allowUnaudited,
-    log: console.log,
-  });
-
-  if (result.error && result.code !== 0) {
-    console.error(result.error);
-  }
-
-  return result.code;
 }

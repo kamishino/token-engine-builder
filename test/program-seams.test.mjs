@@ -5,15 +5,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { runAudit } from '../src/shared/audit.ts';
-import { runBuild } from '../src/shared/build.ts';
-import { runDiagnose } from '../src/shared/diagnose.ts';
+import { runAudit } from '../src/cli/commands/audit.ts';
+import { runBuild } from '../src/cli/commands/build.ts';
+import { runDiagnose } from '../src/cli/commands/diagnose.ts';
+import { runExtract } from '../src/cli/commands/extract.ts';
+import { runFigma } from '../src/cli/commands/figma.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
+import { runRoute } from '../src/cli/commands/route.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runExtract } from '../src/shared/extract.ts';
-import { runFigma } from '../src/shared/figma.ts';
-import { runGenerate } from '../src/shared/generate.ts';
-import { getArg, isMainModule } from '../src/shared/paths.ts';
-import { runRoute } from '../src/shared/route.ts';
+import { isMainModule } from '../src/shared/paths.ts';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const engineEntry = join(repoRoot, 'src', 'cli', 'index.ts');
@@ -59,13 +59,6 @@ test('direct source execution still dispatches help', () => {
   );
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /Usage: token-engine/);
-});
-
-test('getArg returns value and treats adjacent flags as absence', () => {
-  assert.equal(getArg(['--spec', 'style.json'], '--spec'), 'style.json');
-  assert.equal(getArg(['--spec', '--force'], '--spec'), undefined);
-  assert.equal(getArg(['--spec', '--force'], '--spec', 'fallback.json'), 'fallback.json');
-  assert.equal(getArg(['--force'], '--spec', 'fallback.json'), 'fallback.json');
 });
 
 test('runGenerate, runAudit, runBuild, runExtract, runFigma execute through program seam', async () => {

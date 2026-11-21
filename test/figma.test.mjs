@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { EXIT } from '../src/shared/exit-codes.ts';
 import { checkTokensProvenance, sha256Hex, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
+import { runFigma } from '../src/cli/commands/figma.ts';
 import {
   dtcgTokensToFigma,
+  exportFigmaVariables,
   figmaVariablesToDtcg,
   fromFigmaFile,
+  importFigmaVariables,
   loadTokenTrees,
-  runFigma,
   toFigmaFile,
 } from '../src/shared/figma.ts';
 
@@ -206,6 +208,45 @@ test('runFigma from-figma import writes provenance and enforces --force on exist
     assert.equal(runFigma(['--from-figma', figmaJsonPath, '--out', outTokensDir]), EXIT.REFUSAL);
 
     assert.equal(runFigma(['--from-figma', figmaJsonPath, '--out', outTokensDir, '--force']), 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('exportFigmaVariables returns a result object with the variable count', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'figma-export-core-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    mkdirSync(join(tokensDir, 'primitive'), { recursive: true });
+    writeFileSync(
+      join(tokensDir, 'primitive', 'colors.tokens.json'),
+      JSON.stringify({ color: { primary: { $value: '#336699', $type: 'color' } } }),
+      'utf8',
+    );
+    const outFile = join(dir, 'figma-variables.json');
+    const result = exportFigmaVariables({ tokensDir, outFile, log: () => {} });
+    assert.equal(result.code, 0);
+    assert.equal(result.error, undefined);
+    assert.ok(typeof result.count === 'number' && result.count > 0);
+    assert.ok(existsSync(outFile));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('importFigmaVariables returns VALIDATION with the existing message on an empty payload', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'figma-import-core-'));
+  try {
+    const figmaPath = join(dir, 'figma.json');
+    writeFileSync(figmaPath, JSON.stringify({ meta: { variables: {} } }), 'utf8');
+    const result = importFigmaVariables({
+      figmaPath,
+      outTokensDir: join(dir, 'tokens'),
+      projectRoot: dir,
+      log: () => {},
+    });
+    assert.equal(result.code, EXIT.VALIDATION);
+    assert.equal(result.error, 'no variables found in figma payload');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

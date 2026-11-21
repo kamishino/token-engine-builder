@@ -10,7 +10,6 @@ import { basename, dirname, extname, join, relative } from 'node:path';
 import type { PreAuditBaseline, RawColorPair } from './audit-report.js';
 import { PRE_AUDIT_BASELINE_JSON, PRE_AUDIT_BASELINE_MD } from './audit-baseline.js';
 import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from './audit-policy.js';
-import { usageText } from './cli-flags.js';
 import { COLOR_NAME_PREFIXES, nearestColorName } from './color-names.js';
 import {
   buildHarmony,
@@ -20,9 +19,8 @@ import {
   oklchToHex,
   parseToOklch,
 } from './colors.js';
-import { EXIT } from './exit-codes.js';
+import { EXIT, type ExitCode } from './exit-codes.js';
 import { decideWrite } from './guard.js';
-import { fromCwd, getArg, hasFlag } from './paths.js';
 import { validateStyleSpec } from './spec.js';
 import type { Logger, OklchColor, StyleSpec } from './types.js';
 
@@ -710,43 +708,41 @@ export function renderPreAuditMarkdown(baseline: PreAuditBaseline): string {
 }
 
 export interface ExtractSpecOptions {
-  rootArg?: string | undefined;
-  urlArg?: string | undefined;
-  htmlArg?: string | undefined;
-  outArg?: string | undefined;
+  rootDir: string;
+  url?: string | undefined;
+  htmlPath?: string | undefined;
+  outPath: string;
   auditBaseline?: boolean | undefined;
-  outBaselineArg?: string | undefined;
+  baselineOutPath?: string | undefined;
   force?: boolean | undefined;
   dryRun?: boolean | undefined;
   log?: Logger | undefined;
 }
 
 export interface ExtractSpecResult {
-  code: number;
+  code: ExitCode;
   error?: string | undefined;
   spec?: StyleSpec | undefined;
 }
 
 export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpecResult> {
   const {
-    rootArg,
-    urlArg,
-    htmlArg,
-    outArg = 'tokens.config.json',
+    rootDir,
+    url,
+    htmlPath,
+    outPath,
     auditBaseline = false,
-    outBaselineArg,
+    baselineOutPath,
     force = false,
     dryRun = false,
     log = console.log,
   } = opts;
 
-  const outPath = fromCwd(outArg);
-  const rootDir = fromCwd(rootArg ?? '.');
-  if (rootArg !== undefined && !existsSync(rootDir)) {
+  if (!existsSync(rootDir)) {
     return { code: EXIT.USAGE, error: `root not found: ${rootDir}` };
   }
-  if (htmlArg !== undefined && !existsSync(fromCwd(htmlArg))) {
-    return { code: EXIT.USAGE, error: `html file not found: ${fromCwd(htmlArg)}` };
+  if (htmlPath !== undefined && !existsSync(htmlPath)) {
+    return { code: EXIT.USAGE, error: `html file not found: ${htmlPath}` };
   }
   if (!dryRun) {
     const decision = decideWrite({ paths: [outPath], tamper: null, force });
@@ -757,12 +753,12 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
   const state = createScanState();
   const scannedFiles: Array<{ text: string; file: string }> = [];
 
-  if (urlArg !== undefined || htmlArg !== undefined) {
-    const htmlContent = htmlArg === undefined ? undefined : readFileSync(fromCwd(htmlArg), 'utf8');
-    const sourceName = htmlArg === undefined ? (urlArg ?? 'rendered') : basename(fromCwd(htmlArg));
+  if (url !== undefined || htmlPath !== undefined) {
+    const htmlContent = htmlPath === undefined ? undefined : readFileSync(htmlPath, 'utf8');
+    const sourceName = htmlPath === undefined ? (url ?? 'rendered') : basename(htmlPath);
     const rendered = await scanRenderedTarget(
       {
-        ...(urlArg === undefined ? {} : { url: urlArg }),
+        ...(url === undefined ? {} : { url }),
         ...(htmlContent === undefined ? {} : { html: htmlContent }),
         sourceName,
       },
@@ -844,10 +840,8 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
 
   if (auditBaseline) {
     const baseline = extractColorPairs(scannedFiles);
-    const baselineJsonPath = outBaselineArg
-      ? fromCwd(outBaselineArg)
-      : join(dirname(outPath), PRE_AUDIT_BASELINE_JSON);
-    const baselineMdPath = outBaselineArg
+    const baselineJsonPath = baselineOutPath ?? join(dirname(outPath), PRE_AUDIT_BASELINE_JSON);
+    const baselineMdPath = baselineOutPath
       ? `${baselineJsonPath.replace(/\.json$/, '')}.md`
       : join(dirname(outPath), PRE_AUDIT_BASELINE_MD);
 
@@ -860,38 +854,4 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
 
   log('next: kami-design-tokens read-back (confirm or veto), then token-engine generate');
   return { code: EXIT.OK, spec };
-}
-
-export async function runExtract(argv = process.argv.slice(2)): Promise<number> {
-  if (hasFlag(argv, '--help')) {
-    console.log(usageText('extract'));
-    return 0;
-  }
-
-  const rootArg = getArg(argv, '--root');
-  const urlArg = getArg(argv, '--url');
-  const htmlArg = getArg(argv, '--html');
-  const outArg = getArg(argv, '--out', 'tokens.config.json');
-  const auditBaseline = hasFlag(argv, '--audit-baseline');
-  const outBaselineArg = getArg(argv, '--out-baseline');
-  const force = hasFlag(argv, '--force');
-  const dryRun = hasFlag(argv, '--dry-run');
-
-  const result = await extractSpec({
-    rootArg,
-    urlArg,
-    htmlArg,
-    outArg,
-    auditBaseline,
-    outBaselineArg,
-    force,
-    dryRun,
-    log: console.log,
-  });
-
-  if (result.error && result.code !== 0) {
-    console.error(result.error);
-  }
-
-  return result.code;
 }

@@ -842,16 +842,21 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       const res1 = runBundled('generate', ['--spec', 'spec.json', '--out', 'tokens'], dir);
       expectExit(res1, 0, 'generate 1');
 
-      // 2. Refuses to bootstrap into an existing tree, even with --force
-      for (const extra of [[], ['--force']]) {
-        const res = runBundled(
-          'generate',
-          ['--spec', 'spec.json', '--out', 'tokens', ...extra],
-          dir,
-        );
-        expectExit(res, 3, `generate refuse ${extra.join(' ') || '(no force)'}`);
-        expectContains(res.stderr, 'refusing to bootstrap into non-empty', 'bootstrap refusal');
-      }
+      // 2. Refuses to bootstrap into an existing tree; --force is not a
+      // generate flag, so strict parsing rejects it before any refusal
+      const resRefuse = runBundled(
+        'generate',
+        ['--spec', 'spec.json', '--out', 'tokens'],
+        dir,
+      );
+      expectExit(resRefuse, 3, 'generate refuse (no force)');
+      expectContains(resRefuse.stderr, 'refusing to bootstrap into non-empty', 'bootstrap refusal');
+      const resForce = runBundled(
+        'generate',
+        ['--spec', 'spec.json', '--out', 'tokens', '--force'],
+        dir,
+      );
+      expectExit(resForce, 2, 'generate refuse --force');
 
       // 3. Dry-run writes nothing
       const resDry = runBundled(

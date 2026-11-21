@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { inspectSystem, resolveSystemPaths } from '../src/shared/system-state.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';

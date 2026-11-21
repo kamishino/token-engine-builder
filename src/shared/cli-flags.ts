@@ -9,6 +9,8 @@ import type { FlagSpec } from './cli-parse.js';
 export interface CommandSpec {
   /** Replaces the generated usage line (multi-command or bespoke scripts). */
   usage?: string;
+  /** One-line description rendered in the top-level `Commands:` block. */
+  summary: string;
   flags: readonly FlagSpec[];
 }
 
@@ -29,6 +31,7 @@ export type CommandKey = (typeof COMMAND_KEYS)[number];
 
 export const COMMANDS: Record<CommandKey, CommandSpec> = {
   sync: {
+    summary: 'Audit the authored tree, then compile it',
     flags: [
       { flag: '--root', arg: '<dir>' },
       { flag: '--spec', arg: '<tokens.config.json>' },
@@ -36,7 +39,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
       { flag: '--out', arg: '<dir>' },
       { flag: '--theme', arg: 'light|dark|all' },
       { flag: '--selector', arg: '<css-selector>' },
-      { flag: '--package', arg: '[name]' },
+      { flag: '--package', arg: '[name]', optionalValue: true },
       { flag: '--baseline', arg: '<pre-audit-baseline.json>' },
       { flag: '--force' },
       { flag: '--dry-run' },
@@ -46,6 +49,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   init: {
+    summary: 'Detect codebase context and initialize tokens.config.json',
     flags: [
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--root', arg: '<dir>' },
@@ -55,6 +59,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   audit: {
+    summary: 'Verify WCAG 2.1 and APCA contrast floors and check audit stamps',
     flags: [
       { flag: '--tokens', arg: '<dir>' },
       { flag: '--theme', arg: '<name>|all' },
@@ -67,13 +72,14 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   build: {
+    summary: 'Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries',
     flags: [
       { flag: '--tokens', arg: '<dir>' },
       { flag: '--out', arg: '<dir>' },
       { flag: '--theme', arg: '<name>' },
       { flag: '--selector', arg: '<css-selector>' },
-      { flag: '--format', arg: '<css|ts|all>' },
-      { flag: '--package', arg: '[name]' },
+      { flag: '--format', arg: '<css|ts|all>', choices: ['css', 'ts', 'all'] },
+      { flag: '--package', arg: '[name]', optionalValue: true },
       { flag: '--prefix', arg: '<name>' },
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--profile', arg: '<id>' },
@@ -84,6 +90,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   extract: {
+    summary: 'Extract color and typography signals from existing CSS/code',
     flags: [
       { flag: '--root', arg: '<dir>' },
       { flag: '--url', arg: '<url>' },
@@ -96,6 +103,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   generate: {
+    summary: 'Bootstrap a new 3-tier token tree from an explicit recipe',
     flags: [
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--out', arg: '<tokens-dir>' },
@@ -103,29 +111,32 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     ],
   },
   scaffold: {
+    summary: 'Generate companion configs for Prettier, Biome, Stylelint, or Tailwind',
     flags: [
       { flag: '--root', arg: '<dir>' },
-      { flag: '--formatter', arg: 'prettier|biome|none' },
-      { flag: '--linter', arg: 'stylelint|eslint|none' },
-      { flag: '--css', arg: 'native|tailwind' },
+      { flag: '--formatter', arg: 'prettier|biome|none', choices: ['prettier', 'biome', 'none'] },
+      { flag: '--linter', arg: 'stylelint|eslint|none', choices: ['stylelint', 'eslint', 'none'] },
+      { flag: '--css', arg: 'native|tailwind', choices: ['native', 'tailwind'] },
       { flag: '--force' },
       { flag: '--dry-run' },
       { flag: '--json' },
     ],
   },
   route: {
+    summary: 'Inspect project state and recommend the next action',
     flags: [
       { flag: '--root', arg: '<dir>' },
       { flag: '--scaffold' },
-      { flag: '--formatter', arg: 'prettier|biome|none' },
-      { flag: '--linter', arg: 'stylelint|eslint|none' },
-      { flag: '--css', arg: 'native|tailwind' },
+      { flag: '--formatter', arg: 'prettier|biome|none', choices: ['prettier', 'biome', 'none'] },
+      { flag: '--linter', arg: 'stylelint|eslint|none', choices: ['stylelint', 'eslint', 'none'] },
+      { flag: '--css', arg: 'native|tailwind', choices: ['native', 'tailwind'] },
       { flag: '--json' },
       { flag: '--force' },
       { flag: '--dry-run' },
     ],
   },
   diagnose: {
+    summary: 'Evaluate design system health, find holes, and report next actions',
     flags: [
       { flag: '--root', arg: '<dir>' },
       { flag: '--spec', arg: '<tokens.config.json>' },
@@ -139,6 +150,7 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     token-engine figma --to-figma <tokens-dir> --out <figma-variables.json> [--force]
   Import from Figma:
     token-engine figma --from-figma <figma-variables.json> --out <tokens-dir> [--force]`,
+    summary: 'Import from or export to Figma Variables REST format',
     flags: [
       { flag: '--to-figma', arg: '<tokens-dir>' },
       { flag: '--from-figma', arg: '<figma-variables.json>' },

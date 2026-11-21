@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { specInputHash, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
 import { loadStyleSpec } from '../src/shared/spec.ts';
 

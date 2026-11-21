@@ -3,14 +3,11 @@ import { join } from 'node:path';
 import { REQUIRED_ARTIFACT_NAMES } from './artifacts.js';
 import { evaluateAudit } from './audit-report.js';
 import { resolveAuditPolicy } from './audit-policy.js';
-import { usageText } from './cli-flags.js';
 import { verifyBuildOutputs } from './compiler.js';
-import { fromCwd, getArg, hasFlag, resolveSkillPathPlaceholders } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
 import {
   inspectSystem,
-  resolveSystemPaths,
   type SystemPaths,
   type SystemState,
 } from './system-state.js';
@@ -377,32 +374,4 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     nextActions,
     ...(auditSummary !== undefined ? { audit: auditSummary } : {}),
   };
-}
-
-export function runDiagnose(argv = process.argv.slice(2)): number {
-  if (hasFlag(argv, '--help')) {
-    console.log(usageText('diagnose'));
-    return 0;
-  }
-
-  const root = fromCwd(getArg(argv, '--root', '.'));
-  const specArg = getArg(argv, '--spec');
-  const tokensArg = getArg(argv, '--tokens');
-  const buildArg = getArg(argv, '--build');
-
-  const overrides: Partial<SystemPaths> = {
-    ...(specArg !== undefined ? { spec: fromCwd(specArg) } : {}),
-    ...(tokensArg !== undefined ? { tokens: fromCwd(tokensArg) } : {}),
-    ...(buildArg !== undefined ? { build: fromCwd(buildArg) } : {}),
-  };
-
-  const paths = resolveSystemPaths(root, overrides);
-  const diagnosis = diagnoseDesignSystem(root, paths);
-  const nextActions = diagnosis.nextActions.map((action) =>
-    action.command === undefined
-      ? action
-      : { ...action, command: resolveSkillPathPlaceholders(action.command, import.meta.url) },
-  );
-  console.log(JSON.stringify({ ...diagnosis, nextActions }, null, 2));
-  return 0;
 }

@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { evaluateAudit } from '../src/shared/audit-report.ts';
-import { auditTokens, runAudit } from '../src/shared/audit.ts';
+import { runAudit } from '../src/cli/commands/audit.ts';
+import { auditTokens } from '../src/shared/audit.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { checkAuditStamp } from '../src/shared/guard.ts';
 
 test('runAudit fails closed on empty tokens directory and writes no stamp', () => {

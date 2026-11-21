@@ -6,7 +6,7 @@ import test from 'node:test';
 import { GOLD_PAIRS } from '../scripts/sample-css.mjs';
 import { oklchToHex, parseToOklch } from '../src/shared/colors.ts';
 import { loadThemeTokens, ResolvedDictionary } from '../src/shared/compiler.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { profileFileName, UI_PROFILE_IDS } from '../src/shared/profile-registry.ts';
 import { SEMANTIC_ROLE_PATHS } from '../src/shared/roles.ts';
 import { buildUiProfile, renderProfile } from '../src/shared/ui-profiles.ts';

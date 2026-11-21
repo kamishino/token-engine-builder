@@ -109,21 +109,6 @@ export function resolveSkillPathPlaceholders(command: string, importMetaUrl: str
   });
 }
 
-/** `--flag value` lookup; returns `fallback` when absent. */
-export function getArg(argv: string[], flag: string): string | undefined;
-export function getArg(argv: string[], flag: string, fallback: string): string;
-export function getArg(argv: string[], flag: string, fallback?: string): string | undefined {
-  const index = argv.indexOf(flag);
-  if (index === -1) return fallback;
-  const next = argv[index + 1];
-  if (next === undefined || next.startsWith('--')) return fallback;
-  return next;
-}
-
-export function hasFlag(argv: string[], flag: string): boolean {
-  return argv.includes(flag);
-}
-
 /** Resolve a user-supplied path against cwd (outputs/specs are cwd-relative by design). */
 export function fromCwd(path: string): string {
   return resolve(process.cwd(), path);

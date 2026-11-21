@@ -4,8 +4,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runDiagnose } from '../src/shared/diagnose.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runDiagnose } from '../src/cli/commands/diagnose.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { renderKamiTemplate } from '../src/shared/ui.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';

@@ -12,7 +12,7 @@ import {
   themeSelector,
   verifyGeneratedFiles,
 } from '../src/shared/compiler.ts';
-import { runGenerate } from '../src/shared/generate.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { loadTokenTree } from '../src/shared/tokens.ts';
 
 test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visualizer', async () => {
