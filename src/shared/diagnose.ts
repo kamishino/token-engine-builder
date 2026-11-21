@@ -367,7 +367,10 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
       reason: 'verify WCAG 2.1 and APCA contrast floors and record passing audit evidence',
     });
-  } else if (state.build.status === 'missing' || state.build.artifacts.length < 4) {
+  } else if (
+    state.build.status === 'missing' ||
+    REQUIRED_BUILD_ARTIFACTS.some((name) => !state.build.artifacts.includes(name))
+  ) {
     nextActions.push({
       skill: 'build',
       command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,

@@ -226,3 +226,26 @@ test('diagnoseDesignSystem build advice names the inspected token and build path
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('diagnoseDesignSystem recommends a rebuild when a required artifact is missing from a mostly complete build', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'diag-missing-required-'));
+  try {
+    const tokensDir = join(dir, 'tokens');
+    const buildDir = join(dir, 'build');
+    assert.equal(runGenerate(['--spec', exampleSpec, '--out', tokensDir]), 0);
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    assert.equal(await runBuild(['--tokens', tokensDir, '--out', buildDir, '--theme', 'all']), 0);
+    rmSync(join(buildDir, 'DESIGN.md'));
+
+    const paths = resolveSystemPaths(dir, { tokens: tokensDir, build: buildDir });
+    const diagnosis = diagnoseDesignSystem(dir, paths);
+
+    assert.ok(diagnosis.findings.some((f) => f.id === 'build-incomplete'));
+    assert.ok(
+      diagnosis.nextActions.some((a) => a.skill === 'build'),
+      `expected a build next action, got: ${diagnosis.nextActions.map((a) => a.skill).join(', ')}`,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
