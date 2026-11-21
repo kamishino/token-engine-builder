@@ -345,3 +345,61 @@ export function websitePlanMetadata(plan: WebsitePlan): WebsitePlanMetadata {
     planRevision: createHash('sha256').update(canonical).digest('hex'),
   };
 }
+
+export interface WebsitePlanSummary {
+  planRevision: string;
+  title: string;
+  entry: string;
+  /** required = required internal pages; optional = pages with required false; external = pages with an `external` boundary. */
+  pages: { total: number; required: number; optional: number; external: number };
+  /** Required internal page ids grouped by `type`; types in first-appearance order, ids in plan order. */
+  requiredByType: Array<{ type: string; pageIds: string[] }>;
+  externalPageIds: string[];
+  /** Journeys in plan order. */
+  flows: Array<{
+    id: string;
+    label: string;
+    pageIds: string[];
+    success: string;
+    requiredStates: string[];
+  }>;
+  trialPageIds: string[];
+}
+
+/** Deterministic structural facts a handoff states; computed from the validated plan only. */
+export function summarizeWebsitePlan(plan: WebsitePlan): WebsitePlanSummary {
+  // A WebsitePlanMetadata input would hash its own planRevision annotation;
+  // the validated fields alone are canonical.
+  const validated = { ...(plan as WebsitePlan & { planRevision?: string }) };
+  delete validated.planRevision;
+  const byType = new Map<string, string[]>();
+  for (const page of plan.pages) {
+    if (page.external !== undefined || !page.required) continue;
+    const ids = byType.get(page.type) ?? [];
+    if (ids.length === 0) byType.set(page.type, ids);
+    ids.push(page.id);
+  }
+  return {
+    planRevision: websitePlanMetadata(validated).planRevision,
+    title: plan.title,
+    entry: plan.entry,
+    pages: {
+      total: plan.pages.length,
+      required: plan.pages.filter((page) => page.external === undefined && page.required).length,
+      optional: plan.pages.filter((page) => !page.required).length,
+      external: plan.pages.filter((page) => page.external !== undefined).length,
+    },
+    requiredByType: [...byType].map(([type, pageIds]) => ({ type, pageIds })),
+    externalPageIds: plan.pages
+      .filter((page) => page.external !== undefined)
+      .map((page) => page.id),
+    flows: plan.flows.map((flow) => ({
+      id: flow.id,
+      label: flow.label,
+      pageIds: [...flow.pageIds],
+      success: flow.success,
+      requiredStates: flow.requiredStates === undefined ? [] : [...flow.requiredStates],
+    })),
+    trialPageIds: [...plan.trialPageIds],
+  };
+}

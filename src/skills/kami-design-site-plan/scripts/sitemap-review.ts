@@ -1,23 +1,33 @@
 /**
- * kami-design-site-plan review command: `scaffold`, `build`, `serve` and
- * `export` for an organized sitemap review workspace.
+ * kami-design-site-plan review command: `inspect`, `scaffold`, `build`,
+ * `serve` and `export` for an organized sitemap review workspace.
  *
- * Scaffold copies editable presentation sources, build regenerates disposable
- * public output, serve runs the live local review, and export writes immutable
- * snapshots. None of these commands write the website plan or Git state.
+ * Inspect prints a plan's revision and structural facts without touching a
+ * workspace. Scaffold copies editable presentation sources, build regenerates
+ * disposable public output, serve runs the live local review, and export
+ * writes immutable snapshots. None of these commands write the website plan
+ * or Git state.
  */
 import { parseFlags, type FlagSpec, type ParsedFlags } from '../../../shared/cli-parse.js';
 import { EXIT } from '../../../shared/exit-codes.js';
 import { closeOnSignal } from '../../../shared/local-server.js';
 import { fromCwd, isMainModule, skillRoot } from '../../../shared/paths.js';
+import {
+  summarizeWebsitePlan,
+  type WebsitePlanMetadata,
+} from '../../../shared/website-plan.js';
 import { SitemapReviewError } from './lib/review.js';
-import { buildReviewWorkspace, exportSitemapReview, scaffoldReviewWorkspace } from './lib/review-workspace.js';
+import { buildReviewWorkspace, exportSitemapReview, readPlan, scaffoldReviewWorkspace } from './lib/review-workspace.js';
 import { startSitemapReview } from './lib/review-server.js';
 
 export const SITEMAP_REVIEW_USAGE = [
-  'Usage: sitemap-review.mjs <scaffold|build|serve|export|--help> [options]',
+  'Usage: sitemap-review.mjs <inspect|scaffold|build|serve|export|--help> [options]',
   '',
   'Commands:',
+  '  inspect --plan <file.md> [--json]',
+  '      Print the plan revision and the structural facts a handoff states:',
+  '      page counts, required pages by type, journeys and the representative',
+  '      set. Read-only: writes nothing and needs no review workspace.',
   '  scaffold --plan <file.md> [--workspace <hub>] [--name <kebab-name>]',
   '      Copy editable presentation sources for the plan into',
   '      <hub>/plans/<name>/review/ (default hub is cwd-relative',
@@ -41,6 +51,10 @@ export const SITEMAP_REVIEW_USAGE = [
   '',
 ].join('\n');
 
+const INSPECT_FLAGS: readonly FlagSpec[] = [
+  { flag: '--plan', arg: '<file.md>', required: true },
+  { flag: '--json' },
+];
 const SCAFFOLD_FLAGS: readonly FlagSpec[] = [
   { flag: '--plan', arg: '<file.md>', required: true },
   { flag: '--workspace', arg: '<hub>' },
@@ -73,6 +87,51 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
     rest.includes('--help')
   ) {
     console.log(SITEMAP_REVIEW_USAGE);
+    return EXIT.OK;
+  }
+
+  if (command === 'inspect') {
+    let parsed: ParsedFlags;
+    try {
+      parsed = parseFlags(rest, INSPECT_FLAGS, { command: 'inspect' });
+    } catch (error) {
+      return report(error);
+    }
+    const planAbs = fromCwd(parsed.get('--plan') as string);
+    let plan: WebsitePlanMetadata;
+    try {
+      plan = readPlan(planAbs);
+    } catch (error) {
+      return report(error);
+    }
+    const summary = summarizeWebsitePlan(plan);
+    if (parsed.has('--json')) {
+      console.log(JSON.stringify({ plan: planAbs, ...summary }, null, 2));
+      return EXIT.OK;
+    }
+    console.log(`plan: ${planAbs}`);
+    console.log(`revision: ${summary.planRevision}`);
+    console.log(`title: ${summary.title}`);
+    console.log(`entry: ${summary.entry}`);
+    console.log(
+      `pages: ${summary.pages.total} total (${summary.pages.required} required, ${summary.pages.optional} optional, ${summary.pages.external} external boundaries)`,
+    );
+    console.log('required by type:');
+    for (const group of summary.requiredByType) {
+      console.log(`  ${group.type}: ${group.pageIds.join(', ')}`);
+    }
+    console.log(
+      `external boundaries: ${summary.externalPageIds.length === 0 ? 'none' : summary.externalPageIds.join(', ')}`,
+    );
+    console.log('journeys:');
+    for (const flow of summary.flows) {
+      console.log(`  ${flow.id} (${flow.label}): ${flow.pageIds.join(' > ')}`);
+      console.log(`    success: ${flow.success}`);
+      if (flow.requiredStates.length > 0) {
+        console.log(`    blocking states: ${flow.requiredStates.join('; ')}`);
+      }
+    }
+    console.log(`representative set: ${summary.trialPageIds.join(', ')}`);
     return EXIT.OK;
   }
 

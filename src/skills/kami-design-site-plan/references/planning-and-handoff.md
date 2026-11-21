@@ -58,7 +58,7 @@ Build validation refuses malformed JSON, more than one block, duplicate or malfo
 
 The confirmed plan is the structural authority. Hand off with a design-handoff entry shaped by the packaged `templates/design-workspace/handoff.md` resource, and include:
 
-- The plan path, its revision, and the structural approval evidence.
+- The plan path, its revision as printed by `sitemap-review.mjs inspect`, and the structural approval evidence.
 - Required page IDs grouped by type, with ownership.
 - The representative set for the first style trial.
 - Each journey's success condition and blocking states.

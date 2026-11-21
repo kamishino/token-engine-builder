@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -14,6 +15,11 @@ import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { syncSkillPackages } from '../scripts/build-engine.mjs';
 import { EXIT } from '../src/shared/exit-codes.ts';
+import {
+  readWebsitePlan,
+  summarizeWebsitePlan,
+  websitePlanMetadata,
+} from '../src/shared/website-plan.ts';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import {
   buildReviewWorkspace,
@@ -810,5 +816,90 @@ test('sitemap-review CLI accepts --flag=value and rejects unknown flags', async 
   } finally {
     console.log = originalLog;
     console.error = originalError;
+  }
+});
+
+const EXAMPLE_PLAN = join(
+  repoRoot,
+  'src',
+  'skills',
+  'kami-design-prototype',
+  'assets',
+  'examples',
+  'electronics-store',
+  'website-plan.md',
+);
+
+test('sitemap-review inspect prints the revision and structural facts', async () => {
+  const plan = readWebsitePlan(EXAMPLE_PLAN);
+  const summary = summarizeWebsitePlan(plan);
+  const revision = websitePlanMetadata(plan).planRevision;
+  const requiredCount = plan.pages.filter((p) => p.external === undefined && p.required).length;
+  const optionalCount = plan.pages.filter((p) => !p.required).length;
+  const externalCount = plan.pages.filter((p) => p.external !== undefined).length;
+  const lines = [];
+  const originalLog = console.log;
+  const originalError = console.error;
+  console.log = (msg) => lines.push(String(msg));
+  console.error = () => {};
+  try {
+    assert.equal(await runSitemapReview(['inspect', '--plan', EXAMPLE_PLAN]), 0);
+    assert.equal(await runSitemapReview(['inspect', '--plan', 'missing-plan.md']), EXIT.VALIDATION);
+    assert.equal(await runSitemapReview(['inspect']), 2);
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
+  }
+  assert.ok(lines.includes(`plan: ${resolve(EXAMPLE_PLAN)}`));
+  assert.ok(lines.includes(`revision: ${revision}`));
+  assert.ok(lines.includes(`title: ${summary.title}`));
+  assert.ok(lines.includes(`entry: ${summary.entry}`));
+  assert.ok(
+    lines.includes(
+      `pages: ${plan.pages.length} total (${requiredCount} required, ${optionalCount} optional, ${externalCount} external boundaries)`,
+    ),
+  );
+  assert.ok(lines.includes(`representative set: ${plan.trialPageIds.join(', ')}`));
+});
+
+test('sitemap-review inspect --json emits the summary object', async () => {
+  const plan = readWebsitePlan(EXAMPLE_PLAN);
+  const summary = summarizeWebsitePlan(plan);
+  const lines = [];
+  const originalLog = console.log;
+  console.log = (msg) => lines.push(String(msg));
+  try {
+    assert.equal(await runSitemapReview(['inspect', '--plan', EXAMPLE_PLAN, '--json']), 0);
+  } finally {
+    console.log = originalLog;
+  }
+  assert.equal(lines.length, 1);
+  const output = JSON.parse(lines[0]);
+  assert.equal(output.plan, resolve(EXAMPLE_PLAN));
+  assert.equal(output.planRevision, summary.planRevision);
+  assert.deepEqual(output.pages, summary.pages);
+  assert.deepEqual(output.requiredByType, summary.requiredByType);
+  assert.deepEqual(output.flows, summary.flows);
+});
+
+test('sitemap-review inspect is read-only and writes nothing to cwd', async () => {
+  const empty = mkdtempSync(join(tmpdir(), 'review-inspect-cwd-'));
+  const previous = process.cwd();
+  try {
+    process.chdir(empty);
+    const originalLog = console.log;
+    const originalError = console.error;
+    console.log = () => {};
+    console.error = () => {};
+    try {
+      assert.equal(await runSitemapReview(['inspect', '--plan', EXAMPLE_PLAN]), 0);
+    } finally {
+      console.log = originalLog;
+      console.error = originalError;
+    }
+    assert.deepEqual(readdirSync(empty), []);
+  } finally {
+    process.chdir(previous);
+    rmSync(empty, { recursive: true, force: true });
   }
 });

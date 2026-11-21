@@ -182,7 +182,7 @@ function readText(abs: string, label: string): string {
   }
 }
 
-function readPlan(planAbs: string): WebsitePlanMetadata {
+export function readPlan(planAbs: string): WebsitePlanMetadata {
   let markdown: string;
   try {
     markdown = readFileSync(planAbs, 'utf8');

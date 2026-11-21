@@ -29,6 +29,7 @@ export const WORKBENCH_USAGE = [
   '      resolved from --toolchain or the workspace/ancestor node_modules.',
   '      --site-plan supplies the confirmed Markdown website plan whose typed',
   '      json block owns page and journey structure.',
+  '      Prints the bound plan path and revision.',
   '  serve --root <workspace> [--surface workbench|preview] [--port <0..65535>]',
   '      Serve the published public/ tree on 127.0.0.1. Preview mode exposes',
   '      only preview.html, the compiled pair and inventoried assets.',
@@ -242,6 +243,9 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
     try {
       const result = await buildWorkbench({ ...args });
       console.log(`workbench built with Vite ${result.viteVersion} → ${result.root}/public`);
+      if (result.sitePlan !== undefined) {
+        console.log(`bound site plan: ${result.sitePlan.path} (plan ${result.sitePlan.planRevision})`);
+      }
       return EXIT.OK;
     } catch (error) {
       if (error instanceof WorkbenchBuildError) {

@@ -461,6 +461,7 @@ export interface BuildWorkbenchResult {
   root: string;
   viteVersion: string;
   files: string[];
+  sitePlan?: { path: string; planRevision: string } | undefined;
 }
 
 /**
@@ -492,16 +493,17 @@ export async function buildWorkbench(
   if (existsSync(publicDir)) validateWorkbenchOutput(publicDir);
 
   let sitePlan: WebsitePlanMetadata | null = null;
+  let sitePlanPath = '';
   if (options.sitePlan !== undefined) {
-    const planPath = resolve(options.sitePlan);
-    if (planPath.startsWith(join(srcDir, 'assets') + sep)) {
+    sitePlanPath = resolve(options.sitePlan);
+    if (sitePlanPath.startsWith(join(srcDir, 'assets') + sep)) {
       throw new WorkbenchBuildError(
         EXIT.USAGE,
-        `website plan "${planPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`,
+        `website plan "${sitePlanPath}" is inside src/assets, which the build publishes; keep the canonical plan outside served assets`,
       );
     }
     try {
-      sitePlan = websitePlanMetadata(readWebsitePlan(planPath));
+      sitePlan = websitePlanMetadata(readWebsitePlan(sitePlanPath));
     } catch (error) {
       throw new WorkbenchBuildError(
         EXIT.VALIDATION,
@@ -697,5 +699,12 @@ export async function buildWorkbench(
     );
   }
   rmSync(tmpParent, { recursive: true, force: true });
-  return { root, viteVersion: toolchain.version, files };
+  return {
+    root,
+    viteVersion: toolchain.version,
+    files,
+    ...(sitePlan === null
+      ? {}
+      : { sitePlan: { path: sitePlanPath, planRevision: sitePlan.planRevision } }),
+  };
 }

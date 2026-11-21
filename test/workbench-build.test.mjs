@@ -9,8 +9,9 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import test from 'node:test';
+import { readWebsitePlan, websitePlanMetadata } from '../src/shared/website-plan.ts';
 import { runWorkbench } from '../src/skills/kami-design-prototype/scripts/workbench.ts';
 import {
   buildWorkbench,
@@ -158,6 +159,11 @@ test('buildWorkbench publishes a plan-derived website bundle without the plan na
   try {
     const planPath = writePlan(root);
     const result = await buildWorkbench({ root, toolchain: repoRoot, sitePlan: planPath });
+    assert.equal(result.sitePlan?.path, resolve(planPath));
+    assert.equal(
+      result.sitePlan?.planRevision,
+      websitePlanMetadata(readWebsitePlan(planPath)).planRevision,
+    );
     const js = readFileSync(join(root, 'public', 'build', 'workbench.js'), 'utf8');
     assert.ok(js.includes('Plan site'));
     assert.ok(!js.includes('Narrative stays private'));
@@ -273,6 +279,7 @@ test('buildWorkbench publishes HTML, assets and the pair together under public/'
     writeText(root, 'src/assets/icons/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>\n');
     writeText(root, 'src/assets/notes/readme.txt', 'hello\n');
     const result = await buildWorkbench({ root, toolchain: repoRoot });
+    assert.equal(result.sitePlan, undefined);
     assert.equal(result.viteVersion, '8.3.4');
     assert.deepEqual(result.files, [
       '.workbench-output.json',
@@ -508,6 +515,36 @@ test('validateWorkbenchOutput rejects unsafe marker paths and owner mismatch', a
     );
     writeFileSync(markerPath, original, 'utf8');
     assert.deepEqual(validateWorkbenchOutput(join(root, 'public')), JSON.parse(original).files);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('workbench CLI build prints the bound plan path and revision', async () => {
+  const root = makeWebsiteWorkspace();
+  try {
+    const planPath = writePlan(root);
+    const logs = [];
+    const originalLog = console.log;
+    console.log = (msg) => logs.push(String(msg));
+    try {
+      assert.equal(
+        await runWorkbench([
+          'build',
+          '--root',
+          root,
+          '--toolchain',
+          repoRoot,
+          '--site-plan',
+          planPath,
+        ]),
+        0,
+      );
+    } finally {
+      console.log = originalLog;
+    }
+    const revision = websitePlanMetadata(readWebsitePlan(planPath)).planRevision;
+    assert.ok(logs.includes(`bound site plan: ${resolve(planPath)} (plan ${revision})`));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -14,13 +14,14 @@ A connected, editable planning view of one website plan: revision-identified HTM
 Before running a command, state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
 
 ```sh
+node <skill-root>/scripts/sitemap-review.mjs inspect --plan <plan.md> [--json]
 node <skill-root>/scripts/sitemap-review.mjs scaffold --plan <plan.md> [--workspace <hub>] [--name <kebab-name>]
 node <skill-root>/scripts/sitemap-review.mjs build --root <review-workspace>
 node <skill-root>/scripts/sitemap-review.mjs serve --root <review-workspace>
 node <skill-root>/scripts/sitemap-review.mjs export --root <review-workspace> [--out <empty-directory>]
 ```
 
-`--plan`, `--workspace`, `--root`, and `--out` resolve from the current directory. The default hub is cwd-relative `.kami-design`; the review root is `<hub>/plans/<name>/review/`. `export` without `--out` writes to `<hub>/reviews/<name>/<full-reviewRevision>/`.
+`--plan`, `--workspace`, `--root`, and `--out` resolve from the current directory. `inspect` validates the plan and prints its revision and structural counts without creating or touching a workspace. The default hub is cwd-relative `.kami-design`; the review root is `<hub>/plans/<name>/review/`. `export` without `--out` writes to `<hub>/reviews/<name>/<full-reviewRevision>/`.
 
 Review names derive from the plan filename, so a proposal at `plans/proposals/<brief>.md` would collide with the baseline's `<brief>` review. Scaffold proposals with `--name <brief>-proposal`; reuse an existing matching proposal review instead of inventing a numbered alias or overwriting the baseline workspace.
 

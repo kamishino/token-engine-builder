@@ -82,7 +82,7 @@ The file path and structural approval are separate authorizations. An explicit r
 
 The initial proposed document was written before visualization in §4, at the agreed primary path (normally `.kami-design/site-plan.md`, or `.kami-design/plans/<brief>.md` when one project holds unrelated briefs), and its path recorded in the existing workspace index. Only after the human confirms structure, mark the document's structural status as confirmed, with the date and the decisions the human made. Keep unrelated files untouched; if the path exists, preserve content this change does not own. Keep unresolved items visibly open rather than silently deciding them.
 
-Then hand off: state the plan path, the confirmed required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; this skill builds planning views and content-region templates, not functioning application pages or consumer-brand prototypes.
+Then hand off: run `inspect` on the confirmed plan and state, as printed, the plan path, its revision, the required page count and types, the primary journey, and which pages form the representative set. If the human wants visual work, hand off to `kami-design-prototype` with that plan; this skill builds planning views and content-region templates, not functioning application pages or consumer-brand prototypes.
 
 Three kinds of change arrive here, and only the first two touch a plan:
 
@@ -95,7 +95,7 @@ Three kinds of change arrive here, and only the first two touch a plan:
 A prototype plan is a complete, independently approved snapshot of one experiment's structure. It is not a synchronized copy of the intended site, not an amendment, and never a production requirement.
 
 - Path: `.kami-design/plans/prototypes/<prototype-name>.md`, where `<prototype-name>` matches the owned experiment. An existing clearly owned experiment plan elsewhere is reused and indexed in place, never relocated implicitly; an unrelated occupied target stops that write branch for an ownership decision.
-- Schema: the same [templates/website-plan.md](templates/website-plan.md) and the same single typed block. Outside the block, state `Scope: prototype-only`, `Baseline: <path> @ <planRevision>`, `Prototype: <owned prototype path>`, what differs from the baseline and why, and that intended-site requirements and application adoption are unchanged. Links resolve relative to the file that contains them; index paths keep the hub-relative convention. Revisions are `websitePlanMetadata(readWebsitePlan(path)).planRevision`, never a timestamp or a whole-document hash.
+- Schema: the same [templates/website-plan.md](templates/website-plan.md) and the same single typed block. Outside the block, state `Scope: prototype-only`, `Baseline: <path> @ <planRevision>`, `Prototype: <owned prototype path>`, what differs from the baseline and why, and that intended-site requirements and application adoption are unchanged. Links resolve relative to the file that contains them; index paths keep the hub-relative convention. Revisions are the `revision` printed by `sitemap-review.mjs inspect --plan <file.md>`, never a timestamp, a whole-document hash or a hand-computed value.
 - Content: only the goals, destinations, journeys and external boundaries the experiment actually needs. Retained destinations keep their intended-site IDs; additions and omissions are explicit. The typed block alone owns this prototype's structure, and nothing propagates between it and the baseline automatically.
 - Approval: a prototype scope still needs a real human decision, recorded with date and decisions in its own Structural approval section. Proportional is the rule — a structured question and recorded answer is enough; the sitemap review workspace is optional when the human asks for it.
 - Representative set: `trialPageIds` stays the genuinely representative style sample. Do not inflate it to unlock demo routes; an approved demo whose scope differs is described by this plan, and the existing `website-overview` stage is complete once this plan's required internal destinations and flows work. Report coverage as "complete against prototype plan", never as complete intended-site coverage.
@@ -110,9 +110,10 @@ New destinations discovered later — during design exploration or implementatio
 
 ## Review workspaces
 
-Generate and publish the visual review with the packaged CLI:
+Inspect a plan, and generate and publish its visual review, with the packaged CLI:
 
 ```sh
+node <skill-root>/scripts/sitemap-review.mjs inspect --plan <file.md> [--json]
 node <skill-root>/scripts/sitemap-review.mjs scaffold --plan <file.md> [--workspace <hub>] [--name <kebab-name>]
 node <skill-root>/scripts/sitemap-review.mjs build --root <review-workspace>
 node <skill-root>/scripts/sitemap-review.mjs serve --root <review-workspace>
@@ -120,6 +121,8 @@ node <skill-root>/scripts/sitemap-review.mjs export --root <review-workspace> [-
 ```
 
 **Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
+
+`inspect` is read-only and needs no review workspace: it validates the plan and prints its revision, page counts, required pages by type, journeys and representative set. Use it whenever a plan revision or those counts must be stated; never tally them by hand.
 
 Scaffold copies editable presentation sources (styles, tokens, common patterns, per-type schematics) under `<hub>/plans/<name>/review/src/`, generates schematics for every internal plan type, builds disposable `public/` output, and links the review from the hub index. The plan itself is never created or edited by these commands; the default hub is cwd-relative `.kami-design`.
 

@@ -110,3 +110,34 @@ test('kami-design-tokens docs no longer tell agents to re-run generate on an aut
 test('sitemap-review serve usage mentions snapshot exports', () => {
   assert.ok(SITEMAP_REVIEW_USAGE.includes('snapshot exports'));
 });
+
+test('skill docs never cite agent-unrunnable plan helpers', () => {
+  const docs = walkFiles(join(repoRoot, 'src', 'skills'), (name) => name.endsWith('.md'));
+  for (const doc of docs) {
+    const content = readFileSync(doc, 'utf8');
+    assert.ok(
+      !content.includes('websitePlanMetadata('),
+      `${doc} cites websitePlanMetadata(), which agents cannot run`,
+    );
+    assert.ok(
+      !content.includes('readWebsitePlan('),
+      `${doc} cites readWebsitePlan(), which agents cannot run`,
+    );
+  }
+});
+
+test('sitemap-review.mjs commands cited in site-plan docs exist in usage', () => {
+  const docs = walkFiles(join(repoRoot, 'src', 'skills', 'kami-design-site-plan'), (name) =>
+    name.endsWith('.md'),
+  );
+  const firstLine = SITEMAP_REVIEW_USAGE.split('\n')[0];
+  for (const doc of docs) {
+    const content = readFileSync(doc, 'utf8');
+    for (const match of content.matchAll(new RegExp('sitemap-review\\.mjs ([a-z-]+)', 'g'))) {
+      assert.ok(
+        firstLine.includes(match[1]),
+        `${doc} cites "sitemap-review.mjs ${match[1]}", absent from the usage command list`,
+      );
+    }
+  }
+});

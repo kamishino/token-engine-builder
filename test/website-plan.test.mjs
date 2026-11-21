@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseWebsitePlan } from '../src/shared/website-plan.ts';
+import {
+  parseWebsitePlan,
+  summarizeWebsitePlan,
+  websitePlanMetadata,
+} from '../src/shared/website-plan.ts';
 
 const VALID = {
   kind: 'website-plan',
@@ -147,4 +151,65 @@ test('parseWebsitePlan refuses required field gaps', () => {
     doc({ ...VALID, pages: [{ ...VALID.pages[0], external: 'provider' }], flows: [] }),
     /external boundary that is not required|external boundary/,
   );
+});
+
+test('summarizeWebsitePlan reports counts, grouped types, flows and the trial set', () => {
+  const plan = parseWebsitePlan(
+    doc({
+      kind: 'website-plan',
+      schemaVersion: 1,
+      title: 'Summary site',
+      entry: 'home',
+      pages: [
+        { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
+        { id: 'about', label: 'About', type: 'landing', required: true, reason: 'Trust' },
+        { id: 'blog', label: 'Blog', type: 'listing', required: false, reason: 'Content' },
+        {
+          id: 'pay',
+          label: 'Pay',
+          type: 'checkout',
+          required: true,
+          reason: 'Provider',
+          external: 'Card provider',
+        },
+      ],
+      flows: [
+        { id: 'browse', label: 'Browse', pageIds: ['home', 'about'], success: 'Sees about' },
+        {
+          id: 'buy',
+          label: 'Buy',
+          pageIds: ['home', 'pay'],
+          success: 'Paid',
+          requiredStates: ['card declined'],
+        },
+      ],
+      trialPageIds: ['home', 'blog'],
+    }),
+    'plan.md',
+  );
+  assert.deepEqual(summarizeWebsitePlan(plan), {
+    planRevision: websitePlanMetadata(plan).planRevision,
+    title: 'Summary site',
+    entry: 'home',
+    pages: { total: 4, required: 2, optional: 1, external: 1 },
+    requiredByType: [{ type: 'landing', pageIds: ['home', 'about'] }],
+    externalPageIds: ['pay'],
+    flows: [
+      {
+        id: 'browse',
+        label: 'Browse',
+        pageIds: ['home', 'about'],
+        success: 'Sees about',
+        requiredStates: [],
+      },
+      {
+        id: 'buy',
+        label: 'Buy',
+        pageIds: ['home', 'pay'],
+        success: 'Paid',
+        requiredStates: ['card declined'],
+      },
+    ],
+    trialPageIds: ['home', 'blog'],
+  });
 });
