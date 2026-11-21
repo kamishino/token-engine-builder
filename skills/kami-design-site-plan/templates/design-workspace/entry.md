@@ -88,19 +88,19 @@ workspace.
 
 ## Folder roles for new consumer artifacts
 
-| Artifact                                                          | Path                                                  |
-| ----------------------------------------------------------------- | ----------------------------------------------------- |
-| Single primary plan                                               | `.kami-design/site-plan.md`                           |
-| Additional unrelated brief                                        | `.kami-design/plans/<brief>.md`                       |
-| Approved plan for one prototype's scope                           | `.kami-design/plans/prototypes/<prototype-name>.md`   |
-| Unapproved amendment                                              | `.kami-design/plans/proposals/<brief>.md`             |
-| Review root (authored `src/`, generated `public/`, `review.json`) | `.kami-design/plans/<name>/review/`                   |
-| Fixed review export                                               | `.kami-design/reviews/<name>/<reviewRevision>/`       |
-| Prototype (`src/`, `public/`, `reference-analysis.md`)            | `.kami-design/prototypes/<name>/`                     |
-| Generated client export                                           | `.kami-design/prototypes/<name>/exports/<timestamp>/` |
-| Scoped handoffs                                                   | `.kami-design/handoffs/`                              |
-| Project-local token engine                                        | `.kami-design/tools/token-engine/`                    |
-| Inactive history                                                  | `.kami-design/archive/`                               |
+| Artifact                                                                             | Path                                                  |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Single primary plan                                                                  | `.kami-design/site-plan.md`                           |
+| Additional unrelated brief                                                           | `.kami-design/plans/<brief>.md`                       |
+| Approved plan for one prototype's scope                                              | `.kami-design/plans/prototypes/<prototype-name>.md`   |
+| Unapproved amendment                                                                 | `.kami-design/plans/proposals/<brief>.md`             |
+| Review root (authored `src/`, generated `public/`, `review.json`)                    | `.kami-design/plans/<name>/review/`                   |
+| Fixed review export                                                                  | `.kami-design/reviews/<name>/<reviewRevision>/`       |
+| Prototype (`src/`, `public/`, `reference-analysis.md`, optional `revision-brief.md`) | `.kami-design/prototypes/<name>/`                     |
+| Generated client export                                                              | `.kami-design/prototypes/<name>/exports/<timestamp>/` |
+| Scoped handoffs                                                                      | `.kami-design/handoffs/`                              |
+| Project-local token engine                                                           | `.kami-design/tools/token-engine/`                    |
+| Inactive history                                                                     | `.kami-design/archive/`                               |
 
 Authored native application tokens, styles, and build outputs stay where the
 application owns them; the hub records their paths. Existing nonstandard

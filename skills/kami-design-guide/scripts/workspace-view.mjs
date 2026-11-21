@@ -398,23 +398,38 @@ var WORKSPACE_SECTIONS = {
 var APPLICATION_TARGET_FIELDS = [
 	{
 		label: "Status",
-		role: "status"
+		role: "status",
+		kind: "text"
 	},
 	{
 		label: "Authored token root",
-		role: "token-root"
+		role: "token-root",
+		kind: "path"
 	},
 	{
 		label: "Token engine",
-		role: "token-engine"
+		role: "token-engine",
+		kind: "path"
+	},
+	{
+		label: "Build command",
+		role: "build-command",
+		kind: "text"
 	},
 	{
 		label: "Derived outputs",
-		role: "derived-outputs"
+		role: "derived-outputs",
+		kind: "path"
+	},
+	{
+		label: "Styles root",
+		role: "styles-root",
+		kind: "path"
 	},
 	{
 		label: "Bootstrap recipe (optional)",
-		role: "bootstrap-recipe"
+		role: "bootstrap-recipe",
+		kind: "path"
 	}
 ];
 /** Column titles of the Prototypes table. */
@@ -721,7 +736,8 @@ var APPLICATION_ROLE_OWNERS = {
 	"token-root": "kami-design-tokens",
 	"derived-outputs": "kami-design-tokens",
 	"token-engine": "kami-design-token-setup",
-	"bootstrap-recipe": "kami-design-token-setup"
+	"bootstrap-recipe": "kami-design-token-setup",
+	"styles-root": "kami-design-token-setup"
 };
 var APPLICATION_ROLES = {
 	...Object.fromEntries(APPLICATION_TARGET_FIELDS.filter((field) => field.role in APPLICATION_ROLE_OWNERS && field.role !== "bootstrap-recipe").map((field) => [normalizeHeader(field.label), {
@@ -1245,7 +1261,9 @@ function readWorkspaceObservation(workspacePath) {
 		const mapping = APPLICATION_ROLES[entry.name.toLowerCase()];
 		if (mapping === void 0) continue;
 		const raw = entry.value;
-		const target = resolveTarget(raw, hub, hub, projectRoot, "index");
+		const text = stripInlineMarkup(raw);
+		const note = text.indexOf(" (");
+		const target = resolveTarget(note === -1 ? text : text.slice(0, note), hub, hub, projectRoot, "index");
 		if (target.path === null) continue;
 		const state = target.scope === "hub" ? lstatKind(target.path) : {
 			existence: "external",

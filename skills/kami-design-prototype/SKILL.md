@@ -51,7 +51,7 @@ For a whole website, author pages through the plan-binding contract in [referenc
 
 Changing a generated ramp anchor, or applying/explaining a session trial, reaches [references/trials-and-feedback.md](references/trials-and-feedback.md); it is a proposal handoff, never design approval or a token save. Specimen evidence is measured on real components: micro validates internal relationships and macro validates page/region composition, never foundations examples alone.
 
-Keep imagery honest: use supplied, reference, or disclosed free-stock images matched for subject, lighting, and crop; missing originals never turn photography into text-only placeholders. Route token generation to kami-design-tokens or the existing token owner.
+Keep imagery honest: use supplied, reference, or disclosed free-stock images matched for subject, lighting, and crop; missing originals never turn photography into text-only placeholders. Route token generation to kami-design-tokens or the existing token owner; adopting accepted prototype tokens into the application goes through the adoption handoff in [references/trials-and-feedback.md](references/trials-and-feedback.md).
 
 ## 4. Verify
 

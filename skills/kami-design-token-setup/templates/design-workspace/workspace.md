@@ -7,10 +7,12 @@ Project-local index for durable design work. It records where each owned artifac
 - Status: not configured
 - Authored token root: none
 - Token engine: none
+- Build command: none
 - Derived outputs: none
+- Styles root: none
 - Bootstrap recipe (optional): none
 
-Replace the `none` values with the project's native paths when adoption is authorized. Keep those artifacts where the application already owns them; do not copy them into this workspace.
+Replace the `none` values with the project's native paths and build command when setup or adoption is authorized. `Build command` is the script that audits and compiles the authored tree, for example `npm run tokens:build`; `Styles root` is the stylesheet directory and its architecture. Keep those artifacts where the application already owns them; do not copy them into this workspace.
 
 ## Structural plan
 
