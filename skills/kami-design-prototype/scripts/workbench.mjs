@@ -95,6 +95,14 @@ function isMainModule(importMetaUrl) {
 	}
 }
 //#endregion
+//#region src/shared/naming.ts
+/** Lowercase kebab-case identifier: a-z, 0-9, single hyphens between segments. */
+var KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
+function kebabCase$1(segment) {
+	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+//#endregion
 //#region src/shared/website-plan.ts
 /**
 * Website plan: the single source of structural facts for a multi-page prototype.
@@ -103,7 +111,6 @@ function isMainModule(importMetaUrl) {
 * `json` block. This module extracts and validates that block at build time so
 * the browser never parses prose or re-declares page structure by hand.
 */
-var ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var EVIDENCE = {
 	observed: true,
 	estimated: true,
@@ -184,7 +191,7 @@ function validatePage(entry, where, fail) {
 	if (!isObject(entry)) fail(`${where} must be an object`);
 	expectKeys(entry, PAGE_KEYS, where, fail);
 	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
 	if (!isText(entry.label)) fail(`page "${entry.id}" requires a non-empty label`);
 	if (!isText(entry.type)) fail(`page "${entry.id}" requires a non-empty type`);
 	if (typeof entry.required !== "boolean") fail(`page "${entry.id}" requires a boolean required flag`);
@@ -228,7 +235,7 @@ function validateFlow(entry, where, fail) {
 	if (!isObject(entry)) fail(`${where} must be an object`);
 	expectKeys(entry, FLOW_KEYS, where, fail);
 	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
 	if (!isText(entry.label)) fail(`flow "${entry.id}" requires a non-empty label`);
 	if (!isText(entry.success)) fail(`flow "${entry.id}" requires a success condition`);
 	if (!Array.isArray(entry.pageIds) || entry.pageIds.length === 0) fail(`flow "${entry.id}" requires at least one page`);
@@ -343,6 +350,54 @@ function websitePlanMetadata(plan) {
 		...JSON.parse(canonical),
 		planRevision: createHash("sha256").update(canonical).digest("hex")
 	};
+}
+var ALIAS = /^\{([^}]+)\}$/;
+/** Target path of a whole-value `{path.to.token}` alias (surrounding whitespace ignored), else undefined. */
+function aliasTarget(value) {
+	if (typeof value !== "string") return void 0;
+	return ALIAS.exec(value.trim())?.[1];
+}
+/** True when the value is a whole-value alias. */
+function isAlias(value) {
+	return aliasTarget(value) !== void 0;
+}
+/** True when the value, or any nested member of a composite value, is an alias. */
+function containsAlias(value) {
+	if (typeof value === "string") return ALIAS.test(value.trim());
+	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
+	return false;
+}
+/**
+* Follow alias hops from `start`. `chain` lists every path visited, `start` first.
+* 'value': the last path holds a non-alias value. 'missing': the last path is not in `tokens`.
+* 'cycle': the last path repeats an earlier one. 'depth': MAX_ALIAS_DEPTH hops were followed without resolving.
+*/
+function followAliasChain(start, tokens) {
+	const chain = [start];
+	const seen = /* @__PURE__ */ new Set([start]);
+	for (let hops = 0;; hops++) {
+		const last = chain[chain.length - 1];
+		const entry = tokens.get(last);
+		if (entry === void 0) return {
+			chain,
+			end: "missing"
+		};
+		const target = aliasTarget(entry.value);
+		if (target === void 0) return {
+			chain,
+			end: "value"
+		};
+		chain.push(target);
+		if (seen.has(target)) return {
+			chain,
+			end: "cycle"
+		};
+		if (hops + 1 >= 16) return {
+			chain,
+			end: "depth"
+		};
+		seen.add(target);
+	}
 }
 //#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
@@ -36512,7 +36567,6 @@ var TYPE_STEPS = [
 ];
 //#endregion
 //#region src/shared/tokens.ts
-var ALIAS$1 = /^\{([^}]+)\}$/;
 /** 3-tier tree layout: the only definition of tier directory names. */
 var TOKEN_TIER_DIRS = {
 	primitive: "primitive",
@@ -36528,10 +36582,9 @@ function deepMerge(target, source) {
 	}
 	return target;
 }
-function containsAlias(value) {
-	if (typeof value === "string") return ALIAS$1.test(value.trim());
-	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
-	return false;
+/** `<path> <message>`: the single-line form used in thrown errors and audit reports. */
+function formatTierIssue(issue) {
+	return `${issue.path} ${issue.message}`;
 }
 /**
 * Strict abstraction policy: primitives hold raw values, semantic tokens alias
@@ -36541,27 +36594,39 @@ function containsAlias(value) {
 function validateTierDependencies(tokens) {
 	const violations = [];
 	for (const [path, entry] of tokens) {
-		const target = typeof entry.value === "string" ? ALIAS$1.exec(entry.value.trim())?.[1] ?? void 0 : void 0;
+		const target = aliasTarget(entry.value);
 		if (entry.tier === TOKEN_TIER_DIRS.primitive) {
-			if (containsAlias(entry.value)) violations.push(`${path} (primitive: raw value required, alias is not allowed)`);
+			if (containsAlias(entry.value)) violations.push({
+				path,
+				message: "(primitive: raw value required, alias is not allowed)"
+			});
 			continue;
 		}
 		if (target === void 0) {
-			violations.push(`${path} (${entry.tier}: alias value required)`);
+			violations.push({
+				path,
+				message: `(${entry.tier}: alias value required)`
+			});
 			continue;
 		}
 		const targetEntry = tokens.get(target);
 		if (targetEntry === void 0) continue;
 		const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : "semantic";
-		if (targetEntry.tier !== expected) violations.push(`${path} (${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`);
+		if (targetEntry.tier !== expected) violations.push({
+			path,
+			message: `(${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`
+		});
 	}
 	return violations;
 }
 //#endregion
-//#region src/shared/ui.ts
+//#region src/shared/html.ts
+/** Escape `& < > " '` for interpolation into HTML text or attribute values. */
 function escapeHtmlText(value) {
 	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+//#endregion
+//#region src/shared/ui.ts
 /**
 * Bind a template with `{{text:name}}` (HTML-escaped) and `{{html:name}}`
 * (trusted, already-rendered source fragment) markers. Unknown or missing
@@ -36818,10 +36883,6 @@ var fontWeightCssTransform = {
 		return typeof value === "number" ? String(value) : value;
 	}
 };
-/** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
-function kebab$1(segment) {
-	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-}
 /**
 * Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
 * Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
@@ -36829,7 +36890,7 @@ function kebab$1(segment) {
 * namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
 */
 function themeName(type, path) {
-	const segments = path.map(kebab$1);
+	const segments = path.map(kebabCase$1);
 	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
 	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
 	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
@@ -36972,14 +37033,12 @@ function buildVisualizerModel(dictionary, options = {}) {
 		const dottedPath = t.path.join(".");
 		const rawVal = t.original?.$value ?? t.original?.value ?? t.$value ?? t.value;
 		let source;
-		if (typeof rawVal === "string") {
-			const match = /^\{([^}]+)\}$/.exec(rawVal.trim());
-			if (match?.[1] !== void 0) {
-				source = match[1];
-				const list = reverseMap.get(source) ?? [];
-				list.push(dottedPath);
-				reverseMap.set(source, list);
-			}
+		const target = aliasTarget(rawVal);
+		if (target !== void 0) {
+			source = target;
+			const list = reverseMap.get(source) ?? [];
+			list.push(dottedPath);
+			reverseMap.set(source, list);
 		}
 		const group = t.path[2];
 		const value = String(tokenValue(t));
@@ -37317,61 +37376,6 @@ async function compileCssDictionary(options) {
 		tokens
 	};
 }
-[
-	{
-		name: "tokens.css",
-		format: "token-engine/css-variables",
-		category: "css",
-		options: (options) => ({ selector: options.selector ?? ":root" })
-	},
-	{
-		name: "tokens.scss",
-		format: "token-engine/scss-aliases",
-		category: "css"
-	},
-	{
-		name: "tokens.js",
-		format: "token-engine/javascript-esm",
-		category: "ts",
-		options: (options) => ({ themes: options.themeDictionaries })
-	},
-	{
-		name: "tokens.d.ts",
-		format: "token-engine/typescript-declarations",
-		category: "ts",
-		options: (options) => ({ themes: options.themeDictionaries })
-	},
-	{
-		name: "theme.css",
-		format: "tailwind/v4-theme",
-		category: "css"
-	},
-	{
-		name: "components.md",
-		format: "token-engine/component-specs",
-		category: "css",
-		options: (options) => ({ label: options.label ?? "tokens" })
-	},
-	{
-		name: "DESIGN.md",
-		format: "design-md/stitch",
-		category: "css",
-		options: (options) => ({
-			label: options.label ?? "tokens",
-			guide: options.guide
-		})
-	},
-	{
-		name: "visualizer.html",
-		format: "token-engine/visualizer",
-		category: "css",
-		optional: true,
-		options: (options) => ({
-			label: options.label ?? "tokens",
-			guide: options.guide
-		})
-	}
-].map((artifact) => artifact.name);
 //#endregion
 //#region src/workbench/workbench-tokens.ts
 /**
@@ -37399,18 +37403,8 @@ var WORKBENCH_SELECTORS = {
 	shell: "html[data-workbench-view=\"catalog\"]"
 };
 var CSS_NAME_EXTENSION = "org.token-engine.workbench";
-var ALIAS = /^\{([^}]+)\}$/;
-function kebab(segment) {
-	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-}
-function isAlias(value) {
-	return typeof value === "string" && ALIAS.test(value.trim());
-}
-function aliasTarget(value) {
-	return ALIAS.exec(value.trim())?.[1];
-}
 function defaultCssName(ns, path) {
-	return `--${ns}-${path.split(".").map(kebab).join("-")}`;
+	return `--${ns}-${path.split(".").map(kebabCase$1).join("-")}`;
 }
 function readJson(abs, rel) {
 	let parsed;
@@ -37474,25 +37468,22 @@ function loadNamespace(rootDir, ns) {
 	}]));
 	const dependencyIssues = validateTierDependencies(flat);
 	if (dependencyIssues.length > 0) {
-		const first = dependencyIssues[0] ?? "";
-		const path = first.split(" ")[0];
-		const leaf = leaves.find((entry) => entry.path === path);
-		throw new Error(`${leaf?.file ?? files[0]}: token "${path}" ${first.slice(path.length)}`);
+		const issue = dependencyIssues[0];
+		const leaf = leaves.find((entry) => entry.path === issue.path);
+		throw new Error(`${leaf?.file ?? files[0]}: token "${issue.path}" ${issue.message}`);
 	}
 	for (const leaf of leaves) {
 		if (!isAlias(leaf.$value)) continue;
-		const seen = /* @__PURE__ */ new Set([leaf.path]);
-		let current = aliasTarget(leaf.$value);
-		let hops = 0;
-		for (;;) {
+		const { chain, end } = followAliasChain(leaf.path, flat);
+		const hops = chain.slice(1);
+		for (let index = 0; index < hops.length; index++) {
+			const current = hops[index];
+			const isLast = index === hops.length - 1;
+			if (isLast && end === "missing") throw new Error(`${leaf.file}: token "${leaf.path}" references unknown path "${current}" (aliases resolve within namespace "${ns}")`);
+			if (isLast && end === "cycle") throw new Error(`${leaf.file}: token "${leaf.path}" alias cycle at "${current}"`);
+			if (isLast && end === "depth") throw new Error(`${leaf.file}: token "${leaf.path}" alias chain too deep`);
 			const target = byPath.get(current);
-			if (target === void 0) throw new Error(`${leaf.file}: token "${leaf.path}" references unknown path "${current}" (aliases resolve within namespace "${ns}")`);
-			if (seen.has(current)) throw new Error(`${leaf.file}: token "${leaf.path}" alias cycle at "${current}"`);
-			if (leaf.$type !== void 0 && target.$type !== void 0 && leaf.$type !== target.$type) throw new Error(`${leaf.file}: token "${leaf.path}" type "${leaf.$type}" does not match alias target "${current}" type "${target.$type}"`);
-			seen.add(current);
-			if (!isAlias(target.$value)) break;
-			current = aliasTarget(target.$value);
-			if (++hops > 32) throw new Error(`${leaf.file}: token "${leaf.path}" alias chain too deep`);
+			if (leaf.$type !== void 0 && target?.$type !== void 0 && leaf.$type !== target.$type) throw new Error(`${leaf.file}: token "${leaf.path}" type "${leaf.$type}" does not match alias target "${current}" type "${target.$type}"`);
 		}
 	}
 	const seenNames = /* @__PURE__ */ new Map();
@@ -37525,7 +37516,10 @@ function loadNamespace(rootDir, ns) {
 				});
 			}
 			const overrideIssues = validateTierDependencies(effective);
-			if (overrideIssues.length > 0) throw new Error(`${overridesRel}: ${overrideIssues[0] ?? "invalid override"}`);
+			if (overrideIssues.length > 0) {
+				const first = overrideIssues[0];
+				throw new Error(`${overridesRel}: ${first === void 0 ? "invalid override" : formatTierIssue(first)}`);
+			}
 			overrides = json;
 			overridesFile = overridesRel;
 		}
@@ -37570,7 +37564,8 @@ function entriesFromResolved(resolved, names, ns, fallbackSource) {
 		const named = names.get(path);
 		const cssName = named?.cssName ?? defaultCssName(ns, path);
 		const rawValue = token.original?.$value ?? token.original?.value ?? tokenValue(token);
-		const cssValue = isAlias(rawValue) ? `var(${names.get(aliasTarget(rawValue))?.cssName ?? defaultCssName(ns, aliasTarget(rawValue))})` : String(tokenValue(token));
+		const target = aliasTarget(rawValue);
+		const cssValue = target === void 0 ? String(tokenValue(token)) : `var(${names.get(target)?.cssName ?? defaultCssName(ns, target)})`;
 		return {
 			path,
 			cssName,

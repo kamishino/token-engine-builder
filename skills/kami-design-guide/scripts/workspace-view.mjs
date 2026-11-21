@@ -249,6 +249,10 @@ var SKILL_MAP = {
 	]
 };
 //#endregion
+//#region src/shared/naming.ts
+/** Lowercase kebab-case identifier: a-z, 0-9, single hyphens between segments. */
+var KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+//#endregion
 //#region src/shared/website-plan.ts
 /**
 * Website plan: the single source of structural facts for a multi-page prototype.
@@ -257,7 +261,6 @@ var SKILL_MAP = {
 * `json` block. This module extracts and validates that block at build time so
 * the browser never parses prose or re-declares page structure by hand.
 */
-var ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 var EVIDENCE = {
 	observed: true,
 	estimated: true,
@@ -338,7 +341,7 @@ function validatePage(entry, where, fail) {
 	if (!isObject$1(entry)) fail(`${where} must be an object`);
 	expectKeys(entry, PAGE_KEYS, where, fail);
 	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
 	if (!isText(entry.label)) fail(`page "${entry.id}" requires a non-empty label`);
 	if (!isText(entry.type)) fail(`page "${entry.id}" requires a non-empty type`);
 	if (typeof entry.required !== "boolean") fail(`page "${entry.id}" requires a boolean required flag`);
@@ -382,7 +385,7 @@ function validateFlow(entry, where, fail) {
 	if (!isObject$1(entry)) fail(`${where} must be an object`);
 	expectKeys(entry, FLOW_KEYS, where, fail);
 	if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-	if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+	if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
 	if (!isText(entry.label)) fail(`flow "${entry.id}" requires a non-empty label`);
 	if (!isText(entry.success)) fail(`flow "${entry.id}" requires a success condition`);
 	if (!Array.isArray(entry.pageIds) || entry.pageIds.length === 0) fail(`flow "${entry.id}" requires at least one page`);

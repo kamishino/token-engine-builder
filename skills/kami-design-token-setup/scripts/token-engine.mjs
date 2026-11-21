@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
+import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
 import * as actualFS from "node:fs";
 import _fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { createHash } from "node:crypto";
 import os, { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -16,6 +16,81 @@ import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
+//#endregion
+//#region src/shared/audit-baseline.ts
+/**
+* Pre-audit baseline file conventions: the `.pre-audit-baseline.json`
+* evidence file extracted before generation and its human-readable
+* Markdown companion.
+*/
+/** Pre-audit baseline JSON file name discovered beside the project root. */
+var PRE_AUDIT_BASELINE_JSON = ".pre-audit-baseline.json";
+/** Human-readable companion written next to the baseline JSON. */
+var PRE_AUDIT_BASELINE_MD = "pre-audit-baseline.md";
+/** Default pre-audit baseline path inside `dir`, when the file exists. */
+function findPreAuditBaseline(dir) {
+	const candidate = join(dir, PRE_AUDIT_BASELINE_JSON);
+	return existsSync(candidate) ? candidate : void 0;
+}
+//#endregion
+//#region src/shared/audit-policy.ts
+/** Default WCAG 2.1 contrast-ratio floor when no spec or flag overrides it. */
+var DEFAULT_MIN_RATIO = 4.5;
+/** Resolve explicit floors, then an intentionally supplied spec, then defaults. */
+function resolveAuditPolicy(options) {
+	const specFloor = options?.spec?.targets?.minWcagRatio;
+	const minRatio = options?.minRatio ?? (typeof specFloor === "number" ? specFloor : 4.5);
+	const minApca = options?.minApca ?? 60;
+	if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) throw new RangeError("audit policy floors must be finite numbers");
+	return {
+		minRatio,
+		minApca
+	};
+}
+var ALIAS = /^\{([^}]+)\}$/;
+/** Target path of a whole-value `{path.to.token}` alias (surrounding whitespace ignored), else undefined. */
+function aliasTarget(value) {
+	if (typeof value !== "string") return void 0;
+	return ALIAS.exec(value.trim())?.[1];
+}
+/** True when the value, or any nested member of a composite value, is an alias. */
+function containsAlias(value) {
+	if (typeof value === "string") return ALIAS.test(value.trim());
+	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
+	return false;
+}
+/**
+* Follow alias hops from `start`. `chain` lists every path visited, `start` first.
+* 'value': the last path holds a non-alias value. 'missing': the last path is not in `tokens`.
+* 'cycle': the last path repeats an earlier one. 'depth': MAX_ALIAS_DEPTH hops were followed without resolving.
+*/
+function followAliasChain(start, tokens) {
+	const chain = [start];
+	const seen = /* @__PURE__ */ new Set([start]);
+	for (let hops = 0;; hops++) {
+		const last = chain[chain.length - 1];
+		const entry = tokens.get(last);
+		if (entry === void 0) return {
+			chain,
+			end: "missing"
+		};
+		const target = aliasTarget(entry.value);
+		if (target === void 0) return {
+			chain,
+			end: "value"
+		};
+		chain.push(target);
+		if (seen.has(target)) return {
+			chain,
+			end: "cycle"
+		};
+		if (hops + 1 >= 16) return {
+			chain,
+			end: "depth"
+		};
+		seen.add(target);
+	}
+}
 //#endregion
 //#region node_modules/colorjs.io/src/multiply-matrices.js
 /**
@@ -5121,10 +5196,20 @@ var AUDIT_PAIRS = [
 	decorative("component.table.border", "component.table.row-bg")
 ];
 //#endregion
+//#region src/shared/naming.ts
+/** Lowercase kebab-case identifier: a-z, 0-9, single hyphens between segments. */
+var KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
+function kebabCase$1(segment) {
+	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+}
+//#endregion
 //#region src/shared/tokens.ts
-var ALIAS = /^\{([^}]+)\}$/;
 var THEME_TOKEN_SUFFIX = ".tokens.json";
-var THEME_NAME$1 = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/** Missing-token-tree error lead line shared by audit and build. */
+function tokensDirNotFound(tokensDir) {
+	return `tokens dir not found: ${tokensDir}`;
+}
 /** 3-tier tree layout: the only definition of tier directory names. */
 var TOKEN_TIER_DIRS = {
 	primitive: "primitive",
@@ -5161,7 +5246,7 @@ function tokenThemes(tokensDir) {
 			continue;
 		}
 		if (entry.name === "light") throw new Error(`${rel}: "${DEFAULT_THEME}" is reserved for the shared baseline tokens`);
-		if (!THEME_NAME$1.test(entry.name)) throw new Error(`${rel}: theme names must be kebab-case`);
+		if (!KEBAB_CASE.test(entry.name)) throw new Error(`${rel}: theme names must be kebab-case`);
 		const themeRoot = join(themesDir, entry.name);
 		for (const child of readdirSync(themeRoot, { withFileTypes: true })) {
 			if (!child.isDirectory()) {
@@ -5211,10 +5296,9 @@ function walkTokenLeaves(node, separator, visit, prefix = "") {
 		else walkTokenLeaves(record, separator, visit, path);
 	}
 }
-function containsAlias(value) {
-	if (typeof value === "string") return ALIAS.test(value.trim());
-	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
-	return false;
+/** `<path> <message>`: the single-line form used in thrown errors and audit reports. */
+function formatTierIssue(issue) {
+	return `${issue.path} ${issue.message}`;
 }
 /**
 * Strict abstraction policy: primitives hold raw values, semantic tokens alias
@@ -5224,19 +5308,28 @@ function containsAlias(value) {
 function validateTierDependencies(tokens) {
 	const violations = [];
 	for (const [path, entry] of tokens) {
-		const target = typeof entry.value === "string" ? ALIAS.exec(entry.value.trim())?.[1] ?? void 0 : void 0;
+		const target = aliasTarget(entry.value);
 		if (entry.tier === TOKEN_TIER_DIRS.primitive) {
-			if (containsAlias(entry.value)) violations.push(`${path} (primitive: raw value required, alias is not allowed)`);
+			if (containsAlias(entry.value)) violations.push({
+				path,
+				message: "(primitive: raw value required, alias is not allowed)"
+			});
 			continue;
 		}
 		if (target === void 0) {
-			violations.push(`${path} (${entry.tier}: alias value required)`);
+			violations.push({
+				path,
+				message: `(${entry.tier}: alias value required)`
+			});
 			continue;
 		}
 		const targetEntry = tokens.get(target);
 		if (targetEntry === void 0) continue;
 		const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : "semantic";
-		if (targetEntry.tier !== expected) violations.push(`${path} (${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`);
+		if (targetEntry.tier !== expected) violations.push({
+			path,
+			message: `(${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`
+		});
 	}
 	return violations;
 }
@@ -5313,27 +5406,24 @@ function loadTokenTree(tokensDir, options) {
 		tier: tiers.get(path)
 	});
 	const violations = validateTierDependencies(flat);
-	if (violations.length > 0) throw new Error(`token dependency violations:\n${violations.join("\n")}`);
-	const resolveColor = (path, unresolved = [], depth = 0) => {
-		if (depth > 16) {
-			unresolved.push(`${path} (alias cycle)`);
+	if (violations.length > 0) throw new Error(`token dependency violations:\n${violations.map(formatTierIssue).join("\n")}`);
+	const resolveColor = (path, unresolved = []) => {
+		const { chain, end } = followAliasChain(path, flat);
+		const last = chain[chain.length - 1];
+		if (end === "missing") {
+			unresolved.push(last);
 			return;
 		}
-		const entry = flat.get(path);
-		if (entry === void 0) {
-			unresolved.push(path);
+		if (end === "cycle" || end === "depth") {
+			unresolved.push(`${last} (alias cycle)`);
 			return;
 		}
-		const val = entry.value;
-		if (typeof val === "string") {
-			const match = ALIAS.exec(val.trim());
-			if (match?.[1] !== void 0) return resolveColor(match[1], unresolved, depth + 1);
-			return dtcgToOklch(val);
-		}
+		const val = flat.get(last)?.value;
+		if (typeof val === "string") return dtcgToOklch(val);
 		if (val !== null && typeof val === "object" && "colorSpace" in val) return dtcgToOklch(val);
 	};
 	const checkRawValueViolations = () => {
-		const violations = validateTierDependencies(flat);
+		const violations = validateTierDependencies(flat).map(formatTierIssue);
 		for (const [path, entry] of flat) {
 			if (entry.tier === TOKEN_TIER_DIRS.primitive) continue;
 			if (typeof entry.value === "string" && entry.value.includes("#")) violations.push(`${path} (${entry.tier}: raw hex forbidden)`);
@@ -5342,40 +5432,10 @@ function loadTokenTree(tokensDir, options) {
 	};
 	const checkUnresolvedAliases = () => {
 		const unresolved = [];
-		for (const [startPath, entry] of flat) if (typeof entry.value === "string") {
-			const match = ALIAS.exec(entry.value.trim());
-			if (match?.[1] !== void 0) {
-				const visited = /* @__PURE__ */ new Set([startPath]);
-				let current = match[1];
-				const chain = [startPath, current];
-				let depth = 0;
-				while (depth < 16) {
-					if (!flat.has(current)) {
-						unresolved.push(chain.join(" → "));
-						break;
-					}
-					if (visited.has(current)) {
-						unresolved.push(chain.join(" → "));
-						break;
-					}
-					visited.add(current);
-					const targetVal = flat.get(current)?.value;
-					if (typeof targetVal === "string") {
-						const nextMatch = ALIAS.exec(targetVal.trim());
-						if (nextMatch?.[1] !== void 0) {
-							current = nextMatch[1];
-							chain.push(current);
-							depth++;
-							if (depth >= 16) {
-								unresolved.push(chain.join(" → "));
-								break;
-							}
-							continue;
-						}
-					}
-					break;
-				}
-			}
+		for (const [startPath, entry] of flat) {
+			if (aliasTarget(entry.value) === void 0) continue;
+			const { chain, end } = followAliasChain(startPath, flat);
+			if (end !== "value") unresolved.push(chain.join(" → "));
 		}
 		return unresolved;
 	};
@@ -5406,7 +5466,6 @@ function floorTable(minRatio, minApca) {
 		}
 	};
 }
-var ALIAS_VALUE = /^\{([^}]+)\}$/;
 var ROLE_ALIAS = /^\{color\.(.+)\.(\d+)\}$/;
 function escapeRegExp$1(s) {
 	return s.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -5416,11 +5475,8 @@ function semanticOverridePath(tree, path) {
 	if (path.startsWith("semantic.")) return path;
 	let current = path;
 	for (let depth = 0; depth < 16; depth++) {
-		const raw = tree.flat.get(current)?.value;
-		if (typeof raw !== "string") return void 0;
-		const match = ALIAS_VALUE.exec(raw.trim());
-		if (match?.[1] === void 0) return void 0;
-		const target = match[1];
+		const target = aliasTarget(tree.flat.get(current)?.value);
+		if (target === void 0) return void 0;
 		if (target.startsWith("semantic.")) return target;
 		if (target.startsWith("color.")) return void 0;
 		current = target;
@@ -5460,7 +5516,7 @@ function nearestPassingAlias(tree, semanticPath, otherPath, otherColor, floors, 
 		};
 	}
 }
-function evaluateTheme(tree, floors = floorTable(4.5, 60)) {
+function evaluateTheme(tree, floors = floorTable(DEFAULT_MIN_RATIO, 60)) {
 	const rawValueViolations = tree.checkRawValueViolations();
 	const unresolvedAliases = [];
 	const pairs = AUDIT_PAIRS.flatMap(({ fg, bg, kind }) => {
@@ -5602,6 +5658,10 @@ function renderDeltaScorecardTable(scorecard) {
 }
 //#endregion
 //#region src/shared/cli-flags.ts
+/**
+* The shipped CLI surface: one declaration per subcommand. Flags drive the
+* `--help` usage line and the SKILL.md parity check in scripts/lint-skills.mjs.
+*/
 var COMMAND_KEYS = [
 	"sync",
 	"init",
@@ -5678,11 +5738,11 @@ var COMMANDS = {
 		},
 		{
 			flag: "--min-ratio",
-			arg: "4.5"
+			arg: String(DEFAULT_MIN_RATIO)
 		},
 		{
 			flag: "--min-apca",
-			arg: "60"
+			arg: String(60)
 		},
 		{
 			flag: "--spec",
@@ -5884,21 +5944,6 @@ var EXIT = {
 	AUDIT: 4,
 	VALIDATION: 5
 };
-//#endregion
-//#region src/shared/audit-policy.ts
-var DEFAULT_MIN_RATIO = 4.5;
-var DEFAULT_MIN_APCA = 60;
-/** Resolve explicit floors, then an intentionally supplied spec, then defaults. */
-function resolveAuditPolicy(options) {
-	const specFloor = options?.spec?.targets?.minWcagRatio;
-	const minRatio = options?.minRatio ?? (typeof specFloor === "number" ? specFloor : DEFAULT_MIN_RATIO);
-	const minApca = options?.minApca ?? DEFAULT_MIN_APCA;
-	if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) throw new RangeError("audit policy floors must be finite numbers");
-	return {
-		minRatio,
-		minApca
-	};
-}
 //#endregion
 //#region src/shared/paths.ts
 /**
@@ -6922,7 +6967,6 @@ function isCatalogName(name) {
 	const base = name.slice(dash + 1);
 	return COLOR_NAME_PREFIXES.includes(prefix) && CATALOG_NAMES.has(base);
 }
-var SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 var ALIAS_PATTERN = /^\{[a-z0-9.-]+\}$/;
 var GENERATED_THEMES = [
 	"light",
@@ -6963,7 +7007,7 @@ function validateStyleSpec(raw) {
 			}
 			const entry = item;
 			const name = entry["name"];
-			if (typeof name !== "string" || !SLUG_PATTERN.test(name) || paletteNames.has(name)) errors.push(`palette name "${String(name)}" must be a unique kebab-case slug`);
+			if (typeof name !== "string" || !KEBAB_CASE.test(name) || paletteNames.has(name)) errors.push(`palette name "${String(name)}" must be a unique kebab-case slug`);
 			else paletteNames.add(name);
 			const role = entry["role"];
 			if (role !== "primary" && role !== "secondary" && role !== "accent" && role !== "other") errors.push(`palette "${String(name)}" role must be primary, secondary, accent, or other`);
@@ -7153,7 +7197,7 @@ function auditTokens(opts) {
 	const { minRatio, minApca } = policy;
 	if (!existsSync(tokensDir)) {
 		const lines = [
-			`tokens dir not found: ${tokensDir}`,
+			tokensDirNotFound(tokensDir),
 			"state: missing-tokens",
 			`evidence: no authored token tree at ${tokensDir}`,
 			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
@@ -7236,10 +7280,10 @@ function runAudit(argv = process.argv.slice(2)) {
 	const specArg = getArg(argv, "--spec");
 	const specPath = specArg !== void 0 ? fromCwd(specArg) : void 0;
 	const minRatio = argv.includes("--min-ratio") ? Number(getArg(argv, "--min-ratio")) : void 0;
-	const minApca = Number(getArg(argv, "--min-apca", "60"));
+	const minApca = Number(getArg(argv, "--min-apca", String(60)));
 	const dryRun = hasFlag$1(argv, "--dry-run");
 	const baselineArg = getArg(argv, "--baseline");
-	const baselinePath = baselineArg ? fromCwd(baselineArg) : existsSync(fromCwd(".pre-audit-baseline.json")) ? fromCwd(".pre-audit-baseline.json") : void 0;
+	const baselinePath = baselineArg ? fromCwd(baselineArg) : findPreAuditBaseline(process.cwd());
 	const asJson = hasFlag$1(argv, "--json");
 	if (asJson && !existsSync(tokensDir)) {
 		console.log(JSON.stringify({
@@ -7273,6 +7317,95 @@ function runAudit(argv = process.argv.slice(2)) {
 		}, null, 2));
 	} else if (!asJson && result.error && result.code !== 0 && !result.report) console.error(result.error);
 	return result.code;
+}
+//#endregion
+//#region src/shared/artifacts.ts
+var ARTIFACTS = [
+	{
+		name: "tokens.css",
+		format: "token-engine/css-variables",
+		category: "css",
+		required: true,
+		perTheme: true,
+		options: (options) => ({ selector: options.selector ?? ":root" })
+	},
+	{
+		name: "tokens.scss",
+		format: "token-engine/scss-aliases",
+		category: "css"
+	},
+	{
+		name: "tokens.js",
+		format: "token-engine/javascript-esm",
+		category: "ts",
+		options: (options) => ({ themes: options.themeDictionaries })
+	},
+	{
+		name: "tokens.d.ts",
+		format: "token-engine/typescript-declarations",
+		category: "ts",
+		options: (options) => ({ themes: options.themeDictionaries })
+	},
+	{
+		name: "theme.css",
+		format: "tailwind/v4-theme",
+		category: "css",
+		required: true,
+		perTheme: true
+	},
+	{
+		name: "components.md",
+		format: "token-engine/component-specs",
+		category: "css",
+		required: true,
+		options: (options) => ({ label: options.label ?? "tokens" })
+	},
+	{
+		name: "DESIGN.md",
+		format: "design-md/stitch",
+		category: "css",
+		required: true,
+		options: (options) => ({
+			label: options.label ?? "tokens",
+			guide: options.guide
+		})
+	},
+	{
+		name: "visualizer.html",
+		format: "token-engine/visualizer",
+		category: "css",
+		optional: true,
+		options: (options) => ({
+			label: options.label ?? "tokens",
+			guide: options.guide
+		})
+	}
+];
+/** Every known output, including conditional ones; used by overwrite guards. */
+var ARTIFACT_NAMES = ARTIFACTS.map((artifact) => artifact.name);
+/** Artifacts a complete build directory must carry. */
+var REQUIRED_ARTIFACT_NAMES = ARTIFACTS.filter((artifact) => artifact.required === true).map((artifact) => artifact.name);
+/** Emitted artifacts for these build options, in manifest order. */
+function selectArtifacts(options) {
+	const targetCategory = options?.format !== void 0 && options.format !== "all" ? options.format : void 0;
+	return ARTIFACTS.filter((artifact) => {
+		if (artifact.optional === true && options?.visualizer !== true) return false;
+		if (targetCategory !== void 0 && artifact.category !== targetCategory) return false;
+		return true;
+	});
+}
+/** Emitted outputs for this build, in manifest order. */
+function artifactNames(options = {}) {
+	return selectArtifacts(options).map((artifact) => artifact.name);
+}
+/** Per-theme artifact file name: `tokens.css` + `dark` → `tokens.dark.css`. */
+function perThemeArtifactName(name, theme) {
+	const dot = name.lastIndexOf(".");
+	return dot === -1 ? `${name}.${theme}` : `${name.slice(0, dot)}.${theme}${name.slice(dot)}`;
+}
+/** Per-theme emitted names in registry order (`tokens.<t>.css`, `theme.<t>.css`). */
+function perThemeArtifactNames(theme) {
+	return ARTIFACTS.filter((artifact) => artifact.perTheme === true).map((artifact) => perThemeArtifactName(artifact.name, theme));
 }
 //#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
@@ -39152,6 +39285,12 @@ function radiusScale(radius) {
 	};
 }
 //#endregion
+//#region src/shared/html.ts
+/** Escape `& < > " '` for interpolation into HTML text or attribute values. */
+function escapeHtmlText(value) {
+	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+//#endregion
 //#region src/shared/ui.ts
 /**
 * Node-side loader for the shared Kami presentation resource.
@@ -39186,9 +39325,6 @@ function readKamiUiResources(root) {
 		vendorDir,
 		vendor
 	};
-}
-function escapeHtmlText(value) {
-	return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 /**
 * Bind a template with `{{text:name}}` (HTML-escaped) and `{{html:name}}`
@@ -39424,10 +39560,6 @@ var shadowCssTransform = {
 		return value;
 	}
 };
-/** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
-function kebab(segment) {
-	return segment.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-}
 /**
 * Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
 * Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
@@ -39435,7 +39567,7 @@ function kebab(segment) {
 * namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
 */
 function themeName(type, path) {
-	const segments = path.map(kebab);
+	const segments = path.map(kebabCase$1);
 	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
 	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
 	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
@@ -39578,14 +39710,12 @@ function buildVisualizerModel(dictionary, options = {}) {
 		const dottedPath = t.path.join(".");
 		const rawVal = t.original?.$value ?? t.original?.value ?? t.$value ?? t.value;
 		let source;
-		if (typeof rawVal === "string") {
-			const match = /^\{([^}]+)\}$/.exec(rawVal.trim());
-			if (match?.[1] !== void 0) {
-				source = match[1];
-				const list = reverseMap.get(source) ?? [];
-				list.push(dottedPath);
-				reverseMap.set(source, list);
-			}
+		const target = aliasTarget(rawVal);
+		if (target !== void 0) {
+			source = target;
+			const list = reverseMap.get(source) ?? [];
+			list.push(dottedPath);
+			reverseMap.set(source, list);
 		}
 		const group = t.path[2];
 		const value = String(tokenValue(t));
@@ -39842,72 +39972,6 @@ function engineHooks() {
 		}
 	};
 }
-var ARTIFACTS = [
-	{
-		name: "tokens.css",
-		format: "token-engine/css-variables",
-		category: "css",
-		options: (options) => ({ selector: options.selector ?? ":root" })
-	},
-	{
-		name: "tokens.scss",
-		format: "token-engine/scss-aliases",
-		category: "css"
-	},
-	{
-		name: "tokens.js",
-		format: "token-engine/javascript-esm",
-		category: "ts",
-		options: (options) => ({ themes: options.themeDictionaries })
-	},
-	{
-		name: "tokens.d.ts",
-		format: "token-engine/typescript-declarations",
-		category: "ts",
-		options: (options) => ({ themes: options.themeDictionaries })
-	},
-	{
-		name: "theme.css",
-		format: "tailwind/v4-theme",
-		category: "css"
-	},
-	{
-		name: "components.md",
-		format: "token-engine/component-specs",
-		category: "css",
-		options: (options) => ({ label: options.label ?? "tokens" })
-	},
-	{
-		name: "DESIGN.md",
-		format: "design-md/stitch",
-		category: "css",
-		options: (options) => ({
-			label: options.label ?? "tokens",
-			guide: options.guide
-		})
-	},
-	{
-		name: "visualizer.html",
-		format: "token-engine/visualizer",
-		category: "css",
-		optional: true,
-		options: (options) => ({
-			label: options.label ?? "tokens",
-			guide: options.guide
-		})
-	}
-];
-/** Every known output, including conditional ones; used by overwrite guards. */
-var ARTIFACT_NAMES = ARTIFACTS.map((artifact) => artifact.name);
-/** Emitted outputs for this build, in manifest order. */
-function artifactNames(options = {}) {
-	const targetCategory = options.format && options.format !== "all" ? options.format : void 0;
-	return ARTIFACTS.filter((artifact) => {
-		if (artifact.optional === true && options.visualizer !== true) return false;
-		if (targetCategory !== void 0 && artifact.category !== targetCategory) return false;
-		return true;
-	}).map((artifact) => artifact.name);
-}
 function createEngine(tokens, files, options = {}) {
 	return new StyleDictionary({
 		tokens,
@@ -39933,13 +39997,23 @@ function verifyGeneratedFiles(input) {
 	}
 	return problems;
 }
+/** Read `buildDir`'s tokens.css/theme.css/DESIGN.md and verify internal consistency. */
+function verifyBuildOutputs(buildDir, options) {
+	const cssPath = join(buildDir, "tokens.css");
+	const themeCssPath = join(buildDir, "theme.css");
+	if (!existsSync(cssPath) || !existsSync(themeCssPath)) return [];
+	const designPath = join(buildDir, "DESIGN.md");
+	const design = existsSync(designPath) ? readFileSync(designPath, "utf8") : void 0;
+	return verifyGeneratedFiles({
+		css: readFileSync(cssPath, "utf8"),
+		theme: readFileSync(themeCssPath, "utf8"),
+		...design === void 0 ? {} : { design },
+		...options?.expectedPrimaryHex === void 0 ? {} : { expectedPrimaryHex: options.expectedPrimaryHex }
+	});
+}
 async function buildTokens(options) {
 	const buildPath = options.outDir.endsWith("/") ? options.outDir : `${options.outDir}/`;
-	await createEngine(options.tokens, ARTIFACTS.filter((artifact) => {
-		if (artifact.optional === true && options.visualizer !== true) return false;
-		if (options.format && options.format !== "all" && artifact.category !== options.format) return false;
-		return true;
-	}).map((artifact) => ({
+	await createEngine(options.tokens, selectArtifacts(options).map((artifact) => ({
 		destination: artifact.name,
 		format: artifact.format,
 		...artifact.options === void 0 ? {} : { options: artifact.options(options) }
@@ -39973,21 +40047,17 @@ async function buildMultiThemeTokens(options) {
 		});
 		trees.set(t, tree);
 		const merged = tree.merged;
-		const themeEngine = createEngine(merged, [{
-			destination: `tokens.${t}.css`,
-			format: "token-engine/css-variables",
-			options: { selector: options.selector ?? ":root" }
-		}, {
-			destination: `theme.${t}.css`,
-			format: "tailwind/v4-theme"
-		}], {
+		const themeEngine = createEngine(merged, ARTIFACTS.filter((artifact) => artifact.perTheme === true).map((artifact) => ({
+			destination: perThemeArtifactName(artifact.name, t),
+			format: artifact.format,
+			...artifact.options === void 0 ? {} : { options: artifact.options(options) }
+		})), {
 			buildPath,
 			...options.prefix === void 0 ? {} : { prefix: options.prefix },
 			silent: options.silent
 		});
 		await themeEngine.buildAllPlatforms();
-		perThemeArtifacts[`tokens.${t}.css`] = `${buildPath}tokens.${t}.css`;
-		perThemeArtifacts[`theme.${t}.css`] = `${buildPath}theme.${t}.css`;
+		for (const name of perThemeArtifactNames(t)) perThemeArtifacts[name] = `${buildPath}${name}`;
 		const rawTokens = extractAllTokens(await themeEngine.getPlatformTokens("css"));
 		themeRawTokens[t] = rawTokens;
 		const dictMap = {};
@@ -40504,7 +40574,7 @@ async function compileTokens(opts) {
 	} else policy = resolveAuditPolicy();
 	if (!existsSync(tokensDir)) {
 		const lines = [
-			`tokens dir not found: ${tokensDir}`,
+			tokensDirNotFound(tokensDir),
 			"state: missing-tokens",
 			`evidence: no authored token tree at ${tokensDir}`,
 			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
@@ -40545,7 +40615,7 @@ async function compileTokens(opts) {
 			visualizer,
 			format: formatArg
 		}));
-		for (const t of availableThemes) outputNames.push(`tokens.${t}.css`, `theme.${t}.css`);
+		for (const t of availableThemes) outputNames.push(...perThemeArtifactNames(t));
 	} else outputNames.push(...artifactNames({
 		visualizer,
 		format: formatArg
@@ -40657,21 +40727,8 @@ async function compileTokens(opts) {
 			code: EXIT.GENERIC,
 			error: `build failed: Style Dictionary produced no tokens for ${published.missing.join(", ")}`
 		};
-		const cssPath = join(outDir, "tokens.css");
-		const themeCssPath = join(outDir, "theme.css");
-		const designPath = join(outDir, "DESIGN.md");
-		if (existsSync(cssPath) && existsSync(themeCssPath)) {
-			const css = readFileSync(cssPath, "utf8");
-			const themeCss = readFileSync(themeCssPath, "utf8");
-			const design = existsSync(designPath) ? readFileSync(designPath, "utf8") : void 0;
-			const problems = verifyGeneratedFiles({
-				css,
-				theme: themeCss,
-				...design === void 0 ? {} : { design },
-				...guide?.primaryHex === void 0 ? {} : { expectedPrimaryHex: guide.primaryHex }
-			});
-			for (const p of problems) log(`warning: ${p}`);
-		}
+		const problems = verifyBuildOutputs(outDir, { expectedPrimaryHex: guide?.primaryHex });
+		for (const p of problems) log(`warning: ${p}`);
 	}
 	return {
 		code: EXIT.OK,
@@ -40834,12 +40891,6 @@ function inspectSystem(root, paths) {
 }
 //#endregion
 //#region src/shared/diagnose.ts
-var REQUIRED_BUILD_ARTIFACTS = [
-	"tokens.css",
-	"theme.css",
-	"components.md",
-	"DESIGN.md"
-];
 function diagnoseDesignSystem(root, paths) {
 	const state = inspectSystem(root, paths);
 	const findings = [];
@@ -40979,7 +41030,7 @@ function diagnoseDesignSystem(root, paths) {
 		next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`
 	});
 	else {
-		const missingArtifacts = REQUIRED_BUILD_ARTIFACTS.filter((name) => !state.build.artifacts.includes(name));
+		const missingArtifacts = REQUIRED_ARTIFACT_NAMES.filter((name) => !state.build.artifacts.includes(name));
 		if (missingArtifacts.length > 0) findings.push({
 			id: "build-incomplete",
 			severity: "warning",
@@ -40996,27 +41047,15 @@ function diagnoseDesignSystem(root, paths) {
 			evidence: [...state.cssProvenance.changed, ...state.cssProvenance.missing],
 			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
 		});
-		const tokensCss = join(paths.build, "tokens.css");
-		const themeCss = join(paths.build, "theme.css");
-		const designMd = join(paths.build, "DESIGN.md");
-		if (existsSync(tokensCss) && existsSync(themeCss)) {
-			const css = readFileSync(tokensCss, "utf8");
-			const theme = readFileSync(themeCss, "utf8");
-			const design = existsSync(designMd) ? readFileSync(designMd, "utf8") : void 0;
-			const problems = verifyGeneratedFiles({
-				css,
-				theme,
-				...design !== void 0 ? { design } : {}
-			});
-			if (problems.length > 0) findings.push({
-				id: "design-drift",
-				severity: "error",
-				title: "Build artifact verification failures",
-				detail: "Emitted CSS or documentation files failed internal consistency assertions.",
-				evidence: problems,
-				next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
-			});
-		}
+		const problems = verifyBuildOutputs(paths.build);
+		if (problems.length > 0) findings.push({
+			id: "design-drift",
+			severity: "error",
+			title: "Build artifact verification failures",
+			detail: "Emitted CSS or documentation files failed internal consistency assertions.",
+			evidence: problems,
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
+		});
 		const missingProfiles = [];
 		for (const id of UI_PROFILE_IDS) {
 			const pFile = join(paths.build, "profiles", profileFileName(id));
@@ -41082,7 +41121,7 @@ function diagnoseDesignSystem(root, paths) {
 		command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
 		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit evidence"
 	});
-	else if (state.build.status === "missing" || state.build.artifacts.length < 4) nextActions.push({
+	else if (state.build.status === "missing" || REQUIRED_ARTIFACT_NAMES.some((name) => !state.build.artifacts.includes(name))) nextActions.push({
 		skill: "build",
 		command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,
 		reason: "compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md"
@@ -41259,7 +41298,7 @@ function composeStyleSpec(evidence) {
 				...designFrontmatter.rounded,
 				full: 9999
 			},
-			targets: { minWcagRatio: 4.5 }
+			targets: { minWcagRatio: DEFAULT_MIN_RATIO }
 		},
 		notes
 	};
@@ -41550,7 +41589,7 @@ function extractColorPairs(files) {
 		if (fgColor && bgColor) {
 			const fgHex = oklchToHex(clampToSrgb(fgColor));
 			const bgHex = oklchToHex(clampToSrgb(bgColor));
-			const check = checkContrast(selector, fgColor, selector, bgColor, 4.5, 60);
+			const check = checkContrast(selector, fgColor, selector, bgColor, DEFAULT_MIN_RATIO, 60);
 			pairs.push({
 				id: `${file}::${selector}`,
 				selector,
@@ -41559,7 +41598,7 @@ function extractColorPairs(files) {
 				bgHex,
 				wcagRatio: check.ratio,
 				apcaLc: check.apcaLc,
-				passWcag: check.ratio >= 4.5,
+				passWcag: check.ratio >= DEFAULT_MIN_RATIO,
 				passApca: check.apcaLc >= 60,
 				roleTag
 			});
@@ -41574,7 +41613,7 @@ function extractColorPairs(files) {
 	for (const item of standaloneFg) {
 		const fgHex = oklchToHex(clampToSrgb(item.color));
 		const bgHex = oklchToHex(clampToSrgb(dominantBg));
-		const check = checkContrast(item.selector, item.color, "canvas", dominantBg, 4.5, 60);
+		const check = checkContrast(item.selector, item.color, "canvas", dominantBg, DEFAULT_MIN_RATIO, 60);
 		pairs.push({
 			id: `${item.file}::${item.selector}`,
 			selector: item.selector,
@@ -41583,7 +41622,7 @@ function extractColorPairs(files) {
 			bgHex,
 			wcagRatio: check.ratio,
 			apcaLc: check.apcaLc,
-			passWcag: check.ratio >= 4.5,
+			passWcag: check.ratio >= DEFAULT_MIN_RATIO,
 			passApca: check.apcaLc >= 60,
 			roleTag: item.roleTag
 		});
@@ -41613,7 +41652,7 @@ function renderPreAuditMarkdown(baseline) {
 		"",
 		"## Executive Summary",
 		`- Evaluated Production Pairs: ${baseline.summary.total}`,
-		`- WCAG 2.1 AA (≥ 4.5:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
+		`- WCAG 2.1 AA (≥ ${DEFAULT_MIN_RATIO}:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
 		`- APCA (|Lc| ≥ 60): ${baseline.summary.passApca} PASS, ${baseline.summary.failApca} FAIL`,
 		`- Average Contrast Ratio: ${baseline.summary.avgRatio}:1`,
 		"",
@@ -41726,8 +41765,8 @@ async function extractSpec(opts) {
 	log(`extracted candidate anchor ${formatOklch(anchor)} → ${outPath}`);
 	if (auditBaseline) {
 		const baseline = extractColorPairs(scannedFiles);
-		const baselineJsonPath = outBaselineArg ? fromCwd(outBaselineArg) : join(dirname(outPath), ".pre-audit-baseline.json");
-		const baselineMdPath = outBaselineArg ? `${baselineJsonPath.replace(/\.json$/, "")}.md` : join(dirname(outPath), "pre-audit-baseline.md");
+		const baselineJsonPath = outBaselineArg ? fromCwd(outBaselineArg) : join(dirname(outPath), PRE_AUDIT_BASELINE_JSON);
+		const baselineMdPath = outBaselineArg ? `${baselineJsonPath.replace(/\.json$/, "")}.md` : join(dirname(outPath), PRE_AUDIT_BASELINE_MD);
 		writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
 		writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), "utf8");
 		log(`pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`);
@@ -42271,7 +42310,6 @@ function applyOverrides(data, overrides, theme) {
 }
 //#endregion
 //#region src/shared/token-plan.ts
-var THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 function rampGroup(ramp, description, role) {
 	const group = {};
 	for (const [step, color] of Object.entries(ramp)) group[step] = {
@@ -42485,7 +42523,7 @@ function planTokenFiles(spec) {
 	});
 	for (const proposal of proposals) {
 		if (proposal.theme === "light") continue;
-		if (!THEME_NAME.test(proposal.theme) || proposal.theme === "all") throw new Error(`theme name "${proposal.theme}" must be kebab-case and cannot be "light" or "all"`);
+		if (!KEBAB_CASE.test(proposal.theme) || proposal.theme === "all") throw new Error(`theme name "${proposal.theme}" must be kebab-case and cannot be "light" or "all"`);
 		const diff = diffTheme(proposal.data, lightData);
 		const semanticDiff = diff["semantic"];
 		const layoutDiff = diff["layout"];
@@ -42605,7 +42643,7 @@ function runGenerate(argv = process.argv.slice(2)) {
 	}
 	if (!dryRun) {
 		const tokensOut = getArg(argv, "--out", "tokens");
-		console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio 4.5`);
+		console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
 	}
 	return result.code;
 }
@@ -42799,7 +42837,7 @@ async function runSync(argv) {
 	const packageArg = getArg(argv, "--package");
 	const packageName = hasFlag$1(argv, "--package") ? packageArg || "tokens" : void 0;
 	const baselineArg = getArg(argv, "--baseline");
-	const baselinePath = baselineArg ? resolve(root, baselineArg) : existsSync(resolve(root, ".pre-audit-baseline.json")) ? resolve(root, ".pre-audit-baseline.json") : void 0;
+	const baselinePath = baselineArg ? resolve(root, baselineArg) : findPreAuditBaseline(root);
 	const force = hasFlag$1(argv, "--force");
 	const dryRun = hasFlag$1(argv, "--dry-run");
 	const allowUnaudited = hasFlag$1(argv, "--allow-unaudited");
