@@ -7569,6 +7569,168 @@ function perThemeArtifactNames(theme) {
 	return ARTIFACTS.filter((artifact) => artifact.perTheme === true).map((artifact) => perThemeArtifactName(artifact.name, theme));
 }
 //#endregion
+//#region src/shared/profile-registry.ts
+var UI_PROFILE_IDS = [
+	"shadcn",
+	"bootstrap",
+	"primevue",
+	"antd",
+	"mui",
+	"chakra",
+	"radix",
+	"fluent"
+];
+var PROFILE_FILE_NAMES = {
+	shadcn: "shadcn.css",
+	bootstrap: "bootstrap.css",
+	primevue: "primevue.css",
+	antd: "antd-theme.json",
+	mui: "mui-theme.json",
+	chakra: "chakra-theme.json",
+	radix: "radix-theme.css",
+	fluent: "fluent-theme.json"
+};
+function profileFileName(profile) {
+	return PROFILE_FILE_NAMES[profile];
+}
+//#endregion
+//#region src/shared/build-plan.ts
+/**
+* build-plan — compileTokens preflight: validates format/spec/theme/profile
+* inputs and computes the output path list. Reads the filesystem (spec file,
+* tokens dir, audit stamp) but writes nothing and does not log.
+*/
+function planBuild(opts) {
+	const { tokensDir, outDir, theme = "light", specPath, format: formatArg = "all", packageName, profile: profileArg, visualizer = false, knownTreeHash } = opts;
+	if (![
+		"all",
+		"css",
+		"ts"
+	].includes(formatArg)) return {
+		ok: false,
+		code: EXIT.USAGE,
+		error: `unknown format "${formatArg}" (valid: all, css, ts)`
+	};
+	let guide;
+	let policy;
+	if (specPath !== void 0) {
+		if (!existsSync(specPath)) return {
+			ok: false,
+			code: EXIT.USAGE,
+			error: `tokens config not found: ${specPath}`
+		};
+		const loaded = loadSpecOrError(specPath);
+		if (!loaded.ok) return {
+			ok: false,
+			code: EXIT.VALIDATION,
+			error: `tokens config not readable: ${loaded.error}`
+		};
+		try {
+			policy = resolveAuditPolicy({ spec: loaded.spec });
+		} catch (error) {
+			return {
+				ok: false,
+				code: EXIT.VALIDATION,
+				error: error instanceof Error ? error.message : String(error)
+			};
+		}
+		guide = {
+			name: loaded.spec.name,
+			...loaded.spec.guide?.overview === void 0 ? {} : { overview: loaded.spec.guide.overview },
+			...loaded.spec.guide?.dos === void 0 ? {} : { dos: loaded.spec.guide.dos },
+			...loaded.spec.guide?.donts === void 0 ? {} : { donts: loaded.spec.guide.donts }
+		};
+	} else policy = resolveAuditPolicy();
+	if (!existsSync(tokensDir)) {
+		const lines = [
+			tokensDirNotFound(tokensDir),
+			"state: missing-tokens",
+			`evidence: no authored token tree at ${tokensDir}`,
+			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			"why: authored token JSON is the compilation input"
+		];
+		return {
+			ok: false,
+			code: EXIT.USAGE,
+			error: lines.join("\n")
+		};
+	}
+	const availableThemes = tokenThemes(tokensDir);
+	if (availableThemes.length === 0) return {
+		ok: false,
+		code: EXIT.USAGE,
+		error: `no token themes found under ${tokensDir}: expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/`
+	};
+	const isAllThemes = theme === "all";
+	if (!isAllThemes && !availableThemes.includes(theme)) return {
+		ok: false,
+		code: EXIT.USAGE,
+		error: `theme not found: "${theme}" (available: ${availableThemes.join(", ")})`
+	};
+	if (profileArg !== void 0 && !UI_PROFILE_IDS.includes(profileArg)) return {
+		ok: false,
+		code: EXIT.USAGE,
+		error: `unknown profile "${profileArg}" (valid: ${UI_PROFILE_IDS.join(", ")})`
+	};
+	const profile = profileArg;
+	const requiredThemes = (profile !== void 0 ? ["light", "dark"] : isAllThemes ? availableThemes : [theme]).sort();
+	const auditStamp = checkAuditStamp(tokensDir, {
+		themes: requiredThemes,
+		...policy,
+		...knownTreeHash === void 0 ? {} : { knownTreeHash }
+	});
+	const outputNames = [];
+	if (profile !== void 0) outputNames.push(profileFileName(profile));
+	else if (isAllThemes) {
+		outputNames.push(...artifactNames({
+			visualizer,
+			format: formatArg
+		}));
+		for (const t of availableThemes) outputNames.push(...perThemeArtifactNames(t));
+	} else outputNames.push(...artifactNames({
+		visualizer,
+		format: formatArg
+	}));
+	if (packageName !== void 0) outputNames.push("package.json");
+	const outputPaths = outputNames.map((name) => join(outDir, name));
+	return {
+		ok: true,
+		plan: {
+			guide,
+			policy,
+			availableThemes,
+			isAllThemes,
+			profile,
+			requiredThemes,
+			auditStamp,
+			outputPaths
+		}
+	};
+}
+//#endregion
+//#region src/shared/build-verify.ts
+/**
+* build-verify — Post-build consistency check: reads a build directory's
+* tokens.css/theme.css and asserts the generated internals.
+*/
+function verifyGeneratedFiles(input) {
+	const problems = [];
+	if (!input.css.includes("oklch(")) problems.push("tokens.css carries no oklch() values");
+	if (!/@theme\b/.test(input.theme)) problems.push("theme.css has no @theme block");
+	if (!/color-/.test(input.theme)) problems.push("theme.css has no --color-* entries");
+	return problems;
+}
+/** Read `buildDir`'s tokens.css/theme.css and verify internal consistency. */
+function verifyBuildOutputs(buildDir) {
+	const cssPath = join(buildDir, "tokens.css");
+	const themeCssPath = join(buildDir, "theme.css");
+	if (!existsSync(cssPath) || !existsSync(themeCssPath)) return [];
+	return verifyGeneratedFiles({
+		css: readFileSync(cssPath, "utf8"),
+		theme: readFileSync(themeCssPath, "utf8")
+	});
+}
+//#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
 var process$2 = {};
 var cachedSetTimeout;
@@ -39327,6 +39489,380 @@ var StyleDictionary = class StyleDictionary extends Register {
 	}
 };
 //#endregion
+//#region src/shared/compiler-dictionary.ts
+var ResolvedDictionary = class {
+	tokens;
+	values;
+	constructor(tokens) {
+		this.tokens = tokens;
+		const map = /* @__PURE__ */ new Map();
+		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
+		this.values = map;
+	}
+	optional(path, fallback) {
+		return this.values.get(path) ?? fallback;
+	}
+	require(path, formatName) {
+		const val = this.values.get(path);
+		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
+		return val;
+	}
+};
+function tokenValue(token) {
+	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
+}
+function extractAllTokens(dictionary) {
+	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
+		const list = dictionary.allTokens;
+		if (Array.isArray(list)) return list;
+	}
+	return [];
+}
+//#endregion
+//#region src/shared/compiler-docs.ts
+/**
+* compiler-docs — Documentation formats: components.md specification tables
+* and the DESIGN.md (Google Stitch) design contract.
+*/
+/**
+* Component-spec format: per-component Markdown tables of resolved token
+* values (state → token → value), grouped by component in dictionary order.
+*/
+async function componentSpecsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const components = /* @__PURE__ */ new Map();
+	for (const token of args.dictionary.allTokens) {
+		if (token.path[0] !== "component") continue;
+		const name = token.path[1];
+		const list = components.get(name) ?? [];
+		list.push(token);
+		components.set(name, list);
+	}
+	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
+	for (const [name, tokens] of components) {
+		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
+		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
+	}
+	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
+	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
+	return sections.join("\n");
+}
+/**
+* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
+* dictionary + spec guide data, then the 8 normative sections in Stitch
+* order. A derived view — token files remain the source of truth.
+*/
+async function designMdFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const guide = args.options?.guide;
+	const label = args.options?.label ?? "tokens";
+	const name = guide?.name ?? label;
+	const dict = new ResolvedDictionary(args.dictionary.allTokens);
+	const values = dict.values;
+	const hexOf = (value) => {
+		try {
+			return oklchToHex(parseToOklch(value));
+		} catch {
+			return value;
+		}
+	};
+	const primaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
+	const secondaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
+	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
+	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
+	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
+	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
+	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
+		const step = path.slice(10);
+		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
+	});
+	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
+	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
+	return [
+		`${header}${[
+			"---",
+			"version: \"1\"",
+			`name: "${name}"`,
+			`description: "${description.replaceAll("\"", "'")}"`,
+			"colors:",
+			`  primary: "${primaryHex}"`,
+			`  secondary: "${secondaryHex}"`,
+			"typography:",
+			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
+			"rounded:",
+			`  sm: "${dict.require("radius.sm", "design-md")}"`,
+			`  md: "${dict.require("radius.md", "design-md")}"`,
+			`  lg: "${dict.require("radius.lg", "design-md")}"`,
+			"spacing:",
+			`  base: "${dict.require("spacing.1", "design-md")}"`,
+			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
+			"---"
+		].join("\n")}\n\n# ${name} Design Contract\n`,
+		`## Overview\n\n${overview}\n`,
+		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
+		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
+		`## Layout\n\n${[
+			...lines("layout."),
+			...lines("breakpoint."),
+			...lines("container."),
+			...lines("grid.")
+		].join("\n")}\n`,
+		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
+		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
+		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
+		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
+	].join("\n");
+}
+var hexOfValue = (value) => {
+	try {
+		return oklchToHex(parseToOklch(value));
+	} catch {
+		return;
+	}
+};
+//#endregion
+//#region src/shared/compiler-transforms.ts
+/**
+* compiler-transforms — Style Dictionary value transforms (DTCG → CSS).
+*/
+var oklchTransform = {
+	name: "color/oklch",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "color",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
+		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
+		return value;
+	}
+};
+/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
+function toRem(px) {
+	if (px === 0) return "0";
+	return `${Number((px / 16).toFixed(4))}rem`;
+}
+var dimensionRemTransform = {
+	name: "dimension/rem",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "dimension",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+			const dimension = value;
+			if (dimension.unit === "rem") return `${dimension.value}rem`;
+			return toRem(dimension.value);
+		}
+		if (typeof value === "number") return toRem(value);
+		return value;
+	}
+};
+/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
+function dimensionToCss(value) {
+	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+		const dimension = value;
+		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
+	}
+	return String(value);
+}
+var durationCssTransform = {
+	name: "duration/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "duration",
+	transform: (token) => dimensionToCss(tokenValue(token))
+};
+var cubicBezierCssTransform = {
+	name: "cubicBezier/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
+	transform: (token) => {
+		const value = tokenValue(token);
+		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
+	}
+};
+var shadowCssTransform = {
+	name: "shadow/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "shadow",
+	transform: (token) => {
+		const compose = (shadow) => [
+			shadow.inset === true ? "inset" : "",
+			dimensionToCss(shadow.offsetX ?? 0),
+			dimensionToCss(shadow.offsetY ?? 0),
+			dimensionToCss(shadow.blur ?? 0),
+			dimensionToCss(shadow.spread ?? 0),
+			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
+		].filter((part) => part !== "").join(" ");
+		const value = tokenValue(token);
+		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
+		if (value !== null && typeof value === "object") return compose(value);
+		return value;
+	}
+};
+//#endregion
+//#region src/shared/compiler-formats.ts
+/**
+* compiler-formats — Style Dictionary output formats: Tailwind v4 `@theme`,
+* scoped CSS variables, SCSS alias bridge, ESM JS and TypeScript declarations.
+*/
+/**
+* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
+* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
+* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
+* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
+*/
+function themeName(type, path) {
+	const segments = path.map(kebabCase$1);
+	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
+	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
+	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
+	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
+	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
+	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
+	return `--spacing-${segments.join("-")}`;
+}
+/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
+async function tailwindV4ThemeFormat(args) {
+	return `${await fileHeader({
+		file: args.file,
+		options: args.options
+	})}@theme {\n${args.dictionary.allTokens.map((token) => {
+		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
+	}).join("\n")}\n}\n`;
+}
+function toIdentifier(name) {
+	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
+	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
+}
+async function cssVariablesFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const variables = formattedVariables({
+		format: "css",
+		dictionary: args.dictionary,
+		outputReferences: args.options?.outputReferences ?? false,
+		usesDtcg: true
+	});
+	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
+}
+var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
+	"semantic",
+	"component",
+	"layout"
+]);
+var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
+	"spacing",
+	"font-size",
+	"radius",
+	"rhythm"
+]);
+/**
+* Sass bridge: semantic/component/layout variables forward their CSS variables,
+* while primitive scale literals keep the authored unit (px), so existing
+* `$spacing-*` arithmetic keeps working.
+*/
+async function scssAliasesFormat(args) {
+	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
+	for (const token of extractAllTokens(args.dictionary)) {
+		const root = token.path[0];
+		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
+		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
+			const original = token.original;
+			const raw = original?.$value ?? original?.value ?? tokenValue(token);
+			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
+		}
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function javascriptEsmFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		const value = String(token.value ?? token.$value ?? "");
+		entries.push({
+			id,
+			value
+		});
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
+	lines.push("");
+	lines.push("export const tokens = {");
+	for (const entry of entries) lines.push(`  ${entry.id},`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function typescriptDeclarationsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		entries.push({ id });
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
+	lines.push("");
+	lines.push("export declare const tokens: {");
+	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push("export declare const themes: {");
+		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
+		lines.push("};");
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+//#endregion
 //#region src/shared/scales.ts
 var px = (value) => ({
 	value: Number(value.toFixed(3)),
@@ -39609,257 +40145,11 @@ function renderVisualizerHtml(model) {
 	});
 }
 //#endregion
-//#region src/shared/compiler.ts
+//#region src/shared/compiler-visualizer.ts
 /**
-* Style Dictionary v5 ESM programmatic builder.
-*
-* Custom hooks (the v4 registration surface):
-* - `color/oklch` transform: DTCG color object → CSS `oklch()` string.
-* - `dimension/rem` transform: DTCG dimension object → rem string (16px base).
-* - `tailwind/v4-theme` format: resolved tokens → Tailwind v4 `@theme` block.
-*
-* Sources are expanded + merged here and passed to Style Dictionary as inline
-* `tokens`: SD's own glob loader (@bundled-es-modules/glob) does not survive
-* being re-bundled into a standalone .mjs, and this keeps builds portable.
+* compiler-visualizer — Interactive visualizer model builder and its HTML
+* output format.
 */
-var ResolvedDictionary = class {
-	tokens;
-	values;
-	constructor(tokens) {
-		this.tokens = tokens;
-		const map = /* @__PURE__ */ new Map();
-		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
-		this.values = map;
-	}
-	optional(path, fallback) {
-		return this.values.get(path) ?? fallback;
-	}
-	require(path, formatName) {
-		const val = this.values.get(path);
-		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
-		return val;
-	}
-};
-function tokenValue(token) {
-	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
-}
-var oklchTransform = {
-	name: "color/oklch",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "color",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
-		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
-		return value;
-	}
-};
-/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
-function toRem(px) {
-	if (px === 0) return "0";
-	return `${Number((px / 16).toFixed(4))}rem`;
-}
-var dimensionRemTransform = {
-	name: "dimension/rem",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "dimension",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-			const dimension = value;
-			if (dimension.unit === "rem") return `${dimension.value}rem`;
-			return toRem(dimension.value);
-		}
-		if (typeof value === "number") return toRem(value);
-		return value;
-	}
-};
-/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
-function dimensionToCss(value) {
-	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-		const dimension = value;
-		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
-	}
-	return String(value);
-}
-var durationCssTransform = {
-	name: "duration/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "duration",
-	transform: (token) => dimensionToCss(tokenValue(token))
-};
-var cubicBezierCssTransform = {
-	name: "cubicBezier/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
-	transform: (token) => {
-		const value = tokenValue(token);
-		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
-	}
-};
-var shadowCssTransform = {
-	name: "shadow/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "shadow",
-	transform: (token) => {
-		const compose = (shadow) => [
-			shadow.inset === true ? "inset" : "",
-			dimensionToCss(shadow.offsetX ?? 0),
-			dimensionToCss(shadow.offsetY ?? 0),
-			dimensionToCss(shadow.blur ?? 0),
-			dimensionToCss(shadow.spread ?? 0),
-			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
-		].filter((part) => part !== "").join(" ");
-		const value = tokenValue(token);
-		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
-		if (value !== null && typeof value === "object") return compose(value);
-		return value;
-	}
-};
-/**
-* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
-* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
-* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
-* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
-*/
-function themeName(type, path) {
-	const segments = path.map(kebabCase$1);
-	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
-	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
-	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
-	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
-	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
-	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
-	return `--spacing-${segments.join("-")}`;
-}
-/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
-async function tailwindV4ThemeFormat(args) {
-	return `${await fileHeader({
-		file: args.file,
-		options: args.options
-	})}@theme {\n${args.dictionary.allTokens.map((token) => {
-		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
-	}).join("\n")}\n}\n`;
-}
-/**
-* Component-spec format: per-component Markdown tables of resolved token
-* values (state → token → value), grouped by component in dictionary order.
-*/
-async function componentSpecsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const components = /* @__PURE__ */ new Map();
-	for (const token of args.dictionary.allTokens) {
-		if (token.path[0] !== "component") continue;
-		const name = token.path[1];
-		const list = components.get(name) ?? [];
-		list.push(token);
-		components.set(name, list);
-	}
-	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
-	for (const [name, tokens] of components) {
-		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
-		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
-	}
-	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
-	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
-	return sections.join("\n");
-}
-/**
-* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
-* dictionary + spec guide data, then the 8 normative sections in Stitch
-* order. A derived view — token files remain the source of truth.
-*/
-async function designMdFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const guide = args.options?.guide;
-	const label = args.options?.label ?? "tokens";
-	const name = guide?.name ?? label;
-	const dict = new ResolvedDictionary(args.dictionary.allTokens);
-	const values = dict.values;
-	const hexOf = (value) => {
-		try {
-			return oklchToHex(parseToOklch(value));
-		} catch {
-			return value;
-		}
-	};
-	const primaryHex = guide?.primaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
-	const secondaryHex = guide?.secondaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
-	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
-	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
-	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
-	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
-	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
-		const step = path.slice(10);
-		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
-	});
-	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
-	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
-	return [
-		`${header}${[
-			"---",
-			"version: \"1\"",
-			`name: "${name}"`,
-			`description: "${description.replaceAll("\"", "'")}"`,
-			"colors:",
-			`  primary: "${primaryHex}"`,
-			`  secondary: "${secondaryHex}"`,
-			"typography:",
-			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
-			...guide?.scale === void 0 ? [] : [`  scale: "${guide.scale}"`],
-			"rounded:",
-			`  sm: "${dict.require("radius.sm", "design-md")}"`,
-			`  md: "${dict.require("radius.md", "design-md")}"`,
-			`  lg: "${dict.require("radius.lg", "design-md")}"`,
-			"spacing:",
-			`  base: "${dict.require("spacing.1", "design-md")}"`,
-			...guide?.density === void 0 ? [] : [`  density: "${guide.density}"`],
-			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
-			"---"
-		].join("\n")}\n\n# ${name} Design Contract\n`,
-		`## Overview\n\n${overview}\n`,
-		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
-		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
-		`## Layout\n\n${[
-			...lines("layout."),
-			...lines("breakpoint."),
-			...lines("container."),
-			...lines("grid.")
-		].join("\n")}\n`,
-		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
-		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
-		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
-		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
-	].join("\n");
-}
-var hexOfValue = (value) => {
-	try {
-		return oklchToHex(parseToOklch(value));
-	} catch {
-		return;
-	}
-};
 function buildVisualizerModel(dictionary, options = {}) {
 	const label = options.label ?? "tokens";
 	const name = options.guide?.name ?? "Design System";
@@ -39979,125 +40269,20 @@ function buildVisualizerModel(dictionary, options = {}) {
 async function visualizerHtmlFormat(args) {
 	return renderVisualizerHtml(buildVisualizerModel(args.dictionary, args.options ?? {}));
 }
-function toIdentifier(name) {
-	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
-	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
-	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
-}
-function extractAllTokens(dictionary) {
-	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
-		const list = dictionary.allTokens;
-		if (Array.isArray(list)) return list;
-	}
-	return [];
-}
-async function cssVariablesFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const variables = formattedVariables({
-		format: "css",
-		dictionary: args.dictionary,
-		outputReferences: args.options?.outputReferences ?? false,
-		usesDtcg: true
-	});
-	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
-}
-var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
-	"semantic",
-	"component",
-	"layout"
-]);
-var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
-	"spacing",
-	"font-size",
-	"radius",
-	"rhythm"
-]);
+//#endregion
+//#region src/shared/compiler-engine.ts
 /**
-* Sass bridge: semantic/component/layout variables forward their CSS variables,
-* while primitive scale literals keep the authored unit (px), so existing
-* `$spacing-*` arithmetic keeps working.
+* Style Dictionary v5 ESM programmatic engine.
+*
+* Custom hooks (the v4 registration surface):
+* - `color/oklch` transform: DTCG color object → CSS `oklch()` string.
+* - `dimension/rem` transform: DTCG dimension object → rem string (16px base).
+* - `tailwind/v4-theme` format: resolved tokens → Tailwind v4 `@theme` block.
+*
+* Sources are expanded + merged here and passed to Style Dictionary as inline
+* `tokens`: SD's own glob loader (@bundled-es-modules/glob) does not survive
+* being re-bundled into a standalone .mjs, and this keeps builds portable.
 */
-async function scssAliasesFormat(args) {
-	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
-	for (const token of extractAllTokens(args.dictionary)) {
-		const root = token.path[0];
-		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
-		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
-			const original = token.original;
-			const raw = original?.$value ?? original?.value ?? tokenValue(token);
-			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
-		}
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function javascriptEsmFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		const value = String(token.value ?? token.$value ?? "");
-		entries.push({
-			id,
-			value
-		});
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
-	lines.push("");
-	lines.push("export const tokens = {");
-	for (const entry of entries) lines.push(`  ${entry.id},`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function typescriptDeclarationsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		entries.push({ id });
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
-	lines.push("");
-	lines.push("export declare const tokens: {");
-	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push("export declare const themes: {");
-		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
-		lines.push("};");
-	}
-	lines.push("");
-	return lines.join("\n");
-}
 /**
 * Compile DTCG token sources into `tokens.css` (`:root` custom properties)
 * and `theme.css` (Tailwind v4 `@theme`) under `options.outDir`.
@@ -40147,31 +40332,8 @@ function createEngine(tokens, files, options = {}) {
 		} }
 	});
 }
-function verifyGeneratedFiles(input) {
-	const problems = [];
-	if (!input.css.includes("oklch(")) problems.push("tokens.css carries no oklch() values");
-	if (!/@theme\b/.test(input.theme)) problems.push("theme.css has no @theme block");
-	if (!/color-/.test(input.theme)) problems.push("theme.css has no --color-* entries");
-	if (input.design !== void 0 && input.expectedPrimaryHex !== void 0) {
-		const match = /^ {2}primary: "([^"]+)"/m.exec(input.design);
-		if (!match || match[1]?.toLowerCase() !== input.expectedPrimaryHex.toLowerCase()) problems.push(`DESIGN.md primary ${match?.[1] ?? "missing"} ≠ spec anchor ${input.expectedPrimaryHex}`);
-	}
-	return problems;
-}
-/** Read `buildDir`'s tokens.css/theme.css/DESIGN.md and verify internal consistency. */
-function verifyBuildOutputs(buildDir, options) {
-	const cssPath = join(buildDir, "tokens.css");
-	const themeCssPath = join(buildDir, "theme.css");
-	if (!existsSync(cssPath) || !existsSync(themeCssPath)) return [];
-	const designPath = join(buildDir, "DESIGN.md");
-	const design = existsSync(designPath) ? readFileSync(designPath, "utf8") : void 0;
-	return verifyGeneratedFiles({
-		css: readFileSync(cssPath, "utf8"),
-		theme: readFileSync(themeCssPath, "utf8"),
-		...design === void 0 ? {} : { design },
-		...options?.expectedPrimaryHex === void 0 ? {} : { expectedPrimaryHex: options.expectedPrimaryHex }
-	});
-}
+//#endregion
+//#region src/shared/compiler.ts
 async function buildTokens(options) {
 	const buildPath = options.outDir.endsWith("/") ? options.outDir : `${options.outDir}/`;
 	await createEngine(options.tokens, selectArtifacts(options).map((artifact) => ({
@@ -40185,6 +40347,12 @@ async function buildTokens(options) {
 	}).buildAllPlatforms();
 	return { artifacts: Object.fromEntries(artifactNames(options).map((name) => [name, `${buildPath}${name}`])) };
 }
+//#endregion
+//#region src/shared/compiler-themes.ts
+/**
+* compiler-themes — Multi-theme orchestration: per-theme artifacts, scoped
+* theme overrides appended to tokens.css, and `loadThemeTokens` for profiles.
+*/
 function themeSelector(themeName, baseSelector) {
 	return baseSelector.split(",").map((p) => p.trim()).map((part) => {
 		if (part === ":root") return `[data-theme="${themeName}"]`;
@@ -40281,31 +40449,6 @@ async function loadThemeTokens(tokensDir, theme) {
 		destination: "tokens.css",
 		format: "token-engine/css-variables"
 	}]).getPlatformTokens("css")).allTokens);
-}
-//#endregion
-//#region src/shared/profile-registry.ts
-var UI_PROFILE_IDS = [
-	"shadcn",
-	"bootstrap",
-	"primevue",
-	"antd",
-	"mui",
-	"chakra",
-	"radix",
-	"fluent"
-];
-var PROFILE_FILE_NAMES = {
-	shadcn: "shadcn.css",
-	bootstrap: "bootstrap.css",
-	primevue: "primevue.css",
-	antd: "antd-theme.json",
-	mui: "mui-theme.json",
-	chakra: "chakra-theme.json",
-	radix: "radix-theme.css",
-	fluent: "fluent-theme.json"
-};
-function profileFileName(profile) {
-	return PROFILE_FILE_NAMES[profile];
 }
 //#endregion
 //#region src/shared/ui-profiles.ts
@@ -40696,93 +40839,71 @@ function renderCssMappingProfile(profile, light, dark) {
 /**
 * build — Core multi-theme and UI profile CSS/TS compiler for 3-tier DTCG tokens.
 */
-async function compileTokens(opts) {
-	const { tokensDir, outDir, theme = "light", specPath, selector = ":root", format: formatArg = "all", packageName, prefix, profile: profileArg, visualizer = false, allowUnaudited = false, force = false, dryRun = false, knownTreeHash, silent = false, log = console.log } = opts;
-	if (![
-		"all",
-		"css",
-		"ts"
-	].includes(formatArg)) return {
-		code: EXIT.USAGE,
-		error: `unknown format "${formatArg}" (valid: all, css, ts)`
-	};
-	let guide;
-	let policy;
-	if (specPath !== void 0) {
-		if (!existsSync(specPath)) return {
-			code: EXIT.USAGE,
-			error: `tokens config not found: ${specPath}`
-		};
-		const loaded = loadSpecOrError(specPath);
-		if (!loaded.ok) return {
-			code: EXIT.VALIDATION,
-			error: `tokens config not readable: ${loaded.error}`
-		};
-		try {
-			policy = resolveAuditPolicy({ spec: loaded.spec });
-		} catch (error) {
-			return {
-				code: EXIT.VALIDATION,
-				error: error instanceof Error ? error.message : String(error)
-			};
-		}
-		guide = {
-			name: loaded.spec.name,
-			...loaded.spec.guide?.overview === void 0 ? {} : { overview: loaded.spec.guide.overview },
-			...loaded.spec.guide?.dos === void 0 ? {} : { dos: loaded.spec.guide.dos },
-			...loaded.spec.guide?.donts === void 0 ? {} : { donts: loaded.spec.guide.donts }
-		};
-	} else policy = resolveAuditPolicy();
-	if (!existsSync(tokensDir)) {
-		const lines = [
-			tokensDirNotFound(tokensDir),
-			"state: missing-tokens",
-			`evidence: no authored token tree at ${tokensDir}`,
-			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
-			"why: authored token JSON is the compilation input"
-		];
-		return {
-			code: EXIT.USAGE,
-			error: lines.join("\n")
-		};
-	}
-	const availableThemes = tokenThemes(tokensDir);
-	if (availableThemes.length === 0) return {
-		code: EXIT.USAGE,
-		error: `no token themes found under ${tokensDir}: expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/`
-	};
-	const isAllThemes = theme === "all";
-	if (!isAllThemes && !availableThemes.includes(theme)) return {
-		code: EXIT.USAGE,
-		error: `theme not found: "${theme}" (available: ${availableThemes.join(", ")})`
-	};
-	if (profileArg !== void 0 && !UI_PROFILE_IDS.includes(profileArg)) return {
-		code: EXIT.USAGE,
-		error: `unknown profile "${profileArg}" (valid: ${UI_PROFILE_IDS.join(", ")})`
-	};
-	const profile = profileArg;
-	const requiredThemes = (profile !== void 0 ? ["light", "dark"] : isAllThemes ? availableThemes : [theme]).sort();
-	const stampStatus = checkAuditStamp(tokensDir, {
-		themes: requiredThemes,
-		...policy,
-		...knownTreeHash === void 0 ? {} : { knownTreeHash }
+async function emitProfile(profile, tokensDir, outDir, log) {
+	const filename = profileFileName(profile);
+	log(`writing ${profile} profile → ${outDir} (theme flag ignored: profiles build light + dark)`);
+	const filePath = await buildUiProfile(profile, tokensDir, outDir.replaceAll("\\", "/"));
+	publishCssOutputs(outDir, tokensDir, { [filename]: filePath });
+	log(`built profile ${profile} → ${filePath}`);
+	return filePath;
+}
+async function emitThemes(input) {
+	if (input.isAllThemes) return (await buildMultiThemeTokens({
+		tokensDir: input.tokensDir,
+		themes: input.availableThemes,
+		outDir: input.outDir,
+		prefix: input.prefix,
+		selector: input.selector,
+		format: input.format,
+		guide: input.guide,
+		visualizer: input.visualizer,
+		silent: input.silent
+	})).artifacts;
+	const built = await buildTokens({
+		tokens: loadTokenTree(input.tokensDir, { theme: input.theme }).merged,
+		outDir: input.outDir.replaceAll("\\", "/"),
+		prefix: input.prefix,
+		selector: input.selector,
+		format: input.format,
+		label: input.theme,
+		guide: input.guide,
+		visualizer: input.visualizer,
+		silent: input.silent
 	});
-	const isPassingStamp = stampStatus === "pass";
-	const auditStamp = stampStatus;
-	const outputNames = [];
-	if (profile !== void 0) outputNames.push(profileFileName(profile));
-	else if (isAllThemes) {
-		outputNames.push(...artifactNames({
-			visualizer,
-			format: formatArg
-		}));
-		for (const t of availableThemes) outputNames.push(...perThemeArtifactNames(t));
-	} else outputNames.push(...artifactNames({
-		visualizer,
-		format: formatArg
-	}));
-	if (packageName !== void 0) outputNames.push("package.json");
-	const outputPaths = outputNames.map((name) => join(outDir, name));
+	input.log(`built (${input.theme}) → ${artifactNames({
+		visualizer: input.visualizer,
+		format: input.format
+	}).map((name) => `${input.outDir}/${name}`).join(", ")}`);
+	return built.artifacts;
+}
+function writeTokensPackage(outDir, packageName) {
+	const pkgPath = join(outDir, "package.json");
+	writeFileSync(pkgPath, JSON.stringify({
+		name: packageName,
+		version: "0.1.0",
+		type: "module",
+		main: "./tokens.js",
+		types: "./tokens.d.ts",
+		exports: {
+			".": {
+				types: "./tokens.d.ts",
+				import: "./tokens.js"
+			},
+			"./css": "./tokens.css",
+			"./theme": "./theme.css"
+		}
+	}, null, 2) + "\n", "utf8");
+	return pkgPath;
+}
+async function compileTokens(opts) {
+	const { tokensDir, outDir, theme = "light", selector = ":root", format: formatArg = "all", packageName, prefix, visualizer = false, allowUnaudited = false, force = false, dryRun = false, silent = false, log = console.log } = opts;
+	const planned = planBuild(opts);
+	if (!planned.ok) return {
+		code: planned.code,
+		error: planned.error
+	};
+	const { guide, policy, availableThemes, isAllThemes, profile, requiredThemes, auditStamp, outputPaths } = planned.plan;
+	const isPassingStamp = auditStamp === "pass";
 	const tamper = checkCssProvenance(outDir);
 	const decision = decideWrite({
 		paths: outputPaths,
@@ -40815,82 +40936,41 @@ async function compileTokens(opts) {
 	};
 	const emittedFiles = [];
 	if (profile !== void 0) {
-		const filename = profileFileName(profile);
-		log(`writing ${profile} profile → ${outDir} (theme flag ignored: profiles build light + dark)`);
-		const filePath = await buildUiProfile(profile, tokensDir, outDir.replaceAll("\\", "/"));
-		publishCssOutputs(outDir, tokensDir, { [filename]: filePath });
-		emittedFiles.push(filePath);
-		log(`built profile ${profile} → ${filePath}`);
+		emittedFiles.push(await emitProfile(profile, tokensDir, outDir, log));
 		return {
 			code: EXIT.OK,
 			artifacts: emittedFiles
 		};
 	}
 	log(`writing CSS → ${outDir}`);
-	const artifactsRecord = {};
-	if (isAllThemes) {
-		const built = await buildMultiThemeTokens({
-			tokensDir,
-			themes: availableThemes,
-			outDir,
-			prefix,
-			selector,
-			format: formatArg,
-			guide,
-			visualizer,
-			silent
-		});
-		Object.assign(artifactsRecord, built.artifacts);
-		emittedFiles.push(...Object.values(built.artifacts));
-	} else {
-		const built = await buildTokens({
-			tokens: loadTokenTree(tokensDir, { theme }).merged,
-			outDir: outDir.replaceAll("\\", "/"),
-			prefix,
-			selector,
-			format: formatArg,
-			label: theme,
-			guide,
-			visualizer,
-			silent
-		});
-		Object.assign(artifactsRecord, built.artifacts);
-		emittedFiles.push(...Object.values(built.artifacts));
-		log(`built (${theme}) → ${artifactNames({
-			visualizer,
-			format: formatArg
-		}).map((name) => `${outDir}/${name}`).join(", ")}`);
-	}
+	const artifactsRecord = await emitThemes({
+		isAllThemes,
+		availableThemes,
+		theme,
+		tokensDir,
+		outDir,
+		prefix,
+		selector,
+		format: formatArg,
+		guide,
+		visualizer,
+		silent,
+		log
+	});
+	emittedFiles.push(...Object.values(artifactsRecord));
 	if (packageName !== void 0) {
-		const pkgPath = join(outDir, "package.json");
-		writeFileSync(pkgPath, JSON.stringify({
-			name: packageName,
-			version: "0.1.0",
-			type: "module",
-			main: "./tokens.js",
-			types: "./tokens.d.ts",
-			exports: {
-				".": {
-					types: "./tokens.d.ts",
-					import: "./tokens.js"
-				},
-				"./css": "./tokens.css",
-				"./theme": "./theme.css"
-			}
-		}, null, 2) + "\n", "utf8");
+		const pkgPath = writeTokensPackage(outDir, packageName);
 		artifactsRecord["package.json"] = pkgPath;
 		emittedFiles.push(pkgPath);
 		log(`scaffolded package → ${pkgPath}`);
 	}
-	if (profile === void 0) {
-		const published = publishCssOutputs(outDir, tokensDir, artifactsRecord);
-		if (published.missing.length > 0) return {
-			code: EXIT.GENERIC,
-			error: `build failed: Style Dictionary produced no tokens for ${published.missing.join(", ")}`
-		};
-		const problems = verifyBuildOutputs(outDir, { expectedPrimaryHex: guide?.primaryHex });
-		for (const p of problems) log(`warning: ${p}`);
-	}
+	const published = publishCssOutputs(outDir, tokensDir, artifactsRecord);
+	if (published.missing.length > 0) return {
+		code: EXIT.GENERIC,
+		error: `build failed: Style Dictionary produced no tokens for ${published.missing.join(", ")}`
+	};
+	const problems = verifyBuildOutputs(outDir);
+	for (const p of problems) log(`warning: ${p}`);
 	return {
 		code: EXIT.OK,
 		artifacts: emittedFiles
@@ -40921,6 +41001,305 @@ async function runBuild(argv = process.argv.slice(2)) {
 		if (result.error && result.code !== 0) console.error(result.error);
 		return result.code;
 	});
+}
+//#endregion
+//#region src/shared/diagnose-actions.ts
+/**
+* diagnose-actions — Next-action planning for diagnoseDesignSystem: picks the
+* single highest-value pipeline step from the authored tree, not recipe presence.
+*/
+function planNextActions(state, paths, audit) {
+	const nextActions = [];
+	const auditSummary = audit;
+	const hasAuthoredTree = state.tokens.status === "present" && state.tokens.themes.length > 0;
+	const specFlag = state.spec.status === "valid" ? ` --spec "${paths.spec}"` : "";
+	const selectorFlag = state.context.runtime === "shadow-dom" ? " --selector \":host, :root\"" : "";
+	if (!hasAuthoredTree) {
+		if (state.spec.status === "invalid") nextActions.push({
+			skill: "kami-design-tokens",
+			reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; prepare a reviewed fresh-tree proposal before generating`
+		});
+		else if (state.spec.status === "valid") nextActions.push({
+			skill: "generate",
+			command: `node <skill-root>/scripts/token-engine.mjs generate --spec "${paths.spec}" --out "${paths.tokens}"`,
+			reason: "review the proposed fresh tree, then generate once into the empty token destination"
+		});
+		else {
+			const extractAction = {
+				skill: "extract",
+				command: "node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json",
+				reason: "existing project with colors or fonts in code: extract a candidate proposal"
+			};
+			const styleAction = {
+				skill: "kami-design-tokens",
+				reason: "greenfield project: interview for brand personality and choose palette"
+			};
+			if (state.context.maturity === "brownfield") nextActions.push(extractAction, styleAction);
+			else nextActions.push(styleAction, extractAction);
+		}
+	} else if (state.spec.status === "invalid") nextActions.push({
+		skill: "kami-design-tokens",
+		reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; the authored tree remains authoritative`
+	});
+	else if (state.auditStamp !== "pass" || auditSummary && !auditSummary.pass) nextActions.push({
+		skill: "audit",
+		command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
+		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit evidence"
+	});
+	else if (state.build.status === "missing" || REQUIRED_ARTIFACT_NAMES.some((name) => !state.build.artifacts.includes(name))) nextActions.push({
+		skill: "build",
+		command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,
+		reason: "compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md"
+	});
+	else nextActions.push({
+		skill: "diagnose",
+		command: "node <skill-root>/scripts/token-engine.mjs diagnose --root .",
+		reason: "pipeline is healthy; run full design system review for holes and optimizations"
+	});
+	return nextActions;
+}
+//#endregion
+//#region src/shared/diagnose-findings.ts
+/**
+* diagnose-findings — Finding generation for diagnoseDesignSystem: one section
+* per numbered check, severity/id-sorted at the end.
+*/
+function recipeFindings(state, paths) {
+	const findings = [];
+	if (state.spec.status === "missing") findings.push({
+		id: "spec-missing",
+		severity: "info",
+		title: "No optional tokens.config.json recipe",
+		detail: "No bootstrap/metadata recipe was found. Authored token JSON remains the authority; a recipe is only needed for an explicit fresh-tree proposal or declared audit floors.",
+		evidence: [paths.spec],
+		next: "kami-design-tokens: continue with the authored tree; propose a fresh-tree recipe only when creating one"
+	});
+	else if (state.spec.status === "invalid") findings.push({
+		id: "spec-invalid",
+		severity: "error",
+		title: "Invalid tokens.config.json",
+		detail: state.spec.error ?? "tokens.config.json failed validation",
+		evidence: [state.spec.error ?? paths.spec],
+		next: "kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative"
+	});
+	else if (state.spec.warnings.length > 0) findings.push({
+		id: "spec-warnings",
+		severity: "warning",
+		title: "tokens.config.json contains design warnings",
+		detail: "The specification carries warnings (e.g. out-of-gamut anchor or non-catalog name).",
+		evidence: state.spec.warnings,
+		next: "token-engine generate: review printed warnings during token generation"
+	});
+	return findings;
+}
+function tokenFindings(state, paths) {
+	const findings = [];
+	if (state.tokens.status === "missing") findings.push({
+		id: "tokens-missing",
+		severity: "error",
+		title: "Missing tokens directory",
+		detail: "No 3-tier DTCG token tree found on disk.",
+		evidence: [paths.tokens],
+		next: `kami-design-tokens: review a fresh-tree proposal for ${paths.tokens} before any generate`
+	});
+	else if (state.tokens.themes.length === 0) findings.push({
+		id: "no-token-themes",
+		severity: "error",
+		title: "No token themes found in tokens directory",
+		detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
+		evidence: [paths.tokens],
+		next: "initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal"
+	});
+	return findings;
+}
+function provenanceFindings(state, paths) {
+	const findings = [];
+	if (state.provenance.status === "tampered" || state.provenance.status === "unreadable") findings.push({
+		id: `provenance-${state.provenance.status}`,
+		severity: "info",
+		title: `Token sources differ from the bootstrap receipt (${state.provenance.status})`,
+		detail: "Authored token edits are expected; audit the current tree instead of regenerating it.",
+		evidence: [...state.provenance.changed, ...state.provenance.missing],
+		next: "token-engine audit: audit the authored token tree"
+	});
+	else if (state.tokens.status === "present" && state.provenance.status === "absent") findings.push({
+		id: "provenance-absent",
+		severity: "info",
+		title: "No bootstrap generation receipt",
+		detail: "The authored token tree was not created by token-engine generate.",
+		evidence: [paths.tokens],
+		next: "token-engine audit: audit the authored token tree"
+	});
+	return findings;
+}
+function auditFindings(state, paths) {
+	const findings = [];
+	let auditSummary;
+	if (state.tokens.status === "present" && state.tokens.themes.length > 0) try {
+		const policy = resolveAuditPolicy(state.spec.minWcagRatio === void 0 ? {} : { minRatio: state.spec.minWcagRatio });
+		const auditRes = evaluateAudit(paths.tokens, {
+			theme: "all",
+			...policy
+		});
+		const themesSummary = {};
+		for (const [tName, tReport] of Object.entries(auditRes.themes)) {
+			const failing = tReport.pairs.filter((p) => !p.pass);
+			themesSummary[tName] = {
+				pass: tReport.pass,
+				totalPairs: tReport.pairs.length,
+				failing
+			};
+			if (!tReport.pass) {
+				const evidence = failing.map((p) => p.suggestion !== void 0 ? `${p.foreground} on ${p.background}: ${p.ratio.toFixed(2)}:1 (remedy: ${p.suggestion.alias})` : `${p.foreground} on ${p.background}: ${p.ratio.toFixed(2)}:1`);
+				evidence.push(...tReport.unresolvedAliases, ...tReport.rawValueViolations);
+				findings.push({
+					id: `audit-fail-${tName}`,
+					severity: "error",
+					title: `Contrast audit failure in "${tName}" theme`,
+					detail: `${failing.length} pair(s) failed WCAG 2.1 or APCA contrast thresholds.`,
+					evidence,
+					next: `kami-design-tokens: edit the affected authored baseline or theme overlay under ${paths.tokens}, then re-audit`
+				});
+			}
+		}
+		auditSummary = {
+			pass: auditRes.pass,
+			minRatio: auditRes.minRatio,
+			minApca: auditRes.minApca,
+			themes: themesSummary
+		};
+	} catch (err) {
+		findings.push({
+			id: "audit-execution-error",
+			severity: "error",
+			title: "Audit execution error",
+			detail: err instanceof Error ? err.message : String(err),
+			evidence: [paths.tokens],
+			next: "token-engine audit: inspect token tree syntax and aliases"
+		});
+	}
+	return {
+		findings,
+		audit: auditSummary
+	};
+}
+function auditStampFindings(state, paths) {
+	const findings = [];
+	if (state.tokens.status === "present" && state.auditStamp !== "pass") findings.push({
+		id: `audit-stamp-${state.auditStamp}`,
+		severity: "error",
+		title: `Audit stamp is ${state.auditStamp}`,
+		detail: "No fresh passing audit stamp for this exact token tree.",
+		evidence: [paths.tokens],
+		next: `token-engine audit: run token-engine audit --tokens "${paths.tokens}" --theme all`
+	});
+	return findings;
+}
+function componentCoverageFindings(state, paths) {
+	const findings = [];
+	if (state.tokens.status === "present") {
+		const requiredComponents = new Set(AUDIT_PAIRS.flatMap(({ fg, bg }) => {
+			const res = [];
+			if (fg.startsWith("component.")) res.push(fg.split(".")[1]);
+			if (bg.startsWith("component.")) res.push(bg.split(".")[1]);
+			return res;
+		}));
+		const componentDir = join(paths.tokens, "component");
+		const existingFiles = findTokenFiles(componentDir).map((p) => p.slice(componentDir.length + 1).replace(/\.tokens\.json$/, ""));
+		const missing = [...requiredComponents].filter((c) => !existingFiles.includes(c));
+		if (missing.length > 0) findings.push({
+			id: "component-coverage",
+			severity: "warning",
+			title: "Incomplete component token coverage",
+			detail: `${missing.length} component(s) defined in audit pairs are missing from the component tier.`,
+			evidence: missing,
+			next: `kami-design-tokens: add authored component aliases and their semantic roles under ${paths.tokens}/component`
+		});
+	}
+	return findings;
+}
+function buildFindings(state, paths) {
+	const findings = [];
+	if (state.build.status === "missing") findings.push({
+		id: "build-missing",
+		severity: "warning",
+		title: "Missing build directory",
+		detail: "Design tokens have not been compiled to CSS variables or Tailwind theme.",
+		evidence: [paths.build],
+		next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`
+	});
+	else {
+		const missingArtifacts = REQUIRED_ARTIFACT_NAMES.filter((name) => !state.build.artifacts.includes(name));
+		if (missingArtifacts.length > 0) findings.push({
+			id: "build-incomplete",
+			severity: "warning",
+			title: "Incomplete build outputs",
+			detail: `${missingArtifacts.length} standard artifact(s) are missing from the build directory.`,
+			evidence: missingArtifacts,
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
+		});
+		if (state.cssProvenance.status === "tampered" || state.cssProvenance.status === "unreadable") findings.push({
+			id: "css-provenance-tampered",
+			severity: "warning",
+			title: `Build output provenance is ${state.cssProvenance.status}`,
+			detail: `Generated CSS or Markdown files in ${paths.build} have been hand-edited.`,
+			evidence: [...state.cssProvenance.changed, ...state.cssProvenance.missing],
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
+		});
+		const problems = verifyBuildOutputs(paths.build);
+		if (problems.length > 0) findings.push({
+			id: "design-drift",
+			severity: "error",
+			title: "Build artifact verification failures",
+			detail: "Emitted CSS or documentation files failed internal consistency assertions.",
+			evidence: problems,
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
+		});
+		const missingProfiles = [];
+		for (const id of UI_PROFILE_IDS) {
+			const pFile = join(paths.build, "profiles", profileFileName(id));
+			if (!existsSync(pFile)) missingProfiles.push(id);
+		}
+		if (missingProfiles.length > 0) findings.push({
+			id: "profile-coverage",
+			severity: "info",
+			title: "UI-library profiles not built",
+			detail: `${missingProfiles.length} UI profile(s) have not been compiled in ${join(paths.build, "profiles")}.`,
+			evidence: missingProfiles,
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${join(paths.build, "profiles")}" --profile <id>`
+		});
+		const visPath = join(paths.build, "visualizer.html");
+		if (!existsSync(visPath)) findings.push({
+			id: "visualizer-missing",
+			severity: "info",
+			title: "Visualizer inspection surface not generated",
+			detail: "visualizer.html is not present in the build directory.",
+			evidence: [visPath],
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --visualizer`
+		});
+	}
+	return findings;
+}
+function collectFindings(state, paths) {
+	const findings = [];
+	findings.push(...recipeFindings(state, paths));
+	findings.push(...tokenFindings(state, paths));
+	findings.push(...provenanceFindings(state, paths));
+	const auditSection = auditFindings(state, paths);
+	findings.push(...auditSection.findings);
+	findings.push(...auditStampFindings(state, paths));
+	findings.push(...componentCoverageFindings(state, paths));
+	findings.push(...buildFindings(state, paths));
+	const severityRank = {
+		error: 0,
+		warning: 1,
+		info: 2
+	};
+	findings.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.id.localeCompare(b.id));
+	return {
+		findings,
+		audit: auditSection.audit
+	};
 }
 //#endregion
 //#region src/shared/system-state.ts
@@ -41042,249 +41421,12 @@ function inspectSystem(root, paths) {
 //#region src/shared/diagnose.ts
 function diagnoseDesignSystem(root, paths) {
 	const state = inspectSystem(root, paths);
-	const findings = [];
-	if (state.spec.status === "missing") findings.push({
-		id: "spec-missing",
-		severity: "info",
-		title: "No optional tokens.config.json recipe",
-		detail: "No bootstrap/metadata recipe was found. Authored token JSON remains the authority; a recipe is only needed for an explicit fresh-tree proposal or declared audit floors.",
-		evidence: [paths.spec],
-		next: "kami-design-tokens: continue with the authored tree; propose a fresh-tree recipe only when creating one"
-	});
-	else if (state.spec.status === "invalid") findings.push({
-		id: "spec-invalid",
-		severity: "error",
-		title: "Invalid tokens.config.json",
-		detail: state.spec.error ?? "tokens.config.json failed validation",
-		evidence: [state.spec.error ?? paths.spec],
-		next: "kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative"
-	});
-	else if (state.spec.warnings.length > 0) findings.push({
-		id: "spec-warnings",
-		severity: "warning",
-		title: "tokens.config.json contains design warnings",
-		detail: "The specification carries warnings (e.g. out-of-gamut anchor or non-catalog name).",
-		evidence: state.spec.warnings,
-		next: "token-engine generate: review printed warnings during token generation"
-	});
-	if (state.tokens.status === "missing") findings.push({
-		id: "tokens-missing",
-		severity: "error",
-		title: "Missing tokens directory",
-		detail: "No 3-tier DTCG token tree found on disk.",
-		evidence: [paths.tokens],
-		next: `kami-design-tokens: review a fresh-tree proposal for ${paths.tokens} before any generate`
-	});
-	else if (state.tokens.themes.length === 0) findings.push({
-		id: "no-token-themes",
-		severity: "error",
-		title: "No token themes found in tokens directory",
-		detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
-		evidence: [paths.tokens],
-		next: "initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal"
-	});
-	if (state.provenance.status === "tampered" || state.provenance.status === "unreadable") findings.push({
-		id: `provenance-${state.provenance.status}`,
-		severity: "info",
-		title: `Token sources differ from the bootstrap receipt (${state.provenance.status})`,
-		detail: "Authored token edits are expected; audit the current tree instead of regenerating it.",
-		evidence: [...state.provenance.changed, ...state.provenance.missing],
-		next: "token-engine audit: audit the authored token tree"
-	});
-	else if (state.tokens.status === "present" && state.provenance.status === "absent") findings.push({
-		id: "provenance-absent",
-		severity: "info",
-		title: "No bootstrap generation receipt",
-		detail: "The authored token tree was not created by token-engine generate.",
-		evidence: [paths.tokens],
-		next: "token-engine audit: audit the authored token tree"
-	});
-	let auditSummary;
-	if (state.tokens.status === "present" && state.tokens.themes.length > 0) try {
-		const policy = resolveAuditPolicy(state.spec.minWcagRatio === void 0 ? {} : { minRatio: state.spec.minWcagRatio });
-		const auditRes = evaluateAudit(paths.tokens, {
-			theme: "all",
-			...policy
-		});
-		const themesSummary = {};
-		for (const [tName, tReport] of Object.entries(auditRes.themes)) {
-			const failing = tReport.pairs.filter((p) => !p.pass);
-			themesSummary[tName] = {
-				pass: tReport.pass,
-				totalPairs: tReport.pairs.length,
-				failing
-			};
-			if (!tReport.pass) {
-				const evidence = failing.map((p) => p.suggestion !== void 0 ? `${p.foreground} on ${p.background}: ${p.ratio.toFixed(2)}:1 (remedy: ${p.suggestion.alias})` : `${p.foreground} on ${p.background}: ${p.ratio.toFixed(2)}:1`);
-				evidence.push(...tReport.unresolvedAliases, ...tReport.rawValueViolations);
-				findings.push({
-					id: `audit-fail-${tName}`,
-					severity: "error",
-					title: `Contrast audit failure in "${tName}" theme`,
-					detail: `${failing.length} pair(s) failed WCAG 2.1 or APCA contrast thresholds.`,
-					evidence,
-					next: `kami-design-tokens: edit the affected authored baseline or theme overlay under ${paths.tokens}, then re-audit`
-				});
-			}
-		}
-		auditSummary = {
-			pass: auditRes.pass,
-			minRatio: auditRes.minRatio,
-			minApca: auditRes.minApca,
-			themes: themesSummary
-		};
-	} catch (err) {
-		findings.push({
-			id: "audit-execution-error",
-			severity: "error",
-			title: "Audit execution error",
-			detail: err instanceof Error ? err.message : String(err),
-			evidence: [paths.tokens],
-			next: "token-engine audit: inspect token tree syntax and aliases"
-		});
-	}
-	if (state.tokens.status === "present" && state.auditStamp !== "pass") findings.push({
-		id: `audit-stamp-${state.auditStamp}`,
-		severity: "error",
-		title: `Audit stamp is ${state.auditStamp}`,
-		detail: "No fresh passing audit stamp for this exact token tree.",
-		evidence: [paths.tokens],
-		next: `token-engine audit: run token-engine audit --tokens "${paths.tokens}" --theme all`
-	});
-	if (state.tokens.status === "present") {
-		const requiredComponents = new Set(AUDIT_PAIRS.flatMap(({ fg, bg }) => {
-			const res = [];
-			if (fg.startsWith("component.")) res.push(fg.split(".")[1]);
-			if (bg.startsWith("component.")) res.push(bg.split(".")[1]);
-			return res;
-		}));
-		const componentDir = join(paths.tokens, "component");
-		const existingFiles = findTokenFiles(componentDir).map((p) => p.slice(componentDir.length + 1).replace(/\.tokens\.json$/, ""));
-		const missing = [...requiredComponents].filter((c) => !existingFiles.includes(c));
-		if (missing.length > 0) findings.push({
-			id: "component-coverage",
-			severity: "warning",
-			title: "Incomplete component token coverage",
-			detail: `${missing.length} component(s) defined in audit pairs are missing from the component tier.`,
-			evidence: missing,
-			next: `kami-design-tokens: add authored component aliases and their semantic roles under ${paths.tokens}/component`
-		});
-	}
-	if (state.build.status === "missing") findings.push({
-		id: "build-missing",
-		severity: "warning",
-		title: "Missing build directory",
-		detail: "Design tokens have not been compiled to CSS variables or Tailwind theme.",
-		evidence: [paths.build],
-		next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`
-	});
-	else {
-		const missingArtifacts = REQUIRED_ARTIFACT_NAMES.filter((name) => !state.build.artifacts.includes(name));
-		if (missingArtifacts.length > 0) findings.push({
-			id: "build-incomplete",
-			severity: "warning",
-			title: "Incomplete build outputs",
-			detail: `${missingArtifacts.length} standard artifact(s) are missing from the build directory.`,
-			evidence: missingArtifacts,
-			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
-		});
-		if (state.cssProvenance.status === "tampered" || state.cssProvenance.status === "unreadable") findings.push({
-			id: "css-provenance-tampered",
-			severity: "warning",
-			title: `Build output provenance is ${state.cssProvenance.status}`,
-			detail: `Generated CSS or Markdown files in ${paths.build} have been hand-edited.`,
-			evidence: [...state.cssProvenance.changed, ...state.cssProvenance.missing],
-			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
-		});
-		const problems = verifyBuildOutputs(paths.build);
-		if (problems.length > 0) findings.push({
-			id: "design-drift",
-			severity: "error",
-			title: "Build artifact verification failures",
-			detail: "Emitted CSS or documentation files failed internal consistency assertions.",
-			evidence: problems,
-			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
-		});
-		const missingProfiles = [];
-		for (const id of UI_PROFILE_IDS) {
-			const pFile = join(paths.build, "profiles", profileFileName(id));
-			if (!existsSync(pFile)) missingProfiles.push(id);
-		}
-		if (missingProfiles.length > 0) findings.push({
-			id: "profile-coverage",
-			severity: "info",
-			title: "UI-library profiles not built",
-			detail: `${missingProfiles.length} UI profile(s) have not been compiled in ${join(paths.build, "profiles")}.`,
-			evidence: missingProfiles,
-			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${join(paths.build, "profiles")}" --profile <id>`
-		});
-		const visPath = join(paths.build, "visualizer.html");
-		if (!existsSync(visPath)) findings.push({
-			id: "visualizer-missing",
-			severity: "info",
-			title: "Visualizer inspection surface not generated",
-			detail: "visualizer.html is not present in the build directory.",
-			evidence: [visPath],
-			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --visualizer`
-		});
-	}
-	const severityRank = {
-		error: 0,
-		warning: 1,
-		info: 2
-	};
-	findings.sort((a, b) => severityRank[a.severity] - severityRank[b.severity] || a.id.localeCompare(b.id));
-	const nextActions = [];
-	const hasAuthoredTree = state.tokens.status === "present" && state.tokens.themes.length > 0;
-	const specFlag = state.spec.status === "valid" ? ` --spec "${paths.spec}"` : "";
-	const selectorFlag = state.context.runtime === "shadow-dom" ? " --selector \":host, :root\"" : "";
-	if (!hasAuthoredTree) {
-		if (state.spec.status === "invalid") nextActions.push({
-			skill: "kami-design-tokens",
-			reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; prepare a reviewed fresh-tree proposal before generating`
-		});
-		else if (state.spec.status === "valid") nextActions.push({
-			skill: "generate",
-			command: `node <skill-root>/scripts/token-engine.mjs generate --spec "${paths.spec}" --out "${paths.tokens}"`,
-			reason: "review the proposed fresh tree, then generate once into the empty token destination"
-		});
-		else {
-			const extractAction = {
-				skill: "extract",
-				command: "node <skill-root>/scripts/token-engine.mjs extract --root . --out tokens.config.json",
-				reason: "existing project with colors or fonts in code: extract a candidate proposal"
-			};
-			const styleAction = {
-				skill: "kami-design-tokens",
-				reason: "greenfield project: interview for brand personality and choose palette"
-			};
-			if (state.context.maturity === "brownfield") nextActions.push(extractAction, styleAction);
-			else nextActions.push(styleAction, extractAction);
-		}
-	} else if (state.spec.status === "invalid") nextActions.push({
-		skill: "kami-design-tokens",
-		reason: `tokens.config.json is invalid: ${state.spec.error ?? "validation error"}; the authored tree remains authoritative`
-	});
-	else if (state.auditStamp !== "pass" || auditSummary && !auditSummary.pass) nextActions.push({
-		skill: "audit",
-		command: `node <skill-root>/scripts/token-engine.mjs audit --tokens "${paths.tokens}" --theme all${specFlag}`,
-		reason: "verify WCAG 2.1 and APCA contrast floors and record passing audit evidence"
-	});
-	else if (state.build.status === "missing" || REQUIRED_ARTIFACT_NAMES.some((name) => !state.build.artifacts.includes(name))) nextActions.push({
-		skill: "build",
-		command: `node <skill-root>/scripts/token-engine.mjs build --tokens "${paths.tokens}" --out "${paths.build}" --theme all${specFlag}${selectorFlag}`,
-		reason: "compile audited tokens to CSS variables, Tailwind @theme, and DESIGN.md"
-	});
-	else nextActions.push({
-		skill: "diagnose",
-		command: "node <skill-root>/scripts/token-engine.mjs diagnose --root .",
-		reason: "pipeline is healthy; run full design system review for holes and optimizations"
-	});
+	const { findings, audit } = collectFindings(state, paths);
 	return {
 		state,
 		findings,
-		nextActions,
-		...auditSummary !== void 0 ? { audit: auditSummary } : {}
+		nextActions: planNextActions(state, paths, audit),
+		...audit !== void 0 ? { audit } : {}
 	};
 }
 //#endregion

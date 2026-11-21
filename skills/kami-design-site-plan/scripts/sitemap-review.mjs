@@ -32239,49 +32239,35 @@ var StyleDictionary = class StyleDictionary extends Register {
 		return this;
 	}
 };
-var ALIAS = /^\{([^}]+)\}$/;
-/** Target path of a whole-value `{path.to.token}` alias (surrounding whitespace ignored), else undefined. */
-function aliasTarget(value) {
-	if (typeof value !== "string") return void 0;
-	return ALIAS.exec(value.trim())?.[1];
-}
-/** True when the value, or any nested member of a composite value, is an alias. */
-function containsAlias(value) {
-	if (typeof value === "string") return ALIAS.test(value.trim());
-	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
-	return false;
-}
-/**
-* Follow alias hops from `start`. `chain` lists every path visited, `start` first.
-* 'value': the last path holds a non-alias value. 'missing': the last path is not in `tokens`.
-* 'cycle': the last path repeats an earlier one. 'depth': MAX_ALIAS_DEPTH hops were followed without resolving.
-*/
-function followAliasChain(start, tokens) {
-	const chain = [start];
-	const seen = /* @__PURE__ */ new Set([start]);
-	for (let hops = 0;; hops++) {
-		const last = chain[chain.length - 1];
-		const entry = tokens.get(last);
-		if (entry === void 0) return {
-			chain,
-			end: "missing"
-		};
-		const target = aliasTarget(entry.value);
-		if (target === void 0) return {
-			chain,
-			end: "value"
-		};
-		chain.push(target);
-		if (seen.has(target)) return {
-			chain,
-			end: "cycle"
-		};
-		if (hops + 1 >= 16) return {
-			chain,
-			end: "depth"
-		};
-		seen.add(target);
+//#endregion
+//#region src/shared/compiler-dictionary.ts
+var ResolvedDictionary = class {
+	tokens;
+	values;
+	constructor(tokens) {
+		this.tokens = tokens;
+		const map = /* @__PURE__ */ new Map();
+		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
+		this.values = map;
 	}
+	optional(path, fallback) {
+		return this.values.get(path) ?? fallback;
+	}
+	require(path, formatName) {
+		const val = this.values.get(path);
+		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
+		return val;
+	}
+};
+function tokenValue(token) {
+	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
+}
+function extractAllTokens(dictionary) {
+	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
+		const list = dictionary.allTokens;
+		if (Array.isArray(list)) return list;
+	}
+	return [];
 }
 //#endregion
 //#region node_modules/colorjs.io/src/multiply-matrices.js
@@ -36679,6 +36665,428 @@ var text = (fg, bg) => ({
 	(SEMANTIC_ROLE_PATHS.BORDER_SUBTLE, SEMANTIC_ROLE_PATHS.BG_CANVAS)
 ];
 //#endregion
+//#region src/shared/compiler-docs.ts
+/**
+* compiler-docs — Documentation formats: components.md specification tables
+* and the DESIGN.md (Google Stitch) design contract.
+*/
+/**
+* Component-spec format: per-component Markdown tables of resolved token
+* values (state → token → value), grouped by component in dictionary order.
+*/
+async function componentSpecsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const components = /* @__PURE__ */ new Map();
+	for (const token of args.dictionary.allTokens) {
+		if (token.path[0] !== "component") continue;
+		const name = token.path[1];
+		const list = components.get(name) ?? [];
+		list.push(token);
+		components.set(name, list);
+	}
+	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
+	for (const [name, tokens] of components) {
+		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
+		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
+	}
+	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
+	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
+	return sections.join("\n");
+}
+/**
+* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
+* dictionary + spec guide data, then the 8 normative sections in Stitch
+* order. A derived view — token files remain the source of truth.
+*/
+async function designMdFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const guide = args.options?.guide;
+	const label = args.options?.label ?? "tokens";
+	const name = guide?.name ?? label;
+	const dict = new ResolvedDictionary(args.dictionary.allTokens);
+	const values = dict.values;
+	const hexOf = (value) => {
+		try {
+			return oklchToHex(parseToOklch(value));
+		} catch {
+			return value;
+		}
+	};
+	const primaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
+	const secondaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
+	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
+	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
+	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
+	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
+	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
+		const step = path.slice(10);
+		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
+	});
+	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
+	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
+	return [
+		`${header}${[
+			"---",
+			"version: \"1\"",
+			`name: "${name}"`,
+			`description: "${description.replaceAll("\"", "'")}"`,
+			"colors:",
+			`  primary: "${primaryHex}"`,
+			`  secondary: "${secondaryHex}"`,
+			"typography:",
+			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
+			"rounded:",
+			`  sm: "${dict.require("radius.sm", "design-md")}"`,
+			`  md: "${dict.require("radius.md", "design-md")}"`,
+			`  lg: "${dict.require("radius.lg", "design-md")}"`,
+			"spacing:",
+			`  base: "${dict.require("spacing.1", "design-md")}"`,
+			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
+			"---"
+		].join("\n")}\n\n# ${name} Design Contract\n`,
+		`## Overview\n\n${overview}\n`,
+		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
+		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
+		`## Layout\n\n${[
+			...lines("layout."),
+			...lines("breakpoint."),
+			...lines("container."),
+			...lines("grid.")
+		].join("\n")}\n`,
+		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
+		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
+		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
+		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
+	].join("\n");
+}
+var hexOfValue = (value) => {
+	try {
+		return oklchToHex(parseToOklch(value));
+	} catch {
+		return;
+	}
+};
+//#endregion
+//#region src/shared/compiler-transforms.ts
+/**
+* compiler-transforms — Style Dictionary value transforms (DTCG → CSS).
+*/
+var oklchTransform = {
+	name: "color/oklch",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "color",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
+		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
+		return value;
+	}
+};
+/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
+function toRem(px) {
+	if (px === 0) return "0";
+	return `${Number((px / 16).toFixed(4))}rem`;
+}
+var dimensionRemTransform = {
+	name: "dimension/rem",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "dimension",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+			const dimension = value;
+			if (dimension.unit === "rem") return `${dimension.value}rem`;
+			return toRem(dimension.value);
+		}
+		if (typeof value === "number") return toRem(value);
+		return value;
+	}
+};
+/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
+function dimensionToCss(value) {
+	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+		const dimension = value;
+		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
+	}
+	return String(value);
+}
+var durationCssTransform = {
+	name: "duration/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "duration",
+	transform: (token) => dimensionToCss(tokenValue(token))
+};
+var cubicBezierCssTransform = {
+	name: "cubicBezier/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
+	transform: (token) => {
+		const value = tokenValue(token);
+		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
+	}
+};
+var shadowCssTransform = {
+	name: "shadow/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "shadow",
+	transform: (token) => {
+		const compose = (shadow) => [
+			shadow.inset === true ? "inset" : "",
+			dimensionToCss(shadow.offsetX ?? 0),
+			dimensionToCss(shadow.offsetY ?? 0),
+			dimensionToCss(shadow.blur ?? 0),
+			dimensionToCss(shadow.spread ?? 0),
+			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
+		].filter((part) => part !== "").join(" ");
+		const value = tokenValue(token);
+		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
+		if (value !== null && typeof value === "object") return compose(value);
+		return value;
+	}
+};
+/** Dimension transform that preserves the authored unit (16px stays 16px, 1rem stays 1rem). */
+var dimensionPreserveTransform = {
+	name: "dimension/preserve",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "dimension",
+	transform: (token) => dimensionToCss(tokenValue(token))
+};
+/** Quote a family name containing whitespace so it survives as one CSS family. */
+function quoteFamily(family) {
+	const trimmed = family.trim();
+	return /\s/.test(trimmed) && !/^["'].*["']$/.test(trimmed) ? `"${trimmed}"` : trimmed;
+}
+var fontFamilyCssTransform = {
+	name: "fontFamily/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "fontFamily",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (Array.isArray(value)) return value.map((entry) => quoteFamily(String(entry))).join(", ");
+		return typeof value === "string" ? value : String(value);
+	}
+};
+var fontWeightCssTransform = {
+	name: "fontWeight/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "fontWeight",
+	transform: (token) => {
+		const value = tokenValue(token);
+		return typeof value === "number" ? String(value) : value;
+	}
+};
+//#endregion
+//#region src/shared/compiler-formats.ts
+/**
+* compiler-formats — Style Dictionary output formats: Tailwind v4 `@theme`,
+* scoped CSS variables, SCSS alias bridge, ESM JS and TypeScript declarations.
+*/
+/**
+* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
+* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
+* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
+* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
+*/
+function themeName(type, path) {
+	const segments = path.map(kebabCase$1);
+	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
+	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
+	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
+	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
+	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
+	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
+	return `--spacing-${segments.join("-")}`;
+}
+/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
+async function tailwindV4ThemeFormat(args) {
+	return `${await fileHeader({
+		file: args.file,
+		options: args.options
+	})}@theme {\n${args.dictionary.allTokens.map((token) => {
+		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
+	}).join("\n")}\n}\n`;
+}
+function toIdentifier(name) {
+	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
+	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
+}
+async function cssVariablesFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const variables = formattedVariables({
+		format: "css",
+		dictionary: args.dictionary,
+		outputReferences: args.options?.outputReferences ?? false,
+		usesDtcg: true
+	});
+	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
+}
+var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
+	"semantic",
+	"component",
+	"layout"
+]);
+var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
+	"spacing",
+	"font-size",
+	"radius",
+	"rhythm"
+]);
+/**
+* Sass bridge: semantic/component/layout variables forward their CSS variables,
+* while primitive scale literals keep the authored unit (px), so existing
+* `$spacing-*` arithmetic keeps working.
+*/
+async function scssAliasesFormat(args) {
+	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
+	for (const token of extractAllTokens(args.dictionary)) {
+		const root = token.path[0];
+		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
+		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
+			const original = token.original;
+			const raw = original?.$value ?? original?.value ?? tokenValue(token);
+			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
+		}
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function javascriptEsmFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		const value = String(token.value ?? token.$value ?? "");
+		entries.push({
+			id,
+			value
+		});
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
+	lines.push("");
+	lines.push("export const tokens = {");
+	for (const entry of entries) lines.push(`  ${entry.id},`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function typescriptDeclarationsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		entries.push({ id });
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
+	lines.push("");
+	lines.push("export declare const tokens: {");
+	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push("export declare const themes: {");
+		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
+		lines.push("};");
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+var ALIAS = /^\{([^}]+)\}$/;
+/** Target path of a whole-value `{path.to.token}` alias (surrounding whitespace ignored), else undefined. */
+function aliasTarget(value) {
+	if (typeof value !== "string") return void 0;
+	return ALIAS.exec(value.trim())?.[1];
+}
+/** True when the value, or any nested member of a composite value, is an alias. */
+function containsAlias(value) {
+	if (typeof value === "string") return ALIAS.test(value.trim());
+	if (value !== null && typeof value === "object") return Object.values(value).some((entry) => containsAlias(entry));
+	return false;
+}
+/**
+* Follow alias hops from `start`. `chain` lists every path visited, `start` first.
+* 'value': the last path holds a non-alias value. 'missing': the last path is not in `tokens`.
+* 'cycle': the last path repeats an earlier one. 'depth': MAX_ALIAS_DEPTH hops were followed without resolving.
+*/
+function followAliasChain(start, tokens) {
+	const chain = [start];
+	const seen = /* @__PURE__ */ new Set([start]);
+	for (let hops = 0;; hops++) {
+		const last = chain[chain.length - 1];
+		const entry = tokens.get(last);
+		if (entry === void 0) return {
+			chain,
+			end: "missing"
+		};
+		const target = aliasTarget(entry.value);
+		if (target === void 0) return {
+			chain,
+			end: "value"
+		};
+		chain.push(target);
+		if (seen.has(target)) return {
+			chain,
+			end: "cycle"
+		};
+		if (hops + 1 >= 16) return {
+			chain,
+			end: "depth"
+		};
+		seen.add(target);
+	}
+}
+//#endregion
 //#region src/shared/scales.ts
 var TYPE_STEPS = [
 	["xs", -2],
@@ -36691,6 +37099,377 @@ var TYPE_STEPS = [
 	["4xl", 5],
 	["5xl", 6]
 ];
+//#endregion
+//#region src/shared/visualizer.ts
+/**
+* Interactive visualizer surface: zero-dep single-file HTML previewing color
+* ramps, typography, and components under the reader's theme.
+*/
+var VISUALIZER_TEMPLATES = [
+	"document.html",
+	"specimen-vars.html",
+	"ramp-group.html",
+	"ramp-step.html",
+	"hex-chip.html",
+	"oklch-value.html",
+	"badges.html",
+	"badge.html",
+	"semantic-group.html",
+	"semantic-row.html",
+	"type-header.html",
+	"type-table.html",
+	"type-step.html",
+	"weights.html",
+	"weight.html",
+	"empty.html"
+];
+function visualizerTemplateDir() {
+	return templatePath(import.meta.url, "visualizer");
+}
+function loadVisualizerTemplates() {
+	const dir = visualizerTemplateDir();
+	const out = {};
+	for (const name of VISUALIZER_TEMPLATES) try {
+		out[name] = readFileSync(join(dir, name), "utf8");
+	} catch (error) {
+		throw new Error(`shared visualizer template missing: visualizer/${name}`, { cause: error });
+	}
+	return out;
+}
+function emptyState(t, message) {
+	return renderKamiTemplate(t["empty.html"], { message });
+}
+function shortSemanticName(path) {
+	return path.startsWith("semantic.color.") ? path.slice(15) : path;
+}
+function renderRampStep(t, s) {
+	const badges = s.semantics.length === 0 ? "" : renderKamiTemplate(t["badges.html"], {}, { badges: s.semantics.map((sem) => renderKamiTemplate(t["badge.html"], {
+		full: sem,
+		short: shortSemanticName(sem)
+	})).join("") });
+	return renderKamiTemplate(t["ramp-step.html"], {
+		step: s.step,
+		value: s.value,
+		stepColor: Number(s.step) >= 600 ? "#fff" : "#000"
+	}, {
+		hex: s.hex ? renderKamiTemplate(t["hex-chip.html"], { hex: s.hex }) : "",
+		oklch: renderKamiTemplate(t["oklch-value.html"], { value: s.value }),
+		badges
+	});
+}
+function renderSemantics(t, groups) {
+	if (groups.length === 0) return emptyState(t, "No semantic color tokens in this theme.");
+	return groups.map(({ group, roles }) => renderKamiTemplate(t["semantic-group.html"], { group }, { rows: roles.map((r) => renderKamiTemplate(t["semantic-row.html"], {
+		swatch: r.value,
+		role: shortSemanticName(r.path),
+		hex: r.hex ?? "—",
+		value: r.value,
+		source: r.source ? `{${r.source}}` : "—"
+	})).join("") })).join("");
+}
+function renderVisualizerHtml(model) {
+	const t = loadVisualizerTemplates();
+	const rampHtml = model.ramps.length === 0 ? emptyState(t, "No color ramp tokens in this theme.") : model.ramps.map(({ group, steps }) => renderKamiTemplate(t["ramp-group.html"], { group }, { chips: steps.map((s) => renderRampStep(t, s)).join("") })).join("");
+	const semanticsHtml = renderSemantics(t, model.semantics);
+	const typeStepsHtml = model.typography.steps.length === 0 ? emptyState(t, "No typography tokens in this theme.") : renderKamiTemplate(t["type-table.html"], {}, { rows: model.typography.steps.map((s) => renderKamiTemplate(t["type-step.html"], {
+		step: s.step,
+		fontSize: s.fontSize,
+		lineHeight: s.lineHeight ?? "inherit",
+		lineHeightValue: s.lineHeight ?? "—"
+	})).join("") });
+	const weightsHtml = model.typography.weights.length > 0 ? renderKamiTemplate(t["weights.html"], {}, { weights: model.typography.weights.map((w) => renderKamiTemplate(t["weight.html"], {
+		name: w.name,
+		value: w.value
+	})).join("") }) : "";
+	const typographyHtml = renderKamiTemplate(t["type-header.html"], { fontFamily: model.typography.fontFamily }) + typeStepsHtml + (model.typography.steps.length > 0 ? weightsHtml : "");
+	return renderKamiTemplate(t["document.html"], {
+		name: model.name,
+		label: model.label
+	}, {
+		specimenVars: renderKamiTemplate(t["specimen-vars.html"], {
+			bg: model.cssVars.bg,
+			surface: model.cssVars.surface,
+			text: model.cssVars.text,
+			textMuted: model.cssVars.textMuted,
+			primary: model.cssVars.primary,
+			primaryText: model.cssVars.primaryText,
+			border: model.cssVars.border,
+			radius: model.cssVars.radius,
+			font: model.cssVars.font
+		}),
+		ramps: rampHtml,
+		semantics: semanticsHtml,
+		typography: typographyHtml
+	});
+}
+//#endregion
+//#region src/shared/compiler-visualizer.ts
+/**
+* compiler-visualizer — Interactive visualizer model builder and its HTML
+* output format.
+*/
+function buildVisualizerModel(dictionary, options = {}) {
+	const label = options.label ?? "tokens";
+	const name = options.guide?.name ?? "Design System";
+	const dict = new ResolvedDictionary(dictionary.allTokens);
+	const semanticTokens = dictionary.allTokens.filter((t) => t.path[0] === "semantic" && t.path[1] === "color" && t.path.length >= 3);
+	const reverseMap = /* @__PURE__ */ new Map();
+	const semanticsByGroup = /* @__PURE__ */ new Map();
+	for (const t of semanticTokens) {
+		const dottedPath = t.path.join(".");
+		const rawVal = t.original?.$value ?? t.original?.value ?? t.$value ?? t.value;
+		let source;
+		const target = aliasTarget(rawVal);
+		if (target !== void 0) {
+			source = target;
+			const list = reverseMap.get(source) ?? [];
+			list.push(dottedPath);
+			reverseMap.set(source, list);
+		}
+		const group = t.path[2];
+		const value = String(tokenValue(t));
+		const hex = hexOfValue(value);
+		const list = semanticsByGroup.get(group) ?? [];
+		list.push({
+			path: dottedPath,
+			value,
+			hex,
+			source
+		});
+		semanticsByGroup.set(group, list);
+	}
+	const ORDERED_GROUPS = [
+		"bg",
+		"text",
+		"action",
+		"border",
+		"feedback"
+	];
+	const allGroups = new Set(semanticsByGroup.keys());
+	const semantics = [...ORDERED_GROUPS.filter((g) => allGroups.has(g)), ...Array.from(allGroups).filter((g) => !ORDERED_GROUPS.includes(g))].map((group) => ({
+		group,
+		roles: semanticsByGroup.get(group) ?? []
+	}));
+	const colorTokens = dictionary.allTokens.filter((t) => t.path[0] === "color" && t.path.length >= 3);
+	const rampsMap = /* @__PURE__ */ new Map();
+	for (const t of colorTokens) {
+		let group;
+		let step;
+		if (t.path.length === 3) {
+			group = t.path[1];
+			step = t.path[2];
+		} else {
+			group = `${t.path[1]}-${t.path[2]}`;
+			step = t.path[t.path.length - 1];
+		}
+		const value = String(tokenValue(t));
+		const hex = hexOfValue(value);
+		const tokenDotted = t.path.join(".");
+		const mappedSemantics = reverseMap.get(tokenDotted) ?? [];
+		const list = rampsMap.get(group) ?? [];
+		list.push({
+			step,
+			value,
+			hex,
+			semantics: mappedSemantics
+		});
+		rampsMap.set(group, list);
+	}
+	const ramps = Array.from(rampsMap.entries()).map(([group, steps]) => ({
+		group,
+		steps
+	}));
+	const typeStepsMap = new Map(TYPE_STEPS);
+	const stepsList = dictionary.allTokens.filter((t) => t.path[0] === "font-size" && t.path.length >= 2).map((t) => {
+		const step = t.path[1];
+		return {
+			step,
+			fontSize: String(tokenValue(t)),
+			lineHeight: dict.values.get(`line-height.${step}`)
+		};
+	});
+	stepsList.sort((a, b) => {
+		const orderA = typeStepsMap.get(a.step);
+		const orderB = typeStepsMap.get(b.step);
+		if (orderA !== void 0 && orderB !== void 0) return orderA - orderB;
+		if (orderA !== void 0) return -1;
+		if (orderB !== void 0) return 1;
+		return 0;
+	});
+	const weights = dictionary.allTokens.filter((t) => t.path[0] === "font-weight" && t.path.length >= 2).map((t) => ({
+		name: t.path[1],
+		value: String(tokenValue(t))
+	}));
+	const fontFamily = dict.optional("font-family.sans", "system-ui, sans-serif");
+	return {
+		name,
+		label,
+		ramps,
+		semantics,
+		typography: {
+			fontFamily,
+			steps: stepsList,
+			weights
+		},
+		cssVars: {
+			bg: dict.optional(SEMANTIC_ROLE_PATHS.BG_CANVAS, "#ffffff"),
+			surface: dict.optional(SEMANTIC_ROLE_PATHS.BG_SURFACE, "#f8f9fa"),
+			text: dict.optional(SEMANTIC_ROLE_PATHS.TEXT_PRIMARY, "#111827"),
+			textMuted: dict.optional(SEMANTIC_ROLE_PATHS.TEXT_SECONDARY, "#6b7280"),
+			primary: dict.optional(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "#2563eb"),
+			primaryText: dict.optional(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY_TEXT, "#ffffff"),
+			border: dict.optional(SEMANTIC_ROLE_PATHS.BORDER_DEFAULT, "#e5e7eb"),
+			radius: dict.optional("radius.md", "8px"),
+			font: fontFamily
+		}
+	};
+}
+async function visualizerHtmlFormat(args) {
+	return renderVisualizerHtml(buildVisualizerModel(args.dictionary, args.options ?? {}));
+}
+//#endregion
+//#region src/shared/compiler-engine.ts
+/**
+* Compile DTCG token sources into `tokens.css` (`:root` custom properties)
+* and `theme.css` (Tailwind v4 `@theme`) under `options.outDir`.
+*/
+/** Shared Style Dictionary hooks (transforms + formats) for every output. */
+function engineHooks() {
+	return {
+		transforms: {
+			"color/oklch": oklchTransform,
+			"dimension/rem": dimensionRemTransform,
+			"duration/css": durationCssTransform,
+			"cubicBezier/css": cubicBezierCssTransform,
+			"shadow/css": shadowCssTransform
+		},
+		transformGroups: { "token-engine/css": [
+			"attribute/cti",
+			"name/kebab",
+			"color/oklch",
+			"dimension/rem",
+			"duration/css",
+			"cubicBezier/css",
+			"shadow/css"
+		] },
+		formats: {
+			"token-engine/css-variables": cssVariablesFormat,
+			"token-engine/scss-aliases": scssAliasesFormat,
+			"token-engine/javascript-esm": javascriptEsmFormat,
+			"token-engine/typescript-declarations": typescriptDeclarationsFormat,
+			"tailwind/v4-theme": tailwindV4ThemeFormat,
+			"token-engine/component-specs": componentSpecsFormat,
+			"design-md/stitch": designMdFormat,
+			"token-engine/visualizer": visualizerHtmlFormat
+		}
+	};
+}
+//#endregion
+//#region src/shared/compiler.ts
+/**
+* compiler — Public single-theme build entry (`buildTokens`) and the narrow
+* in-memory CSS seam (`compileCssDictionary`). Sibling modules own the pieces:
+* `compiler-dictionary` (resolved tokens), `compiler-transforms` (value
+* transforms), `compiler-formats` (output formats), `compiler-docs`
+* (DESIGN.md/components.md), `compiler-visualizer` (visualizer model),
+* `compiler-engine` (Style Dictionary hooks + factory), `compiler-themes`
+* (multi-theme orchestration).
+*/
+/** Recursively sort object keys for deterministic dictionary output. */
+function sortTree(value) {
+	if (Array.isArray(value)) return value.map(sortTree);
+	if (value !== null && typeof value === "object") {
+		const out = {};
+		for (const key of Object.keys(value).sort()) out[key] = sortTree(value[key]);
+		return out;
+	}
+	return value;
+}
+/**
+* Narrow CSS compilation seam: resolve + format a DTCG tree to scoped CSS
+* custom properties in memory, without touching the filesystem or the
+* managed `buildTokens` output set/defaults.
+*/
+async function compileCssDictionary(options) {
+	const { selector, prefix, cssNames } = options;
+	const outputReferences = options.outputReferences ?? true;
+	const preserveUnits = options.preserveUnits ?? false;
+	const filterSet = options.filterPaths === void 0 ? void 0 : new Set(options.filterPaths);
+	const nameTransform = {
+		name: "workbench/css-name",
+		type: "name",
+		transform: (token) => {
+			const mapped = cssNames[token.path.join(".")];
+			if (mapped !== void 0) return mapped.replace(/^--/, "");
+			return token.name;
+		}
+	};
+	const base = engineHooks();
+	const dimensionName = preserveUnits ? "dimension/preserve" : "dimension/rem";
+	const hooks = {
+		transforms: {
+			...base.transforms,
+			[dimensionName]: preserveUnits ? dimensionPreserveTransform : dimensionRemTransform,
+			"fontFamily/css": fontFamilyCssTransform,
+			"fontWeight/css": fontWeightCssTransform,
+			"workbench/css-name": nameTransform
+		},
+		transformGroups: { "workbench/css": [
+			"attribute/cti",
+			"workbench/css-name",
+			"color/oklch",
+			dimensionName,
+			"duration/css",
+			"cubicBezier/css",
+			"shadow/css",
+			"fontFamily/css",
+			"fontWeight/css"
+		] },
+		formats: base.formats
+	};
+	const sd = new StyleDictionary({
+		tokens: sortTree(options.tokens),
+		hooks,
+		log: { verbosity: "silent" },
+		platforms: { css: {
+			transformGroup: "workbench/css",
+			buildPath: "",
+			...prefix === void 0 ? {} : { prefix },
+			files: [{
+				format: "token-engine/css-variables",
+				filter: filterSet ? ((token) => filterSet.has(token.path.join("."))) : void 0,
+				options: {
+					selector,
+					outputReferences,
+					showFileHeader: false
+				}
+			}]
+		} }
+	});
+	const dictionary = await sd.getPlatformTokens("css");
+	const output = (await sd.formatPlatform("css")).find((entry) => typeof entry.output === "string")?.output;
+	if (typeof output !== "string") throw new Error("compileCssDictionary: Style Dictionary produced no CSS output");
+	const tokens = extractAllTokens(dictionary);
+	tokens.sort((a, b) => a.path.join(".").localeCompare(b.path.join(".")));
+	return {
+		css: output,
+		tokens
+	};
+}
+//#endregion
+//#region src/shared/guard.ts
+/**
+* Anti-Tampering Guard: provenance manifests + safe output directories.
+*
+* Generated outputs (token trees, CSS) carry a `.token-engine-*-manifest.json`
+* with per-file SHA-256 hashes. Before overwriting, writers verify the tree
+* is still byte-identical to what the pipeline generated; user hand-edits
+* (changed/missing files) refuse the overwrite unless `--force` is passed.
+* Extra user files (`added`) never block — they survive generation.
+*/
+function sha256Hex(data) {
+	return createHash("sha256").update(data).digest("hex");
+}
 //#endregion
 //#region src/shared/tokens.ts
 var THEME_TOKEN_SUFFIX = ".tokens.json";
@@ -36941,751 +37720,6 @@ function loadTokenTree(tokensDir, options) {
 		checkRawValueViolations,
 		checkUnresolvedAliases
 	};
-}
-//#endregion
-//#region src/shared/visualizer.ts
-/**
-* Interactive visualizer surface: zero-dep single-file HTML previewing color
-* ramps, typography, and components under the reader's theme.
-*/
-var VISUALIZER_TEMPLATES = [
-	"document.html",
-	"specimen-vars.html",
-	"ramp-group.html",
-	"ramp-step.html",
-	"hex-chip.html",
-	"oklch-value.html",
-	"badges.html",
-	"badge.html",
-	"semantic-group.html",
-	"semantic-row.html",
-	"type-header.html",
-	"type-table.html",
-	"type-step.html",
-	"weights.html",
-	"weight.html",
-	"empty.html"
-];
-function visualizerTemplateDir() {
-	return templatePath(import.meta.url, "visualizer");
-}
-function loadVisualizerTemplates() {
-	const dir = visualizerTemplateDir();
-	const out = {};
-	for (const name of VISUALIZER_TEMPLATES) try {
-		out[name] = readFileSync(join(dir, name), "utf8");
-	} catch (error) {
-		throw new Error(`shared visualizer template missing: visualizer/${name}`, { cause: error });
-	}
-	return out;
-}
-function emptyState(t, message) {
-	return renderKamiTemplate(t["empty.html"], { message });
-}
-function shortSemanticName(path) {
-	return path.startsWith("semantic.color.") ? path.slice(15) : path;
-}
-function renderRampStep(t, s) {
-	const badges = s.semantics.length === 0 ? "" : renderKamiTemplate(t["badges.html"], {}, { badges: s.semantics.map((sem) => renderKamiTemplate(t["badge.html"], {
-		full: sem,
-		short: shortSemanticName(sem)
-	})).join("") });
-	return renderKamiTemplate(t["ramp-step.html"], {
-		step: s.step,
-		value: s.value,
-		stepColor: Number(s.step) >= 600 ? "#fff" : "#000"
-	}, {
-		hex: s.hex ? renderKamiTemplate(t["hex-chip.html"], { hex: s.hex }) : "",
-		oklch: renderKamiTemplate(t["oklch-value.html"], { value: s.value }),
-		badges
-	});
-}
-function renderSemantics(t, groups) {
-	if (groups.length === 0) return emptyState(t, "No semantic color tokens in this theme.");
-	return groups.map(({ group, roles }) => renderKamiTemplate(t["semantic-group.html"], { group }, { rows: roles.map((r) => renderKamiTemplate(t["semantic-row.html"], {
-		swatch: r.value,
-		role: shortSemanticName(r.path),
-		hex: r.hex ?? "—",
-		value: r.value,
-		source: r.source ? `{${r.source}}` : "—"
-	})).join("") })).join("");
-}
-function renderVisualizerHtml(model) {
-	const t = loadVisualizerTemplates();
-	const rampHtml = model.ramps.length === 0 ? emptyState(t, "No color ramp tokens in this theme.") : model.ramps.map(({ group, steps }) => renderKamiTemplate(t["ramp-group.html"], { group }, { chips: steps.map((s) => renderRampStep(t, s)).join("") })).join("");
-	const semanticsHtml = renderSemantics(t, model.semantics);
-	const typeStepsHtml = model.typography.steps.length === 0 ? emptyState(t, "No typography tokens in this theme.") : renderKamiTemplate(t["type-table.html"], {}, { rows: model.typography.steps.map((s) => renderKamiTemplate(t["type-step.html"], {
-		step: s.step,
-		fontSize: s.fontSize,
-		lineHeight: s.lineHeight ?? "inherit",
-		lineHeightValue: s.lineHeight ?? "—"
-	})).join("") });
-	const weightsHtml = model.typography.weights.length > 0 ? renderKamiTemplate(t["weights.html"], {}, { weights: model.typography.weights.map((w) => renderKamiTemplate(t["weight.html"], {
-		name: w.name,
-		value: w.value
-	})).join("") }) : "";
-	const typographyHtml = renderKamiTemplate(t["type-header.html"], { fontFamily: model.typography.fontFamily }) + typeStepsHtml + (model.typography.steps.length > 0 ? weightsHtml : "");
-	return renderKamiTemplate(t["document.html"], {
-		name: model.name,
-		label: model.label
-	}, {
-		specimenVars: renderKamiTemplate(t["specimen-vars.html"], {
-			bg: model.cssVars.bg,
-			surface: model.cssVars.surface,
-			text: model.cssVars.text,
-			textMuted: model.cssVars.textMuted,
-			primary: model.cssVars.primary,
-			primaryText: model.cssVars.primaryText,
-			border: model.cssVars.border,
-			radius: model.cssVars.radius,
-			font: model.cssVars.font
-		}),
-		ramps: rampHtml,
-		semantics: semanticsHtml,
-		typography: typographyHtml
-	});
-}
-//#endregion
-//#region src/shared/compiler.ts
-var ResolvedDictionary = class {
-	tokens;
-	values;
-	constructor(tokens) {
-		this.tokens = tokens;
-		const map = /* @__PURE__ */ new Map();
-		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
-		this.values = map;
-	}
-	optional(path, fallback) {
-		return this.values.get(path) ?? fallback;
-	}
-	require(path, formatName) {
-		const val = this.values.get(path);
-		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
-		return val;
-	}
-};
-function tokenValue(token) {
-	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
-}
-var oklchTransform = {
-	name: "color/oklch",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "color",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
-		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
-		return value;
-	}
-};
-/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
-function toRem(px) {
-	if (px === 0) return "0";
-	return `${Number((px / 16).toFixed(4))}rem`;
-}
-var dimensionRemTransform = {
-	name: "dimension/rem",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "dimension",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-			const dimension = value;
-			if (dimension.unit === "rem") return `${dimension.value}rem`;
-			return toRem(dimension.value);
-		}
-		if (typeof value === "number") return toRem(value);
-		return value;
-	}
-};
-/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
-function dimensionToCss(value) {
-	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-		const dimension = value;
-		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
-	}
-	return String(value);
-}
-var durationCssTransform = {
-	name: "duration/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "duration",
-	transform: (token) => dimensionToCss(tokenValue(token))
-};
-var cubicBezierCssTransform = {
-	name: "cubicBezier/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
-	transform: (token) => {
-		const value = tokenValue(token);
-		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
-	}
-};
-var shadowCssTransform = {
-	name: "shadow/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "shadow",
-	transform: (token) => {
-		const compose = (shadow) => [
-			shadow.inset === true ? "inset" : "",
-			dimensionToCss(shadow.offsetX ?? 0),
-			dimensionToCss(shadow.offsetY ?? 0),
-			dimensionToCss(shadow.blur ?? 0),
-			dimensionToCss(shadow.spread ?? 0),
-			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
-		].filter((part) => part !== "").join(" ");
-		const value = tokenValue(token);
-		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
-		if (value !== null && typeof value === "object") return compose(value);
-		return value;
-	}
-};
-/** Dimension transform that preserves the authored unit (16px stays 16px, 1rem stays 1rem). */
-var dimensionPreserveTransform = {
-	name: "dimension/preserve",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "dimension",
-	transform: (token) => dimensionToCss(tokenValue(token))
-};
-/** Quote a family name containing whitespace so it survives as one CSS family. */
-function quoteFamily(family) {
-	const trimmed = family.trim();
-	return /\s/.test(trimmed) && !/^["'].*["']$/.test(trimmed) ? `"${trimmed}"` : trimmed;
-}
-var fontFamilyCssTransform = {
-	name: "fontFamily/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "fontFamily",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (Array.isArray(value)) return value.map((entry) => quoteFamily(String(entry))).join(", ");
-		return typeof value === "string" ? value : String(value);
-	}
-};
-var fontWeightCssTransform = {
-	name: "fontWeight/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "fontWeight",
-	transform: (token) => {
-		const value = tokenValue(token);
-		return typeof value === "number" ? String(value) : value;
-	}
-};
-/**
-* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
-* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
-* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
-* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
-*/
-function themeName(type, path) {
-	const segments = path.map(kebabCase$1);
-	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
-	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
-	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
-	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
-	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
-	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
-	return `--spacing-${segments.join("-")}`;
-}
-/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
-async function tailwindV4ThemeFormat(args) {
-	return `${await fileHeader({
-		file: args.file,
-		options: args.options
-	})}@theme {\n${args.dictionary.allTokens.map((token) => {
-		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
-	}).join("\n")}\n}\n`;
-}
-/**
-* Component-spec format: per-component Markdown tables of resolved token
-* values (state → token → value), grouped by component in dictionary order.
-*/
-async function componentSpecsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const components = /* @__PURE__ */ new Map();
-	for (const token of args.dictionary.allTokens) {
-		if (token.path[0] !== "component") continue;
-		const name = token.path[1];
-		const list = components.get(name) ?? [];
-		list.push(token);
-		components.set(name, list);
-	}
-	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
-	for (const [name, tokens] of components) {
-		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
-		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
-	}
-	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
-	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
-	return sections.join("\n");
-}
-/**
-* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
-* dictionary + spec guide data, then the 8 normative sections in Stitch
-* order. A derived view — token files remain the source of truth.
-*/
-async function designMdFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const guide = args.options?.guide;
-	const label = args.options?.label ?? "tokens";
-	const name = guide?.name ?? label;
-	const dict = new ResolvedDictionary(args.dictionary.allTokens);
-	const values = dict.values;
-	const hexOf = (value) => {
-		try {
-			return oklchToHex(parseToOklch(value));
-		} catch {
-			return value;
-		}
-	};
-	const primaryHex = guide?.primaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
-	const secondaryHex = guide?.secondaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
-	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
-	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
-	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
-	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
-	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
-		const step = path.slice(10);
-		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
-	});
-	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
-	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
-	return [
-		`${header}${[
-			"---",
-			"version: \"1\"",
-			`name: "${name}"`,
-			`description: "${description.replaceAll("\"", "'")}"`,
-			"colors:",
-			`  primary: "${primaryHex}"`,
-			`  secondary: "${secondaryHex}"`,
-			"typography:",
-			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
-			...guide?.scale === void 0 ? [] : [`  scale: "${guide.scale}"`],
-			"rounded:",
-			`  sm: "${dict.require("radius.sm", "design-md")}"`,
-			`  md: "${dict.require("radius.md", "design-md")}"`,
-			`  lg: "${dict.require("radius.lg", "design-md")}"`,
-			"spacing:",
-			`  base: "${dict.require("spacing.1", "design-md")}"`,
-			...guide?.density === void 0 ? [] : [`  density: "${guide.density}"`],
-			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
-			"---"
-		].join("\n")}\n\n# ${name} Design Contract\n`,
-		`## Overview\n\n${overview}\n`,
-		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
-		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
-		`## Layout\n\n${[
-			...lines("layout."),
-			...lines("breakpoint."),
-			...lines("container."),
-			...lines("grid.")
-		].join("\n")}\n`,
-		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
-		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
-		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
-		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
-	].join("\n");
-}
-var hexOfValue = (value) => {
-	try {
-		return oklchToHex(parseToOklch(value));
-	} catch {
-		return;
-	}
-};
-function buildVisualizerModel(dictionary, options = {}) {
-	const label = options.label ?? "tokens";
-	const name = options.guide?.name ?? "Design System";
-	const dict = new ResolvedDictionary(dictionary.allTokens);
-	const semanticTokens = dictionary.allTokens.filter((t) => t.path[0] === "semantic" && t.path[1] === "color" && t.path.length >= 3);
-	const reverseMap = /* @__PURE__ */ new Map();
-	const semanticsByGroup = /* @__PURE__ */ new Map();
-	for (const t of semanticTokens) {
-		const dottedPath = t.path.join(".");
-		const rawVal = t.original?.$value ?? t.original?.value ?? t.$value ?? t.value;
-		let source;
-		const target = aliasTarget(rawVal);
-		if (target !== void 0) {
-			source = target;
-			const list = reverseMap.get(source) ?? [];
-			list.push(dottedPath);
-			reverseMap.set(source, list);
-		}
-		const group = t.path[2];
-		const value = String(tokenValue(t));
-		const hex = hexOfValue(value);
-		const list = semanticsByGroup.get(group) ?? [];
-		list.push({
-			path: dottedPath,
-			value,
-			hex,
-			source
-		});
-		semanticsByGroup.set(group, list);
-	}
-	const ORDERED_GROUPS = [
-		"bg",
-		"text",
-		"action",
-		"border",
-		"feedback"
-	];
-	const allGroups = new Set(semanticsByGroup.keys());
-	const semantics = [...ORDERED_GROUPS.filter((g) => allGroups.has(g)), ...Array.from(allGroups).filter((g) => !ORDERED_GROUPS.includes(g))].map((group) => ({
-		group,
-		roles: semanticsByGroup.get(group) ?? []
-	}));
-	const colorTokens = dictionary.allTokens.filter((t) => t.path[0] === "color" && t.path.length >= 3);
-	const rampsMap = /* @__PURE__ */ new Map();
-	for (const t of colorTokens) {
-		let group;
-		let step;
-		if (t.path.length === 3) {
-			group = t.path[1];
-			step = t.path[2];
-		} else {
-			group = `${t.path[1]}-${t.path[2]}`;
-			step = t.path[t.path.length - 1];
-		}
-		const value = String(tokenValue(t));
-		const hex = hexOfValue(value);
-		const tokenDotted = t.path.join(".");
-		const mappedSemantics = reverseMap.get(tokenDotted) ?? [];
-		const list = rampsMap.get(group) ?? [];
-		list.push({
-			step,
-			value,
-			hex,
-			semantics: mappedSemantics
-		});
-		rampsMap.set(group, list);
-	}
-	const ramps = Array.from(rampsMap.entries()).map(([group, steps]) => ({
-		group,
-		steps
-	}));
-	const typeStepsMap = new Map(TYPE_STEPS);
-	const stepsList = dictionary.allTokens.filter((t) => t.path[0] === "font-size" && t.path.length >= 2).map((t) => {
-		const step = t.path[1];
-		return {
-			step,
-			fontSize: String(tokenValue(t)),
-			lineHeight: dict.values.get(`line-height.${step}`)
-		};
-	});
-	stepsList.sort((a, b) => {
-		const orderA = typeStepsMap.get(a.step);
-		const orderB = typeStepsMap.get(b.step);
-		if (orderA !== void 0 && orderB !== void 0) return orderA - orderB;
-		if (orderA !== void 0) return -1;
-		if (orderB !== void 0) return 1;
-		return 0;
-	});
-	const weights = dictionary.allTokens.filter((t) => t.path[0] === "font-weight" && t.path.length >= 2).map((t) => ({
-		name: t.path[1],
-		value: String(tokenValue(t))
-	}));
-	const fontFamily = dict.optional("font-family.sans", "system-ui, sans-serif");
-	return {
-		name,
-		label,
-		ramps,
-		semantics,
-		typography: {
-			fontFamily,
-			steps: stepsList,
-			weights
-		},
-		cssVars: {
-			bg: dict.optional(SEMANTIC_ROLE_PATHS.BG_CANVAS, "#ffffff"),
-			surface: dict.optional(SEMANTIC_ROLE_PATHS.BG_SURFACE, "#f8f9fa"),
-			text: dict.optional(SEMANTIC_ROLE_PATHS.TEXT_PRIMARY, "#111827"),
-			textMuted: dict.optional(SEMANTIC_ROLE_PATHS.TEXT_SECONDARY, "#6b7280"),
-			primary: dict.optional(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "#2563eb"),
-			primaryText: dict.optional(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY_TEXT, "#ffffff"),
-			border: dict.optional(SEMANTIC_ROLE_PATHS.BORDER_DEFAULT, "#e5e7eb"),
-			radius: dict.optional("radius.md", "8px"),
-			font: fontFamily
-		}
-	};
-}
-async function visualizerHtmlFormat(args) {
-	return renderVisualizerHtml(buildVisualizerModel(args.dictionary, args.options ?? {}));
-}
-function toIdentifier(name) {
-	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
-	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
-	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
-}
-function extractAllTokens(dictionary) {
-	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
-		const list = dictionary.allTokens;
-		if (Array.isArray(list)) return list;
-	}
-	return [];
-}
-async function cssVariablesFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const variables = formattedVariables({
-		format: "css",
-		dictionary: args.dictionary,
-		outputReferences: args.options?.outputReferences ?? false,
-		usesDtcg: true
-	});
-	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
-}
-var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
-	"semantic",
-	"component",
-	"layout"
-]);
-var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
-	"spacing",
-	"font-size",
-	"radius",
-	"rhythm"
-]);
-/**
-* Sass bridge: semantic/component/layout variables forward their CSS variables,
-* while primitive scale literals keep the authored unit (px), so existing
-* `$spacing-*` arithmetic keeps working.
-*/
-async function scssAliasesFormat(args) {
-	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
-	for (const token of extractAllTokens(args.dictionary)) {
-		const root = token.path[0];
-		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
-		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
-			const original = token.original;
-			const raw = original?.$value ?? original?.value ?? tokenValue(token);
-			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
-		}
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function javascriptEsmFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		const value = String(token.value ?? token.$value ?? "");
-		entries.push({
-			id,
-			value
-		});
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
-	lines.push("");
-	lines.push("export const tokens = {");
-	for (const entry of entries) lines.push(`  ${entry.id},`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function typescriptDeclarationsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		entries.push({ id });
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
-	lines.push("");
-	lines.push("export declare const tokens: {");
-	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push("export declare const themes: {");
-		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
-		lines.push("};");
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-/**
-* Compile DTCG token sources into `tokens.css` (`:root` custom properties)
-* and `theme.css` (Tailwind v4 `@theme`) under `options.outDir`.
-*/
-/** Shared Style Dictionary hooks (transforms + formats) for every output. */
-function engineHooks() {
-	return {
-		transforms: {
-			"color/oklch": oklchTransform,
-			"dimension/rem": dimensionRemTransform,
-			"duration/css": durationCssTransform,
-			"cubicBezier/css": cubicBezierCssTransform,
-			"shadow/css": shadowCssTransform
-		},
-		transformGroups: { "token-engine/css": [
-			"attribute/cti",
-			"name/kebab",
-			"color/oklch",
-			"dimension/rem",
-			"duration/css",
-			"cubicBezier/css",
-			"shadow/css"
-		] },
-		formats: {
-			"token-engine/css-variables": cssVariablesFormat,
-			"token-engine/scss-aliases": scssAliasesFormat,
-			"token-engine/javascript-esm": javascriptEsmFormat,
-			"token-engine/typescript-declarations": typescriptDeclarationsFormat,
-			"tailwind/v4-theme": tailwindV4ThemeFormat,
-			"token-engine/component-specs": componentSpecsFormat,
-			"design-md/stitch": designMdFormat,
-			"token-engine/visualizer": visualizerHtmlFormat
-		}
-	};
-}
-/** Recursively sort object keys for deterministic dictionary output. */
-function sortTree(value) {
-	if (Array.isArray(value)) return value.map(sortTree);
-	if (value !== null && typeof value === "object") {
-		const out = {};
-		for (const key of Object.keys(value).sort()) out[key] = sortTree(value[key]);
-		return out;
-	}
-	return value;
-}
-/**
-* Narrow CSS compilation seam: resolve + format a DTCG tree to scoped CSS
-* custom properties in memory, without touching the filesystem or the
-* managed `buildTokens` output set/defaults.
-*/
-async function compileCssDictionary(options) {
-	const { selector, prefix, cssNames } = options;
-	const outputReferences = options.outputReferences ?? true;
-	const preserveUnits = options.preserveUnits ?? false;
-	const filterSet = options.filterPaths === void 0 ? void 0 : new Set(options.filterPaths);
-	const nameTransform = {
-		name: "workbench/css-name",
-		type: "name",
-		transform: (token) => {
-			const mapped = cssNames[token.path.join(".")];
-			if (mapped !== void 0) return mapped.replace(/^--/, "");
-			return token.name;
-		}
-	};
-	const base = engineHooks();
-	const dimensionName = preserveUnits ? "dimension/preserve" : "dimension/rem";
-	const hooks = {
-		transforms: {
-			...base.transforms,
-			[dimensionName]: preserveUnits ? dimensionPreserveTransform : dimensionRemTransform,
-			"fontFamily/css": fontFamilyCssTransform,
-			"fontWeight/css": fontWeightCssTransform,
-			"workbench/css-name": nameTransform
-		},
-		transformGroups: { "workbench/css": [
-			"attribute/cti",
-			"workbench/css-name",
-			"color/oklch",
-			dimensionName,
-			"duration/css",
-			"cubicBezier/css",
-			"shadow/css",
-			"fontFamily/css",
-			"fontWeight/css"
-		] },
-		formats: base.formats
-	};
-	const sd = new StyleDictionary({
-		tokens: sortTree(options.tokens),
-		hooks,
-		log: { verbosity: "silent" },
-		platforms: { css: {
-			transformGroup: "workbench/css",
-			buildPath: "",
-			...prefix === void 0 ? {} : { prefix },
-			files: [{
-				format: "token-engine/css-variables",
-				filter: filterSet ? ((token) => filterSet.has(token.path.join("."))) : void 0,
-				options: {
-					selector,
-					outputReferences,
-					showFileHeader: false
-				}
-			}]
-		} }
-	});
-	const dictionary = await sd.getPlatformTokens("css");
-	const output = (await sd.formatPlatform("css")).find((entry) => typeof entry.output === "string")?.output;
-	if (typeof output !== "string") throw new Error("compileCssDictionary: Style Dictionary produced no CSS output");
-	const tokens = extractAllTokens(dictionary);
-	tokens.sort((a, b) => a.path.join(".").localeCompare(b.path.join(".")));
-	return {
-		css: output,
-		tokens
-	};
-}
-//#endregion
-//#region src/shared/guard.ts
-/**
-* Anti-Tampering Guard: provenance manifests + safe output directories.
-*
-* Generated outputs (token trees, CSS) carry a `.token-engine-*-manifest.json`
-* with per-file SHA-256 hashes. Before overwriting, writers verify the tree
-* is still byte-identical to what the pipeline generated; user hand-edits
-* (changed/missing files) refuse the overwrite unless `--force` is passed.
-* Extra user files (`added`) never block — they survive generation.
-*/
-function sha256Hex(data) {
-	return createHash("sha256").update(data).digest("hex");
 }
 //#endregion
 //#region src/skills/kami-design-site-plan/scripts/lib/review-presentation.ts

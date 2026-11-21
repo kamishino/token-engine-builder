@@ -32273,6 +32273,36 @@ var StyleDictionary = class StyleDictionary extends Register {
 	}
 };
 //#endregion
+//#region src/shared/compiler-dictionary.ts
+var ResolvedDictionary = class {
+	tokens;
+	values;
+	constructor(tokens) {
+		this.tokens = tokens;
+		const map = /* @__PURE__ */ new Map();
+		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
+		this.values = map;
+	}
+	optional(path, fallback) {
+		return this.values.get(path) ?? fallback;
+	}
+	require(path, formatName) {
+		const val = this.values.get(path);
+		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
+		return val;
+	}
+};
+function tokenValue(token) {
+	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
+}
+function extractAllTokens(dictionary) {
+	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
+		const list = dictionary.allTokens;
+		if (Array.isArray(list)) return list;
+	}
+	return [];
+}
+//#endregion
 //#region node_modules/colorjs.io/src/multiply-matrices.js
 /**
 * Returns the dot product of two vectors each with a length of 3.
@@ -36668,6 +36698,384 @@ var text = (fg, bg) => ({
 	(SEMANTIC_ROLE_PATHS.BORDER_SUBTLE, SEMANTIC_ROLE_PATHS.BG_CANVAS)
 ];
 //#endregion
+//#region src/shared/compiler-docs.ts
+/**
+* compiler-docs — Documentation formats: components.md specification tables
+* and the DESIGN.md (Google Stitch) design contract.
+*/
+/**
+* Component-spec format: per-component Markdown tables of resolved token
+* values (state → token → value), grouped by component in dictionary order.
+*/
+async function componentSpecsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const components = /* @__PURE__ */ new Map();
+	for (const token of args.dictionary.allTokens) {
+		if (token.path[0] !== "component") continue;
+		const name = token.path[1];
+		const list = components.get(name) ?? [];
+		list.push(token);
+		components.set(name, list);
+	}
+	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
+	for (const [name, tokens] of components) {
+		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
+		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
+	}
+	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
+	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
+	return sections.join("\n");
+}
+/**
+* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
+* dictionary + spec guide data, then the 8 normative sections in Stitch
+* order. A derived view — token files remain the source of truth.
+*/
+async function designMdFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const guide = args.options?.guide;
+	const label = args.options?.label ?? "tokens";
+	const name = guide?.name ?? label;
+	const dict = new ResolvedDictionary(args.dictionary.allTokens);
+	const values = dict.values;
+	const hexOf = (value) => {
+		try {
+			return oklchToHex(parseToOklch(value));
+		} catch {
+			return value;
+		}
+	};
+	const primaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
+	const secondaryHex = hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
+	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
+	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
+	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
+	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
+	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
+		const step = path.slice(10);
+		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
+	});
+	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
+	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
+	return [
+		`${header}${[
+			"---",
+			"version: \"1\"",
+			`name: "${name}"`,
+			`description: "${description.replaceAll("\"", "'")}"`,
+			"colors:",
+			`  primary: "${primaryHex}"`,
+			`  secondary: "${secondaryHex}"`,
+			"typography:",
+			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
+			"rounded:",
+			`  sm: "${dict.require("radius.sm", "design-md")}"`,
+			`  md: "${dict.require("radius.md", "design-md")}"`,
+			`  lg: "${dict.require("radius.lg", "design-md")}"`,
+			"spacing:",
+			`  base: "${dict.require("spacing.1", "design-md")}"`,
+			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
+			"---"
+		].join("\n")}\n\n# ${name} Design Contract\n`,
+		`## Overview\n\n${overview}\n`,
+		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
+		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
+		`## Layout\n\n${[
+			...lines("layout."),
+			...lines("breakpoint."),
+			...lines("container."),
+			...lines("grid.")
+		].join("\n")}\n`,
+		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
+		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
+		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
+		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
+	].join("\n");
+}
+var hexOfValue = (value) => {
+	try {
+		return oklchToHex(parseToOklch(value));
+	} catch {
+		return;
+	}
+};
+//#endregion
+//#region src/shared/compiler-transforms.ts
+/**
+* compiler-transforms — Style Dictionary value transforms (DTCG → CSS).
+*/
+var oklchTransform = {
+	name: "color/oklch",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "color",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
+		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
+		return value;
+	}
+};
+/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
+function toRem(px) {
+	if (px === 0) return "0";
+	return `${Number((px / 16).toFixed(4))}rem`;
+}
+var dimensionRemTransform = {
+	name: "dimension/rem",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "dimension",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+			const dimension = value;
+			if (dimension.unit === "rem") return `${dimension.value}rem`;
+			return toRem(dimension.value);
+		}
+		if (typeof value === "number") return toRem(value);
+		return value;
+	}
+};
+/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
+function dimensionToCss(value) {
+	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
+		const dimension = value;
+		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
+	}
+	return String(value);
+}
+var durationCssTransform = {
+	name: "duration/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "duration",
+	transform: (token) => dimensionToCss(tokenValue(token))
+};
+var cubicBezierCssTransform = {
+	name: "cubicBezier/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
+	transform: (token) => {
+		const value = tokenValue(token);
+		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
+	}
+};
+var shadowCssTransform = {
+	name: "shadow/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "shadow",
+	transform: (token) => {
+		const compose = (shadow) => [
+			shadow.inset === true ? "inset" : "",
+			dimensionToCss(shadow.offsetX ?? 0),
+			dimensionToCss(shadow.offsetY ?? 0),
+			dimensionToCss(shadow.blur ?? 0),
+			dimensionToCss(shadow.spread ?? 0),
+			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
+		].filter((part) => part !== "").join(" ");
+		const value = tokenValue(token);
+		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
+		if (value !== null && typeof value === "object") return compose(value);
+		return value;
+	}
+};
+/** Dimension transform that preserves the authored unit (16px stays 16px, 1rem stays 1rem). */
+var dimensionPreserveTransform = {
+	name: "dimension/preserve",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "dimension",
+	transform: (token) => dimensionToCss(tokenValue(token))
+};
+/** Quote a family name containing whitespace so it survives as one CSS family. */
+function quoteFamily(family) {
+	const trimmed = family.trim();
+	return /\s/.test(trimmed) && !/^["'].*["']$/.test(trimmed) ? `"${trimmed}"` : trimmed;
+}
+var fontFamilyCssTransform = {
+	name: "fontFamily/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "fontFamily",
+	transform: (token) => {
+		const value = tokenValue(token);
+		if (Array.isArray(value)) return value.map((entry) => quoteFamily(String(entry))).join(", ");
+		return typeof value === "string" ? value : String(value);
+	}
+};
+var fontWeightCssTransform = {
+	name: "fontWeight/css",
+	type: "value",
+	transitive: true,
+	filter: (token) => (token.$type ?? token.type) === "fontWeight",
+	transform: (token) => {
+		const value = tokenValue(token);
+		return typeof value === "number" ? String(value) : value;
+	}
+};
+//#endregion
+//#region src/shared/compiler-formats.ts
+/**
+* compiler-formats — Style Dictionary output formats: Tailwind v4 `@theme`,
+* scoped CSS variables, SCSS alias bridge, ESM JS and TypeScript declarations.
+*/
+/**
+* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
+* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
+* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
+* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
+*/
+function themeName(type, path) {
+	const segments = path.map(kebabCase$1);
+	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
+	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
+	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
+	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
+	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
+	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
+	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
+	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
+	return `--spacing-${segments.join("-")}`;
+}
+/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
+async function tailwindV4ThemeFormat(args) {
+	return `${await fileHeader({
+		file: args.file,
+		options: args.options
+	})}@theme {\n${args.dictionary.allTokens.map((token) => {
+		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
+	}).join("\n")}\n}\n`;
+}
+function toIdentifier(name) {
+	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
+	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
+	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
+}
+async function cssVariablesFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const variables = formattedVariables({
+		format: "css",
+		dictionary: args.dictionary,
+		outputReferences: args.options?.outputReferences ?? false,
+		usesDtcg: true
+	});
+	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
+}
+var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
+	"semantic",
+	"component",
+	"layout"
+]);
+var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
+	"spacing",
+	"font-size",
+	"radius",
+	"rhythm"
+]);
+/**
+* Sass bridge: semantic/component/layout variables forward their CSS variables,
+* while primitive scale literals keep the authored unit (px), so existing
+* `$spacing-*` arithmetic keeps working.
+*/
+async function scssAliasesFormat(args) {
+	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
+	for (const token of extractAllTokens(args.dictionary)) {
+		const root = token.path[0];
+		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
+		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
+			const original = token.original;
+			const raw = original?.$value ?? original?.value ?? tokenValue(token);
+			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
+		}
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function javascriptEsmFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		const value = String(token.value ?? token.$value ?? "");
+		entries.push({
+			id,
+			value
+		});
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
+	lines.push("");
+	lines.push("export const tokens = {");
+	for (const entry of entries) lines.push(`  ${entry.id},`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+async function typescriptDeclarationsFormat(args) {
+	const header = await fileHeader({
+		file: args.file,
+		options: args.options
+	});
+	const allTokens = extractAllTokens(args.dictionary);
+	const entries = [];
+	const seen = /* @__PURE__ */ new Set();
+	for (const token of allTokens) {
+		const id = toIdentifier(token.name);
+		if (seen.has(id)) continue;
+		seen.add(id);
+		entries.push({ id });
+	}
+	const lines = [header];
+	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
+	lines.push("");
+	lines.push("export declare const tokens: {");
+	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
+	lines.push("};");
+	lines.push("export default tokens;");
+	const themes = args.options?.themes;
+	if (themes && Object.keys(themes).length > 0) {
+		lines.push("");
+		lines.push("export declare const themes: {");
+		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
+		lines.push("};");
+	}
+	lines.push("");
+	return lines.join("\n");
+}
+//#endregion
 //#region src/shared/scales.ts
 var TYPE_STEPS = [
 	["xs", -2],
@@ -36680,60 +37088,6 @@ var TYPE_STEPS = [
 	["4xl", 5],
 	["5xl", 6]
 ];
-//#endregion
-//#region src/shared/tokens.ts
-/** 3-tier tree layout: the only definition of tier directory names. */
-var TOKEN_TIER_DIRS = {
-	primitive: "primitive",
-	semantic: "semantic",
-	component: "component"
-};
-/** Deep merge two JSON objects in place without mutation to source. */
-function deepMerge(target, source) {
-	for (const [key, value] of Object.entries(source)) {
-		const existing = target[key];
-		if (value !== null && typeof value === "object" && !Array.isArray(value) && existing !== null && typeof existing === "object" && !Array.isArray(existing)) deepMerge(existing, value);
-		else target[key] = value;
-	}
-	return target;
-}
-/** `<path> <message>`: the single-line form used in thrown errors and audit reports. */
-function formatTierIssue(issue) {
-	return `${issue.path} ${issue.message}`;
-}
-/**
-* Strict abstraction policy: primitives hold raw values, semantic tokens alias
-* primitives, and component tokens alias semantic tokens. Missing or cyclic
-* targets are reported separately by `checkUnresolvedAliases`.
-*/
-function validateTierDependencies(tokens) {
-	const violations = [];
-	for (const [path, entry] of tokens) {
-		const target = aliasTarget(entry.value);
-		if (entry.tier === TOKEN_TIER_DIRS.primitive) {
-			if (containsAlias(entry.value)) violations.push({
-				path,
-				message: "(primitive: raw value required, alias is not allowed)"
-			});
-			continue;
-		}
-		if (target === void 0) {
-			violations.push({
-				path,
-				message: `(${entry.tier}: alias value required)`
-			});
-			continue;
-		}
-		const targetEntry = tokens.get(target);
-		if (targetEntry === void 0) continue;
-		const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : "semantic";
-		if (targetEntry.tier !== expected) violations.push({
-			path,
-			message: `(${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`
-		});
-	}
-	return violations;
-}
 //#endregion
 //#region src/shared/html.ts
 /** Escape `& < > " '` for interpolation into HTML text or attribute values. */
@@ -36864,279 +37218,11 @@ function renderVisualizerHtml(model) {
 	});
 }
 //#endregion
-//#region src/shared/compiler.ts
-var ResolvedDictionary = class {
-	tokens;
-	values;
-	constructor(tokens) {
-		this.tokens = tokens;
-		const map = /* @__PURE__ */ new Map();
-		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
-		this.values = map;
-	}
-	optional(path, fallback) {
-		return this.values.get(path) ?? fallback;
-	}
-	require(path, formatName) {
-		const val = this.values.get(path);
-		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
-		return val;
-	}
-};
-function tokenValue(token) {
-	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
-}
-var oklchTransform = {
-	name: "color/oklch",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "color",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (typeof value === "string" && !usesReferences(value)) return formatOklch(dtcgToOklch(value));
-		if (value !== null && typeof value === "object" && "colorSpace" in value) return formatOklch(dtcgToOklch(value));
-		return value;
-	}
-};
-/** rem strings rounded to 4dp (stylelint `number-max-precision` + no float dust). */
-function toRem(px) {
-	if (px === 0) return "0";
-	return `${Number((px / 16).toFixed(4))}rem`;
-}
-var dimensionRemTransform = {
-	name: "dimension/rem",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "dimension",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-			const dimension = value;
-			if (dimension.unit === "rem") return `${dimension.value}rem`;
-			return toRem(dimension.value);
-		}
-		if (typeof value === "number") return toRem(value);
-		return value;
-	}
-};
-/** DTCG dimension object → CSS length, preserving its authored unit (shadows stay px). */
-function dimensionToCss(value) {
-	if (value !== null && typeof value === "object" && "value" in value && "unit" in value) {
-		const dimension = value;
-		return dimension.value === 0 ? "0" : `${dimension.value}${dimension.unit}`;
-	}
-	return String(value);
-}
-var durationCssTransform = {
-	name: "duration/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "duration",
-	transform: (token) => dimensionToCss(tokenValue(token))
-};
-var cubicBezierCssTransform = {
-	name: "cubicBezier/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "cubicBezier",
-	transform: (token) => {
-		const value = tokenValue(token);
-		return Array.isArray(value) ? `cubic-bezier(${value.join(", ")})` : value;
-	}
-};
-var shadowCssTransform = {
-	name: "shadow/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "shadow",
-	transform: (token) => {
-		const compose = (shadow) => [
-			shadow.inset === true ? "inset" : "",
-			dimensionToCss(shadow.offsetX ?? 0),
-			dimensionToCss(shadow.offsetY ?? 0),
-			dimensionToCss(shadow.blur ?? 0),
-			dimensionToCss(shadow.spread ?? 0),
-			shadow.color === void 0 ? "" : formatOklch(dtcgToOklch(shadow.color))
-		].filter((part) => part !== "").join(" ");
-		const value = tokenValue(token);
-		if (Array.isArray(value)) return value.map((entry) => compose(entry)).join(", ");
-		if (value !== null && typeof value === "object") return compose(value);
-		return value;
-	}
-};
-/** Dimension transform that preserves the authored unit (16px stays 16px, 1rem stays 1rem). */
-var dimensionPreserveTransform = {
-	name: "dimension/preserve",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "dimension",
-	transform: (token) => dimensionToCss(tokenValue(token))
-};
-/** Quote a family name containing whitespace so it survives as one CSS family. */
-function quoteFamily(family) {
-	const trimmed = family.trim();
-	return /\s/.test(trimmed) && !/^["'].*["']$/.test(trimmed) ? `"${trimmed}"` : trimmed;
-}
-var fontFamilyCssTransform = {
-	name: "fontFamily/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "fontFamily",
-	transform: (token) => {
-		const value = tokenValue(token);
-		if (Array.isArray(value)) return value.map((entry) => quoteFamily(String(entry))).join(", ");
-		return typeof value === "string" ? value : String(value);
-	}
-};
-var fontWeightCssTransform = {
-	name: "fontWeight/css",
-	type: "value",
-	transitive: true,
-	filter: (token) => (token.$type ?? token.type) === "fontWeight",
-	transform: (token) => {
-		const value = tokenValue(token);
-		return typeof value === "number" ? String(value) : value;
-	}
-};
+//#region src/shared/compiler-visualizer.ts
 /**
-* Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
-* Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
-* `spacing/1` → `--spacing-1`); `font-size/*` lands in the `--text-*`
-* namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
+* compiler-visualizer — Interactive visualizer model builder and its HTML
+* output format.
 */
-function themeName(type, path) {
-	const segments = path.map(kebabCase$1);
-	if (type === "color") return `--color-${(segments[0] === "color" ? segments.slice(1) : segments).join("-")}`;
-	if (type === "fontFamily") return `--font-${segments.slice(1).join("-")}`;
-	if (type === "fontWeight") return `--font-weight-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "font-size") return `--text-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "line-height") return `--leading-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "rhythm") return `--rhythm-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "breakpoint") return `--breakpoint-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "container") return `--container-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "grid") return `--grid-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "radius") return `--radius-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "layout") return `--layout-${segments.slice(1).join("-")}`;
-	if (type === "dimension" && segments[0] === "spacing") return `--spacing-${segments.slice(1).join("-")}`;
-	if (type === "shadow" && segments[0] === "shadow") return `--shadow-${segments.slice(1).join("-")}`;
-	if (type === "number" && segments[0] === "z-index") return `--z-${segments.slice(1).join("-")}`;
-	if (type === "duration" && segments[0] === "animation") return `--duration-${segments.slice(2).join("-")}`;
-	if (type === "cubicBezier" && segments[0] === "animation") return `--ease-${segments.slice(2).join("-")}`;
-	return `--spacing-${segments.join("-")}`;
-}
-/** Tailwind v4 `@theme` format: every token becomes a namespaced custom property. */
-async function tailwindV4ThemeFormat(args) {
-	return `${await fileHeader({
-		file: args.file,
-		options: args.options
-	})}@theme {\n${args.dictionary.allTokens.map((token) => {
-		return `  ${themeName(token.$type ?? token.type ?? "", token.path)}: ${String(tokenValue(token))};`;
-	}).join("\n")}\n}\n`;
-}
-/**
-* Component-spec format: per-component Markdown tables of resolved token
-* values (state → token → value), grouped by component in dictionary order.
-*/
-async function componentSpecsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const components = /* @__PURE__ */ new Map();
-	for (const token of args.dictionary.allTokens) {
-		if (token.path[0] !== "component") continue;
-		const name = token.path[1];
-		const list = components.get(name) ?? [];
-		list.push(token);
-		components.set(name, list);
-	}
-	const sections = [`${header}# Component specifications\n\nTheme: ${args.options?.label ?? "tokens"}\n`];
-	for (const [name, tokens] of components) {
-		const rows = tokens.map((token) => `| ${token.path.slice(2).join("-")} | ${String(tokenValue(token))} |`);
-		sections.push(`## ${name}\n\n| Token | Value |\n|---|---|\n${rows.join("\n")}\n`);
-	}
-	sections.push("## States\n\nButton carries enabled, hover, focus, and disabled states; input carries enabled, focus, error, and disabled; card carries enabled and hover; table carries row-hover; badge, alert, dialog, avatar, and tooltip define surface, border, and typography tokens across light and dark themes. All foreground, background, and meaningful boundary pairs are contrast-gated by token-engine audit; disabled states are tokenized here but WCAG-exempt from the audit gate.\n");
-	sections.push("## Composite patterns\n\nStandard multi-component compositions binding components, layout, and semantic tokens:\n\n### Form Field\n\nComposition: Label (`typography.fontFamily`, `fontSize: 0.875rem`, `color: text.primary`) + Input (`component.input.*`) + Hint/Error text (`fontSize: 0.75rem`, `color: text.secondary` or `feedback.danger.text`). Layout: Vertical stack, `gap: layout.gap.xs` (0.25rem) between label and input, `gap: layout.gap.xs` before helper/error text.\n\n### Card Section\n\nComposition: Card Surface (`component.card.bg`, `radius.lg`, `border: border.default`) + Header (Title `fontSize: 1.25rem` + Subtitle `text.secondary`) + Body (`layout.gap.default`) + Footer actions (`component.button.*` primary/secondary). Layout: Inset padding `layout.inset.lg` (1.5rem), vertical stack `layout.gap.md` (1rem), action row `justify: flex-end`, `gap: layout.gap.sm` (0.5rem).\n\n### Modal Shell\n\nComposition: Backdrop Overlay (`bg.canvas` at 60% opacity) + Dialog Panel (`bg.raised`, `radius.lg`, `shadow.xl`) + Header (Title `fontSize: 1.5rem` + Close icon button) + Content area + Action footer (`button.bg` primary + secondary). Layout: Centered container `container.sm` (40rem max-width), panel padding `layout.inset.xl` (2rem), content gap `layout.gap.md` (1rem), sticky footer `layout.gap.sm` (0.5rem).\n");
-	return sections.join("\n");
-}
-/**
-* DESIGN.md format (Google Stitch): frontmatter rendered from the resolved
-* dictionary + spec guide data, then the 8 normative sections in Stitch
-* order. A derived view — token files remain the source of truth.
-*/
-async function designMdFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const guide = args.options?.guide;
-	const label = args.options?.label ?? "tokens";
-	const name = guide?.name ?? label;
-	const dict = new ResolvedDictionary(args.dictionary.allTokens);
-	const values = dict.values;
-	const hexOf = (value) => {
-		try {
-			return oklchToHex(parseToOklch(value));
-		} catch {
-			return value;
-		}
-	};
-	const primaryHex = guide?.primaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.ACTION_PRIMARY, "design-md"));
-	const secondaryHex = guide?.secondaryHex ?? hexOf(dict.require(SEMANTIC_ROLE_PATHS.BG_RAISED, "design-md"));
-	const overview = guide?.overview ?? `Design system "${name}" (theme: ${label}), generated by token-engine-builder from the audited token tree. Token files are the source of truth; this document is a derived view.`;
-	const description = (overview.split(/(?<=\.)\s/)[0] ?? overview).trim();
-	const componentNames = [...new Set(args.dictionary.allTokens.filter((token) => token.path[0] === "component").map((token) => token.path[1]))];
-	const lines = (prefix) => [...values.entries()].filter(([path]) => path.startsWith(prefix)).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => `- \`${path}\`: \`${value}\``);
-	const typeRows = [...values.entries()].filter(([path]) => path.startsWith("font-size.")).sort(([a], [b]) => a.localeCompare(b)).map(([path, value]) => {
-		const step = path.slice(10);
-		return `| ${step} | ${value} | ${dict.optional(`line-height.${step}`, "1.5")} |`;
-	});
-	const dos = guide?.dos ?? ["Bind semantic and layout roles in components, not primitive steps.", "Run token-engine audit before token-engine build; ship only on a passing gate."];
-	const donts = guide?.donts ?? ["Do not hand-edit generated files (tokens, CSS, this document) — they are provenance-manifest guarded.", "Do not introduce raw hex or pixel literals above the primitive tier."];
-	return [
-		`${header}${[
-			"---",
-			"version: \"1\"",
-			`name: "${name}"`,
-			`description: "${description.replaceAll("\"", "'")}"`,
-			"colors:",
-			`  primary: "${primaryHex}"`,
-			`  secondary: "${secondaryHex}"`,
-			"typography:",
-			`  fontSans: "${dict.require("font-family.sans", "design-md")}"`,
-			...guide?.scale === void 0 ? [] : [`  scale: "${guide.scale}"`],
-			"rounded:",
-			`  sm: "${dict.require("radius.sm", "design-md")}"`,
-			`  md: "${dict.require("radius.md", "design-md")}"`,
-			`  lg: "${dict.require("radius.lg", "design-md")}"`,
-			"spacing:",
-			`  base: "${dict.require("spacing.1", "design-md")}"`,
-			...guide?.density === void 0 ? [] : [`  density: "${guide.density}"`],
-			`components: [${componentNames.map((n) => `"${n}"`).join(", ")}]`,
-			"---"
-		].join("\n")}\n\n# ${name} Design Contract\n`,
-		`## Overview\n\n${overview}\n`,
-		`## Colors\n\n${lines("semantic.color.").join("\n")}\n`,
-		`## Typography\n\nFont stack: \`${dict.require("font-family.sans", "design-md")}\`\n\n| Step | Size | Line height |\n|---|---|---|\n${typeRows.join("\n")}\n`,
-		`## Layout\n\n${[
-			...lines("layout."),
-			...lines("breakpoint."),
-			...lines("container."),
-			...lines("grid.")
-		].join("\n")}\n`,
-		`## Elevation & Depth\n\n${lines("shadow.").join("\n")}\n`,
-		`## Shapes\n\n${lines("radius.").join("\n")}\n`,
-		`## Components\n\n${componentNames.map((n) => `- ${n}`).join("\n")}\n\nComposite patterns:\n- Form Field: Input + Label + Hint/Error\n- Card Section: Surface + Header + Body + Actions\n- Modal Shell: Overlay + Dialog Panel + Header + Actions\n\nSee \`components.md\` for per-component state tables and composite pattern specs.\n`,
-		`## Do's and Don'ts\n\n${dos.map((d) => `- Do: ${d}`).join("\n")}\n${donts.map((d) => `- Don't: ${d}`).join("\n")}\n`
-	].join("\n");
-}
-var hexOfValue = (value) => {
-	try {
-		return oklchToHex(parseToOklch(value));
-	} catch {
-		return;
-	}
-};
 function buildVisualizerModel(dictionary, options = {}) {
 	const label = options.label ?? "tokens";
 	const name = options.guide?.name ?? "Design System";
@@ -37256,125 +37342,8 @@ function buildVisualizerModel(dictionary, options = {}) {
 async function visualizerHtmlFormat(args) {
 	return renderVisualizerHtml(buildVisualizerModel(args.dictionary, args.options ?? {}));
 }
-function toIdentifier(name) {
-	const cleaned = name.replace(/[^a-zA-Z0-9]+(.)/g, (_, chr) => chr.toUpperCase());
-	const camel = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
-	return /^[0-9]/.test(camel) ? `_${camel}` : camel;
-}
-function extractAllTokens(dictionary) {
-	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
-		const list = dictionary.allTokens;
-		if (Array.isArray(list)) return list;
-	}
-	return [];
-}
-async function cssVariablesFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const variables = formattedVariables({
-		format: "css",
-		dictionary: args.dictionary,
-		outputReferences: args.options?.outputReferences ?? false,
-		usesDtcg: true
-	});
-	return `${header}${args.options?.selector ?? ":root"} {\n${variables}\n}\n`;
-}
-var SCSS_ALIAS_ROOTS = /* @__PURE__ */ new Set([
-	"semantic",
-	"component",
-	"layout"
-]);
-var SCSS_LITERAL_ROOTS = /* @__PURE__ */ new Set([
-	"spacing",
-	"font-size",
-	"radius",
-	"rhythm"
-]);
-/**
-* Sass bridge: semantic/component/layout variables forward their CSS variables,
-* while primitive scale literals keep the authored unit (px), so existing
-* `$spacing-*` arithmetic keeps working.
-*/
-async function scssAliasesFormat(args) {
-	const lines = ["// Generated by token-engine build — edit tokens/**, not this file.", ""];
-	for (const token of extractAllTokens(args.dictionary)) {
-		const root = token.path[0];
-		if (root !== void 0 && SCSS_ALIAS_ROOTS.has(root)) lines.push(`$${token.name}: var(--${token.name});`);
-		else if (root !== void 0 && SCSS_LITERAL_ROOTS.has(root)) {
-			const original = token.original;
-			const raw = original?.$value ?? original?.value ?? tokenValue(token);
-			lines.push(`$${token.name}: ${dimensionToCss(raw)};`);
-		}
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function javascriptEsmFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		const value = String(token.value ?? token.$value ?? "");
-		entries.push({
-			id,
-			value
-		});
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export const ${entry.id} = ${JSON.stringify(entry.value)};`);
-	lines.push("");
-	lines.push("export const tokens = {");
-	for (const entry of entries) lines.push(`  ${entry.id},`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push(`export const themes = ${JSON.stringify(themes, null, 2)};`);
-	}
-	lines.push("");
-	return lines.join("\n");
-}
-async function typescriptDeclarationsFormat(args) {
-	const header = await fileHeader({
-		file: args.file,
-		options: args.options
-	});
-	const allTokens = extractAllTokens(args.dictionary);
-	const entries = [];
-	const seen = /* @__PURE__ */ new Set();
-	for (const token of allTokens) {
-		const id = toIdentifier(token.name);
-		if (seen.has(id)) continue;
-		seen.add(id);
-		entries.push({ id });
-	}
-	const lines = [header];
-	for (const entry of entries) lines.push(`export declare const ${entry.id}: string;`);
-	lines.push("");
-	lines.push("export declare const tokens: {");
-	for (const entry of entries) lines.push(`  ${entry.id}: string;`);
-	lines.push("};");
-	lines.push("export default tokens;");
-	const themes = args.options?.themes;
-	if (themes && Object.keys(themes).length > 0) {
-		lines.push("");
-		lines.push("export declare const themes: {");
-		for (const themeKey of Object.keys(themes)) lines.push(`  ${toIdentifier(themeKey)}: Record<string, string>;`);
-		lines.push("};");
-	}
-	lines.push("");
-	return lines.join("\n");
-}
+//#endregion
+//#region src/shared/compiler-engine.ts
 /**
 * Compile DTCG token sources into `tokens.css` (`:root` custom properties)
 * and `theme.css` (Tailwind v4 `@theme`) under `options.outDir`.
@@ -37410,6 +37379,17 @@ function engineHooks() {
 		}
 	};
 }
+//#endregion
+//#region src/shared/compiler.ts
+/**
+* compiler — Public single-theme build entry (`buildTokens`) and the narrow
+* in-memory CSS seam (`compileCssDictionary`). Sibling modules own the pieces:
+* `compiler-dictionary` (resolved tokens), `compiler-transforms` (value
+* transforms), `compiler-formats` (output formats), `compiler-docs`
+* (DESIGN.md/components.md), `compiler-visualizer` (visualizer model),
+* `compiler-engine` (Style Dictionary hooks + factory), `compiler-themes`
+* (multi-theme orchestration).
+*/
 /** Recursively sort object keys for deterministic dictionary output. */
 function sortTree(value) {
 	if (Array.isArray(value)) return value.map(sortTree);
@@ -37490,6 +37470,60 @@ async function compileCssDictionary(options) {
 		css: output,
 		tokens
 	};
+}
+//#endregion
+//#region src/shared/tokens.ts
+/** 3-tier tree layout: the only definition of tier directory names. */
+var TOKEN_TIER_DIRS = {
+	primitive: "primitive",
+	semantic: "semantic",
+	component: "component"
+};
+/** Deep merge two JSON objects in place without mutation to source. */
+function deepMerge(target, source) {
+	for (const [key, value] of Object.entries(source)) {
+		const existing = target[key];
+		if (value !== null && typeof value === "object" && !Array.isArray(value) && existing !== null && typeof existing === "object" && !Array.isArray(existing)) deepMerge(existing, value);
+		else target[key] = value;
+	}
+	return target;
+}
+/** `<path> <message>`: the single-line form used in thrown errors and audit reports. */
+function formatTierIssue(issue) {
+	return `${issue.path} ${issue.message}`;
+}
+/**
+* Strict abstraction policy: primitives hold raw values, semantic tokens alias
+* primitives, and component tokens alias semantic tokens. Missing or cyclic
+* targets are reported separately by `checkUnresolvedAliases`.
+*/
+function validateTierDependencies(tokens) {
+	const violations = [];
+	for (const [path, entry] of tokens) {
+		const target = aliasTarget(entry.value);
+		if (entry.tier === TOKEN_TIER_DIRS.primitive) {
+			if (containsAlias(entry.value)) violations.push({
+				path,
+				message: "(primitive: raw value required, alias is not allowed)"
+			});
+			continue;
+		}
+		if (target === void 0) {
+			violations.push({
+				path,
+				message: `(${entry.tier}: alias value required)`
+			});
+			continue;
+		}
+		const targetEntry = tokens.get(target);
+		if (targetEntry === void 0) continue;
+		const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : "semantic";
+		if (targetEntry.tier !== expected) violations.push({
+			path,
+			message: `(${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`
+		});
+	}
+	return violations;
 }
 //#endregion
 //#region src/workbench/workbench-tokens.ts
