@@ -1276,7 +1276,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       expectExit(resRefuse, 3, 'refuse unaudited');
       expectContains(
         resRefuse.stderr,
-        'refusing to build: no fresh audit pass for this exact tree (stamp: missing)',
+        'refusing to build: no fresh audit pass for this exact tree at floors WCAG 4.5:1 / APCA Lc 60 covering light (stamp: missing)',
         'unaudited refusal message',
       );
 
@@ -1679,8 +1679,8 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       if (json.state.spec.status !== 'missing') {
         throw new Error(`expected spec missing, got ${json.state.spec.status}`);
       }
-      if (!json.findings.some((f) => f.id === 'spec-missing' && f.severity === 'error')) {
-        throw new Error('expected spec-missing error finding');
+      if (!json.findings.some((f) => f.id === 'spec-missing' && f.severity === 'info')) {
+        throw new Error('expected spec-missing info finding');
       }
       const skills = json.nextActions.map((a) => a.skill);
       if (!skills.includes('extract') || !skills.includes('kami-design-tokens')) {
