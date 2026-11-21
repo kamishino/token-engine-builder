@@ -61,7 +61,7 @@ A passing audit proves the configured contrast checks. It does not prove design 
 
 **Does a passing audit approve the design?** No. It verifies configured contrast pairs and theme coverage. Structural approval, style acceptance, and adoption authorization are separate human decisions.
 
-**Can it adopt a prototype trial?** Only through an explicit reviewed token workflow. A session trial or revision brief is evidence, not a saved token.
+**Can it adopt a prototype trial?** Only from an adoption handoff that `kami-design-prototype` writes after the human authorizes adoption, and then through the normal reviewed token workflow. A session trial or revision brief is evidence, not a saved token.
 
 **Does the Figma command synchronize?** No. It is an explicit, lossy interchange path. Do not promise round-trip aliases or native OKLCH fidelity.
 

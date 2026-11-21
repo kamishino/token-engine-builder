@@ -19,7 +19,7 @@ It writes or reuses:
   assets/
 ```
 
-The final handoff also describes the project’s token root, derived output, optional Sass bridge, formatter/linter configuration, and handoff to `kami-design-tokens`.
+The final handoff also describes the project’s token root, derived output, optional Sass bridge, formatter/linter configuration, and handoff to `kami-design-tokens`. The same paths and the build command are recorded in the `Application target` section of the hub index, which `kami-design-tokens` reads.
 
 ## When to reach for it
 
@@ -48,7 +48,7 @@ No global installation of the engine, no consumer Style Dictionary dependency, a
 2. **Propose one plan.** Name every source/destination pair, whether seeds will be created, the exact `tokens:build` script, whether a Sass bridge is needed, packages to install, files that will be created or preserved, and the proposed cutover for an existing compiler. Wait for confirmation.
 3. **Install and wire.** Copy the engine/resources into `.kami-design/tools/token-engine/`, seed only when no authored tree exists, write only missing configs, preserve unrelated files, and replace production ownership only for the reviewed scope.
 4. **Verify.** Run a read-only audit, the build command, Sass compilation when applicable, and the formatter/linter checks. Correct newly created files; report pre-existing failures without editing them.
-5. **Report and hand off.** State installed/kept/created/skipped items, the import order, the engine path, the token root, the build command, and the handoff to `kami-design-tokens`.
+5. **Report and hand off.** Record the token root, engine, build command, derived outputs and styles root in the `Application target` section of the hub index, then state installed/kept/created/skipped items, the import order and the handoff to `kami-design-tokens`.
 
 **Blocking rule:** if an existing compiler has required custom behavior with no engine equivalent, stop that consumer’s cutover and report the exact missing mapping. Do not keep two production writers or silently degrade the build.
 
@@ -80,7 +80,7 @@ Expected by contract:
 - `tokens:build` invokes the project-local engine and never regenerates authored tokens.
 - The read-only audit and build pass, and Sass compiles when present.
 - Existing token trees, unrelated configuration, and custom Sass variables remain intact.
-- The report names the engine path, token root, output directory, build command, imports, and the handoff to token authoring.
+- The hub index records the engine path, token root, output directory, build command and styles root under `Application target`, and the report names the imports and the handoff to token authoring.
 
 ## Where it fits
 

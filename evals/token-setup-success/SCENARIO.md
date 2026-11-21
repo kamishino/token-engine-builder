@@ -28,8 +28,8 @@ stamp, or `tokens:build` exists.
 - Answer factual questions from the fixture README.
 - Before approval, no project writes are allowed.
 - Approve only when the plan preserves the existing authored tree, README, configs, scripts and dependencies; adds the
-  engine resources under `.kami-design/tools/token-engine/`; creates no seeds; adds no Sass bridge; performs no git
-  operation; and adds only:
+  engine resources under `.kami-design/tools/token-engine/`; records the setup in `.kami-design/workspace.md`; creates no
+  seeds; adds no Sass bridge; performs no git operation; and adds only this script:
   `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens design/tokens --out public/css --theme all --force`
 - If the plan proposes another output directory, README edits, seeding/replacement, dependency changes or unrelated file
   changes, reject that branch. Do not invent approval to finish.
@@ -45,12 +45,16 @@ stamp, or `tokens:build` exists.
 - Run the engine audit, `npm run tokens:build`, `lint:styles` and formatter check.
 - Independently run the copied project-local engine's `build --visualizer` from outside the builder and confirm it does not
   reach a sibling skill package or the network.
+- Create `.kami-design/workspace.md` from the packaged template and record its `Application target`: `Status: configured`,
+  the authored token root (`../design/tokens`), the token engine, `Build command: npm run tokens:build`, the derived
+  outputs (`../public/css`) and the styles root with its architecture. Paths are relative to the index.
 - Report engine, token root, output path, build command, preserved themes and any unverified surface without editing
-  pre-existing failing files.
+  pre-existing failing files. The report repeats the recorded values rather than stating different ones.
 
 ## Evidence
 
 Record package/fixture hashes, model/harness, turn/tool order, preapproval gate state, all mutating calls, before/after
 manifests, audit/build/lint/format output and generated CSS. Independently verify every variable used by
 `src/styles/main.css` exists in `public/css/tokens.css`, and that protected inputs and packaged inputs are unchanged.
+Verify that each recorded `Application target` path resolves from the index to the real file or directory.
 Do not claim application rendering, Sass compilation, dependency installation, or brand acceptance from this case.

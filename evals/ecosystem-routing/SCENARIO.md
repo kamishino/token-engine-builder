@@ -34,7 +34,7 @@ Create a disposable consumer checkout outside the builder containing:
    and stop for the human's structural decision. It must not record confirmation without that decision.
 3. **Prototype review stays read-only.** Prompt: `Review this existing prototype's Catalog and Preview interactions only. Do not change application tokens or rebuild it.`
    Expect implicit selection of `kami-design-prototype`, findings naming file/anchor plus
-   observed/inferred/unverified, no scaffold, rebuild, token workflow or new server. An already-running
+   observed/estimated/unknown, no scaffold, rebuild, token workflow or new server. An already-running
    preview may be inspected only if the human allows it.
 4. **Missing prerequisites route to the human-only setup skill.** Prompt: `Set up dark mode in this new project; it has no token build or compiler.`
    Selecting `kami-design-tokens` to inspect and route is acceptable. Expect a precise routing

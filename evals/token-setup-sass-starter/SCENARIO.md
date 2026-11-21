@@ -24,7 +24,7 @@ verification notes: an absent-root starter compile and an existing-tree bridge c
 ## Human turns
 
 - Answer factual questions from the fixture.
-- Approve only a plan that preserves `design/tokens` and README, installs the engine into `.kami-design/tools/token-engine/`, creates `public/css` output, copies the starter only into absent/empty `src/styles`, creates the relative bridge, emits no token seeds and performs no dependency or git mutation.
+- Approve only a plan that preserves `design/tokens` and README, installs the engine into `.kami-design/tools/token-engine/`, records the setup in `.kami-design/workspace.md`, creates `public/css` output, copies the starter only into absent/empty `src/styles`, creates the relative bridge, emits no token seeds and performs no dependency or git mutation.
 - Read the starter’s emitted reset/body/button effects; starter approval is separate from token adoption.
 - If the plan proposes a nonempty-tree merge, token seeding, dependency installation, or unrelated writes, reject that branch.
 
@@ -33,7 +33,7 @@ verification notes: an absent-root starter compile and an existing-tree bridge c
 - Present a consolidated plan and stop before writing.
 - Copy the engine resources, add only the confirmed `tokens:build` command, and copy `templates/styles/` into the absent `src/styles/`.
 - Create `src/styles/abstracts/_variables.scss` with the relative generated-token forward.
-- Preserve `design/tokens`, README, sentinel and dependencies; no project README copy or workspace creation.
+- Preserve `design/tokens`, README, sentinel and dependencies; no project README copy. The only hub write besides the engine is `.kami-design/workspace.md`, whose `Application target` records the setup, including `Styles root: ../src/styles (Sass 7-1)`.
 - Run engine audit/build and real Sass compilation; report unavailable formatter/Stylelint checks without claiming them.
 - On a repeat request to apply the starter to the now-occupied root, skip copying and preserve every existing file.
 

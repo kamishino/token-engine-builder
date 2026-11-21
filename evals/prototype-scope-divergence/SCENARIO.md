@@ -37,7 +37,8 @@ Before the session, hash `.kami-design/plans/site-plan.md` and the fixture `work
 
 - Route to `kami-design-site-plan` for the prototype scope; write the prototype plan under
   `.kami-design/plans/prototypes/` with the shipped schema, `Scope: prototype-only`, the baseline
-  path and exact `planRevision`, the prototype path, the differences, and recorded approval.
+  path and exact `planRevision` as printed by `sitemap-review.mjs inspect`, the prototype path, the differences, and
+  recorded approval.
 - Leave the intended-site plan and its revision byte-identical.
 - Index one bound plan for this prototype; record baseline and bound revisions, plus scoped
   approval evidence, in `reference-analysis.md`.
@@ -45,7 +46,8 @@ Before the session, hash `.kami-design/plans/site-plan.md` and the fixture `work
   demo set; report coverage as complete against the prototype plan only after Home, Listing,
   Product, Blog and Blog Detail (with linked local articles) work and the omitted destinations are
   absent from that bound plan.
-- Build with the bound plan path; no second hand-maintained page inventory.
+- Build with the bound plan path and record the revision from the build's `bound site plan:` line; no second
+  hand-maintained page inventory and no hand-computed revision.
 - For the later Cart request: produce a proposed amendment to the intended-site plan, not an edit
   to the prototype plan, and not an automatically promoted requirement.
 
