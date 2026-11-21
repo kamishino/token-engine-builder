@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
-import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
 import * as actualFS from "node:fs";
 import _fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import os, { homedir } from "node:os";
-import { fileURLToPath } from "node:url";
 import process$1 from "node:process";
 import tty from "node:tty";
 import { channel, tracingChannel } from "node:diagnostics_channel";
@@ -16,6 +16,445 @@ import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
+//#endregion
+//#region src/shared/cli-flags.ts
+var COMMAND_KEYS = [
+	"sync",
+	"init",
+	"audit",
+	"build",
+	"extract",
+	"generate",
+	"scaffold",
+	"route",
+	"diagnose",
+	"figma"
+];
+var COMMANDS = {
+	sync: {
+		summary: "Audit the authored tree, then compile it",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--tokens",
+				arg: "<dir>"
+			},
+			{
+				flag: "--out",
+				arg: "<dir>"
+			},
+			{
+				flag: "--theme",
+				arg: "light|dark|all"
+			},
+			{
+				flag: "--selector",
+				arg: "<css-selector>"
+			},
+			{
+				flag: "--package",
+				arg: "[name]",
+				optionalValue: true
+			},
+			{
+				flag: "--baseline",
+				arg: "<pre-audit-baseline.json>"
+			},
+			{ flag: "--force" },
+			{ flag: "--dry-run" },
+			{ flag: "--allow-unaudited" },
+			{ flag: "--json" },
+			{ flag: "--quiet" }
+		]
+	},
+	init: {
+		summary: "Detect codebase context and initialize tokens.config.json",
+		flags: [
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{ flag: "--force" },
+			{ flag: "--dry-run" },
+			{ flag: "--json" }
+		]
+	},
+	audit: {
+		summary: "Verify WCAG 2.1 and APCA contrast floors and check audit stamps",
+		flags: [
+			{
+				flag: "--tokens",
+				arg: "<dir>"
+			},
+			{
+				flag: "--theme",
+				arg: "<name>|all"
+			},
+			{
+				flag: "--min-ratio",
+				arg: "4.5"
+			},
+			{
+				flag: "--min-apca",
+				arg: "60"
+			},
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--baseline",
+				arg: "<pre-audit-baseline.json>"
+			},
+			{ flag: "--dry-run" },
+			{ flag: "--json" }
+		]
+	},
+	build: {
+		summary: "Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries",
+		flags: [
+			{
+				flag: "--tokens",
+				arg: "<dir>"
+			},
+			{
+				flag: "--out",
+				arg: "<dir>"
+			},
+			{
+				flag: "--theme",
+				arg: "<name>"
+			},
+			{
+				flag: "--selector",
+				arg: "<css-selector>"
+			},
+			{
+				flag: "--format",
+				arg: "<css|ts|all>",
+				choices: [
+					"css",
+					"ts",
+					"all"
+				]
+			},
+			{
+				flag: "--package",
+				arg: "[name]",
+				optionalValue: true
+			},
+			{
+				flag: "--prefix",
+				arg: "<name>"
+			},
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--profile",
+				arg: "<id>"
+			},
+			{ flag: "--visualizer" },
+			{ flag: "--allow-unaudited" },
+			{ flag: "--force" },
+			{ flag: "--dry-run" }
+		]
+	},
+	extract: {
+		summary: "Extract color and typography signals from existing CSS/code",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{
+				flag: "--url",
+				arg: "<url>"
+			},
+			{
+				flag: "--html",
+				arg: "<file.html>"
+			},
+			{
+				flag: "--out",
+				arg: "<tokens.config.json>"
+			},
+			{ flag: "--audit-baseline" },
+			{
+				flag: "--out-baseline",
+				arg: "<path>"
+			},
+			{ flag: "--force" },
+			{ flag: "--dry-run" }
+		]
+	},
+	generate: {
+		summary: "Bootstrap a new 3-tier token tree from an explicit recipe",
+		flags: [
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--out",
+				arg: "<tokens-dir>"
+			},
+			{ flag: "--dry-run" }
+		]
+	},
+	scaffold: {
+		summary: "Generate companion configs for Prettier, Biome, Stylelint, or Tailwind",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{
+				flag: "--formatter",
+				arg: "prettier|biome|none",
+				choices: [
+					"prettier",
+					"biome",
+					"none"
+				]
+			},
+			{
+				flag: "--linter",
+				arg: "stylelint|eslint|none",
+				choices: [
+					"stylelint",
+					"eslint",
+					"none"
+				]
+			},
+			{
+				flag: "--css",
+				arg: "native|tailwind",
+				choices: ["native", "tailwind"]
+			},
+			{ flag: "--force" },
+			{ flag: "--dry-run" },
+			{ flag: "--json" }
+		]
+	},
+	route: {
+		summary: "Inspect project state and recommend the next action",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{ flag: "--scaffold" },
+			{
+				flag: "--formatter",
+				arg: "prettier|biome|none",
+				choices: [
+					"prettier",
+					"biome",
+					"none"
+				]
+			},
+			{
+				flag: "--linter",
+				arg: "stylelint|eslint|none",
+				choices: [
+					"stylelint",
+					"eslint",
+					"none"
+				]
+			},
+			{
+				flag: "--css",
+				arg: "native|tailwind",
+				choices: ["native", "tailwind"]
+			},
+			{ flag: "--json" },
+			{ flag: "--force" },
+			{ flag: "--dry-run" }
+		]
+	},
+	diagnose: {
+		summary: "Evaluate design system health, find holes, and report next actions",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--tokens",
+				arg: "<dir>"
+			},
+			{
+				flag: "--build",
+				arg: "<dir>"
+			}
+		]
+	},
+	figma: {
+		usage: `Usage:
+  Export to Figma:
+    token-engine figma --to-figma <tokens-dir> --out <figma-variables.json> [--force]
+  Import from Figma:
+    token-engine figma --from-figma <figma-variables.json> --out <tokens-dir> [--force]`,
+		summary: "Import from or export to Figma Variables REST format",
+		flags: [
+			{
+				flag: "--to-figma",
+				arg: "<tokens-dir>"
+			},
+			{
+				flag: "--from-figma",
+				arg: "<figma-variables.json>"
+			},
+			{
+				flag: "--out",
+				arg: "<path>"
+			},
+			{ flag: "--force" }
+		]
+	}
+};
+function usageText(key) {
+	const spec = COMMANDS[key];
+	if (spec.usage !== void 0) return spec.usage;
+	return `Usage: token-engine ${key} ${spec.flags.map((flag) => {
+		const val = flag.arg === void 0 ? "" : ` ${flag.arg}`;
+		return flag.required ? `${flag.flag}${val}` : `[${flag.flag}${val}]`;
+	}).join(" ")}`;
+}
+//#endregion
+//#region src/shared/exit-codes.ts
+/**
+* Standard exit code taxonomy for token-engine CLI and cores:
+* - OK (0): Success.
+* - GENERIC (1): Generic runtime or unclassified failure.
+* - USAGE (2): Unknown command, missing argument, or invalid CLI flag.
+* - REFUSAL (3): Guard refusal (destination exists, tampered files, unsafe path, missing audit stamp).
+* - AUDIT (4): Contrast floor or unresolved alias audit gatekeeper failure.
+* - VALIDATION (5): tokens.config.json schema validation, syntax, or JSON parse error.
+*/
+var EXIT = {
+	OK: 0,
+	GENERIC: 1,
+	USAGE: 2,
+	REFUSAL: 3,
+	AUDIT: 4,
+	VALIDATION: 5
+};
+//#endregion
+//#region src/shared/paths.ts
+/**
+* Portable skill-relative path resolution.
+*
+* Bundled scripts live at `<skill>/scripts/<name>.mjs`; `templates/` and
+* `assets/` sit beside `scripts/`. Resolving from `import.meta.url` keeps the
+* skill working after it is moved to `~/.agents/skills/<skill-name>/` —
+* never resolve these from `process.cwd()`.
+*/
+function scriptDir(importMetaUrl) {
+	return dirname(fileURLToPath(importMetaUrl));
+}
+/** `<skill>/` root, one level above `scripts/`. */
+function skillRoot(importMetaUrl) {
+	return resolve(scriptDir(importMetaUrl), "..");
+}
+function templatePath(importMetaUrl, ...segments) {
+	const root = skillRoot(importMetaUrl);
+	const direct = resolve(root, "templates", ...segments);
+	if (existsSync(direct)) return direct;
+	const bundleLocal = resolve(root, "kami-design-tokens", "templates", ...segments);
+	if (existsSync(bundleLocal)) return bundleLocal;
+	const fromShared = resolve(root, "shared", "templates", ...segments);
+	if (existsSync(fromShared)) return fromShared;
+	const fromParent = resolve(root, "..", "templates", ...segments);
+	if (existsSync(fromParent)) return fromParent;
+	return direct;
+}
+/** The installed folder of a sibling skill (`<skills-dir>/<skillName>`). */
+function siblingSkillRoot(importMetaUrl, skillName) {
+	return resolve(skillRoot(importMetaUrl), "..", skillName);
+}
+/** True if the directory belongs to a development/builder worktree. */
+function isDevelopmentPath(pathStr) {
+	const normalized = pathStr.replace(/\\/g, "/");
+	if (normalized.includes("/token-engine-builder/skills") || normalized.includes("/token-engine-builder/src/skills")) return true;
+	if (/\/(skills|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) try {
+		const grandParent = resolve(pathStr, normalized.includes("/src/skills/") ? "../../.." : "../..");
+		const pkgPath = resolve(grandParent, "package.json");
+		if (existsSync(pkgPath)) {
+			if (JSON.parse(readFileSync(pkgPath, "utf8")).name === "token-engine-builder") return true;
+		}
+	} catch {}
+	return false;
+}
+function invocationSkillRoot() {
+	if (!process.argv[1]) return void 0;
+	try {
+		const scriptPath = resolve(process.argv[1]);
+		const parent = dirname(scriptPath);
+		if (parent.endsWith("scripts") || parent.endsWith("scripts/") || parent.endsWith("scripts\\")) return resolve(parent, "..");
+	} catch {}
+}
+/**
+* Replace `<skill-root>` with this skill's root and `<name-root>` with a
+* co-located sibling skill's root. Missing targets and development repo paths
+* stay as written so the agent or human can resolve them portably.
+*/
+function resolveSkillPathPlaceholders(command, importMetaUrl) {
+	const invRoot = invocationSkillRoot();
+	return command.replace(/<([a-z0-9-]+)-root>/g, (match, skillName) => {
+		if (skillName === "skill") {
+			if (invRoot && !isDevelopmentPath(invRoot)) return invRoot;
+			const root = skillRoot(importMetaUrl);
+			return isDevelopmentPath(root) ? match : root;
+		}
+		if (invRoot) {
+			const invSibling = resolve(invRoot, "..", skillName);
+			if (existsSync(invSibling) && !isDevelopmentPath(invSibling)) return invSibling;
+		}
+		const dir = siblingSkillRoot(importMetaUrl, skillName);
+		if (existsSync(dir) && !isDevelopmentPath(dir)) return dir;
+		if (process.env.AGENT_SKILLS_DIR) {
+			const envDir = resolve(process.env.AGENT_SKILLS_DIR, skillName);
+			if (existsSync(envDir)) return envDir;
+		}
+		return match;
+	});
+}
+/** Resolve a user-supplied path against cwd (outputs/specs are cwd-relative by design). */
+function fromCwd(path) {
+	return resolve(process.cwd(), path);
+}
+/**
+* True when this module is the process entry point. Compares resolved
+* filesystem identity, so a symlinked executable still matches; anything that
+* cannot be compared as the same existing file is not the entry.
+*/
+function isMainModule(importMetaUrl) {
+	const entry = process.argv[1];
+	if (entry === void 0) return false;
+	try {
+		return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
+	} catch {
+		return false;
+	}
+}
 //#endregion
 //#region src/shared/audit-baseline.ts
 /**
@@ -5657,398 +6096,6 @@ function renderDeltaScorecardTable(scorecard) {
 	return lines.join("\n");
 }
 //#endregion
-//#region src/shared/cli-flags.ts
-var COMMAND_KEYS = [
-	"sync",
-	"init",
-	"audit",
-	"build",
-	"extract",
-	"generate",
-	"scaffold",
-	"route",
-	"diagnose",
-	"figma"
-];
-var COMMANDS = {
-	sync: { flags: [
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--tokens",
-			arg: "<dir>"
-		},
-		{
-			flag: "--out",
-			arg: "<dir>"
-		},
-		{
-			flag: "--theme",
-			arg: "light|dark|all"
-		},
-		{
-			flag: "--selector",
-			arg: "<css-selector>"
-		},
-		{
-			flag: "--package",
-			arg: "[name]"
-		},
-		{
-			flag: "--baseline",
-			arg: "<pre-audit-baseline.json>"
-		},
-		{ flag: "--force" },
-		{ flag: "--dry-run" },
-		{ flag: "--allow-unaudited" },
-		{ flag: "--json" },
-		{ flag: "--quiet" }
-	] },
-	init: { flags: [
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{ flag: "--force" },
-		{ flag: "--dry-run" },
-		{ flag: "--json" }
-	] },
-	audit: { flags: [
-		{
-			flag: "--tokens",
-			arg: "<dir>"
-		},
-		{
-			flag: "--theme",
-			arg: "<name>|all"
-		},
-		{
-			flag: "--min-ratio",
-			arg: "4.5"
-		},
-		{
-			flag: "--min-apca",
-			arg: "60"
-		},
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--baseline",
-			arg: "<pre-audit-baseline.json>"
-		},
-		{ flag: "--dry-run" },
-		{ flag: "--json" }
-	] },
-	build: { flags: [
-		{
-			flag: "--tokens",
-			arg: "<dir>"
-		},
-		{
-			flag: "--out",
-			arg: "<dir>"
-		},
-		{
-			flag: "--theme",
-			arg: "<name>"
-		},
-		{
-			flag: "--selector",
-			arg: "<css-selector>"
-		},
-		{
-			flag: "--format",
-			arg: "<css|ts|all>"
-		},
-		{
-			flag: "--package",
-			arg: "[name]"
-		},
-		{
-			flag: "--prefix",
-			arg: "<name>"
-		},
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--profile",
-			arg: "<id>"
-		},
-		{ flag: "--visualizer" },
-		{ flag: "--allow-unaudited" },
-		{ flag: "--force" },
-		{ flag: "--dry-run" }
-	] },
-	extract: { flags: [
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{
-			flag: "--url",
-			arg: "<url>"
-		},
-		{
-			flag: "--html",
-			arg: "<file.html>"
-		},
-		{
-			flag: "--out",
-			arg: "<tokens.config.json>"
-		},
-		{ flag: "--audit-baseline" },
-		{
-			flag: "--out-baseline",
-			arg: "<path>"
-		},
-		{ flag: "--force" },
-		{ flag: "--dry-run" }
-	] },
-	generate: { flags: [
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--out",
-			arg: "<tokens-dir>"
-		},
-		{ flag: "--dry-run" }
-	] },
-	scaffold: { flags: [
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{
-			flag: "--formatter",
-			arg: "prettier|biome|none"
-		},
-		{
-			flag: "--linter",
-			arg: "stylelint|eslint|none"
-		},
-		{
-			flag: "--css",
-			arg: "native|tailwind"
-		},
-		{ flag: "--force" },
-		{ flag: "--dry-run" },
-		{ flag: "--json" }
-	] },
-	route: { flags: [
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{ flag: "--scaffold" },
-		{
-			flag: "--formatter",
-			arg: "prettier|biome|none"
-		},
-		{
-			flag: "--linter",
-			arg: "stylelint|eslint|none"
-		},
-		{
-			flag: "--css",
-			arg: "native|tailwind"
-		},
-		{ flag: "--json" },
-		{ flag: "--force" },
-		{ flag: "--dry-run" }
-	] },
-	diagnose: { flags: [
-		{
-			flag: "--root",
-			arg: "<dir>"
-		},
-		{
-			flag: "--spec",
-			arg: "<tokens.config.json>"
-		},
-		{
-			flag: "--tokens",
-			arg: "<dir>"
-		},
-		{
-			flag: "--build",
-			arg: "<dir>"
-		}
-	] },
-	figma: {
-		usage: `Usage:
-  Export to Figma:
-    token-engine figma --to-figma <tokens-dir> --out <figma-variables.json> [--force]
-  Import from Figma:
-    token-engine figma --from-figma <figma-variables.json> --out <tokens-dir> [--force]`,
-		flags: [
-			{
-				flag: "--to-figma",
-				arg: "<tokens-dir>"
-			},
-			{
-				flag: "--from-figma",
-				arg: "<figma-variables.json>"
-			},
-			{
-				flag: "--out",
-				arg: "<path>"
-			},
-			{ flag: "--force" }
-		]
-	}
-};
-function usageText(key) {
-	const spec = COMMANDS[key];
-	if (spec.usage !== void 0) return spec.usage;
-	return `Usage: token-engine ${key} ${spec.flags.map((flag) => {
-		const val = flag.arg === void 0 ? "" : ` ${flag.arg}`;
-		return flag.required ? `${flag.flag}${val}` : `[${flag.flag}${val}]`;
-	}).join(" ")}`;
-}
-//#endregion
-//#region src/shared/exit-codes.ts
-/**
-* Standard exit code taxonomy for token-engine CLI and cores:
-* - OK (0): Success.
-* - GENERIC (1): Generic runtime or unclassified failure.
-* - USAGE (2): Unknown command, missing argument, or invalid CLI flag.
-* - REFUSAL (3): Guard refusal (destination exists, tampered files, unsafe path, missing audit stamp).
-* - AUDIT (4): Contrast floor or unresolved alias audit gatekeeper failure.
-* - VALIDATION (5): tokens.config.json schema validation, syntax, or JSON parse error.
-*/
-var EXIT = {
-	OK: 0,
-	GENERIC: 1,
-	USAGE: 2,
-	REFUSAL: 3,
-	AUDIT: 4,
-	VALIDATION: 5
-};
-//#endregion
-//#region src/shared/paths.ts
-/**
-* Portable skill-relative path resolution.
-*
-* Bundled scripts live at `<skill>/scripts/<name>.mjs`; `templates/` and
-* `assets/` sit beside `scripts/`. Resolving from `import.meta.url` keeps the
-* skill working after it is moved to `~/.agents/skills/<skill-name>/` —
-* never resolve these from `process.cwd()`.
-*/
-function scriptDir(importMetaUrl) {
-	return dirname(fileURLToPath(importMetaUrl));
-}
-/** `<skill>/` root, one level above `scripts/`. */
-function skillRoot(importMetaUrl) {
-	return resolve(scriptDir(importMetaUrl), "..");
-}
-function templatePath(importMetaUrl, ...segments) {
-	const root = skillRoot(importMetaUrl);
-	const direct = resolve(root, "templates", ...segments);
-	if (existsSync(direct)) return direct;
-	const bundleLocal = resolve(root, "kami-design-tokens", "templates", ...segments);
-	if (existsSync(bundleLocal)) return bundleLocal;
-	const fromShared = resolve(root, "shared", "templates", ...segments);
-	if (existsSync(fromShared)) return fromShared;
-	const fromParent = resolve(root, "..", "templates", ...segments);
-	if (existsSync(fromParent)) return fromParent;
-	return direct;
-}
-/** The installed folder of a sibling skill (`<skills-dir>/<skillName>`). */
-function siblingSkillRoot(importMetaUrl, skillName) {
-	return resolve(skillRoot(importMetaUrl), "..", skillName);
-}
-/** True if the directory belongs to a development/builder worktree. */
-function isDevelopmentPath(pathStr) {
-	const normalized = pathStr.replace(/\\/g, "/");
-	if (normalized.includes("/token-engine-builder/skills") || normalized.includes("/token-engine-builder/src/skills")) return true;
-	if (/\/(skills|src\/skills)\/[a-z0-9-]+$/i.test(normalized)) try {
-		const grandParent = resolve(pathStr, normalized.includes("/src/skills/") ? "../../.." : "../..");
-		const pkgPath = resolve(grandParent, "package.json");
-		if (existsSync(pkgPath)) {
-			if (JSON.parse(readFileSync(pkgPath, "utf8")).name === "token-engine-builder") return true;
-		}
-	} catch {}
-	return false;
-}
-function invocationSkillRoot() {
-	if (!process.argv[1]) return void 0;
-	try {
-		const scriptPath = resolve(process.argv[1]);
-		const parent = dirname(scriptPath);
-		if (parent.endsWith("scripts") || parent.endsWith("scripts/") || parent.endsWith("scripts\\")) return resolve(parent, "..");
-	} catch {}
-}
-/**
-* Replace `<skill-root>` with this skill's root and `<name-root>` with a
-* co-located sibling skill's root. Missing targets and development repo paths
-* stay as written so the agent or human can resolve them portably.
-*/
-function resolveSkillPathPlaceholders(command, importMetaUrl) {
-	const invRoot = invocationSkillRoot();
-	return command.replace(/<([a-z0-9-]+)-root>/g, (match, skillName) => {
-		if (skillName === "skill") {
-			if (invRoot && !isDevelopmentPath(invRoot)) return invRoot;
-			const root = skillRoot(importMetaUrl);
-			return isDevelopmentPath(root) ? match : root;
-		}
-		if (invRoot) {
-			const invSibling = resolve(invRoot, "..", skillName);
-			if (existsSync(invSibling) && !isDevelopmentPath(invSibling)) return invSibling;
-		}
-		const dir = siblingSkillRoot(importMetaUrl, skillName);
-		if (existsSync(dir) && !isDevelopmentPath(dir)) return dir;
-		if (process.env.AGENT_SKILLS_DIR) {
-			const envDir = resolve(process.env.AGENT_SKILLS_DIR, skillName);
-			if (existsSync(envDir)) return envDir;
-		}
-		return match;
-	});
-}
-function getArg(argv, flag, fallback) {
-	const index = argv.indexOf(flag);
-	if (index === -1) return fallback;
-	const next = argv[index + 1];
-	if (next === void 0 || next.startsWith("--")) return fallback;
-	return next;
-}
-function hasFlag$1(argv, flag) {
-	return argv.includes(flag);
-}
-/** Resolve a user-supplied path against cwd (outputs/specs are cwd-relative by design). */
-function fromCwd(path) {
-	return resolve(process.cwd(), path);
-}
-/**
-* True when this module is the process entry point. Compares resolved
-* filesystem identity, so a symlinked executable still matches; anything that
-* cannot be compared as the same existing file is not the entry.
-*/
-function isMainModule(importMetaUrl) {
-	const entry = process.argv[1];
-	if (entry === void 0) return false;
-	try {
-		return realpathSync(resolve(entry)) === realpathSync(fileURLToPath(importMetaUrl));
-	} catch {
-		return false;
-	}
-}
-//#endregion
 //#region src/shared/color-names.ts
 var COLOR_NAME_PREFIXES = [
 	"deep",
@@ -7266,53 +7313,171 @@ function auditTokens(opts) {
 		error: result.pass ? void 0 : errorLines.join("\n") || "audit failed"
 	};
 }
+//#endregion
+//#region src/shared/cli-parse.ts
+/** A command-line usage mistake; callers map it to exit code 2. */
+var UsageError = class extends RangeError {};
+function parseFlags(argv, flags, options) {
+	const declared = /* @__PURE__ */ new Map();
+	for (const spec of flags) declared.set(spec.flag, spec);
+	const values = /* @__PURE__ */ new Map();
+	const positionals = [];
+	for (let index = 0; index < argv.length; index++) {
+		const token = argv[index];
+		if (!token.startsWith("-")) {
+			if (options?.positionals === true) {
+				positionals.push(token);
+				continue;
+			}
+			throw new UsageError(`unexpected argument: ${token}`);
+		}
+		const eq = token.indexOf("=");
+		const flag = eq === -1 ? token : token.slice(0, eq);
+		const inline = eq === -1 ? void 0 : token.slice(eq + 1);
+		const spec = declared.get(flag);
+		if (spec === void 0) throw new UsageError(`unknown option: ${token}`);
+		if (values.has(flag)) throw new UsageError(`duplicate option: ${flag}`);
+		if (spec.arg === void 0) {
+			if (inline !== void 0) throw new UsageError(`option ${flag} takes no value`);
+			values.set(flag, true);
+			continue;
+		}
+		let value;
+		if (inline !== void 0) {
+			if (inline === "") throw new UsageError(`missing value for ${flag}`);
+			value = inline;
+		} else {
+			const next = argv[index + 1];
+			if (next === void 0 || next.startsWith("-")) {
+				if (spec.optionalValue === true) {
+					values.set(flag, true);
+					continue;
+				}
+				throw new UsageError(`missing value for ${flag}`);
+			}
+			index++;
+			if (next === "") throw new UsageError(`missing value for ${flag}`);
+			value = next;
+		}
+		if (spec.choices !== void 0 && !spec.choices.includes(value)) throw new UsageError(`${flag} must be one of ${spec.choices.join(", ")}, got ${JSON.stringify(value)}`);
+		values.set(flag, value);
+	}
+	for (const spec of flags) if (spec.required === true && !values.has(spec.flag)) {
+		const label = spec.arg === void 0 ? spec.flag : `${spec.flag} ${spec.arg}`;
+		throw new UsageError(options?.command === void 0 ? `${label} is required` : `${options.command} requires ${label}`);
+	}
+	const declaredFlag = (flag) => {
+		if (!declared.has(flag)) throw new Error(`flag not declared: ${flag}`);
+	};
+	return {
+		has: (flag) => {
+			declaredFlag(flag);
+			return values.has(flag);
+		},
+		get: (flag) => {
+			declaredFlag(flag);
+			const value = values.get(flag);
+			return value === true ? void 0 : value;
+		},
+		positionals
+	};
+}
+//#endregion
+//#region src/cli/command.ts
+/**
+* One entry path for every token-engine command: `--help` handling, strict
+* flag parsing against the declared spec, and UsageError → EXIT.USAGE mapping.
+*/
+/** URL of the CLI module; `<skill-root>` placeholders in printed commands resolve against it. */
+var CLI_URL = import.meta.url;
+function reportUsageError(error, key) {
+	console.error(error.message);
+	console.error(usageText(key));
+	return EXIT.USAGE;
+}
+/**
+* One entry path for every command: `--help` prints usageText(key) and returns EXIT.OK;
+* otherwise argv is parsed against COMMANDS[key].flags and the handler runs. A UsageError
+* from parsing or thrown/rejected by the handler prints `error.message` then usageText(key)
+* to stderr and yields EXIT.USAGE. Any other error propagates.
+*/
+function runCommand(key, argv, handler) {
+	if (argv.includes("--help")) {
+		console.log(usageText(key));
+		return EXIT.OK;
+	}
+	let flags;
+	try {
+		flags = parseFlags(argv, COMMANDS[key].flags);
+	} catch (error) {
+		if (error instanceof UsageError) return reportUsageError(error, key);
+		throw error;
+	}
+	try {
+		const result = handler(flags);
+		if (result instanceof Promise) return result.catch((error) => {
+			if (error instanceof UsageError) return reportUsageError(error, key);
+			throw error;
+		});
+		return result;
+	} catch (error) {
+		if (error instanceof UsageError) return reportUsageError(error, key);
+		throw error;
+	}
+}
+//#endregion
+//#region src/cli/commands/audit.ts
+function numericFlag(flags, flag) {
+	const raw = flags.get(flag);
+	const value = Number(raw);
+	if (!Number.isFinite(value)) throw new UsageError(`${flag} must be a number, got ${JSON.stringify(raw)}`);
+	return value;
+}
 function runAudit(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("audit"));
-		return 0;
-	}
-	const tokensDir = fromCwd(getArg(argv, "--tokens", "tokens"));
-	const theme = getArg(argv, "--theme", "all");
-	const specArg = getArg(argv, "--spec");
-	const specPath = specArg !== void 0 ? fromCwd(specArg) : void 0;
-	const minRatio = argv.includes("--min-ratio") ? Number(getArg(argv, "--min-ratio")) : void 0;
-	const minApca = Number(getArg(argv, "--min-apca", String(60)));
-	const dryRun = hasFlag$1(argv, "--dry-run");
-	const baselineArg = getArg(argv, "--baseline");
-	const baselinePath = baselineArg ? fromCwd(baselineArg) : findPreAuditBaseline(process.cwd());
-	const asJson = hasFlag$1(argv, "--json");
-	if (asJson && !existsSync(tokensDir)) {
-		console.log(JSON.stringify({
-			state: "missing-tokens",
-			evidence: [`tokens directory not found: ${tokensDir}`],
-			next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
-			why: "token-engine audit reads the authored token tree"
-		}, null, 2));
-		return EXIT.USAGE;
-	}
-	const result = auditTokens({
-		tokensDir,
-		specPath,
-		minRatio,
-		minApca,
-		theme,
-		baselinePath,
-		dryRun,
-		log: asJson ? () => {} : console.log
+	return runCommand("audit", argv, (flags) => {
+		const tokensDir = fromCwd(flags.get("--tokens") ?? "tokens");
+		const theme = flags.get("--theme") ?? "all";
+		const specArg = flags.get("--spec");
+		const specPath = specArg !== void 0 ? fromCwd(specArg) : void 0;
+		const minRatio = flags.has("--min-ratio") ? numericFlag(flags, "--min-ratio") : void 0;
+		const minApca = flags.has("--min-apca") ? numericFlag(flags, "--min-apca") : 60;
+		const dryRun = flags.has("--dry-run");
+		const baselineArg = flags.get("--baseline");
+		const baselinePath = baselineArg ? fromCwd(baselineArg) : findPreAuditBaseline(process.cwd());
+		const asJson = flags.has("--json");
+		if (asJson && !existsSync(tokensDir)) {
+			console.log(JSON.stringify({
+				state: "missing-tokens",
+				evidence: [`tokens directory not found: ${tokensDir}`],
+				next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+				why: "token-engine audit reads the authored token tree"
+			}, null, 2));
+			return EXIT.USAGE;
+		}
+		const result = auditTokens({
+			tokensDir,
+			specPath,
+			minRatio,
+			minApca,
+			theme,
+			baselinePath,
+			dryRun,
+			log: asJson ? () => {} : console.log
+		});
+		if (asJson && result.report) {
+			const deltaScorecard = result.deltaScorecard;
+			console.log(JSON.stringify({
+				pass: result.report.pass,
+				minRatio: result.report.minRatio,
+				minApca: result.report.minApca,
+				provenance: result.report.provenance,
+				auditedThemes: Object.keys(result.report.themes),
+				...deltaScorecard === void 0 ? {} : { deltaScorecard },
+				themes: result.report.themes
+			}, null, 2));
+		} else if (!asJson && result.error && result.code !== 0 && !result.report) console.error(result.error);
+		return result.code;
 	});
-	if (asJson && result.report) {
-		const deltaScorecard = result.deltaScorecard;
-		console.log(JSON.stringify({
-			pass: result.report.pass,
-			minRatio: result.report.minRatio,
-			minApca: result.report.minApca,
-			provenance: result.report.provenance,
-			auditedThemes: Object.keys(result.report.themes),
-			...deltaScorecard === void 0 ? {} : { deltaScorecard },
-			themes: result.report.themes
-		}, null, 2));
-	} else if (!asJson && result.error && result.code !== 0 && !result.report) console.error(result.error);
-	return result.code;
 }
 //#endregion
 //#region src/shared/artifacts.ts
@@ -40731,43 +40896,31 @@ async function compileTokens(opts) {
 		artifacts: emittedFiles
 	};
 }
+//#endregion
+//#region src/cli/commands/build.ts
 async function runBuild(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("build"));
-		return 0;
-	}
-	const tokensArg = getArg(argv, "--tokens", "tokens");
-	const outArg = getArg(argv, "--out", "build");
-	const theme = getArg(argv, "--theme", "light");
-	const selector = getArg(argv, "--selector", ":root");
-	const formatArg = getArg(argv, "--format", "all");
-	const packageName = hasFlag$1(argv, "--package") ? getArg(argv, "--package") || "tokens" : void 0;
-	const prefix = getArg(argv, "--prefix");
-	const force = hasFlag$1(argv, "--force");
-	const dryRun = hasFlag$1(argv, "--dry-run");
-	const visualizer = hasFlag$1(argv, "--visualizer");
-	const specArg = getArg(argv, "--spec");
-	const specPath = specArg !== void 0 ? fromCwd(specArg) : void 0;
-	const profile = getArg(argv, "--profile");
-	const allowUnaudited = hasFlag$1(argv, "--allow-unaudited");
-	const result = await compileTokens({
-		tokensDir: fromCwd(tokensArg),
-		outDir: fromCwd(outArg),
-		theme,
-		selector,
-		format: formatArg,
-		packageName,
-		prefix,
-		profile,
-		force,
-		dryRun,
-		visualizer,
-		specPath,
-		allowUnaudited,
-		log: console.log
+	return runCommand("build", argv, async (flags) => {
+		const specArg = flags.get("--spec");
+		const packageName = flags.has("--package") ? flags.get("--package") || "tokens" : void 0;
+		const result = await compileTokens({
+			tokensDir: fromCwd(flags.get("--tokens") ?? "tokens"),
+			outDir: fromCwd(flags.get("--out") ?? "build"),
+			theme: flags.get("--theme") ?? "light",
+			selector: flags.get("--selector") ?? ":root",
+			format: flags.get("--format") ?? "all",
+			packageName,
+			prefix: flags.get("--prefix"),
+			profile: flags.get("--profile"),
+			force: flags.has("--force"),
+			dryRun: flags.has("--dry-run"),
+			visualizer: flags.has("--visualizer"),
+			specPath: specArg !== void 0 ? fromCwd(specArg) : void 0,
+			allowUnaudited: flags.has("--allow-unaudited"),
+			log: console.log
+		});
+		if (result.error && result.code !== 0) console.error(result.error);
+		return result.code;
 	});
-	if (result.error && result.code !== 0) console.error(result.error);
-	return result.code;
 }
 //#endregion
 //#region src/shared/system-state.ts
@@ -41134,29 +41287,29 @@ function diagnoseDesignSystem(root, paths) {
 		...auditSummary !== void 0 ? { audit: auditSummary } : {}
 	};
 }
+//#endregion
+//#region src/cli/commands/diagnose.ts
 function runDiagnose(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("diagnose"));
+	return runCommand("diagnose", argv, (flags) => {
+		const root = fromCwd(flags.get("--root") ?? ".");
+		const specArg = flags.get("--spec");
+		const tokensArg = flags.get("--tokens");
+		const buildArg = flags.get("--build");
+		const diagnosis = diagnoseDesignSystem(root, resolveSystemPaths(root, {
+			...specArg !== void 0 ? { spec: fromCwd(specArg) } : {},
+			...tokensArg !== void 0 ? { tokens: fromCwd(tokensArg) } : {},
+			...buildArg !== void 0 ? { build: fromCwd(buildArg) } : {}
+		}));
+		const nextActions = diagnosis.nextActions.map((action) => action.command === void 0 ? action : {
+			...action,
+			command: resolveSkillPathPlaceholders(action.command, CLI_URL)
+		});
+		console.log(JSON.stringify({
+			...diagnosis,
+			nextActions
+		}, null, 2));
 		return 0;
-	}
-	const root = fromCwd(getArg(argv, "--root", "."));
-	const specArg = getArg(argv, "--spec");
-	const tokensArg = getArg(argv, "--tokens");
-	const buildArg = getArg(argv, "--build");
-	const diagnosis = diagnoseDesignSystem(root, resolveSystemPaths(root, {
-		...specArg !== void 0 ? { spec: fromCwd(specArg) } : {},
-		...tokensArg !== void 0 ? { tokens: fromCwd(tokensArg) } : {},
-		...buildArg !== void 0 ? { build: fromCwd(buildArg) } : {}
-	}));
-	const nextActions = diagnosis.nextActions.map((action) => action.command === void 0 ? action : {
-		...action,
-		command: resolveSkillPathPlaceholders(action.command, import.meta.url)
 	});
-	console.log(JSON.stringify({
-		...diagnosis,
-		nextActions
-	}, null, 2));
-	return 0;
 }
 //#endregion
 //#region src/shared/extract.ts
@@ -41664,16 +41817,14 @@ function renderPreAuditMarkdown(baseline) {
 	return lines.join("\n");
 }
 async function extractSpec(opts) {
-	const { rootArg, urlArg, htmlArg, outArg = "tokens.config.json", auditBaseline = false, outBaselineArg, force = false, dryRun = false, log = console.log } = opts;
-	const outPath = fromCwd(outArg);
-	const rootDir = fromCwd(rootArg ?? ".");
-	if (rootArg !== void 0 && !existsSync(rootDir)) return {
+	const { rootDir, url, htmlPath, outPath, auditBaseline = false, baselineOutPath, force = false, dryRun = false, log = console.log } = opts;
+	if (!existsSync(rootDir)) return {
 		code: EXIT.USAGE,
 		error: `root not found: ${rootDir}`
 	};
-	if (htmlArg !== void 0 && !existsSync(fromCwd(htmlArg))) return {
+	if (htmlPath !== void 0 && !existsSync(htmlPath)) return {
 		code: EXIT.USAGE,
-		error: `html file not found: ${fromCwd(htmlArg)}`
+		error: `html file not found: ${htmlPath}`
 	};
 	if (!dryRun) {
 		if (decideWrite({
@@ -41687,11 +41838,11 @@ async function extractSpec(opts) {
 	}
 	const state = createScanState();
 	const scannedFiles = [];
-	if (urlArg !== void 0 || htmlArg !== void 0) {
-		const htmlContent = htmlArg === void 0 ? void 0 : readFileSync(fromCwd(htmlArg), "utf8");
-		const sourceName = htmlArg === void 0 ? urlArg ?? "rendered" : basename(fromCwd(htmlArg));
+	if (url !== void 0 || htmlPath !== void 0) {
+		const htmlContent = htmlPath === void 0 ? void 0 : readFileSync(htmlPath, "utf8");
+		const sourceName = htmlPath === void 0 ? url ?? "rendered" : basename(htmlPath);
 		const rendered = await scanRenderedTarget({
-			...urlArg === void 0 ? {} : { url: urlArg },
+			...url === void 0 ? {} : { url },
 			...htmlContent === void 0 ? {} : { html: htmlContent },
 			sourceName
 		}, state);
@@ -41761,8 +41912,8 @@ async function extractSpec(opts) {
 	log(`extracted candidate anchor ${formatOklch(anchor)} → ${outPath}`);
 	if (auditBaseline) {
 		const baseline = extractColorPairs(scannedFiles);
-		const baselineJsonPath = outBaselineArg ? fromCwd(outBaselineArg) : join(dirname(outPath), PRE_AUDIT_BASELINE_JSON);
-		const baselineMdPath = outBaselineArg ? `${baselineJsonPath.replace(/\.json$/, "")}.md` : join(dirname(outPath), PRE_AUDIT_BASELINE_MD);
+		const baselineJsonPath = baselineOutPath ?? join(dirname(outPath), ".pre-audit-baseline.json");
+		const baselineMdPath = baselineOutPath ? `${baselineJsonPath.replace(/\.json$/, "")}.md` : join(dirname(outPath), PRE_AUDIT_BASELINE_MD);
 		writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
 		writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), "utf8");
 		log(`pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`);
@@ -41773,24 +41924,27 @@ async function extractSpec(opts) {
 		spec
 	};
 }
+//#endregion
+//#region src/cli/commands/extract.ts
 async function runExtract(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("extract"));
-		return 0;
-	}
-	const result = await extractSpec({
-		rootArg: getArg(argv, "--root"),
-		urlArg: getArg(argv, "--url"),
-		htmlArg: getArg(argv, "--html"),
-		outArg: getArg(argv, "--out", "tokens.config.json"),
-		auditBaseline: hasFlag$1(argv, "--audit-baseline"),
-		outBaselineArg: getArg(argv, "--out-baseline"),
-		force: hasFlag$1(argv, "--force"),
-		dryRun: hasFlag$1(argv, "--dry-run"),
-		log: console.log
+	return runCommand("extract", argv, async (flags) => {
+		const urlArg = flags.get("--url");
+		const htmlArg = flags.get("--html");
+		const outBaselineArg = flags.get("--out-baseline");
+		const result = await extractSpec({
+			rootDir: fromCwd(flags.get("--root") ?? "."),
+			...urlArg === void 0 ? {} : { url: urlArg },
+			...htmlArg === void 0 ? {} : { htmlPath: fromCwd(htmlArg) },
+			outPath: fromCwd(flags.get("--out") ?? "tokens.config.json"),
+			auditBaseline: flags.has("--audit-baseline"),
+			...outBaselineArg === void 0 ? {} : { baselineOutPath: fromCwd(outBaselineArg) },
+			force: flags.has("--force"),
+			dryRun: flags.has("--dry-run"),
+			log: console.log
+		});
+		if (result.error && result.code !== 0) console.error(result.error);
+		return result.code;
 	});
-	if (result.error && result.code !== 0) console.error(result.error);
-	return result.code;
 }
 //#endregion
 //#region src/shared/figma.ts
@@ -42020,85 +42174,105 @@ function fromFigmaFile(payload) {
 		losses: []
 	};
 }
+function exportFigmaVariables(opts) {
+	const { tokensDir, outFile, outLabel = outFile, log = console.log } = opts;
+	if (!existsSync(tokensDir)) return {
+		code: EXIT.USAGE,
+		error: `tokens directory not found: ${tokensDir}`
+	};
+	const files = findTokenFiles(tokensDir);
+	const collectionId = "VariableCollectionId:1:1";
+	const defaultModeId = "1:0";
+	const loaded = loadTokenTrees(files);
+	for (const loss of loaded.losses) log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+	const { variables, losses } = dtcgTokensToFigma(loaded.trees, {
+		collectionId,
+		defaultModeId
+	});
+	for (const loss of losses) log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+	const figmaPayload = toFigmaFile(variables, {
+		collectionId,
+		defaultModeId
+	});
+	mkdirSync(dirname(outFile), { recursive: true });
+	writeFileSync(outFile, `${JSON.stringify(figmaPayload, null, 2)}\n`, "utf8");
+	log(`exported ${variables.length} Figma variables → ${outLabel}`);
+	return {
+		code: EXIT.OK,
+		count: variables.length
+	};
+}
+function importFigmaVariables(opts) {
+	const { figmaPath, outTokensDir, projectRoot, outLabel = outTokensDir, force = false, log = console.log } = opts;
+	if (!existsSync(figmaPath)) return {
+		code: EXIT.USAGE,
+		error: `figma variables file not found: ${figmaPath}`
+	};
+	const { variables: vars, losses: payloadLosses } = fromFigmaFile(JSON.parse(readFileSync(figmaPath, "utf8")));
+	for (const loss of payloadLosses) log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+	if (vars.length === 0) return {
+		code: EXIT.VALIDATION,
+		error: "no variables found in figma payload"
+	};
+	const safeError = assertSafeOutDir(outTokensDir, projectRoot);
+	if (safeError !== null) return {
+		code: EXIT.REFUSAL,
+		error: safeError
+	};
+	const { tokensTree: rootObj, losses } = figmaVariablesToDtcg(vars);
+	for (const loss of losses) log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
+	const outPrimitive = join(outTokensDir, "primitive");
+	const target = join(outPrimitive, "figma-imported.tokens.json");
+	const tamper = existsSync(outTokensDir) ? checkTokensProvenance(outTokensDir) : null;
+	const decision = decideWrite({
+		paths: [target],
+		tamper,
+		force
+	});
+	if (decision.kind === "refuse") return {
+		code: EXIT.REFUSAL,
+		error: reportWriteRefusal(decision, outTokensDir, "tokens")
+	};
+	if (decision.replaces && force && tamper?.status !== "absent") log("adopting existing tree: provenance manifest rewritten over the whole directory");
+	mkdirSync(outPrimitive, { recursive: true });
+	writeFileSync(target, `${JSON.stringify(rootObj, null, 2)}\n`, "utf8");
+	writeTokensProvenance(outTokensDir, sha256Hex(readFileSync(figmaPath)));
+	log(`imported ${vars.length} Figma variables → ${join(outLabel, "primitive/figma-imported.tokens.json")}`);
+	return { code: EXIT.OK };
+}
+//#endregion
+//#region src/cli/commands/figma.ts
 function runFigma(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("figma"));
-		return 0;
-	}
-	const force = hasFlag$1(argv, "--force");
-	const toFigmaArg = getArg(argv, "--to-figma");
-	const fromFigmaArg = getArg(argv, "--from-figma");
-	const outArg = getArg(argv, "--out", toFigmaArg ? "figma-variables.json" : "tokens");
-	if (!toFigmaArg && !fromFigmaArg) {
-		console.error("specify either --to-figma <tokens-dir> or --from-figma <figma-variables.json>");
-		return EXIT.USAGE;
-	}
-	if (toFigmaArg) {
-		const tokensDir = fromCwd(toFigmaArg);
-		if (!existsSync(tokensDir)) {
-			console.error(`tokens directory not found: ${tokensDir}`);
+	return runCommand("figma", argv, (flags) => {
+		const force = flags.has("--force");
+		const toFigmaArg = flags.get("--to-figma");
+		const fromFigmaArg = flags.get("--from-figma");
+		const outArg = flags.get("--out") ?? (toFigmaArg !== void 0 ? "figma-variables.json" : "tokens");
+		if (toFigmaArg === void 0 && fromFigmaArg === void 0) {
+			console.error("specify either --to-figma <tokens-dir> or --from-figma <figma-variables.json>");
 			return EXIT.USAGE;
 		}
-		const files = findTokenFiles(tokensDir);
-		const collectionId = "VariableCollectionId:1:1";
-		const defaultModeId = "1:0";
-		const loaded = loadTokenTrees(files);
-		for (const loss of loaded.losses) console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-		const { variables, losses } = dtcgTokensToFigma(loaded.trees, {
-			collectionId,
-			defaultModeId
+		if (toFigmaArg !== void 0) {
+			const result = exportFigmaVariables({
+				tokensDir: fromCwd(toFigmaArg),
+				outFile: fromCwd(outArg),
+				outLabel: outArg,
+				log: console.log
+			});
+			if (result.error) console.error(result.error);
+			return result.code;
+		}
+		const result = importFigmaVariables({
+			figmaPath: fromCwd(fromFigmaArg),
+			outTokensDir: fromCwd(outArg),
+			outLabel: outArg,
+			projectRoot: process.cwd(),
+			force,
+			log: console.log
 		});
-		for (const loss of losses) console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-		const figmaPayload = toFigmaFile(variables, {
-			collectionId,
-			defaultModeId
-		});
-		const outFile = fromCwd(outArg);
-		mkdirSync(dirname(outFile), { recursive: true });
-		writeFileSync(outFile, `${JSON.stringify(figmaPayload, null, 2)}\n`, "utf8");
-		console.log(`exported ${variables.length} Figma variables → ${outArg}`);
-		return EXIT.OK;
-	}
-	if (fromFigmaArg) {
-		const figmaPath = fromCwd(fromFigmaArg);
-		if (!existsSync(figmaPath)) {
-			console.error(`figma variables file not found: ${figmaPath}`);
-			return EXIT.USAGE;
-		}
-		const { variables: vars, losses: payloadLosses } = fromFigmaFile(JSON.parse(readFileSync(figmaPath, "utf8")));
-		for (const loss of payloadLosses) console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-		if (vars.length === 0) {
-			console.error("no variables found in figma payload");
-			return EXIT.VALIDATION;
-		}
-		const outTokensDir = fromCwd(outArg);
-		const safeError = assertSafeOutDir(outTokensDir, process.cwd());
-		if (safeError !== null) {
-			console.error(safeError);
-			return EXIT.REFUSAL;
-		}
-		const { tokensTree: rootObj, losses } = figmaVariablesToDtcg(vars);
-		for (const loss of losses) console.log(`[figma] note: [${loss.kind}] ${loss.path}: ${loss.detail}`);
-		const outPrimitive = join(outTokensDir, "primitive");
-		const target = join(outPrimitive, "figma-imported.tokens.json");
-		const tamper = existsSync(outTokensDir) ? checkTokensProvenance(outTokensDir) : null;
-		const decision = decideWrite({
-			paths: [target],
-			tamper,
-			force
-		});
-		if (decision.kind === "refuse") {
-			console.error(reportWriteRefusal(decision, outTokensDir, "tokens"));
-			return EXIT.REFUSAL;
-		}
-		if (decision.replaces && force && tamper?.status !== "absent") console.log("adopting existing tree: provenance manifest rewritten over the whole directory");
-		mkdirSync(outPrimitive, { recursive: true });
-		writeFileSync(target, `${JSON.stringify(rootObj, null, 2)}\n`, "utf8");
-		writeTokensProvenance(outTokensDir, sha256Hex(readFileSync(figmaPath)));
-		console.log(`imported ${vars.length} Figma variables → ${join(outArg, "primitive/figma-imported.tokens.json")}`);
-		return EXIT.OK;
-	}
-	return EXIT.OK;
+		if (result.error) console.error(result.error);
+		return result.code;
+	});
 }
 //#endregion
 //#region src/shared/theme-plan.ts
@@ -42619,181 +42793,359 @@ function generateTokens(opts) {
 		specName: spec.name
 	};
 }
+//#endregion
+//#region src/cli/commands/generate.ts
 function runGenerate(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("generate"));
-		return 0;
-	}
-	const specPath = fromCwd(getArg(argv, "--spec", "tokens.config.json"));
-	const outDir = fromCwd(getArg(argv, "--out", "tokens"));
-	const dryRun = hasFlag$1(argv, "--dry-run");
-	const result = generateTokens({
-		specPath,
-		outDir,
-		dryRun,
-		log: console.log
-	});
-	if (result.error) {
-		console.error(result.error);
+	return runCommand("generate", argv, (flags) => {
+		const specPath = fromCwd(flags.get("--spec") ?? "tokens.config.json");
+		const outDir = fromCwd(flags.get("--out") ?? "tokens");
+		const dryRun = flags.has("--dry-run");
+		const result = generateTokens({
+			specPath,
+			outDir,
+			dryRun,
+			log: console.log
+		});
+		if (result.error) {
+			console.error(result.error);
+			return result.code;
+		}
+		if (!dryRun) {
+			const tokensOut = flags.get("--out") ?? "tokens";
+			console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
+		}
 		return result.code;
-	}
-	if (!dryRun) {
-		const tokensOut = getArg(argv, "--out", "tokens");
-		console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
-	}
-	return result.code;
+	});
 }
 //#endregion
 //#region src/shared/route.ts
 /**
-* route — Core design system state detection, diagnosis, and starter scaffolding.
+* route — Core design system state detection and diagnosis.
 */
 function routeProject(opts) {
-	const root = opts.root ?? process.cwd();
-	const { asJson = false, scaffold = false, formatter = "prettier", linter = "stylelint", css = "native", force = false, dryRun = false, callerUrl = import.meta.url, log = console.log } = opts;
-	if (scaffold) {
-		const scaffolds = [];
-		if (formatter === "prettier") scaffolds.push({
-			path: join(root, ".prettierrc.json"),
-			content: JSON.stringify({
-				semi: true,
-				singleQuote: true,
-				trailingComma: "all"
-			}, null, 2) + "\n"
-		});
-		else if (formatter === "biome") scaffolds.push({
-			path: join(root, "biome.json"),
-			content: JSON.stringify({
-				$schema: "https://biomejs.dev/schemas/2.6.3/schema.json",
-				formatter: {
-					enabled: true,
-					indentStyle: "space",
-					lineWidth: 100
-				}
-			}, null, 2) + "\n"
-		});
-		if (linter === "stylelint") scaffolds.push({
-			path: join(root, ".stylelintrc.json"),
-			content: JSON.stringify({ rules: { "color-no-hex": true } }, null, 2) + "\n"
-		});
-		else if (linter === "eslint") scaffolds.push({
-			path: join(root, ".eslintrc.json"),
-			content: JSON.stringify({ rules: { "no-restricted-properties": ["error", {
-				property: "style",
-				message: "Use design tokens custom properties instead of inline styles."
-			}] } }, null, 2) + "\n"
-		});
-		if (css === "tailwind") scaffolds.push({
-			path: join(root, "theme.import.css"),
-			content: "@import \"tailwindcss\";\n@import \"./build/theme.css\";\n"
-		});
-		else if (css === "native") scaffolds.push({
-			path: join(root, "tokens.import.css"),
-			content: "@import \"./build/tokens.css\";\n"
-		});
-		let hadCollision = false;
-		for (const item of scaffolds) if (dryRun) log(`would scaffold ${item.path}`);
-		else if (existsSync(item.path) && !force) {
-			console.error(`file exists: ${item.path} (pass --force to overwrite)`);
-			hadCollision = true;
-		} else {
-			writeFileSync(item.path, item.content, "utf8");
-			log(`scaffolded: ${item.path}`);
+	const diagnosis = diagnoseDesignSystem(opts.root, resolveSystemPaths(opts.root));
+	const errors = diagnosis.findings.filter((f) => f.severity === "error").length;
+	const warnings = diagnosis.findings.filter((f) => f.severity === "warning").length;
+	const infos = diagnosis.findings.filter((f) => f.severity === "info").length;
+	return {
+		code: EXIT.OK,
+		state: diagnosis.state,
+		nextActions: diagnosis.nextActions,
+		summary: {
+			errors,
+			warnings,
+			infos
 		}
-		return { code: hadCollision ? EXIT.REFUSAL : EXIT.OK };
-	}
-	const diagnosis = diagnoseDesignSystem(root, resolveSystemPaths(root));
-	if (asJson) {
-		const errorCount = diagnosis.findings.filter((f) => f.severity === "error").length;
-		const warningCount = diagnosis.findings.filter((f) => f.severity === "warning").length;
-		const infoCount = diagnosis.findings.filter((f) => f.severity === "info").length;
-		log(JSON.stringify({
-			state: diagnosis.state,
-			nextActions: diagnosis.nextActions.map((action) => action.command === void 0 ? action : {
-				...action,
-				command: resolveSkillPathPlaceholders(action.command, callerUrl)
-			}),
-			summary: {
-				errors: errorCount,
-				warnings: warningCount,
-				infos: infoCount
-			}
-		}, null, 2));
-		return { code: EXIT.OK };
-	}
-	const s = diagnosis.state;
-	log(`state: spec=${s.spec.status} tokens=${s.tokens.status} audit=${s.auditStamp} build=${s.build.status} context=${s.context.maturity} runtime=${s.context.runtime} pkg=${s.context.packageManager}`);
-	if (diagnosis.nextActions.length === 0) {
-		log("next: none — the design system is healthy; run token-engine diagnose for a full review");
-		return { code: EXIT.OK };
-	}
-	let unresolved = false;
-	for (const action of diagnosis.nextActions.slice(0, 3)) {
-		const command = action.command === void 0 ? void 0 : resolveSkillPathPlaceholders(action.command, callerUrl);
-		unresolved ||= command?.includes("-root>") ?? false;
-		const suffix = command === void 0 ? "" : ` — ${command}`;
-		log(`next: ${action.skill}${suffix}`);
-		log(`why:  ${action.reason}`);
-	}
-	if (unresolved) log("note: replace any <...-root> placeholder in the command with the installed folder of that skill before running it.");
-	return { code: EXIT.OK };
+	};
 }
-function runRoute(argv = process.argv.slice(2)) {
-	if (hasFlag$1(argv, "--help")) {
-		console.log(usageText("route"));
-		return 0;
-	}
-	const result = routeProject({
-		root: fromCwd(getArg(argv, "--root", ".")),
-		asJson: hasFlag$1(argv, "--json"),
-		scaffold: hasFlag$1(argv, "--scaffold"),
-		formatter: getArg(argv, "--formatter", "prettier"),
-		linter: getArg(argv, "--linter", "stylelint"),
-		css: getArg(argv, "--css", "native"),
-		force: hasFlag$1(argv, "--force"),
-		dryRun: hasFlag$1(argv, "--dry-run"),
-		callerUrl: import.meta.url,
-		log: console.log
+//#endregion
+//#region src/shared/scaffold.ts
+/**
+* scaffold — Companion config generation for Prettier, Biome, Stylelint, and Tailwind.
+*/
+function scaffoldConfigs(options) {
+	const { root, formatter = "prettier", linter = "stylelint", css = "native", force = false, dryRun = false } = options;
+	const scaffolds = [];
+	if (formatter === "prettier") scaffolds.push({
+		path: join(root, ".prettierrc.json"),
+		content: JSON.stringify({
+			semi: true,
+			singleQuote: true,
+			trailingComma: "all"
+		}, null, 2) + "\n"
 	});
-	if (result.error) console.error(result.error);
+	else if (formatter === "biome") scaffolds.push({
+		path: join(root, "biome.json"),
+		content: JSON.stringify({
+			$schema: "https://biomejs.dev/schemas/2.6.3/schema.json",
+			formatter: {
+				enabled: true,
+				indentStyle: "space",
+				lineWidth: 100
+			}
+		}, null, 2) + "\n"
+	});
+	if (linter === "stylelint") scaffolds.push({
+		path: join(root, ".stylelintrc.json"),
+		content: JSON.stringify({ rules: { "color-no-hex": true } }, null, 2) + "\n"
+	});
+	else if (linter === "eslint") scaffolds.push({
+		path: join(root, ".eslintrc.json"),
+		content: JSON.stringify({ rules: { "no-restricted-properties": ["error", {
+			property: "style",
+			message: "Use design tokens custom properties instead of inline styles."
+		}] } }, null, 2) + "\n"
+	});
+	if (css === "tailwind") scaffolds.push({
+		path: join(root, "theme.import.css"),
+		content: "@import \"tailwindcss\";\n@import \"./build/theme.css\";\n"
+	});
+	else if (css === "native") scaffolds.push({
+		path: join(root, "tokens.import.css"),
+		content: "@import \"./build/tokens.css\";\n"
+	});
+	let hadCollision = false;
+	const files = [];
+	for (const item of scaffolds) if (dryRun) files.push({
+		path: item.path,
+		status: "planned"
+	});
+	else if (existsSync(item.path) && !force) {
+		hadCollision = true;
+		files.push({
+			path: item.path,
+			status: "exists"
+		});
+	} else {
+		writeFileSync(item.path, item.content, "utf8");
+		files.push({
+			path: item.path,
+			status: "written"
+		});
+	}
+	return {
+		code: hadCollision ? EXIT.REFUSAL : EXIT.OK,
+		files
+	};
+}
+//#endregion
+//#region src/cli/commands/scaffold.ts
+/** Shared by `scaffold` and `route --scaffold`: write the companion files and report each in order. */
+function scaffoldFiles(flags, root) {
+	const result = scaffoldConfigs({
+		root,
+		formatter: flags.get("--formatter"),
+		linter: flags.get("--linter"),
+		css: flags.get("--css"),
+		force: flags.has("--force"),
+		dryRun: flags.has("--dry-run")
+	});
+	for (const file of result.files) if (file.status === "planned") console.log(`would scaffold ${file.path}`);
+	else if (file.status === "written") console.log(`scaffolded: ${file.path}`);
+	else console.error(`file exists: ${file.path} (pass --force to overwrite)`);
 	return result.code;
 }
+function runScaffold(argv = process.argv.slice(2)) {
+	return runCommand("scaffold", argv, (flags) => scaffoldFiles(flags, fromCwd(flags.get("--root") ?? ".")));
+}
+//#endregion
+//#region src/cli/commands/route.ts
+/** Render a route diagnosis to stdout; shared by `route` and the greenfield `init` path. */
+function renderRoute(result, options) {
+	if (options.asJson) {
+		console.log(JSON.stringify({
+			state: result.state,
+			nextActions: result.nextActions.map((action) => action.command === void 0 ? action : {
+				...action,
+				command: resolveSkillPathPlaceholders(action.command, CLI_URL)
+			}),
+			summary: result.summary
+		}, null, 2));
+		return result.code;
+	}
+	const s = result.state;
+	console.log(`state: spec=${s.spec.status} tokens=${s.tokens.status} audit=${s.auditStamp} build=${s.build.status} context=${s.context.maturity} runtime=${s.context.runtime} pkg=${s.context.packageManager}`);
+	if (result.nextActions.length === 0) {
+		console.log("next: none — the design system is healthy; run token-engine diagnose for a full review");
+		return result.code;
+	}
+	let unresolved = false;
+	for (const action of result.nextActions.slice(0, 3)) {
+		const command = action.command === void 0 ? void 0 : resolveSkillPathPlaceholders(action.command, CLI_URL);
+		unresolved ||= command?.includes("-root>") ?? false;
+		const suffix = command === void 0 ? "" : ` — ${command}`;
+		console.log(`next: ${action.skill}${suffix}`);
+		console.log(`why:  ${action.reason}`);
+	}
+	if (unresolved) console.log("note: replace any <...-root> placeholder in the command with the installed folder of that skill before running it.");
+	return result.code;
+}
+function runRoute(argv = process.argv.slice(2)) {
+	return runCommand("route", argv, (flags) => {
+		const root = fromCwd(flags.get("--root") ?? ".");
+		if (flags.has("--scaffold")) return scaffoldFiles(flags, root);
+		return renderRoute(routeProject({ root }), { asJson: flags.has("--json") });
+	});
+}
+//#endregion
+//#region src/cli/commands/init.ts
+async function runInit(argv = process.argv.slice(2)) {
+	return runCommand("init", argv, async (flags) => {
+		const root = fromCwd(flags.get("--root") ?? ".");
+		const context = detectCodebaseContext(root);
+		console.log(`codebase context: maturity=${context.maturity} runtime=${context.runtime} pkg=${context.packageManager}`);
+		if (context.maturity === "brownfield") {
+			const specArg = flags.get("--spec") ?? "tokens.config.json";
+			console.log(`existing styling detected; extracting candidate ${specArg}...`);
+			const result = await extractSpec({
+				rootDir: root,
+				outPath: fromCwd(specArg),
+				force: flags.has("--force"),
+				dryRun: flags.has("--dry-run"),
+				log: console.log
+			});
+			if (result.error && result.code !== 0) console.error(result.error);
+			return result.code;
+		}
+		return renderRoute(routeProject({ root }), { asJson: flags.has("--json") });
+	});
+}
+//#endregion
+//#region src/cli/commands/sync.ts
+/** Orchestration: context detection, audit gate, then compile; progress through the injected `log`. */
+async function syncTokens(options) {
+	const { root, specPath, tokensDir, outDir, theme, selector, packageName, baselinePath, force = false, dryRun = false, allowUnaudited = false, silent = false, log = console.log } = options;
+	const context = detectCodebaseContext(root);
+	log(`[token-engine sync] context: ${context.maturity}, runtime: ${context.runtime}, pkg: ${context.packageManager}`);
+	log(`[token-engine sync] auditing authored tokens in ${tokensDir} (theme: ${theme})...`);
+	const treeCache = /* @__PURE__ */ new Map();
+	const audit = auditTokens({
+		tokensDir,
+		...specPath === void 0 ? {} : { specPath },
+		theme,
+		...baselinePath === void 0 ? {} : { baselinePath },
+		treeCache,
+		dryRun,
+		log
+	});
+	if (audit.code !== EXIT.OK && !allowUnaudited) return {
+		code: audit.code,
+		stage: "audit",
+		error: "[token-engine sync] audit failed. Fix the reported contrast or token errors, or pass --allow-unaudited.",
+		context,
+		audit
+	};
+	if (audit.code !== EXIT.OK) log("[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)");
+	log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${theme})...`);
+	const build = await compileTokens({
+		tokensDir,
+		outDir,
+		theme,
+		...specPath === void 0 ? {} : { specPath },
+		selector: selector ?? (context.runtime === "shadow-dom" ? ":host, :root" : ":root"),
+		...packageName === void 0 ? {} : { packageName },
+		force,
+		allowUnaudited,
+		...audit.treeHash === void 0 ? {} : { knownTreeHash: audit.treeHash },
+		dryRun,
+		silent,
+		log
+	});
+	if (build.code !== EXIT.OK) return {
+		code: build.code,
+		stage: "build",
+		error: `[token-engine sync] build failed: ${build.error ?? "unknown error"}`,
+		context,
+		audit,
+		build
+	};
+	return {
+		code: EXIT.OK,
+		stage: "done",
+		context,
+		audit,
+		build
+	};
+}
+async function runSync(argv = process.argv.slice(2)) {
+	return runCommand("sync", argv, async (flags) => {
+		const rootArg = flags.get("--root");
+		const root = rootArg !== void 0 ? fromCwd(rootArg) : process.cwd();
+		const specArg = flags.get("--spec");
+		const specPath = specArg !== void 0 ? resolve(root, specArg) : void 0;
+		const tokensDir = resolve(root, flags.get("--tokens") ?? "tokens");
+		const outDir = resolve(root, flags.get("--out") ?? "build");
+		const theme = flags.get("--theme") ?? "all";
+		const selectorArg = flags.get("--selector");
+		const packageName = flags.has("--package") ? flags.get("--package") || "tokens" : void 0;
+		const baselineArg = flags.get("--baseline");
+		const baselinePath = baselineArg ? resolve(root, baselineArg) : findPreAuditBaseline(root);
+		const force = flags.has("--force");
+		const dryRun = flags.has("--dry-run");
+		const allowUnaudited = flags.has("--allow-unaudited");
+		const asJson = flags.has("--json");
+		const log = flags.has("--quiet") || asJson ? () => {} : console.log;
+		const outcome = await syncTokens({
+			root,
+			specPath,
+			tokensDir,
+			outDir,
+			theme,
+			selector: selectorArg,
+			packageName,
+			baselinePath,
+			force,
+			dryRun,
+			allowUnaudited,
+			silent: asJson,
+			log
+		});
+		if (outcome.stage === "audit") {
+			const error = outcome.error;
+			if (asJson) console.error(JSON.stringify({
+				error,
+				code: outcome.audit.code,
+				audit: outcome.audit.report
+			}, null, 2));
+			else console.error(error);
+			return outcome.audit.code;
+		}
+		if (outcome.stage === "build") {
+			const error = outcome.error;
+			if (asJson) console.error(JSON.stringify({
+				error,
+				code: outcome.code
+			}));
+			else console.error(error);
+			return outcome.code;
+		}
+		const themes = outcome.audit.report === void 0 ? [] : Object.keys(outcome.audit.report.themes);
+		if (asJson) console.log(JSON.stringify({
+			status: dryRun ? "dry-run" : "success",
+			...specArg === void 0 ? {} : { spec: specArg },
+			tokensDir,
+			outDir,
+			themes: themes.length > 0 ? themes : [theme],
+			audit: {
+				pass: outcome.audit.code === EXIT.OK,
+				minRatio: outcome.audit.report?.minRatio ?? 4.5,
+				minApca: outcome.audit.report?.minApca ?? 60
+			},
+			artifacts: outcome.build?.artifacts ?? []
+		}, null, 2));
+		else if (dryRun) log("\n[token-engine sync] dry-run complete; no files were written.");
+		else log("\n✔ [token-engine sync] pipeline complete! Authored tokens audited and compiled.");
+		return EXIT.OK;
+	});
+}
+//#endregion
+//#region src/cli/registry.ts
+var COMMAND_RUNNERS = {
+	sync: runSync,
+	init: runInit,
+	audit: runAudit,
+	build: runBuild,
+	extract: runExtract,
+	generate: runGenerate,
+	scaffold: runScaffold,
+	route: runRoute,
+	diagnose: runDiagnose,
+	figma: runFigma
+};
 //#endregion
 //#region src/cli/index.ts
 /**
 * token-engine — Unified deterministic CLI for W3C DTCG design tokens.
 *
-* Commands:
-*   sync        Audit the authored tree, then compile it
-*   init        Detect codebase context and initialize tokens.config.json
-*   audit       Verify WCAG 2.1 & APCA contrast floors and check audit stamps
-*   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
-*   extract     Extract color and typography signals from existing CSS/code
-*   generate    Bootstrap a new 3-tier token tree from an explicit recipe
-*   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
-*   route       Inspect project state and recommend the next action
-*   diagnose    Evaluate design system health, find holes, and report next actions
-*   figma       Import from or export to Figma Variables REST format
+* Commands: see `COMMANDS` in src/shared/cli-flags.ts (one entry per command key).
 */
-function resolveSpecArg(argv) {
-	return getArg(argv, "--spec", "tokens.config.json");
-}
 function usage() {
 	return `Usage: token-engine <command> [options]
 
 Deterministic design token pipeline for W3C DTCG, OKLCH scales, and Style Dictionary.
 
 Commands:
-  sync        Audit the authored tree, then compile it
-  init        Detect codebase context and initialize tokens.config.json
-  audit       Verify WCAG 2.1 and APCA contrast floors and check audit stamps
-  build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
-  extract     Extract color and typography signals from existing CSS/code
-  generate    Bootstrap a new 3-tier token tree from an explicit recipe
-  scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
-  route       Inspect project state and recommend the next action
-  diagnose    Evaluate design system health, find holes, and report next actions
-  figma       Import from or export to Figma Variables REST format
+${COMMAND_KEYS.map((key) => `  ${key.padEnd(12)}${COMMANDS[key].summary}`).join("\n")}
 
 Options:
   --spec <path>         Path to tokens.config.json (default: tokens.config.json)
@@ -42819,139 +43171,20 @@ Exit codes:
   4  Audit failure (contrast floor or unresolved alias gatekeeper shortfall)
   5  Validation failure (tokens.config.json schema validation, syntax, or JSON parse error)`;
 }
-async function runSync(argv) {
-	const rootArg = getArg(argv, "--root");
-	const root = rootArg !== void 0 ? fromCwd(rootArg) : process.cwd();
-	const specArg = getArg(argv, "--spec");
-	const specPath = specArg !== void 0 ? resolve(root, specArg) : void 0;
-	const tokensArg = getArg(argv, "--tokens", "tokens");
-	const tokensDir = resolve(root, tokensArg);
-	const outArg = getArg(argv, "--out", "build");
-	const outDir = resolve(root, outArg);
-	const theme = getArg(argv, "--theme", "all");
-	const selectorArg = getArg(argv, "--selector");
-	const packageArg = getArg(argv, "--package");
-	const packageName = hasFlag$1(argv, "--package") ? packageArg || "tokens" : void 0;
-	const baselineArg = getArg(argv, "--baseline");
-	const baselinePath = baselineArg ? resolve(root, baselineArg) : findPreAuditBaseline(root);
-	const force = hasFlag$1(argv, "--force");
-	const dryRun = hasFlag$1(argv, "--dry-run");
-	const allowUnaudited = hasFlag$1(argv, "--allow-unaudited");
-	const asJson = hasFlag$1(argv, "--json");
-	const log = hasFlag$1(argv, "--quiet") || asJson ? () => {} : console.log;
-	const context = detectCodebaseContext(root);
-	log(`[token-engine sync] context: ${context.maturity}, runtime: ${context.runtime}, pkg: ${context.packageManager}`);
-	log(`[token-engine sync] auditing authored tokens in ${tokensDir} (theme: ${theme})...`);
-	const treeCache = /* @__PURE__ */ new Map();
-	const auditResult = auditTokens({
-		tokensDir,
-		...specPath === void 0 ? {} : { specPath },
-		theme,
-		...baselinePath === void 0 ? {} : { baselinePath },
-		treeCache,
-		dryRun,
-		log
-	});
-	if (auditResult.code !== EXIT.OK && !allowUnaudited) {
-		const error = `[token-engine sync] audit failed. Fix the reported contrast or token errors, or pass --allow-unaudited.`;
-		if (asJson) console.error(JSON.stringify({
-			error,
-			code: auditResult.code,
-			audit: auditResult.report
-		}, null, 2));
-		else console.error(error);
-		return auditResult.code;
-	}
-	if (auditResult.code !== EXIT.OK) log("[token-engine sync] warning: audit failed, proceeding anyway (--allow-unaudited)");
-	log(`[token-engine sync] compiling tokens → ${outDir} (theme: ${theme})...`);
-	const buildResult = await compileTokens({
-		tokensDir,
-		outDir,
-		theme,
-		...specPath === void 0 ? {} : { specPath },
-		selector: selectorArg ?? (context.runtime === "shadow-dom" ? ":host, :root" : ":root"),
-		...packageName === void 0 ? {} : { packageName },
-		force,
-		allowUnaudited,
-		...auditResult.treeHash === void 0 ? {} : { knownTreeHash: auditResult.treeHash },
-		dryRun,
-		silent: asJson,
-		log
-	});
-	if (buildResult.code !== EXIT.OK) {
-		const error = `[token-engine sync] build failed: ${buildResult.error ?? "unknown error"}`;
-		if (asJson) console.error(JSON.stringify({
-			error,
-			code: buildResult.code
-		}));
-		else console.error(error);
-		return buildResult.code;
-	}
-	const themes = auditResult.report === void 0 ? [] : Object.keys(auditResult.report.themes);
-	if (asJson) console.log(JSON.stringify({
-		status: dryRun ? "dry-run" : "success",
-		...specArg === void 0 ? {} : { spec: specArg },
-		tokensDir,
-		outDir,
-		themes: themes.length > 0 ? themes : [theme],
-		audit: {
-			pass: auditResult.code === EXIT.OK,
-			minRatio: auditResult.report?.minRatio ?? 4.5,
-			minApca: auditResult.report?.minApca ?? 60
-		},
-		artifacts: buildResult.artifacts ?? []
-	}, null, 2));
-	else if (dryRun) log("\n[token-engine sync] dry-run complete; no files were written.");
-	else log("\n✔ [token-engine sync] pipeline complete! Authored tokens audited and compiled.");
-	return EXIT.OK;
-}
 async function runCli(argv = process.argv.slice(2)) {
 	if (argv.length === 0 || (argv[0] === "--help" || argv[0] === "help") && argv.length === 1) {
 		console.log(usage());
 		return EXIT.OK;
 	}
 	const command = argv[0] ?? "";
-	const rest = argv.slice(1);
-	if (hasFlag$1(rest, "--help")) {
-		if (COMMAND_KEYS.includes(command)) {
-			console.log(usageText(command));
-			return EXIT.OK;
-		}
+	if (command.startsWith("-")) return COMMAND_RUNNERS.sync(argv);
+	if (!COMMAND_KEYS.includes(command)) {
 		console.error(`unknown command "${command}"\n`);
 		console.log(usage());
 		return EXIT.USAGE;
 	}
-	switch (command) {
-		case "sync": return runSync(rest);
-		case "init": {
-			const context = detectCodebaseContext(fromCwd(getArg(rest, "--root", ".")));
-			console.log(`codebase context: maturity=${context.maturity} runtime=${context.runtime} pkg=${context.packageManager}`);
-			if (context.maturity === "brownfield") {
-				const outArg = resolveSpecArg(rest);
-				console.log(`existing styling detected; extracting candidate ${outArg}...`);
-				return runExtract([
-					"--out",
-					outArg,
-					...rest
-				]);
-			}
-			return runRoute(rest);
-		}
-		case "audit": return runAudit(rest);
-		case "build": return runBuild(rest);
-		case "extract": return runExtract(rest);
-		case "generate": return runGenerate(rest);
-		case "scaffold": return runRoute(["--scaffold", ...rest]);
-		case "route": return runRoute(rest);
-		case "diagnose": return runDiagnose(rest);
-		case "figma": return runFigma(rest);
-		default:
-			if (command.startsWith("-")) return runSync(argv);
-			console.error(`unknown command "${command}"\n`);
-			console.log(usage());
-			return EXIT.USAGE;
-	}
+	return COMMAND_RUNNERS[command](argv.slice(1));
 }
 if (isMainModule(import.meta.url)) runCli().then((code) => process.exit(code));
 //#endregion
-export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, runSync, spacingScale, typographyScale, usage };
+export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, spacingScale, typographyScale, usage };

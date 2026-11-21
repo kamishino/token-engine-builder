@@ -71,9 +71,16 @@ function parseFlags(argv, flags, options) {
 		const label = spec.arg === void 0 ? spec.flag : `${spec.flag} ${spec.arg}`;
 		throw new UsageError(options?.command === void 0 ? `${label} is required` : `${options.command} requires ${label}`);
 	}
+	const declaredFlag = (flag) => {
+		if (!declared.has(flag)) throw new Error(`flag not declared: ${flag}`);
+	};
 	return {
-		has: (flag) => values.has(flag),
+		has: (flag) => {
+			declaredFlag(flag);
+			return values.has(flag);
+		},
 		get: (flag) => {
+			declaredFlag(flag);
 			const value = values.get(flag);
 			return value === true ? void 0 : value;
 		},
