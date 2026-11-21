@@ -1,5 +1,7 @@
 # Native components
 
+Read when authoring a reusable project component.
+
 The reached authoring recipe for reusable project components: TypeScript for the contract and behavior, native HTML templates for markup, CSS for appearance. Catalog specimens and Preview pages import the same module, so a change lands once. No UI framework, custom templating DSL, Shadow DOM boundary or mandatory Atomic folder taxonomy is involved.
 
 ## Where things live

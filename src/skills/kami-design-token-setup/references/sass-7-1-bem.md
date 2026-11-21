@@ -1,8 +1,16 @@
 # Sass 7-1 Architecture & BEM Guidelines
 
+Read when a Sass tree exists or the human asks for the Sass 7-1 starter.
+
 Guidelines for modular Sass organization and Block-Element-Modifier syntax.
 
 ---
+
+## Contents
+
+- 1. The 7-1 Folder Pattern
+- 2. Modern Dart Sass Module System (`@use` / `@forward`)
+- 3. BEM Naming Conventions
 
 ## 1. The 7-1 Folder Pattern
 

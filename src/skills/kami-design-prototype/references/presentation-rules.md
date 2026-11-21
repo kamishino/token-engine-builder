@@ -1,5 +1,7 @@
 # Presentation Rules
 
+Read when building or reviewing the catalog, and before any handoff.
+
 Central catalog presentation contract for kami-design-prototype. Apply these rules in every catalog table, readout, heading and toolbar; do not restate them per reference.
 
 ## Technical chips

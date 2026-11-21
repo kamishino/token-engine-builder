@@ -1,5 +1,7 @@
 # Workspace explorer
 
+Read when the human asks to see how the skills connect or what the workspace contains.
+
 A reusable, explicitly launched reading of two different things: the permitted handoffs between the five Kami Design skills, and the artifacts one design workspace actually indexes. It is developer-facing inspection, not a workflow engine, dashboard of completion or approval surface.
 
 ## What it may claim

@@ -1,5 +1,7 @@
 # Martin Fowler 3-Tier Model Mapping
 
+Read when the human asks how the token tiers map to Fowler's model.
+
 Conceptual alignment and deliberate invariants between Martin Fowler's architecture and repository DTCG canon.
 
 ---

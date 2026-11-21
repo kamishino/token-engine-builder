@@ -1,6 +1,16 @@
 # Agent Authoring
 
+Read when building a new workbench, before generating any content.
+
 The one reached recipe for turning a confirmed prompt into a workbench. Scaffolding creates the foundation; the agent creates the requested content. There is no runtime prompt flag and scaffolding never interprets the user's design.
+
+## Contents
+
+- Asset selection
+- Confirm before authoring
+- Foundation contract (do not break)
+- Authoring rules
+- Build, serve, verify
 
 ## Asset selection
 

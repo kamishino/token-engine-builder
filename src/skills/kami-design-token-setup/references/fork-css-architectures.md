@@ -1,8 +1,17 @@
 # Fork: CSS Architecture Alternatives
 
+Read when ITCSS, Tailwind v4 or SMACSS is requested or detected.
+
 Scaffolding and configuration guides for alternative styling architectures: ITCSS, Utility-First (Tailwind v4), and SMACSS.
 
 ---
+
+## Contents
+
+- 1. ITCSS (Inverted Triangle CSS) — Native CSS Alternative
+- 2. Utility-First (Tailwind v4)
+- 3. SMACSS (Scalable and Modular Architecture for CSS)
+- 4. OOCSS & Atomic CSS
 
 ## 1. ITCSS (Inverted Triangle CSS) — Native CSS Alternative
 

@@ -1,5 +1,7 @@
 # Workspace and Preview
 
+Read when placing or reusing a workspace, serving a preview, exporting a client snapshot, or recording delivery.
+
 How to place the sandbox, keep it private to the project, and start a preview the human can open — without rewriting history or disturbing other owners.
 
 ## Place the workspace

@@ -1,6 +1,19 @@
 # Reference to Design System
 
+Read when a visual reference (screenshot or URL) is supplied.
+
 Use this guide whenever a visual reference is supplied. It turns the reference into a reusable Design System and a Preview composed from the same implementations. It does not replace the skill's workspace, privacy, HTTP or handoff instructions.
+
+## Contents
+
+- 1. Separate the two kinds of evidence
+- 2. Build an evidence inventory
+- 3. Derive foundations
+- 4. Derive components and compose the page
+- 5. Typography and rhythm checks
+- 6. Fidelity gate
+- 7. Grid selection
+- 8. Token readiness and later adoption
 
 ## 1. Separate the two kinds of evidence
 

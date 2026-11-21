@@ -1,5 +1,7 @@
 # Detection & Defaults Reference
 
+Read when classifying the project's toolchain slots in step 1.
+
 Audit matrix and default tooling configuration for `kami-design-token-setup`.
 
 ---

@@ -1,10 +1,24 @@
 # Token Engine & Compilation Reference
 
+Read when running the engine: auditing, building, proposing with its helpers, or bootstrapping a fresh tree.
+
 Operational guide for the bundled `token-engine` CLI: auditing authored token JSON, compiling derived outputs, and proving the result.
 
 Read when route inspection points to an implementation change, when running audit/build, or when explaining compiler ownership.
 
 ---
+
+## Contents
+
+- 1. Execution lane
+- 2. Authored tokens are the authority
+- 3. Invoking sync
+- 4. Derived outputs and ownership
+- 5. Audit stamp and theme coverage
+- 6. Tier invariants
+- 7. Recipes
+- 8. Subcommand reference
+- 9. UI library profiles
 
 ## 1. Execution lane
 

@@ -2,6 +2,13 @@
 
 Read only when creating a palette, adjusting anchors, or naming primitive color keys. Preserve explicit user colors and existing identity; clusters guide proposals, never force restyling.
 
+## Contents
+
+- Style clusters — Kobayashi adjective → OKLCH bounds
+- Vibe → spec adjustments
+- Palette architecture and harmonies
+- Naming palette colors
+
 ## Style clusters — Kobayashi adjective → OKLCH bounds
 
 Read when the user gives brand adjectives without a concrete color. Maps keywords to one of 16 psychological clusters (Kobayashi Color Image Scale), each an admissible OKLCH bounding box for the anchor pick. Ranges, never token values — the anchor inside the box is your creative pick, recorded in `tokens.config.json` (`cluster` field).

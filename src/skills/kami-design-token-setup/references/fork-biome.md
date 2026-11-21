@@ -1,5 +1,7 @@
 # Fork: Biome Formatter & Linter
 
+Read when Biome replaces Prettier.
+
 Instructions for substituting Biome in place of Prettier.
 
 ---
