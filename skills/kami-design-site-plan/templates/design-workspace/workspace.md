@@ -19,9 +19,9 @@ Replace the `none` values with the project's native paths when adoption is autho
 
 ## Prototypes
 
-| Name | Source | Record | Bound plan | Status |
-| ---- | ------ | ------ | ---------- | ------ |
-| —    | prototypes/&lt;name&gt;/src/ | prototypes/&lt;name&gt;/reference-analysis.md | — | — |
+| Name | Source                       | Record                                        | Bound plan | Status |
+| ---- | ---------------------------- | --------------------------------------------- | ---------- | ------ |
+| —    | prototypes/&lt;name&gt;/src/ | prototypes/&lt;name&gt;/reference-analysis.md | —          | —      |
 
 `Primary plan` is the intended site's authority. `Bound plan` is the plan a prototype actually builds against: normally the primary plan or one of its briefs, and a prototype plan when this experiment was approved with different structure. A prototype plan is an independent approved snapshot, not a synchronized copy; the exact revisions and approval evidence live in the linked record, so the index stays an artifact index rather than a second approval database.
 

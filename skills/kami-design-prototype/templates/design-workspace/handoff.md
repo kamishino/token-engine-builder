@@ -17,8 +17,8 @@ What should change or be decided, and where the request stops. Name anything exp
 ## Inputs
 
 | Artifact | Path | Revision or hash | Approved? |
-| -------- | ---- | --------------- | --------- |
-| — | — | — | — |
+| -------- | ---- | ---------------- | --------- |
+| —        | —    | —                | —         |
 
 Record the exact before-values when a change overwrites authored data. Check that the revision still matches before writing; a stale input is a conflict to resolve, never an overwrite.
 

@@ -515,6 +515,36 @@ function followAliasChain(start, tokens) {
 	}
 }
 //#endregion
+//#region src/shared/compiler-dictionary.ts
+var ResolvedDictionary = class {
+	tokens;
+	values;
+	constructor(tokens) {
+		this.tokens = tokens;
+		const map = /* @__PURE__ */ new Map();
+		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
+		this.values = map;
+	}
+	optional(path, fallback) {
+		return this.values.get(path) ?? fallback;
+	}
+	require(path, formatName) {
+		const val = this.values.get(path);
+		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
+		return val;
+	}
+};
+function tokenValue(token) {
+	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
+}
+function extractAllTokens(dictionary) {
+	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
+		const list = dictionary.allTokens;
+		if (Array.isArray(list)) return list;
+	}
+	return [];
+}
+//#endregion
 //#region node_modules/@bundled-es-modules/memfs/index-esm.js
 var process$2 = {};
 var cachedSetTimeout;
@@ -32272,36 +32302,6 @@ var StyleDictionary = class StyleDictionary extends Register {
 		return this;
 	}
 };
-//#endregion
-//#region src/shared/compiler-dictionary.ts
-var ResolvedDictionary = class {
-	tokens;
-	values;
-	constructor(tokens) {
-		this.tokens = tokens;
-		const map = /* @__PURE__ */ new Map();
-		for (const token of tokens) map.set(token.path.join("."), String(tokenValue(token)));
-		this.values = map;
-	}
-	optional(path, fallback) {
-		return this.values.get(path) ?? fallback;
-	}
-	require(path, formatName) {
-		const val = this.values.get(path);
-		if (!val) throw new Error(`format ${formatName}: missing required token "${path}"`);
-		return val;
-	}
-};
-function tokenValue(token) {
-	return token.$value ?? token.value ?? token.original?.$value ?? token.original?.value;
-}
-function extractAllTokens(dictionary) {
-	if (dictionary && typeof dictionary === "object" && "allTokens" in dictionary) {
-		const list = dictionary.allTokens;
-		if (Array.isArray(list)) return list;
-	}
-	return [];
-}
 //#endregion
 //#region node_modules/colorjs.io/src/multiply-matrices.js
 /**
