@@ -9,7 +9,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { aliasTarget, followAliasChain, isAlias } from '../shared/aliases.js';
-import { compileCssDictionary, tokenValue, type ResolvedToken } from '../shared/compiler.js';
+import { compileCssDictionary } from '../shared/compiler.js';
+import { tokenValue, type ResolvedToken } from '../shared/compiler-dictionary.js';
 import { kebabCase } from '../shared/naming.js';
 import {
   deepMerge,

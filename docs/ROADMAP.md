@@ -26,7 +26,7 @@ With the unified `token-engine` CLI, cognitive `kami-design-tokens` skill, Dual-
 ### E1. Visual Contrast Heatmap in Visualizer Surface
 
 - **Why**: `visualizer.html` displays color chips and live component specimens, but human designers inspecting a token system need an at-a-glance APCA / WCAG 2.1 contrast matrix heatmap showing exact pass/fail margins across the 42 curated audit pairs.
-- **Scope**: Extend `buildVisualizerModel` (`src/shared/compiler.ts`) with the 42 curated `AUDIT_PAIRS` (`src/shared/roles.ts`, including decorative measured-only pairs), and render the matrix in `renderVisualizerHtml` (`src/shared/visualizer.ts`). Implement by extending the current model/renderer, not by replacing `visualizerHtmlFormat` (current thin delegate in `src/shared/compiler.ts`).
+- **Scope**: Extend `buildVisualizerModel` (`src/shared/compiler-visualizer.ts`) with the 42 curated `AUDIT_PAIRS` (`src/shared/roles.ts`, including decorative measured-only pairs), and render the matrix in `renderVisualizerHtml` (`src/shared/visualizer.ts`). Implement by extending the current model/renderer, not by replacing `visualizerHtmlFormat` (current thin delegate in `src/shared/compiler-visualizer.ts`).
 - **Exit criteria**: `build/visualizer.html` includes an interactive contrast heatmap matrix table; verified in gold samples and visualizer test.
 
 ## Next
@@ -38,7 +38,7 @@ With the unified `token-engine` CLI, cognitive `kami-design-tokens` skill, Dual-
 
 ### E4. Zero-Runtime React / Web Components Design System Preview
 
-- **Why**: Provide automated code snippet generation (JSX/HTML) alongside component specifications in `components.md`. **Scope location**: Future work in `componentSpecsFormat` (`src/shared/compiler.ts`); current output is component specifications only, so this is not yet implemented.
+- **Why**: Provide automated code snippet generation (JSX/HTML) alongside component specifications in `components.md`. **Scope location**: Future work in `componentSpecsFormat` (`src/shared/compiler-docs.ts`); current output is component specifications only, so this is not yet implemented.
 
 ## Later — Trigger-Gated
 

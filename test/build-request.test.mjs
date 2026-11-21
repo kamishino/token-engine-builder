@@ -5,25 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { runBuild } from '../src/cli/commands/build.ts';
-import { oklchToHex } from '../src/shared/colors.ts';
-import { guideFromSpec } from '../src/shared/compiler.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
 import { publishCssOutputs } from '../src/shared/guard.ts';
-import { loadStyleSpec } from '../src/shared/spec.ts';
-
-test('guideFromSpec maps palette roles and typography to DESIGN.md guide data', () => {
-  const spec = loadStyleSpec(
-    'src/shared/assets/tokens.config.example.json',
-  ).spec;
-  const guide = guideFromSpec(spec);
-  const primary = spec.palette.find((entry) => entry.role === 'primary');
-  const secondary = spec.palette.find((entry) => entry.role === 'secondary');
-  assert.equal(guide.name, 'Example Brand');
-  assert.equal(guide.primaryHex, oklchToHex(primary.anchor));
-  assert.equal(guide.secondaryHex, oklchToHex(secondary.anchor));
-  assert.equal(guide.scale, spec.typography.ratio);
-  assert.equal(guide.density, spec.density);
-});
 
 test('publishCssOutputs writes a manifest and reports missing artifacts', () => {
   const dir = mkdtempSync(join(tmpdir(), 'publish-css-'));

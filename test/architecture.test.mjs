@@ -40,3 +40,18 @@ test('src/shared modules contain no argv parsing, usage generation, or console c
     }
   }
 });
+
+// Size guard: oversized shared modules hide seams. When a file trips this,
+// split it along a seam (flat, prefixed, like audit-*/compiler-*) — do not
+// raise this number.
+const MAX_SHARED_LINES = 900;
+
+test('no src/shared module exceeds the size guard', () => {
+  for (const name of sources) {
+    const lines = readFileSync(join(sharedDir, name), 'utf8').split('\n').length;
+    assert.ok(
+      lines <= MAX_SHARED_LINES,
+      `src/shared/${name} is ${lines} lines (>${MAX_SHARED_LINES}) — split it along a seam rather than raising the limit`,
+    );
+  }
+});

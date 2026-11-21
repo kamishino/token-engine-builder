@@ -6,9 +6,9 @@
 
 TypeScript + Vite (SSR/Node lib mode) builder that packages colocated AI agent skills. `src/skills/<skill>/` → `skills/<skill>/`, 1:1. Each skill is standalone after copy into an agent's skills directory (for example `~/.agents/skills/<skill>/`; node only, no install).
 
-- `src/shared/` — bundled engine every skill imports: `colors.ts` (OKLCH), `scales.ts` (type/spacing), `compiler.ts` (Style Dictionary v5), `paths.ts` (portable resolution), `types.ts` (DTCG types), `website-plan.ts` (structural contract).
+- `src/shared/` — bundled engine every skill imports, cores only (no argv, no console): `colors.ts` (OKLCH), `scales.ts` (type/spacing), `compiler.ts` + `compiler-*.ts` (Style Dictionary v5), `paths.ts` (portable resolution), `types.ts` (DTCG types), `website-plan.ts` (structural contract). Per-module contracts: `ARCHITECTURE.md` §2.
 - `src/workbench/` — prototype-owned runtime (`workbench-*.ts`), imported only by `kami-design-prototype`. It is not shared engine code, and only that skill's freshness depends on it.
-- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `skills/kami-design-tokens/scripts/token-engine.mjs`): single-pass `sync`, `init`, `audit`, `build`, `extract`, `scaffold`.
+- `src/cli/` — unified deterministic CLI (`bin/token-engine` → `skills/kami-design-tokens/scripts/token-engine.mjs`): `index.ts` dispatches through `registry.ts` to one adapter per command in `commands/`. Flags are declared once in `src/shared/cli-flags.ts` and parsed strictly.
 - `src/skills/` — the five Kami Design skills; `README.md` owns the inventory, invocation split and per-skill descriptions. Do not restate them here.
 - `evals/` — manual agent evaluation cases (behavioral acceptance, graded against written criteria, reported with evidence). Not a CI runner.
 - `.kami-design/` — consumer design hub for this checkout (plan, experiment records, handoffs). It is ignored by a repo-local `.gitignore` rule because it is local verification scaffolding derived from the shipped worked example; shipped guidance still treats authored hub files as versionable in consumer projects.

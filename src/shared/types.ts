@@ -57,18 +57,12 @@ export interface TokenGroup {
   [key: string]: TokenNode | DtcgTokenType | string | undefined;
 }
 
-/** A DTCG alias string, e.g. `"{color.cerulean.500}"`. */
-export type TokenAlias = string;
-
 export interface OklchColor {
   l: number;
   c: number;
   h: number;
   alpha?: number;
 }
-
-/** Ramp step label (numeric, e.g. 500); the anchor always lands on 500. */
-export type RampStep = number;
 
 export type ColorRamp = Record<number, OklchColor>;
 
@@ -184,10 +178,6 @@ export interface BuildTokensOptions {
         overview?: string | undefined;
         dos?: string[] | undefined;
         donts?: string[] | undefined;
-        primaryHex?: string | undefined;
-        secondaryHex?: string | undefined;
-        scale?: number | undefined;
-        density?: string | undefined;
       }
     | undefined;
   /** Suppress Style Dictionary stdout logging. */

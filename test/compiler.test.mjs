@@ -3,15 +3,14 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { verifyGeneratedFiles } from '../src/shared/build-verify.ts';
+import { buildTokens, compileCssDictionary } from '../src/shared/compiler.ts';
+import { ResolvedDictionary } from '../src/shared/compiler-dictionary.ts';
 import {
   buildMultiThemeTokens,
-  buildTokens,
-  compileCssDictionary,
   loadThemeTokens,
-  ResolvedDictionary,
   themeSelector,
-  verifyGeneratedFiles,
-} from '../src/shared/compiler.ts';
+} from '../src/shared/compiler-themes.ts';
 import { runGenerate } from '../src/cli/commands/generate.ts';
 import { loadTokenTree } from '../src/shared/tokens.ts';
 
@@ -223,23 +222,18 @@ test('verifyGeneratedFiles returns no problems for valid artifacts', () => {
   const problems = verifyGeneratedFiles({
     css: ':root { --color-blue: oklch(60% 0.15 250); }',
     theme: '@theme { --color-blue: oklch(60% 0.15 250); }',
-    design: '---\ncolors:\n  primary: "#2563eb"\n---',
-    expectedPrimaryHex: '#2563eb',
   });
   assert.deepEqual(problems, []);
 });
 
-test('verifyGeneratedFiles reports missing oklch, missing theme block, or design primary mismatch', () => {
+test('verifyGeneratedFiles reports missing oklch and missing theme block', () => {
   const problems = verifyGeneratedFiles({
     css: ':root { --color-blue: #2563eb; }',
     theme: ':root { --color-blue: #2563eb; }',
-    design: '---\ncolors:\n  primary: "#112233"\n---',
-    expectedPrimaryHex: '#2563eb',
   });
-  assert.equal(problems.length, 3);
+  assert.equal(problems.length, 2);
   assert.ok(problems.some((p) => p.includes('tokens.css carries no oklch()')));
   assert.ok(problems.some((p) => p.includes('theme.css has no @theme block')));
-  assert.ok(problems.some((p) => p.includes('DESIGN.md primary #112233 ≠ spec anchor #2563eb')));
 });
 
 test('compileCssDictionary preserves aliases as var(), scopes selectors, and maps css names', async () => {

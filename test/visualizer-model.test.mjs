@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { oklchToHex, parseToOklch } from '../src/shared/colors.ts';
-import { buildVisualizerModel } from '../src/shared/compiler.ts';
+import { buildVisualizerModel } from '../src/shared/compiler-visualizer.ts';
 import { renderVisualizerHtml } from '../src/shared/visualizer.ts';
 test('buildVisualizerModel constructs ramps and cssVars from dictionary', () => {
   const model = buildVisualizerModel(
