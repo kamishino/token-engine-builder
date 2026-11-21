@@ -191,9 +191,9 @@ export interface BuildTokensOptions {
         density?: string | undefined;
       }
     | undefined;
-  /** Whether to emit visualizer.html for interactive visual inspection. */
   /** Suppress Style Dictionary stdout logging. */
   silent?: boolean | undefined;
+  /** Whether to emit visualizer.html for interactive visual inspection. */
   visualizer?: boolean | undefined;
 }
 

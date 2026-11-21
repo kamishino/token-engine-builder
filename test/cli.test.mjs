@@ -4,7 +4,8 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runCli, runSync } from '../src/cli/index.ts';
+import { runCli, runSync, usage } from '../src/cli/index.ts';
+import { COMMAND_KEYS } from '../src/shared/cli-flags.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/shared/generate.ts';
 
@@ -220,4 +221,17 @@ test('runCli propagates EXIT taxonomy exit codes', async () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('usage lists every declared command and describes sync as audit then compile', () => {
+  const text = usage();
+  for (const key of COMMAND_KEYS) {
+    assert.ok(
+      text.split('\n').some((line) => line.startsWith(`  ${key} `)),
+      `usage() omits the "${key}" command`,
+    );
+  }
+  const syncLine = text.split('\n').find((line) => line.startsWith('  sync '));
+  assert.equal(syncLine.includes('extract'), false, 'sync never extracts');
+  assert.ok(syncLine.includes('Audit the authored tree, then compile it'));
 });

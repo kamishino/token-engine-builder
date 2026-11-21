@@ -244,7 +244,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         title: 'Incomplete build outputs',
         detail: `${missingArtifacts.length} standard artifact(s) are missing from the build directory.`,
         evidence: missingArtifacts,
-        next: 'token-engine build: run token-engine build --tokens tokens --out build --theme light --force',
+        next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`,
       });
     }
 
@@ -253,9 +253,9 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         id: 'css-provenance-tampered',
         severity: 'warning',
         title: `Build output provenance is ${state.cssProvenance.status}`,
-        detail: 'Generated CSS or Markdown files in build/ have been hand-edited.',
+        detail: `Generated CSS or Markdown files in ${paths.build} have been hand-edited.`,
         evidence: [...state.cssProvenance.changed, ...state.cssProvenance.missing],
-        next: 'token-engine build: run token-engine build --tokens tokens --out build --theme light --force',
+        next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`,
       });
     }
 
@@ -278,7 +278,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
           title: 'Build artifact verification failures',
           detail: 'Emitted CSS or documentation files failed internal consistency assertions.',
           evidence: problems,
-          next: 'token-engine build: run token-engine build --tokens tokens --out build --theme light --force',
+          next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`,
         });
       }
     }
@@ -294,9 +294,9 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
         id: 'profile-coverage',
         severity: 'info',
         title: 'UI-library profiles not built',
-        detail: `${missingProfiles.length} UI profile(s) have not been compiled in build/profiles.`,
+        detail: `${missingProfiles.length} UI profile(s) have not been compiled in ${join(paths.build, 'profiles')}.`,
         evidence: missingProfiles,
-        next: 'token-engine build: run token-engine build --tokens tokens --out build/profiles --profile <id>',
+        next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${join(paths.build, 'profiles')}" --profile <id>`,
       });
     }
 

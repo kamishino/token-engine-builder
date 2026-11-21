@@ -832,18 +832,14 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
       ? fromCwd(outBaselineArg)
       : join(dirname(outPath), '.pre-audit-baseline.json');
     const baselineMdPath = outBaselineArg
-      ? outBaselineArg.replace(/\.json$/, '.md')
+      ? `${baselineJsonPath.replace(/\.json$/, '')}.md`
       : join(dirname(outPath), 'pre-audit-baseline.md');
 
-    if (!dryRun) {
-      writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
-      writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), 'utf8');
-      log(
-        `pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`,
-      );
-    } else {
-      log(JSON.stringify({ baseline: baseline.summary, pairs: baseline.pairs.length }, null, 2));
-    }
+    writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
+    writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), 'utf8');
+    log(
+      `pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`,
+    );
   }
 
   log('next: kami-design-tokens read-back (confirm or veto), then token-engine generate');

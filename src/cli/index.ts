@@ -2,13 +2,14 @@
  * token-engine — Unified deterministic CLI for W3C DTCG design tokens.
  *
  * Commands:
- *   sync        Run complete pipeline in one pass (extract → math → audit → build)
+ *   sync        Audit the authored tree, then compile it
  *   init        Detect codebase context and initialize tokens.config.json
  *   audit       Verify WCAG 2.1 & APCA contrast floors and check audit stamps
  *   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
  *   extract     Extract color and typography signals from existing CSS/code
  *   generate    Bootstrap a new 3-tier token tree from an explicit recipe
  *   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
+ *   route       Inspect project state and recommend the next action
  *   diagnose    Evaluate design system health, find holes, and report next actions
  *   figma       Import from or export to Figma Variables REST format
  */
@@ -37,12 +38,12 @@ export function usage(): string {
 Deterministic design token pipeline for W3C DTCG, OKLCH scales, and Style Dictionary.
 
 Commands:
-  sync        Run complete pipeline in one pass (extract → math → audit → build)
+  sync        Audit the authored tree, then compile it
   init        Detect codebase context and initialize tokens.config.json
   audit       Verify WCAG 2.1 and APCA contrast floors and check audit stamps
   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
   extract     Extract color and typography signals from existing CSS/code
-  generate    Scaffold 3-tier token tree and populate primitives from spec
+  generate    Bootstrap a new 3-tier token tree from an explicit recipe
   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
   route       Inspect project state and recommend the next action
   diagnose    Evaluate design system health, find holes, and report next actions

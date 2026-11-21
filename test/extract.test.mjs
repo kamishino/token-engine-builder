@@ -127,3 +127,33 @@ test('runExtract with --audit-baseline generates pre-audit JSON and Markdown rep
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('runExtract --out-baseline without a .json suffix keeps the JSON and writes a sibling Markdown report', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'extract-baseline-suffix-'));
+  try {
+    writeFileSync(
+      join(dir, 'app.css'),
+      'body { background-color: #10131d; color: #dae8ea; }\n.btn { background-color: #38bdf8; color: #ffffff; }\n',
+      'utf8',
+    );
+    const baselineJsonPath = join(dir, 'baseline');
+    const exitCode = await runExtract([
+      '--root',
+      dir,
+      '--out',
+      join(dir, 'tokens.config.json'),
+      '--audit-baseline',
+      '--out-baseline',
+      baselineJsonPath,
+      '--force',
+    ]);
+    assert.equal(exitCode, 0);
+
+    const baseline = JSON.parse(readFileSync(baselineJsonPath, 'utf8'));
+    assert.ok(baseline.summary.total >= 1);
+    const md = readFileSync(join(dir, 'baseline.md'), 'utf8');
+    assert.ok(md.includes('# Pre-Audit Baseline Report'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -199,3 +199,30 @@ test('diagnoseDesignSystem proposes generate into the actual empty destination w
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('diagnoseDesignSystem build advice names the inspected token and build paths', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'diag-custom-paths-'));
+  try {
+    const tokensDir = join(dir, 'design', 'tokens');
+    const buildDir = join(dir, 'dist-tokens');
+    assert.equal(runGenerate(['--spec', exampleSpec, '--out', tokensDir]), 0);
+    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
+    assert.equal(await runBuild(['--tokens', tokensDir, '--out', buildDir, '--theme', 'all']), 0);
+    rmSync(join(buildDir, 'components.md'));
+    writeFileSync(join(buildDir, 'theme.css'), '/* emptied by hand */\n', 'utf8');
+
+    const paths = resolveSystemPaths(dir, { tokens: tokensDir, build: buildDir });
+    const { findings } = diagnoseDesignSystem(dir, paths);
+
+    const ids = ['build-incomplete', 'css-provenance-tampered', 'design-drift', 'profile-coverage'];
+    for (const id of ids) {
+      const finding = findings.find((f) => f.id === id);
+      assert.ok(finding !== undefined, `expected a ${id} finding`);
+      assert.ok(finding.next.includes(`--tokens "${tokensDir}"`), `${id}: ${finding.next}`);
+      assert.ok(finding.next.includes(`--out "${buildDir}`), `${id}: ${finding.next}`);
+      assert.equal(finding.next.includes('--tokens tokens '), false, `${id}: ${finding.next}`);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
