@@ -8,10 +8,10 @@
  */
 import { randomBytes } from 'node:crypto';
 import { readFileSync, watch, type FSWatcher } from 'node:fs';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { Socket } from 'node:net';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { EXIT } from '../../../../shared/exit-codes.js';
+import { createLocalServer } from '../../../../shared/local-server.js';
 import { REVIEW_STYLES } from './review-presentation.js';
 import {
   checkExistingRoot,
@@ -33,14 +33,6 @@ export interface SitemapReviewServer {
 
 function sendEvent(res: ServerResponse, name: string, data: string): void {
   res.write(`event: ${name}\ndata: ${data}\n\n`);
-}
-
-function boundPort(server: Server): number {
-  const address = server.address();
-  if (address === null || typeof address === 'string') {
-    throw new Error('review server is not bound to a local port');
-  }
-  return address.port;
 }
 
 function slash(path: string): string {
@@ -90,7 +82,6 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   let lastBroadcast = '';
   let sequence = 0;
   const streams = new Set<ServerResponse>();
-  const sockets = new Set<Socket>();
   const watchers = new Set<FSWatcher>();
   const srcWatchers = new Set<FSWatcher>();
   let debounce: ReturnType<typeof setTimeout> | undefined;
@@ -245,9 +236,9 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
     return { status: 500, message: error instanceof Error ? error.message : String(error) };
   };
 
-  const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
+  const handle = createLocalServer((req: IncomingMessage, res: ServerResponse) => {
     void (async () => {
-      const expected = `127.0.0.1:${boundPort(server)}`;
+      const expected = handle.host();
       const host = req.headers.host ?? '';
       if (host !== expected) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -407,11 +398,6 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
       }
     });
   });
-  server.on('connection', (socket) => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket));
-  });
-
   const closeServer = async (): Promise<void> => {
     closed = true;
     clearTimeout(debounce);
@@ -435,9 +421,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
       }
       streams.delete(stream);
     }
-    for (const socket of [...sockets]) socket.destroy();
-    sockets.clear();
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await handle.close();
   };
 
   try {
@@ -461,17 +445,7 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
     throw error;
   }
 
-  // `lib` is ES2022, so `Promise.withResolvers` is unavailable to the type
-  // checker; the executor form is the repo-compatible equivalent here.
-  const listening = new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      server.removeListener('error', reject);
-      resolve();
-    });
-  });
-  await listening;
-  const port = boundPort(server);
+  await handle.listen();
   heartbeat = setInterval(() => {
     for (const stream of [...streams]) {
       try {
@@ -483,5 +457,5 @@ export async function startSitemapReview(options: { root: string }): Promise<Sit
   }, 20000);
   heartbeat.unref();
 
-  return { url: `http://127.0.0.1:${port}/`, close: closeServer };
+  return { url: handle.url(), close: closeServer };
 }

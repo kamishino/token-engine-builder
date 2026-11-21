@@ -22,8 +22,8 @@ import {
 import { homedir } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
 import { EXIT, type ExitCode } from '../shared/exit-codes.js';
+import { canonicalize, isWithin } from '../shared/path-containment.js';
 import { validateWorkbenchOutput, WorkbenchBuildError } from './workbench-build.js';
-import { canonicalize, isWithin } from './workbench-paths.js';
 
 export class WorkbenchScaffoldError extends Error {
   readonly code: ExitCode;

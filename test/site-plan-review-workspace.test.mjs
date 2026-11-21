@@ -13,6 +13,8 @@ import { dirname, join, resolve, sep } from 'node:path';
 import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { syncSkillPackages } from '../scripts/build-engine.mjs';
+import { EXIT } from '../src/shared/exit-codes.ts';
+import { runSitemapReview } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import {
   buildReviewWorkspace,
@@ -297,6 +299,33 @@ test('scaffold and export refuse occupied, unowned, and symlinked destinations',
   } catch (error) {
     if (error.code !== 'EPERM' && error.code !== 'EEXIST') throw error;
   }
+});
+
+test('scaffold refuses a workspace reaching the skill root through a directory link', async (t) => {
+  const fixture = fixturePlan();
+  const link = join(fixture.root, 'link-to-skill');
+  try {
+    symlinkSync(PACKAGE_ROOT, link, process.platform === 'win32' ? 'junction' : 'dir');
+  } catch (error) {
+    if (error.code === 'EPERM' || error.code === 'EEXIST') {
+      t.skip('directory links are not permitted here');
+      return;
+    }
+    throw error;
+  }
+  await assert.rejects(
+    scaffoldReviewWorkspace({
+      planPath: fixture.planPath,
+      workspace: join(link, 'hub'),
+      name: 'probe',
+      packageRoot: PACKAGE_ROOT,
+      skillRoot: PACKAGE_ROOT,
+    }),
+    (error) =>
+      error instanceof SitemapReviewError &&
+      error.code === EXIT.REFUSAL &&
+      /installed skill directory/.test(error.message),
+  );
 });
 
 test('equivalent fixtures produce identical bytes with no absolute leakage', async () => {
@@ -754,5 +783,27 @@ test('invalid saves are rejected without touching owned sources', async () => {
     assert.equal(readFileSync(join(review.root, 'review.json'), 'utf8'), descriptorBefore);
   } finally {
     await server.close();
+  }
+});
+
+test('sitemap-review CLI accepts --flag=value and rejects unknown flags', async () => {
+  const fixture = fixturePlan();
+  const review = await scaffoldReviewWorkspace({
+    planPath: fixture.planPath,
+    workspace: hubFor(fixture),
+    packageRoot: PACKAGE_ROOT,
+  });
+  const originalLog = console.log;
+  const originalError = console.error;
+  console.log = () => {};
+  console.error = () => {};
+  try {
+    assert.equal(await runSitemapReview(['build', `--root=${review.root}`]), 0);
+    assert.equal(await runSitemapReview(['build', '--root', review.root]), 0);
+    assert.equal(await runSitemapReview(['build', '--bogus']), 2);
+    assert.equal(await runSitemapReview(['build']), 2);
+  } finally {
+    console.log = originalLog;
+    console.error = originalError;
   }
 });

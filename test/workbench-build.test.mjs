@@ -528,6 +528,10 @@ test('workbench CLI grid and help work without a toolchain', async () => {
     const geometry = JSON.parse(logs[logs.length - 1]);
     assert.equal(geometry.columnWidth, 344);
     assert.equal(await runWorkbench(['grid', '--width', 'nope']), 2);
+    assert.equal(
+      await runWorkbench(['grid', '--width', '100', '--columns', '4', '--gutter', '8', '--bogus']),
+      2,
+    );
     assert.equal(await runWorkbench(['nope']), 2);
   } finally {
     console.log = originalLog;

@@ -235,3 +235,19 @@ test('usage lists every declared command and describes sync as audit then compil
   assert.equal(syncLine.includes('extract'), false, 'sync never extracts');
   assert.ok(syncLine.includes('Audit the authored tree, then compile it'));
 });
+
+test('cli-flags stays loadable without a resolver and its audit placeholders match the policy defaults', async () => {
+  const { COMMANDS } = await import('../src/shared/cli-flags.ts');
+  const { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } = await import('../src/shared/audit-policy.ts');
+  const arg = (flag) => COMMANDS.audit.flags.find((entry) => entry.flag === flag).arg;
+  assert.equal(arg('--min-ratio'), String(DEFAULT_MIN_RATIO));
+  assert.equal(arg('--min-apca'), String(DEFAULT_MIN_APCA));
+
+  for (const file of ['cli-flags.ts', 'cli-parse.ts']) {
+    const source = readFileSync(new URL(`../src/shared/${file}`, import.meta.url), 'utf8');
+    const runtimeImports = source
+      .split('\n')
+      .filter((line) => line.startsWith('import ') && !line.startsWith('import type '));
+    assert.deepEqual(runtimeImports, [], `${file} is imported by plain-Node scripts`);
+  }
+});

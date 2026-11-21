@@ -10,6 +10,7 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, parse as parsePath, relative, resolve, sep } from 'node:path';
 import { EXIT } from '../../../../shared/exit-codes.js';
 import { sha256Hex } from '../../../../shared/guard.js';
+import { canonicalize, isWithin } from '../../../../shared/path-containment.js';
 import { loadTokenTree, walkTokenLeaves, type JsonObject } from '../../../../shared/tokens.js';
 import { parseWebsitePlan, websitePlanMetadata, type WebsitePlanMetadata } from '../../../../shared/website-plan.js';
 import {
@@ -53,10 +54,6 @@ function fail(code: (typeof EXIT)[keyof typeof EXIT], message: string, options?:
 
 function slash(path: string): string {
   return path.split(sep).join('/');
-}
-
-function canonicalize(path: string): string {
-  return resolve(path);
 }
 
 /** Mirror the scaffold ownership pattern: refuse roots, home tree, skill tree, symlinks, occupied roots. */
@@ -105,14 +102,6 @@ export function checkExistingRoot(resolvedDest: string): void {
   }
   if (stat!.isSymbolicLink()) fail(EXIT.REFUSAL, `refusing symlinked review workspace: ${resolvedDest}`);
   if (!stat!.isDirectory()) fail(EXIT.REFUSAL, `review workspace is not a directory: ${resolvedDest}`);
-}
-
-function isWithin(child: string, parent: string): boolean {
-  const c = child.toLowerCase();
-  const p = parent.toLowerCase();
-  if (c === p) return true;
-  const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
-  return c.startsWith(prefix);
 }
 
 /** Every ancestor that exists must be a real directory; prepares missing parents. */
@@ -544,7 +533,8 @@ export async function scaffoldReviewWorkspace(options: ScaffoldOptions): Promise
   const name = deriveReviewName(planAbs, options.name);
   if (options.skillRoot !== undefined) {
     const skillCanonical = canonicalize(resolve(options.skillRoot));
-    if (isWithin(workspaceAbs, skillCanonical) || workspaceAbs === skillCanonical) {
+    const workspaceCanonical = canonicalize(workspaceAbs);
+    if (isWithin(workspaceCanonical, skillCanonical)) {
       fail(EXIT.REFUSAL, `refusing to scaffold review workspace inside the installed skill directory: ${workspaceAbs}`);
     }
   }

@@ -7,16 +7,16 @@
  * changes, and nothing is built, watched or mutated here.
  */
 import { lstatSync, readFileSync, realpathSync, type Stats } from 'node:fs';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { Socket } from 'node:net';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import { EXIT } from '../shared/exit-codes.js';
+import { createLocalServer } from '../shared/local-server.js';
+import { canonicalize, isWithin } from '../shared/path-containment.js';
 import {
   isPreviewOutputFile,
   validateWorkbenchOutput,
   WorkbenchBuildError,
 } from './workbench-build.js';
-import { canonicalize, isWithin } from './workbench-paths.js';
 
 export type WorkbenchSurface = 'workbench' | 'preview';
 
@@ -119,7 +119,7 @@ export async function startWorkbenchServer(
     res.end(res.req.method === 'HEAD' ? undefined : body);
   };
 
-  const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
+  const handle = createLocalServer((req: IncomingMessage, res: ServerResponse) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.setHeader('Allow', 'GET, HEAD');
       send(res, 405, 'Method Not Allowed\n');
@@ -208,35 +208,10 @@ export async function startWorkbenchServer(
     res.end(req.method === 'HEAD' ? undefined : body);
   }
 
-  const sockets = new Set<Socket>();
-  server.on('connection', (socket) => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket));
-  });
-
-  let closed = false;
-  const close = async (): Promise<void> => {
-    if (closed) return;
-    closed = true;
-    for (const socket of [...sockets]) socket.destroy();
-    sockets.clear();
-    // `lib` is ES2022, so Promise.withResolvers is unavailable to the type
-    // checker; the executor form is the repo-compatible equivalent.
-    await new Promise<void>((done) => server.close(() => done()));
-  };
-
-  await new Promise<void>((resolveListen, rejectListen) => {
-    server.once('error', rejectListen);
-    server.listen(port, '127.0.0.1', () => {
-      server.removeListener('error', rejectListen);
-      resolveListen();
-    });
-  });
-
-  const address = server.address();
-  if (address === null || typeof address === 'string') {
-    await close();
+  await handle.listen(port);
+  if (handle.port() === 0) {
+    await handle.close();
     throw new WorkbenchBuildError(EXIT.GENERIC, 'workbench server did not bind a TCP port');
   }
-  return { url: `http://127.0.0.1:${address.port}/`, close };
+  return { url: handle.url(), close: handle.close };
 }

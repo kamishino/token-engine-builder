@@ -23,7 +23,8 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getArg, hasFlag, isMainModule } from '../src/shared/paths.ts';
+import { parseFlags, UsageError } from '../src/shared/cli-parse.ts';
+import { isMainModule } from '../src/shared/paths.ts';
 import { isSkillStale } from './build-engine.mjs';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -75,27 +76,47 @@ export function planDeploy({
   return actions;
 }
 
+const LINK_FLAGS = [
+  { flag: '--dir', arg: '<path>' },
+  { flag: '--copy' },
+  { flag: '--force' },
+  { flag: '--no-prune' },
+  { flag: '--unlink' },
+];
+const LINK_USAGE = 'Usage: link-skills.mjs [--dir <path>] [--copy] [--force] [--no-prune] [--unlink]';
+
 export function runLink(argv = process.argv.slice(2), { root = rootDir } = {}) {
-  if (hasFlag(argv, '--help')) {
-    console.log('Usage: link-skills.mjs [--dir <path>] [--copy] [--force] [--no-prune] [--unlink]');
+  if (argv.includes('--help')) {
+    console.log(LINK_USAGE);
     return 0;
+  }
+
+  let parsed;
+  try {
+    parsed = parseFlags(argv, LINK_FLAGS, { positionals: true });
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.message);
+      console.error(LINK_USAGE);
+      return 2;
+    }
+    throw error;
   }
 
   const currentSkillsDir = join(root, 'src', 'skills');
   const currentDistDir = join(root, 'skills');
-  const targetDir = resolve(getArg(argv, '--dir') ?? join(homedir(), '.agents', 'skills'));
-  const copyMode = hasFlag(argv, '--copy');
-  const forceCopy = hasFlag(argv, '--force');
-  const prune = !hasFlag(argv, '--no-prune');
-  const unlinkOnly = hasFlag(argv, '--unlink');
+  const targetDir = resolve(parsed.get('--dir') ?? join(homedir(), '.agents', 'skills'));
+  const copyMode = parsed.has('--copy');
+  const forceCopy = parsed.has('--force');
+  const prune = !parsed.has('--no-prune');
+  const unlinkOnly = parsed.has('--unlink');
 
   // Self-check for Windows throwaway dirs (hoisted before mutation)
   if (targetDir.startsWith(tmpdir())) {
     console.error('[deploy] WARNING: target is inside the OS temp dir');
   }
 
-  const dirIdx = argv.indexOf('--dir');
-  const only = argv.filter((arg, i) => !arg.startsWith('-') && i !== dirIdx + 1);
+  const only = parsed.positionals;
   const allSkills = readdirSync(currentSkillsDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);

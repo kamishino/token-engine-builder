@@ -24,7 +24,8 @@ import {
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hasFlag, isMainModule } from '../src/shared/paths.ts';
+import { parseFlags, UsageError } from '../src/shared/cli-parse.ts';
+import { isMainModule } from '../src/shared/paths.ts';
 import { listSkills } from './build-engine.mjs';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -210,8 +211,18 @@ export function planRelease(root, version, { keyPresent = false } = {}) {
 }
 
 export function runPackage(argv = process.argv.slice(2), { root = rootDir } = {}) {
-  const dryRun = hasFlag(argv, '--dry-run');
-  const skipBuild = hasFlag(argv, '--skip-build');
+  let parsed;
+  try {
+    parsed = parseFlags(argv, [{ flag: '--dry-run' }, { flag: '--skip-build' }]);
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(error.message);
+      return 2;
+    }
+    throw error;
+  }
+  const dryRun = parsed.has('--dry-run');
+  const skipBuild = parsed.has('--skip-build');
   const currentDistDir = join(root, 'skills');
   const currentReleaseDir = join(root, 'release');
   const currentPkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));

@@ -6,8 +6,10 @@
  * workspace sources requires an available Vite 8 toolchain, plus TypeScript
  * for a managed `src/project/` workspace (see references/build-and-tokens.md).
  */
+import { parseFlags, type FlagSpec } from '../../../shared/cli-parse.js';
 import { EXIT } from '../../../shared/exit-codes.js';
-import { fromCwd, getArg, hasFlag, isMainModule, skillRoot } from '../../../shared/paths.js';
+import { closeOnSignal } from '../../../shared/local-server.js';
+import { fromCwd, isMainModule, skillRoot } from '../../../shared/paths.js';
 import { buildWorkbench, WorkbenchBuildError } from '../../../workbench/workbench-build.js';
 import { calculateGrid } from '../../../workbench/workbench-grid.js';
 import { exportWorkbenchPreview } from '../../../workbench/workbench-export.js';
@@ -44,122 +46,34 @@ export const WORKBENCH_USAGE = [
   '',
 ].join('\n');
 
+const BUILD_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>' },
+  { flag: '--toolchain', arg: '<dir>' },
+  { flag: '--site-plan', arg: '<file>' },
+];
+const SCAFFOLD_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>', required: true },
+  { flag: '--example', arg: '<name>' },
+];
+const SERVE_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>', required: true },
+  { flag: '--surface', arg: '<name>', choices: ['workbench', 'preview'] },
+  { flag: '--port', arg: '<0..65535>' },
+];
+const EXPORT_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>', required: true },
+  { flag: '--out', arg: '<empty-directory>', required: true },
+];
+const GRID_FLAGS: readonly FlagSpec[] = [
+  { flag: '--width', arg: '<number>', required: true },
+  { flag: '--columns', arg: '<integer>', required: true },
+  { flag: '--gutter', arg: '<number>', required: true },
+];
+
 interface BuildArgs {
   root: string;
   toolchain?: string;
   sitePlan?: string;
-}
-
-/** Strict build flags: known once, value or `--flag=value`, no positionals. */
-function parseBuildArgs(args: string[]): BuildArgs {
-  const valued = new Set(['--root', '--toolchain', '--site-plan']);
-  const seen = new Set<string>();
-  const values = new Map<string, string>();
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    const eq = arg.indexOf('=');
-    const flag = eq === -1 ? arg : arg.slice(0, eq);
-    if (!valued.has(flag)) throw new RangeError(`unknown option: ${arg}`);
-    if (seen.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-    seen.add(flag);
-    let value: string;
-    if (eq !== -1) {
-      value = arg.slice(eq + 1);
-    } else {
-      value = args[i + 1] ?? '';
-      if (value === '' || value.startsWith('-')) {
-        throw new RangeError(`missing value for ${flag}`);
-      }
-      i++;
-    }
-    if (value === '') throw new RangeError(`missing value for ${flag}`);
-    values.set(flag, value);
-  }
-  const rootArg = values.get('--root');
-  const toolchainArg = values.get('--toolchain');
-  const sitePlanArg = values.get('--site-plan');
-  return {
-    root: fromCwd(rootArg ?? '.'),
-    ...(toolchainArg === undefined ? {} : { toolchain: toolchainArg }),
-    ...(sitePlanArg === undefined ? {} : { sitePlan: fromCwd(sitePlanArg) }),
-  };
-}
-
-/**
- * Parse scaffold flags from raw argv. `getArg` silently falls back when a
- * flag has no value, so valueless/missing flags are detected by scanning
- * argv directly; unknown flags and positionals are usage errors.
- */
-function parseScaffoldArgs(args: string[]): { root: string; example?: string } {
-  let root: string | undefined;
-  let example: string | undefined;
-  const seen = new Set<string>();
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    const eq = arg.indexOf('=');
-    const flag = eq === -1 ? arg : arg.slice(0, eq);
-    if (flag !== '--root' && flag !== '--example') {
-      throw new RangeError(`unknown option: ${arg}`);
-    }
-    if (seen.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-    seen.add(flag);
-    let value: string;
-    if (eq !== -1) {
-      value = arg.slice(eq + 1);
-    } else {
-      const next = args[i + 1];
-      if (next === undefined || next.startsWith('-')) {
-        throw new RangeError(`missing value for ${flag}`);
-      }
-      value = next;
-      i++;
-    }
-    if (value === '') throw new RangeError(`missing value for ${flag}`);
-    if (flag === '--root') root = value;
-    else example = value;
-  }
-  if (root === undefined) throw new RangeError('scaffold requires --root <workspace>');
-  return example === undefined ? { root } : { root, example };
-}
-
-/** Strict flag scan shared by the serve/export commands. */
-function parseStrictFlags(
-  args: string[],
-  valued: readonly string[],
-  required: readonly string[],
-): Map<string, string> {
-  const allowed = new Set(valued);
-  const values = new Map<string, string>();
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i]!;
-    const eq = arg.indexOf('=');
-    const flag = eq === -1 ? arg : arg.slice(0, eq);
-    if (!allowed.has(flag)) throw new RangeError(`unknown argument: ${arg}`);
-    if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-    let value: string;
-    if (eq !== -1) {
-      value = arg.slice(eq + 1);
-    } else {
-      const next = args[i + 1];
-      if (next === undefined || next.startsWith('-')) {
-        throw new RangeError(`missing value for ${flag}`);
-      }
-      value = next;
-      i++;
-    }
-    if (value === '') throw new RangeError(`missing value for ${flag}`);
-    values.set(flag, value);
-  }
-  for (const flag of required) {
-    if (!values.has(flag)) throw new RangeError(`${flag} is required`);
-  }
-  return values;
-}
-
-function flagValue(values: Map<string, string>, flag: string): string {
-  const value = values.get(flag);
-  if (value === undefined) throw new RangeError(`${flag} is required`);
-  return value;
 }
 
 interface ServeArgs {
@@ -168,35 +82,9 @@ interface ServeArgs {
   port: number;
 }
 
-function parseServeArgs(args: string[]): ServeArgs {
-  const values = parseStrictFlags(args, ['--root', '--surface', '--port'], ['--root']);
-  const surface = values.get('--surface') ?? 'workbench';
-  if (surface !== 'workbench' && surface !== 'preview') {
-    throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
-  }
-  const portText = values.get('--port') ?? '0';
-  if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
-  const port = Number(portText);
-  if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
-  return { root: fromCwd(flagValue(values, '--root')), surface, port };
-}
-
 interface ExportArgs {
   root: string;
   out: string;
-}
-
-function parseExportArgs(args: string[]): ExportArgs {
-  const values = parseStrictFlags(args, ['--root', '--out'], ['--root', '--out']);
-  return { root: fromCwd(flagValue(values, '--root')), out: fromCwd(flagValue(values, '--out')) };
-}
-
-function numericArg(args: string[], flag: string): number {
-  const raw = getArg(args, flag);
-  if (raw === undefined) throw new RangeError(`Missing ${flag}`);
-  const parsed = Number(raw);
-  if (!Number.isFinite(parsed)) throw new RangeError(`Invalid ${flag}`);
-  return parsed;
 }
 
 export async function runWorkbench(argv: string[] = process.argv.slice(2)): Promise<number> {
@@ -206,7 +94,7 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
     command === undefined ||
     command === '--help' ||
     command === '-h' ||
-    hasFlag(argv, '--help')
+    argv.includes('--help')
   ) {
     console.log(WORKBENCH_USAGE);
     return EXIT.OK;
@@ -215,7 +103,12 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
   if (command === 'scaffold') {
     let parsed: { root: string; example?: string };
     try {
-      parsed = parseScaffoldArgs(rest);
+      const flags = parseFlags(rest, SCAFFOLD_FLAGS, { command: 'scaffold' });
+      const example = flags.get('--example');
+      parsed = {
+        root: flags.get('--root') as string,
+        ...(example === undefined ? {} : { example }),
+      };
     } catch (error) {
       console.error(error instanceof RangeError ? error.message : String(error));
       return EXIT.USAGE;
@@ -246,7 +139,13 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
   if (command === 'serve') {
     let parsed: ServeArgs;
     try {
-      parsed = parseServeArgs(rest);
+      const flags = parseFlags(rest, SERVE_FLAGS, { command: 'serve' });
+      const surface = (flags.get('--surface') ?? 'workbench') as WorkbenchSurface;
+      const portText = flags.get('--port') ?? '0';
+      if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
+      const port = Number(portText);
+      if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
+      parsed = { root: fromCwd(flags.get('--root') as string), surface, port };
     } catch (error) {
       console.error(error instanceof RangeError ? error.message : String(error));
       return EXIT.USAGE;
@@ -263,25 +162,18 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
       return error instanceof RangeError ? EXIT.USAGE : EXIT.GENERIC;
     }
     console.log(`workbench ${parsed.surface} live at ${server.url}`);
-    const stop = (code: number): void => {
-      void server.close().then(
-        () => {
-          process.exitCode = code;
-        },
-        () => {
-          process.exitCode = EXIT.GENERIC;
-        },
-      );
-    };
-    process.once('SIGINT', () => stop(EXIT.OK));
-    process.once('SIGTERM', () => stop(EXIT.OK));
+    closeOnSignal(server);
     return EXIT.OK;
   }
 
   if (command === 'export') {
     let parsed: ExportArgs;
     try {
-      parsed = parseExportArgs(rest);
+      const flags = parseFlags(rest, EXPORT_FLAGS, { command: 'export' });
+      parsed = {
+        root: fromCwd(flags.get('--root') as string),
+        out: fromCwd(flags.get('--out') as string),
+      };
     } catch (error) {
       console.error(error instanceof RangeError ? error.message : String(error));
       return EXIT.USAGE;
@@ -308,12 +200,18 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
 
   if (command === 'grid') {
     try {
+      const flags = parseFlags(rest, GRID_FLAGS, { command: 'grid' });
+      const numericArg = (flag: string): number => {
+        const parsed = Number(flags.get(flag));
+        if (!Number.isFinite(parsed)) throw new RangeError(`Invalid ${flag}`);
+        return parsed;
+      };
       console.log(
         JSON.stringify(
           calculateGrid(
-            numericArg(rest, '--width'),
-            numericArg(rest, '--columns'),
-            numericArg(rest, '--gutter'),
+            numericArg('--width'),
+            numericArg('--columns'),
+            numericArg('--gutter'),
           ),
           null,
           2,
@@ -329,7 +227,14 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
   if (command === 'build') {
     let args: BuildArgs;
     try {
-      args = parseBuildArgs(rest);
+      const flags = parseFlags(rest, BUILD_FLAGS, { command: 'build' });
+      const toolchain = flags.get('--toolchain');
+      const sitePlan = flags.get('--site-plan');
+      args = {
+        root: fromCwd(flags.get('--root') ?? '.'),
+        ...(toolchain === undefined ? {} : { toolchain }),
+        ...(sitePlan === undefined ? {} : { sitePlan: fromCwd(sitePlan) }),
+      };
     } catch (error) {
       console.error(error instanceof RangeError ? error.message : String(error));
       return EXIT.USAGE;

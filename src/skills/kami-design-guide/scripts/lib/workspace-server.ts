@@ -6,10 +6,10 @@
  * executes a skill.
  */
 import { readFileSync } from 'node:fs';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { Socket } from 'node:net';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join, resolve } from 'node:path';
 import { EXIT } from '../../../../shared/exit-codes.js';
+import { createLocalServer } from '../../../../shared/local-server.js';
 import { readKamiUiResources } from '../../../../shared/ui.js';
 import { WorkspaceExplorerError } from './errors.js';
 import { SKILL_MAP } from './skill-map.js';
@@ -105,8 +105,8 @@ export async function startWorkspaceExplorer(
     '/ui/presentation.css': presentation,
   };
 
-  const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
-    const expected = `127.0.0.1:${boundPort(server)}`;
+  const handle = createLocalServer((req: IncomingMessage, res: ServerResponse) => {
+    const expected = handle.host();
     if ((req.headers.host ?? '') !== expected) {
       writeText(res, 403, 'Forbidden\n');
       return;
@@ -159,43 +159,12 @@ export async function startWorkspaceExplorer(
     writeText(res, 404, 'Not Found\n');
   });
 
-  const sockets = new Set<Socket>();
-  server.on('connection', (socket) => {
-    sockets.add(socket);
-    socket.on('close', () => sockets.delete(socket));
-  });
-
-  let closed = false;
-  const close = async (): Promise<void> => {
-    if (closed) return;
-    closed = true;
-    for (const socket of [...sockets]) socket.destroy();
-    sockets.clear();
-    // `lib` is ES2022, so Promise.withResolvers is unavailable to the type checker.
-    await new Promise<void>((done) => server.close(() => done()));
-  };
-
-  await new Promise<void>((resolveListen, rejectListen) => {
-    server.once('error', rejectListen);
-    server.listen(0, '127.0.0.1', () => {
-      server.removeListener('error', rejectListen);
-      resolveListen();
-    });
-  });
-
-  const address = server.address();
-  if (address === null || typeof address === 'string') {
-    await close();
+  await handle.listen();
+  if (handle.port() === 0) {
+    await handle.close();
     throw new WorkspaceExplorerError(EXIT.GENERIC, 'workspace explorer did not bind a TCP port');
   }
-  const url = `http://127.0.0.1:${address.port}/`;
-  return { url, close };
-}
-
-function boundPort(server: Server): number {
-  const address = server.address();
-  if (address === null || typeof address === 'string') return 0;
-  return address.port;
+  return { url: handle.url(), close: handle.close };
 }
 
 function send(res: ServerResponse, status: number, asset: Asset, head: boolean): void {

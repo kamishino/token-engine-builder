@@ -6,7 +6,9 @@
  * public output, serve runs the live local review, and export writes immutable
  * snapshots. None of these commands write the website plan or Git state.
  */
+import { parseFlags, type FlagSpec, type ParsedFlags } from '../../../shared/cli-parse.js';
 import { EXIT } from '../../../shared/exit-codes.js';
+import { closeOnSignal } from '../../../shared/local-server.js';
 import { fromCwd, isMainModule, skillRoot } from '../../../shared/paths.js';
 import { SitemapReviewError } from './lib/review.js';
 import { buildReviewWorkspace, exportSitemapReview, scaffoldReviewWorkspace } from './lib/review-workspace.js';
@@ -39,43 +41,18 @@ export const SITEMAP_REVIEW_USAGE = [
   '',
 ].join('\n');
 
-/**
- * Strict flag scan: each known flag exactly once, `--flag value` form only,
- * unknown flags and positionals are usage errors.
- */
-function parseOptions(rest: string[], allowed: { valued: string[]; boolean: string[] }): Map<string, string | true> {
-  const seen = new Map<string, string | true>();
-  for (let i = 0; i < rest.length; i++) {
-    const arg = rest[i]!;
-    if (allowed.valued.includes(arg)) {
-      if (seen.has(arg)) throw new RangeError(`duplicate option: ${arg}`);
-      const value = rest[i + 1];
-      if (value === undefined || value.startsWith('-') || value === '') {
-        throw new RangeError(`missing value for ${arg}`);
-      }
-      seen.set(arg, value);
-      i++;
-    } else if (allowed.boolean.includes(arg)) {
-      if (seen.has(arg)) throw new RangeError(`duplicate option: ${arg}`);
-      seen.set(arg, true);
-    } else {
-      throw new RangeError(`unknown option: ${arg}`);
-    }
-  }
-  return seen;
-}
-
-function requiredOption(parsed: Map<string, string | true>, flag: string, command: string): string {
-  const value = parsed.get(flag);
-  if (typeof value !== 'string' || value === '') throw new RangeError(`${command} requires ${flag} <value>`);
-  return value;
-}
-
-function optionalOption(parsed: Map<string, string | true>, flag: string): string | undefined {
-  const value = parsed.get(flag);
-  if (typeof value !== 'string' || value === '') return undefined;
-  return value;
-}
+const SCAFFOLD_FLAGS: readonly FlagSpec[] = [
+  { flag: '--plan', arg: '<file.md>', required: true },
+  { flag: '--workspace', arg: '<hub>' },
+  { flag: '--name', arg: '<kebab-name>' },
+];
+const ROOT_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<review-workspace>', required: true },
+];
+const EXPORT_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<review-workspace>', required: true },
+  { flag: '--out', arg: '<empty-directory>' },
+];
 
 function report(error: unknown): number {
   if (error instanceof SitemapReviewError) {
@@ -100,23 +77,17 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
   }
 
   if (command === 'scaffold') {
-    let parsed: Map<string, string | true>;
+    let parsed: ParsedFlags;
     try {
-      parsed = parseOptions(rest, { valued: ['--plan', '--workspace', '--name'], boolean: [] });
+      parsed = parseFlags(rest, SCAFFOLD_FLAGS, { command: 'scaffold' });
     } catch (error) {
       return report(error);
     }
-    let plan: string;
-    try {
-      plan = requiredOption(parsed, '--plan', 'scaffold');
-    } catch (error) {
-      return report(error);
-    }
-    const workspace = optionalOption(parsed, '--workspace');
-    const name = optionalOption(parsed, '--name');
+    const workspace = parsed.get('--workspace');
+    const name = parsed.get('--name');
     try {
       const result = await scaffoldReviewWorkspace({
-        planPath: fromCwd(plan),
+        planPath: fromCwd(parsed.get('--plan') as string),
         workspace: workspace === undefined ? fromCwd('.kami-design') : fromCwd(workspace),
         ...(name === undefined ? {} : { name }),
         packageRoot: skillRoot(import.meta.url),
@@ -131,20 +102,14 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
   }
 
   if (command === 'build') {
-    let parsed: Map<string, string | true>;
+    let parsed: ParsedFlags;
     try {
-      parsed = parseOptions(rest, { valued: ['--root'], boolean: [] });
-    } catch (error) {
-      return report(error);
-    }
-    let root: string;
-    try {
-      root = requiredOption(parsed, '--root', 'build');
+      parsed = parseFlags(rest, ROOT_FLAGS, { command: 'build' });
     } catch (error) {
       return report(error);
     }
     try {
-      const result = await buildReviewWorkspace(fromCwd(root));
+      const result = await buildReviewWorkspace(fromCwd(parsed.get('--root') as string));
       console.log(`sitemap review built -> ${result.root} (plan ${result.planRevision}, review ${result.reviewRevision})`);
       console.log(`public: ${result.htmlPath}, ${result.mmPath}`);
       return EXIT.OK;
@@ -154,57 +119,34 @@ export async function runSitemapReview(argv: string[] = process.argv.slice(2)): 
   }
 
   if (command === 'serve') {
-    let parsed: Map<string, string | true>;
+    let parsed: ParsedFlags;
     try {
-      parsed = parseOptions(rest, { valued: ['--root'], boolean: [] });
-    } catch (error) {
-      return report(error);
-    }
-    let root: string;
-    try {
-      root = requiredOption(parsed, '--root', 'serve');
+      parsed = parseFlags(rest, ROOT_FLAGS, { command: 'serve' });
     } catch (error) {
       return report(error);
     }
     let server: Awaited<ReturnType<typeof startSitemapReview>>;
     try {
-      server = await startSitemapReview({ root: fromCwd(root) });
+      server = await startSitemapReview({ root: fromCwd(parsed.get('--root') as string) });
     } catch (error) {
       return report(error);
     }
     console.log(`sitemap review live at ${server.url}`);
-    const stop = (code: number): void => {
-      void server.close().then(
-        () => {
-          process.exitCode = code;
-        },
-        () => {
-          process.exitCode = EXIT.GENERIC;
-        },
-      );
-    };
-    process.once('SIGINT', () => stop(EXIT.OK));
-    process.once('SIGTERM', () => stop(EXIT.OK));
+    closeOnSignal(server);
     return EXIT.OK;
   }
 
   if (command === 'export') {
-    let parsed: Map<string, string | true>;
+    let parsed: ParsedFlags;
     try {
-      parsed = parseOptions(rest, { valued: ['--root', '--out'], boolean: [] });
+      parsed = parseFlags(rest, EXPORT_FLAGS, { command: 'export' });
     } catch (error) {
       return report(error);
     }
-    let root: string;
-    try {
-      root = requiredOption(parsed, '--root', 'export');
-    } catch (error) {
-      return report(error);
-    }
-    const out = optionalOption(parsed, '--out');
+    const out = parsed.get('--out');
     try {
       const result = await exportSitemapReview({
-        root: fromCwd(root),
+        root: fromCwd(parsed.get('--root') as string),
         ...(out === undefined ? {} : { outDir: fromCwd(out) }),
       });
       console.log(`sitemap review exported (plan ${result.planRevision}, review ${result.reviewRevision}) -> ${result.htmlPath}, ${result.mmPath}`);

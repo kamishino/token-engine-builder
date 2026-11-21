@@ -20,8 +20,8 @@ import {
 import { homedir } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
 import { EXIT } from '../shared/exit-codes.js';
+import { canonicalize, isWithin } from '../shared/path-containment.js';
 import { isPreviewOutputFile, validateWorkbenchOutput, WorkbenchBuildError } from './workbench-build.js';
-import { canonicalize, isWithin } from './workbench-paths.js';
 
 export interface ExportWorkbenchPreviewOptions {
   /** Workspace root containing the published `public/` tree. */

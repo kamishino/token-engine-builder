@@ -2,7 +2,9 @@
  * kami-design-guide command entry: explicit `serve` for the read-only
  * workspace explorer. Ordinary guide routing never runs this.
  */
+import { parseFlags, type FlagSpec } from '../../../shared/cli-parse.js';
 import { EXIT } from '../../../shared/exit-codes.js';
+import { closeOnSignal } from '../../../shared/local-server.js';
 import { fromCwd, isMainModule, skillRoot } from '../../../shared/paths.js';
 import { WorkspaceExplorerError } from './lib/errors.js';
 import { startWorkspaceExplorer, type WorkspaceExplorerServer } from './lib/workspace-server.js';
@@ -21,37 +23,9 @@ export const WORKSPACE_VIEW_USAGE = [
   '',
 ].join('\n');
 
-interface ServeArgs {
-  workspace: string;
-}
-
-/** Strict flag scan: known once, separate or `=` value, no positionals. */
-function parseServeArgs(args: string[]): ServeArgs {
-  const values = new Map<string, string>();
-  for (let index = 0; index < args.length; index++) {
-    const arg = args[index] ?? '';
-    const eq = arg.indexOf('=');
-    const flag = eq === -1 ? arg : arg.slice(0, eq);
-    if (flag !== '--workspace') throw new RangeError(`unknown option: ${arg}`);
-    if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-    let value: string;
-    if (eq !== -1) {
-      value = arg.slice(eq + 1);
-    } else {
-      const next = args[index + 1];
-      if (next === undefined || next.startsWith('-')) {
-        throw new RangeError(`missing value for ${flag}`);
-      }
-      value = next;
-      index++;
-    }
-    if (value === '') throw new RangeError(`missing value for ${flag}`);
-    values.set(flag, value);
-  }
-  const workspace = values.get('--workspace');
-  if (workspace === undefined) throw new RangeError('serve requires --workspace <hub>');
-  return { workspace: fromCwd(workspace) };
-}
+const SERVE_FLAGS: readonly FlagSpec[] = [
+  { flag: '--workspace', arg: '<hub>', required: true },
+];
 
 export async function runWorkspaceView(argv: string[] = process.argv.slice(2)): Promise<number> {
   const [command, ...rest] = argv;
@@ -71,9 +45,10 @@ export async function runWorkspaceView(argv: string[] = process.argv.slice(2)): 
     return EXIT.USAGE;
   }
 
-  let args: ServeArgs;
+  let workspace: string;
   try {
-    args = parseServeArgs(rest);
+    const parsed = parseFlags(rest, SERVE_FLAGS, { command: 'serve' });
+    workspace = fromCwd(parsed.get('--workspace') as string);
   } catch (error) {
     console.error(error instanceof RangeError ? error.message : String(error));
     return EXIT.USAGE;
@@ -82,7 +57,7 @@ export async function runWorkspaceView(argv: string[] = process.argv.slice(2)): 
   let server: WorkspaceExplorerServer;
   try {
     server = await startWorkspaceExplorer({
-      workspace: args.workspace,
+      workspace,
       skillRoot: skillRoot(import.meta.url),
     });
   } catch (error) {
@@ -95,18 +70,7 @@ export async function runWorkspaceView(argv: string[] = process.argv.slice(2)): 
   }
 
   console.log(`workspace explorer live at ${server.url}`);
-  const stop = (code: number): void => {
-    void server.close().then(
-      () => {
-        process.exitCode = code;
-      },
-      () => {
-        process.exitCode = EXIT.GENERIC;
-      },
-    );
-  };
-  process.once('SIGINT', () => stop(EXIT.OK));
-  process.once('SIGTERM', () => stop(EXIT.OK));
+  closeOnSignal(server);
   return EXIT.OK;
 }
 

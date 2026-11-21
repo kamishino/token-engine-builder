@@ -18,6 +18,16 @@ test('runLink --help completes cleanly', () => {
   assert.equal(code, 0);
 });
 
+test('runLink rejects unknown flags with code 2', () => {
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    assert.equal(runLink(['--bogus']), 2);
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test('runLink --unlink in temp directory executes cleanly without error', () => {
   const tempDir = mkdtempSync(join(tmpdir(), 'deploy-test-'));
   try {

@@ -53,6 +53,16 @@ test('runPackage with --dry-run completes cleanly without touching disk', () => 
   assert.equal(code, 0);
 });
 
+test('runPackage rejects unknown flags with code 2', () => {
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    assert.equal(runPackage(['--bogus']), 2);
+  } finally {
+    console.error = originalError;
+  }
+});
+
 test('runPackage packages per-skill zips, bundle, SBOM, and checksums into isolated root', () => {
   const dir = mkdtempSync(join(tmpdir(), 'release-root-test-'));
   try {
