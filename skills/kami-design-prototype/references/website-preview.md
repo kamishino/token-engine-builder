@@ -116,7 +116,8 @@ The overview is developer documentation. It never appears inside consumer Previe
 - Journeys: complete the confirmed flows, including their blocking empty and error states.
 - Routing: direct page links, native navigation, Back/Forward, unknown routes and refresh reset behave as described.
 - Trials and guides: Apply a color/typography trial, visit several pages and change preset; overrides persist, new regions are measured and no stale observers remain.
-- Report coverage, exercised journeys and unverified limits. A rendered page is not design acceptance.
+- Confirm that only the declared stage's coverage is available.
+- Report coverage, exercised journeys and unverified limits. State confirmed structure, style-trial review, pages available and journeys exercised as separate facts; an available page is neither a verified journey nor an accepted design.
 
 ## Boundaries
 
