@@ -1,5 +1,7 @@
 # Trials and Feedback
 
+Read when applying or explaining a session trial, changing a ramp anchor, or adopting tokens into the application.
+
 Session-only trial lifecycle for typography and color. No browser filesystem write, backend, or persistence is introduced. Authoring, compiled-view and rebuild rules live in [build-and-tokens.md](build-and-tokens.md).
 
 ## Calculator

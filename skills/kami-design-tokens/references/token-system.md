@@ -2,6 +2,13 @@
 
 Read when explaining the token layout, authoring/theme rules, layout roles or generated ramp values.
 
+## Contents
+
+- Category layout and strict tiers
+- `tokens.config.json` (optional bootstrap proposal)
+- Scales, rhythm and layout roles
+- Ramp math the engine applies
+
 ## Category layout and strict tiers
 
 ```text

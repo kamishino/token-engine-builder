@@ -1,8 +1,16 @@
 # Fork: CSS Transformers (Lightning CSS & PostCSS)
 
+Read when Lightning CSS or PostCSS is requested or detected.
+
 Integration guide when a project explicitly requires CSS transformations.
 
 ---
+
+## Contents
+
+- 1. Default Stance: None Required
+- 2. Option A: Lightning CSS (Speed-First)
+- 3. Option B: PostCSS (Ecosystem-First)
 
 ## 1. Default Stance: None Required
 

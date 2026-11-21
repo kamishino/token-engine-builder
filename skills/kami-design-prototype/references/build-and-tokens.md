@@ -1,5 +1,7 @@
 # Build and Tokens
 
+Read when creating, reusing or rebuilding a workspace, authoring sandbox tokens, or reviewing one.
+
 Central authoring and build contract for kami-design-prototype. Token and build rules live here once; other references point at this file instead of restating them.
 
 ## Authored token sources (DTCG is the only token authority)

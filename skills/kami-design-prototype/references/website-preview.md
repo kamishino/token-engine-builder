@@ -1,6 +1,20 @@
 # Website Preview
 
+Read when the prototype is a multi-page website bound to a plan.
+
 Multi-page websites for kami-design-prototype. This reference owns the page/route/state contract; the `kami-design-site-plan` skill owns structural planning, and [agent-authoring.md](agent-authoring.md) still owns component specimens.
+
+## Contents
+
+- When this applies
+- Recording the plan in the workspace
+- Stages
+- Project wiring
+- Page render contract
+- Routes
+- Developer overview
+- Verify
+- Boundaries
 
 ## When this applies
 

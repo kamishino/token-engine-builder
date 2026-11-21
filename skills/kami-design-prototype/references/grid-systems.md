@@ -1,5 +1,7 @@
 # Grid Systems
 
+Read when a reference shows multiple columns or the Layout chapter needs measurable grid evidence.
+
 Use this guide when a reference shows multiple columns or the Layout chapter needs measurable geometry. It explains grid math; the consumer specimen documents the actual selected grid.
 
 ## Choose the system
