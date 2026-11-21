@@ -94,6 +94,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - No installation, seeding or script replacement before the human confirms the plan. "Just do it" turns later checkpoints into stated defaults; the Gate still pauses.
 - Never install Style Dictionary, Terrazzo or any second token compiler, and never leave two production writers.
 - Never replace an existing token tree, and never regenerate authored tokens.
+- The engine copy under `.kami-design/tools/token-engine/` holds runtime resources, not a second editable token tree.
 - Copy the Sass starter only into an absent or empty styles root; a nonempty directory is a conflict to report without merging or overwriting.
 - `templates/target-README.md` is an illustrative reference with default paths. Never copy it into the consumer project or overwrite a project README or other existing document.
 - No git operations.
