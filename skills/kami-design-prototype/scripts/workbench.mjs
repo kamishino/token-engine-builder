@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
+import { createServer } from "node:http";
 import * as actualFS from "node:fs";
 import _fs, { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, parse, posix, resolve, sep, win32 } from "node:path";
@@ -15,9 +16,70 @@ import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promise
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
-import { createServer } from "node:http";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
+//#endregion
+//#region src/shared/cli-parse.ts
+/** A command-line usage mistake; callers map it to exit code 2. */
+var UsageError = class extends RangeError {};
+function parseFlags(argv, flags, options) {
+	const declared = /* @__PURE__ */ new Map();
+	for (const spec of flags) declared.set(spec.flag, spec);
+	const values = /* @__PURE__ */ new Map();
+	const positionals = [];
+	for (let index = 0; index < argv.length; index++) {
+		const token = argv[index];
+		if (!token.startsWith("-")) {
+			if (options?.positionals === true) {
+				positionals.push(token);
+				continue;
+			}
+			throw new UsageError(`unexpected argument: ${token}`);
+		}
+		const eq = token.indexOf("=");
+		const flag = eq === -1 ? token : token.slice(0, eq);
+		const inline = eq === -1 ? void 0 : token.slice(eq + 1);
+		const spec = declared.get(flag);
+		if (spec === void 0) throw new UsageError(`unknown option: ${token}`);
+		if (values.has(flag)) throw new UsageError(`duplicate option: ${flag}`);
+		if (spec.arg === void 0) {
+			if (inline !== void 0) throw new UsageError(`option ${flag} takes no value`);
+			values.set(flag, true);
+			continue;
+		}
+		let value;
+		if (inline !== void 0) {
+			if (inline === "") throw new UsageError(`missing value for ${flag}`);
+			value = inline;
+		} else {
+			const next = argv[index + 1];
+			if (next === void 0 || next.startsWith("-")) {
+				if (spec.optionalValue === true) {
+					values.set(flag, true);
+					continue;
+				}
+				throw new UsageError(`missing value for ${flag}`);
+			}
+			index++;
+			if (next === "") throw new UsageError(`missing value for ${flag}`);
+			value = next;
+		}
+		if (spec.choices !== void 0 && !spec.choices.includes(value)) throw new UsageError(`${flag} must be one of ${spec.choices.join(", ")}, got ${JSON.stringify(value)}`);
+		values.set(flag, value);
+	}
+	for (const spec of flags) if (spec.required === true && !values.has(spec.flag)) {
+		const label = spec.arg === void 0 ? spec.flag : `${spec.flag} ${spec.arg}`;
+		throw new UsageError(options?.command === void 0 ? `${label} is required` : `${options.command} requires ${label}`);
+	}
+	return {
+		has: (flag) => values.has(flag),
+		get: (flag) => {
+			const value = values.get(flag);
+			return value === true ? void 0 : value;
+		},
+		positionals
+	};
+}
 //#endregion
 //#region src/shared/exit-codes.ts
 /**
@@ -37,6 +99,62 @@ var EXIT = {
 	AUDIT: 4,
 	VALIDATION: 5
 };
+//#endregion
+//#region src/shared/local-server.ts
+/**
+* Loopback-only HTTP server lifecycle shared by the bundled preview and
+* review servers: one `127.0.0.1` bind, tracked sockets destroyed on close,
+* and one signal-handling helper for CLI entries.
+*/
+/** Loopback-only HTTP server with tracked sockets; not listening until `listen()`. */
+function createLocalServer(handler) {
+	const server = createServer(handler);
+	const sockets = /* @__PURE__ */ new Set();
+	server.on("connection", (socket) => {
+		sockets.add(socket);
+		socket.on("close", () => sockets.delete(socket));
+	});
+	const boundPort = () => {
+		const address = server.address();
+		if (address === null || typeof address === "string") return 0;
+		return address.port;
+	};
+	let closed = false;
+	const close = async () => {
+		if (closed) return;
+		closed = true;
+		for (const socket of [...sockets]) socket.destroy();
+		sockets.clear();
+		await new Promise((done) => server.close(() => done()));
+	};
+	return {
+		listen: async (port = 0) => {
+			await new Promise((resolveListen, rejectListen) => {
+				server.once("error", rejectListen);
+				server.listen(port, "127.0.0.1", () => {
+					server.removeListener("error", rejectListen);
+					resolveListen();
+				});
+			});
+		},
+		port: boundPort,
+		host: () => `127.0.0.1:${boundPort()}`,
+		url: () => `http://127.0.0.1:${boundPort()}/`,
+		close
+	};
+}
+/** Close the server on SIGINT/SIGTERM and set `process.exitCode` (EXIT.OK, or EXIT.GENERIC if close rejects). */
+function closeOnSignal(server) {
+	const stop = (code) => {
+		server.close().then(() => {
+			process.exitCode = code;
+		}, () => {
+			process.exitCode = EXIT.GENERIC;
+		});
+	};
+	process.once("SIGINT", () => stop(EXIT.OK));
+	process.once("SIGTERM", () => stop(EXIT.OK));
+}
 //#endregion
 //#region src/shared/paths.ts
 /**
@@ -65,16 +183,6 @@ function templatePath(importMetaUrl, ...segments) {
 	const fromParent = resolve(root, "..", "templates", ...segments);
 	if (existsSync(fromParent)) return fromParent;
 	return direct;
-}
-function getArg(argv, flag, fallback) {
-	const index = argv.indexOf(flag);
-	if (index === -1) return fallback;
-	const next = argv[index + 1];
-	if (next === void 0 || next.startsWith("--")) return fallback;
-	return next;
-}
-function hasFlag$1(argv, flag) {
-	return argv.includes(flag);
 }
 /** Resolve a user-supplied path against cwd (outputs/specs are cwd-relative by design). */
 function fromCwd(path) {
@@ -38104,7 +38212,7 @@ function calculateGrid(overallWidth, columns, gutterWidth) {
 	};
 }
 //#endregion
-//#region src/workbench/workbench-paths.ts
+//#region src/shared/path-containment.ts
 /**
 * Path containment helpers shared by project-owned runtime capabilities
 * (scaffold, static server, client export). They canonicalize through the
@@ -38556,7 +38664,7 @@ async function startWorkbenchServer(options) {
 		res.writeHead(status, headers(type));
 		res.end(res.req.method === "HEAD" ? void 0 : body);
 	};
-	const server = createServer((req, res) => {
+	const handle = createLocalServer((req, res) => {
 		if (req.method !== "GET" && req.method !== "HEAD") {
 			res.setHeader("Allow", "GET, HEAD");
 			send(res, 405, "Method Not Allowed\n");
@@ -38642,34 +38750,14 @@ async function startWorkbenchServer(options) {
 		});
 		res.end(req.method === "HEAD" ? void 0 : body);
 	}
-	const sockets = /* @__PURE__ */ new Set();
-	server.on("connection", (socket) => {
-		sockets.add(socket);
-		socket.on("close", () => sockets.delete(socket));
-	});
-	let closed = false;
-	const close = async () => {
-		if (closed) return;
-		closed = true;
-		for (const socket of [...sockets]) socket.destroy();
-		sockets.clear();
-		await new Promise((done) => server.close(() => done()));
-	};
-	await new Promise((resolveListen, rejectListen) => {
-		server.once("error", rejectListen);
-		server.listen(port, "127.0.0.1", () => {
-			server.removeListener("error", rejectListen);
-			resolveListen();
-		});
-	});
-	const address = server.address();
-	if (address === null || typeof address === "string") {
-		await close();
+	await handle.listen(port);
+	if (handle.port() === 0) {
+		await handle.close();
 		throw new WorkbenchBuildError(EXIT.GENERIC, "workbench server did not bind a TCP port");
 	}
 	return {
-		url: `http://127.0.0.1:${address.port}/`,
-		close
+		url: handle.url(),
+		close: handle.close
 	};
 }
 //#endregion
@@ -38708,146 +38796,85 @@ var WORKBENCH_USAGE = [
 	"3 unsafe/unowned output, 5 invalid token source, 1 build/runtime failure.",
 	""
 ].join("\n");
-/** Strict build flags: known once, value or `--flag=value`, no positionals. */
-function parseBuildArgs(args) {
-	const valued = /* @__PURE__ */ new Set([
-		"--root",
-		"--toolchain",
-		"--site-plan"
-	]);
-	const seen = /* @__PURE__ */ new Set();
-	const values = /* @__PURE__ */ new Map();
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		const eq = arg.indexOf("=");
-		const flag = eq === -1 ? arg : arg.slice(0, eq);
-		if (!valued.has(flag)) throw new RangeError(`unknown option: ${arg}`);
-		if (seen.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-		seen.add(flag);
-		let value;
-		if (eq !== -1) value = arg.slice(eq + 1);
-		else {
-			value = args[i + 1] ?? "";
-			if (value === "" || value.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
-			i++;
-		}
-		if (value === "") throw new RangeError(`missing value for ${flag}`);
-		values.set(flag, value);
+var BUILD_FLAGS = [
+	{
+		flag: "--root",
+		arg: "<workspace>"
+	},
+	{
+		flag: "--toolchain",
+		arg: "<dir>"
+	},
+	{
+		flag: "--site-plan",
+		arg: "<file>"
 	}
-	const rootArg = values.get("--root");
-	const toolchainArg = values.get("--toolchain");
-	const sitePlanArg = values.get("--site-plan");
-	return {
-		root: fromCwd(rootArg ?? "."),
-		...toolchainArg === void 0 ? {} : { toolchain: toolchainArg },
-		...sitePlanArg === void 0 ? {} : { sitePlan: fromCwd(sitePlanArg) }
-	};
-}
-/**
-* Parse scaffold flags from raw argv. `getArg` silently falls back when a
-* flag has no value, so valueless/missing flags are detected by scanning
-* argv directly; unknown flags and positionals are usage errors.
-*/
-function parseScaffoldArgs(args) {
-	let root;
-	let example;
-	const seen = /* @__PURE__ */ new Set();
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		const eq = arg.indexOf("=");
-		const flag = eq === -1 ? arg : arg.slice(0, eq);
-		if (flag !== "--root" && flag !== "--example") throw new RangeError(`unknown option: ${arg}`);
-		if (seen.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-		seen.add(flag);
-		let value;
-		if (eq !== -1) value = arg.slice(eq + 1);
-		else {
-			const next = args[i + 1];
-			if (next === void 0 || next.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
-			value = next;
-			i++;
-		}
-		if (value === "") throw new RangeError(`missing value for ${flag}`);
-		if (flag === "--root") root = value;
-		else example = value;
+];
+var SCAFFOLD_FLAGS = [{
+	flag: "--root",
+	arg: "<workspace>",
+	required: true
+}, {
+	flag: "--example",
+	arg: "<name>"
+}];
+var SERVE_FLAGS = [
+	{
+		flag: "--root",
+		arg: "<workspace>",
+		required: true
+	},
+	{
+		flag: "--surface",
+		arg: "<name>",
+		choices: ["workbench", "preview"]
+	},
+	{
+		flag: "--port",
+		arg: "<0..65535>"
 	}
-	if (root === void 0) throw new RangeError("scaffold requires --root <workspace>");
-	return example === void 0 ? { root } : {
-		root,
-		example
-	};
-}
-/** Strict flag scan shared by the serve/export commands. */
-function parseStrictFlags(args, valued, required) {
-	const allowed = new Set(valued);
-	const values = /* @__PURE__ */ new Map();
-	for (let i = 0; i < args.length; i++) {
-		const arg = args[i];
-		const eq = arg.indexOf("=");
-		const flag = eq === -1 ? arg : arg.slice(0, eq);
-		if (!allowed.has(flag)) throw new RangeError(`unknown argument: ${arg}`);
-		if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-		let value;
-		if (eq !== -1) value = arg.slice(eq + 1);
-		else {
-			const next = args[i + 1];
-			if (next === void 0 || next.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
-			value = next;
-			i++;
-		}
-		if (value === "") throw new RangeError(`missing value for ${flag}`);
-		values.set(flag, value);
+];
+var EXPORT_FLAGS = [{
+	flag: "--root",
+	arg: "<workspace>",
+	required: true
+}, {
+	flag: "--out",
+	arg: "<empty-directory>",
+	required: true
+}];
+var GRID_FLAGS = [
+	{
+		flag: "--width",
+		arg: "<number>",
+		required: true
+	},
+	{
+		flag: "--columns",
+		arg: "<integer>",
+		required: true
+	},
+	{
+		flag: "--gutter",
+		arg: "<number>",
+		required: true
 	}
-	for (const flag of required) if (!values.has(flag)) throw new RangeError(`${flag} is required`);
-	return values;
-}
-function flagValue(values, flag) {
-	const value = values.get(flag);
-	if (value === void 0) throw new RangeError(`${flag} is required`);
-	return value;
-}
-function parseServeArgs(args) {
-	const values = parseStrictFlags(args, [
-		"--root",
-		"--surface",
-		"--port"
-	], ["--root"]);
-	const surface = values.get("--surface") ?? "workbench";
-	if (surface !== "workbench" && surface !== "preview") throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
-	const portText = values.get("--port") ?? "0";
-	if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
-	const port = Number(portText);
-	if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
-	return {
-		root: fromCwd(flagValue(values, "--root")),
-		surface,
-		port
-	};
-}
-function parseExportArgs(args) {
-	const values = parseStrictFlags(args, ["--root", "--out"], ["--root", "--out"]);
-	return {
-		root: fromCwd(flagValue(values, "--root")),
-		out: fromCwd(flagValue(values, "--out"))
-	};
-}
-function numericArg(args, flag) {
-	const raw = getArg(args, flag);
-	if (raw === void 0) throw new RangeError(`Missing ${flag}`);
-	const parsed = Number(raw);
-	if (!Number.isFinite(parsed)) throw new RangeError(`Invalid ${flag}`);
-	return parsed;
-}
+];
 async function runWorkbench(argv = process.argv.slice(2)) {
 	const [command, ...rest] = argv;
-	if (command === void 0 || command === "--help" || command === "-h" || hasFlag$1(argv, "--help")) {
+	if (command === void 0 || command === "--help" || command === "-h" || argv.includes("--help")) {
 		console.log(WORKBENCH_USAGE);
 		return EXIT.OK;
 	}
 	if (command === "scaffold") {
 		let parsed;
 		try {
-			parsed = parseScaffoldArgs(rest);
+			const flags = parseFlags(rest, SCAFFOLD_FLAGS, { command: "scaffold" });
+			const example = flags.get("--example");
+			parsed = {
+				root: flags.get("--root"),
+				...example === void 0 ? {} : { example }
+			};
 		} catch (error) {
 			console.error(error instanceof RangeError ? error.message : String(error));
 			return EXIT.USAGE;
@@ -38873,7 +38900,17 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 	if (command === "serve") {
 		let parsed;
 		try {
-			parsed = parseServeArgs(rest);
+			const flags = parseFlags(rest, SERVE_FLAGS, { command: "serve" });
+			const surface = flags.get("--surface") ?? "workbench";
+			const portText = flags.get("--port") ?? "0";
+			if (!/^\d+$/.test(portText)) throw new RangeError(`port must be a whole number, got ${portText}`);
+			const port = Number(portText);
+			if (port > 65535) throw new RangeError(`port out of range: ${portText}`);
+			parsed = {
+				root: fromCwd(flags.get("--root")),
+				surface,
+				port
+			};
 		} catch (error) {
 			console.error(error instanceof RangeError ? error.message : String(error));
 			return EXIT.USAGE;
@@ -38890,21 +38927,17 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 			return error instanceof RangeError ? EXIT.USAGE : EXIT.GENERIC;
 		}
 		console.log(`workbench ${parsed.surface} live at ${server.url}`);
-		const stop = (code) => {
-			server.close().then(() => {
-				process.exitCode = code;
-			}, () => {
-				process.exitCode = EXIT.GENERIC;
-			});
-		};
-		process.once("SIGINT", () => stop(EXIT.OK));
-		process.once("SIGTERM", () => stop(EXIT.OK));
+		closeOnSignal(server);
 		return EXIT.OK;
 	}
 	if (command === "export") {
 		let parsed;
 		try {
-			parsed = parseExportArgs(rest);
+			const flags = parseFlags(rest, EXPORT_FLAGS, { command: "export" });
+			parsed = {
+				root: fromCwd(flags.get("--root")),
+				out: fromCwd(flags.get("--out"))
+			};
 		} catch (error) {
 			console.error(error instanceof RangeError ? error.message : String(error));
 			return EXIT.USAGE;
@@ -38927,7 +38960,13 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 		}
 	}
 	if (command === "grid") try {
-		console.log(JSON.stringify(calculateGrid(numericArg(rest, "--width"), numericArg(rest, "--columns"), numericArg(rest, "--gutter")), null, 2));
+		const flags = parseFlags(rest, GRID_FLAGS, { command: "grid" });
+		const numericArg = (flag) => {
+			const parsed = Number(flags.get(flag));
+			if (!Number.isFinite(parsed)) throw new RangeError(`Invalid ${flag}`);
+			return parsed;
+		};
+		console.log(JSON.stringify(calculateGrid(numericArg("--width"), numericArg("--columns"), numericArg("--gutter")), null, 2));
 		return EXIT.OK;
 	} catch (error) {
 		console.error(error instanceof RangeError ? error.message : String(error));
@@ -38936,7 +38975,14 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 	if (command === "build") {
 		let args;
 		try {
-			args = parseBuildArgs(rest);
+			const flags = parseFlags(rest, BUILD_FLAGS, { command: "build" });
+			const toolchain = flags.get("--toolchain");
+			const sitePlan = flags.get("--site-plan");
+			args = {
+				root: fromCwd(flags.get("--root") ?? "."),
+				...toolchain === void 0 ? {} : { toolchain },
+				...sitePlan === void 0 ? {} : { sitePlan: fromCwd(sitePlan) }
+			};
 		} catch (error) {
 			console.error(error instanceof RangeError ? error.message : String(error));
 			return EXIT.USAGE;

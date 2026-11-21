@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
+import { createServer } from "node:http";
 import * as actualFS from "node:fs";
 import _fs, { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, rmdirSync, watch, writeFileSync } from "node:fs";
 import { basename, dirname, join, parse, posix, relative, resolve, sep, win32 } from "node:path";
@@ -14,9 +15,70 @@ import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promise
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
 import { StringDecoder } from "node:string_decoder";
-import { createServer } from "node:http";
 //#region \0rolldown/runtime.js
 var __require$1 = /* #__PURE__ */ (() => createRequire(import.meta.url))();
+//#endregion
+//#region src/shared/cli-parse.ts
+/** A command-line usage mistake; callers map it to exit code 2. */
+var UsageError = class extends RangeError {};
+function parseFlags(argv, flags, options) {
+	const declared = /* @__PURE__ */ new Map();
+	for (const spec of flags) declared.set(spec.flag, spec);
+	const values = /* @__PURE__ */ new Map();
+	const positionals = [];
+	for (let index = 0; index < argv.length; index++) {
+		const token = argv[index];
+		if (!token.startsWith("-")) {
+			if (options?.positionals === true) {
+				positionals.push(token);
+				continue;
+			}
+			throw new UsageError(`unexpected argument: ${token}`);
+		}
+		const eq = token.indexOf("=");
+		const flag = eq === -1 ? token : token.slice(0, eq);
+		const inline = eq === -1 ? void 0 : token.slice(eq + 1);
+		const spec = declared.get(flag);
+		if (spec === void 0) throw new UsageError(`unknown option: ${token}`);
+		if (values.has(flag)) throw new UsageError(`duplicate option: ${flag}`);
+		if (spec.arg === void 0) {
+			if (inline !== void 0) throw new UsageError(`option ${flag} takes no value`);
+			values.set(flag, true);
+			continue;
+		}
+		let value;
+		if (inline !== void 0) {
+			if (inline === "") throw new UsageError(`missing value for ${flag}`);
+			value = inline;
+		} else {
+			const next = argv[index + 1];
+			if (next === void 0 || next.startsWith("-")) {
+				if (spec.optionalValue === true) {
+					values.set(flag, true);
+					continue;
+				}
+				throw new UsageError(`missing value for ${flag}`);
+			}
+			index++;
+			if (next === "") throw new UsageError(`missing value for ${flag}`);
+			value = next;
+		}
+		if (spec.choices !== void 0 && !spec.choices.includes(value)) throw new UsageError(`${flag} must be one of ${spec.choices.join(", ")}, got ${JSON.stringify(value)}`);
+		values.set(flag, value);
+	}
+	for (const spec of flags) if (spec.required === true && !values.has(spec.flag)) {
+		const label = spec.arg === void 0 ? spec.flag : `${spec.flag} ${spec.arg}`;
+		throw new UsageError(options?.command === void 0 ? `${label} is required` : `${options.command} requires ${label}`);
+	}
+	return {
+		has: (flag) => values.has(flag),
+		get: (flag) => {
+			const value = values.get(flag);
+			return value === true ? void 0 : value;
+		},
+		positionals
+	};
+}
 //#endregion
 //#region src/shared/exit-codes.ts
 /**
@@ -36,6 +98,62 @@ var EXIT = {
 	AUDIT: 4,
 	VALIDATION: 5
 };
+//#endregion
+//#region src/shared/local-server.ts
+/**
+* Loopback-only HTTP server lifecycle shared by the bundled preview and
+* review servers: one `127.0.0.1` bind, tracked sockets destroyed on close,
+* and one signal-handling helper for CLI entries.
+*/
+/** Loopback-only HTTP server with tracked sockets; not listening until `listen()`. */
+function createLocalServer(handler) {
+	const server = createServer(handler);
+	const sockets = /* @__PURE__ */ new Set();
+	server.on("connection", (socket) => {
+		sockets.add(socket);
+		socket.on("close", () => sockets.delete(socket));
+	});
+	const boundPort = () => {
+		const address = server.address();
+		if (address === null || typeof address === "string") return 0;
+		return address.port;
+	};
+	let closed = false;
+	const close = async () => {
+		if (closed) return;
+		closed = true;
+		for (const socket of [...sockets]) socket.destroy();
+		sockets.clear();
+		await new Promise((done) => server.close(() => done()));
+	};
+	return {
+		listen: async (port = 0) => {
+			await new Promise((resolveListen, rejectListen) => {
+				server.once("error", rejectListen);
+				server.listen(port, "127.0.0.1", () => {
+					server.removeListener("error", rejectListen);
+					resolveListen();
+				});
+			});
+		},
+		port: boundPort,
+		host: () => `127.0.0.1:${boundPort()}`,
+		url: () => `http://127.0.0.1:${boundPort()}/`,
+		close
+	};
+}
+/** Close the server on SIGINT/SIGTERM and set `process.exitCode` (EXIT.OK, or EXIT.GENERIC if close rejects). */
+function closeOnSignal(server) {
+	const stop = (code) => {
+		server.close().then(() => {
+			process.exitCode = code;
+		}, () => {
+			process.exitCode = EXIT.GENERIC;
+		});
+	};
+	process.once("SIGINT", () => stop(EXIT.OK));
+	process.once("SIGTERM", () => stop(EXIT.OK));
+}
 //#endregion
 //#region src/shared/paths.ts
 /**
@@ -38225,6 +38343,43 @@ function renderSitemapMm(plan, sourceRef) {
 	return lines.join("\n") + "\n";
 }
 //#endregion
+//#region src/shared/path-containment.ts
+/**
+* Path containment helpers shared by project-owned runtime capabilities
+* (scaffold, static server, client export). They canonicalize through the
+* deepest existing ancestor so a not-yet-created destination is still checked
+* against its real parent.
+*/
+function foldCase(path) {
+	return process.platform === "win32" || process.platform === "darwin" ? path.toLowerCase() : path;
+}
+/**
+* Canonicalize a path by resolving symlinks in its deepest existing
+* ancestor and appending any remaining segments unchanged.
+*/
+function canonicalize(path) {
+	const abs = resolve(path);
+	let current = abs;
+	const suffix = [];
+	for (;;) try {
+		const real = realpathSync(current);
+		return suffix.length > 0 ? join(real, ...suffix.reverse()) : real;
+	} catch {
+		const parent = dirname(current);
+		if (parent === current) return abs;
+		suffix.push(basename(current));
+		current = parent;
+	}
+}
+/** True when `child` is `parent` or beneath it, case-folded on Windows/macOS. */
+function isWithin(child, parent) {
+	const c = foldCase(child);
+	const p = foldCase(parent);
+	if (c === p) return true;
+	const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
+	return c.startsWith(prefix);
+}
+//#endregion
 //#region src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts
 /**
 * Organized review workspaces under a consumer design hub.
@@ -38239,9 +38394,6 @@ function fail(code, message, options) {
 }
 function slash$1(path) {
 	return path.split(sep).join("/");
-}
-function canonicalize(path) {
-	return resolve(path);
 }
 /** Mirror the scaffold ownership pattern: refuse roots, home tree, skill tree, symlinks, occupied roots. */
 function checkRoot(resolvedDest, skillCanonical) {
@@ -38274,13 +38426,6 @@ function checkExistingRoot(resolvedDest) {
 	}
 	if (stat.isSymbolicLink()) fail(EXIT.REFUSAL, `refusing symlinked review workspace: ${resolvedDest}`);
 	if (!stat.isDirectory()) fail(EXIT.REFUSAL, `review workspace is not a directory: ${resolvedDest}`);
-}
-function isWithin(child, parent) {
-	const c = child.toLowerCase();
-	const p = parent.toLowerCase();
-	if (c === p) return true;
-	const prefix = p.endsWith(sep) ? p : `${p}${sep}`;
-	return c.startsWith(prefix);
 }
 /** Every ancestor that exists must be a real directory; prepares missing parents. */
 function prepareParents(dir) {
@@ -38648,7 +38793,7 @@ async function scaffoldReviewWorkspace(options) {
 	const name = deriveReviewName(planAbs, options.name);
 	if (options.skillRoot !== void 0) {
 		const skillCanonical = canonicalize(resolve(options.skillRoot));
-		if (isWithin(workspaceAbs, skillCanonical) || workspaceAbs === skillCanonical) fail(EXIT.REFUSAL, `refusing to scaffold review workspace inside the installed skill directory: ${workspaceAbs}`);
+		if (isWithin(canonicalize(workspaceAbs), skillCanonical)) fail(EXIT.REFUSAL, `refusing to scaffold review workspace inside the installed skill directory: ${workspaceAbs}`);
 	}
 	const plan = readPlan(planAbs);
 	const root = join(workspaceAbs, "plans", name, "review");
@@ -39070,11 +39215,6 @@ function appendSnapshotLink(loaded, reviewRevision) {
 function sendEvent(res, name, data) {
 	res.write(`event: ${name}\ndata: ${data}\n\n`);
 }
-function boundPort(server) {
-	const address = server.address();
-	if (address === null || typeof address === "string") throw new Error("review server is not bound to a local port");
-	return address.port;
-}
 function slash(path) {
 	return path.split(sep).join("/");
 }
@@ -39119,7 +39259,6 @@ async function startSitemapReview(options) {
 	let lastBroadcast = "";
 	let sequence = 0;
 	const streams = /* @__PURE__ */ new Set();
-	const sockets = /* @__PURE__ */ new Set();
 	const watchers = /* @__PURE__ */ new Set();
 	const srcWatchers = /* @__PURE__ */ new Set();
 	let debounce;
@@ -39270,9 +39409,9 @@ async function startSitemapReview(options) {
 			message: error instanceof Error ? error.message : String(error)
 		};
 	};
-	const server = createServer((req, res) => {
+	const handle = createLocalServer((req, res) => {
 		(async () => {
-			const expected = `127.0.0.1:${boundPort(server)}`;
+			const expected = handle.host();
 			if ((req.headers.host ?? "") !== expected) {
 				res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
 				res.end("Forbidden\n");
@@ -39465,10 +39604,6 @@ async function startSitemapReview(options) {
 			} catch {}
 		});
 	});
-	server.on("connection", (socket) => {
-		sockets.add(socket);
-		socket.on("close", () => sockets.delete(socket));
-	});
 	const closeServer = async () => {
 		closed = true;
 		clearTimeout(debounce);
@@ -39488,9 +39623,7 @@ async function startSitemapReview(options) {
 			} catch {}
 			streams.delete(stream);
 		}
-		for (const socket of [...sockets]) socket.destroy();
-		sockets.clear();
-		await new Promise((resolve) => server.close(() => resolve()));
+		await handle.close();
 	};
 	try {
 		await enqueue(() => validateNow());
@@ -39506,14 +39639,7 @@ async function startSitemapReview(options) {
 		srcWatchers.clear();
 		throw error;
 	}
-	await new Promise((resolve, reject) => {
-		server.once("error", reject);
-		server.listen(0, "127.0.0.1", () => {
-			server.removeListener("error", reject);
-			resolve();
-		});
-	});
-	const port = boundPort(server);
+	await handle.listen();
 	heartbeat = setInterval(() => {
 		for (const stream of [...streams]) try {
 			stream.write(": heartbeat\n\n");
@@ -39523,7 +39649,7 @@ async function startSitemapReview(options) {
 	}, 2e4);
 	heartbeat.unref();
 	return {
-		url: `http://127.0.0.1:${port}/`,
+		url: handle.url(),
 		close: closeServer
 	};
 }
@@ -39563,37 +39689,34 @@ var SITEMAP_REVIEW_USAGE = [
 	"5 unreadable or invalid plan/presentation, 1 runtime failure.",
 	""
 ].join("\n");
-/**
-* Strict flag scan: each known flag exactly once, `--flag value` form only,
-* unknown flags and positionals are usage errors.
-*/
-function parseOptions(rest, allowed) {
-	const seen = /* @__PURE__ */ new Map();
-	for (let i = 0; i < rest.length; i++) {
-		const arg = rest[i];
-		if (allowed.valued.includes(arg)) {
-			if (seen.has(arg)) throw new RangeError(`duplicate option: ${arg}`);
-			const value = rest[i + 1];
-			if (value === void 0 || value.startsWith("-") || value === "") throw new RangeError(`missing value for ${arg}`);
-			seen.set(arg, value);
-			i++;
-		} else if (allowed.boolean.includes(arg)) {
-			if (seen.has(arg)) throw new RangeError(`duplicate option: ${arg}`);
-			seen.set(arg, true);
-		} else throw new RangeError(`unknown option: ${arg}`);
+var SCAFFOLD_FLAGS = [
+	{
+		flag: "--plan",
+		arg: "<file.md>",
+		required: true
+	},
+	{
+		flag: "--workspace",
+		arg: "<hub>"
+	},
+	{
+		flag: "--name",
+		arg: "<kebab-name>"
 	}
-	return seen;
-}
-function requiredOption(parsed, flag, command) {
-	const value = parsed.get(flag);
-	if (typeof value !== "string" || value === "") throw new RangeError(`${command} requires ${flag} <value>`);
-	return value;
-}
-function optionalOption(parsed, flag) {
-	const value = parsed.get(flag);
-	if (typeof value !== "string" || value === "") return void 0;
-	return value;
-}
+];
+var ROOT_FLAGS = [{
+	flag: "--root",
+	arg: "<review-workspace>",
+	required: true
+}];
+var EXPORT_FLAGS = [{
+	flag: "--root",
+	arg: "<review-workspace>",
+	required: true
+}, {
+	flag: "--out",
+	arg: "<empty-directory>"
+}];
 function report(error) {
 	if (error instanceof SitemapReviewError) {
 		console.error(error.message);
@@ -39611,28 +39734,15 @@ async function runSitemapReview(argv = process.argv.slice(2)) {
 	if (command === "scaffold") {
 		let parsed;
 		try {
-			parsed = parseOptions(rest, {
-				valued: [
-					"--plan",
-					"--workspace",
-					"--name"
-				],
-				boolean: []
-			});
+			parsed = parseFlags(rest, SCAFFOLD_FLAGS, { command: "scaffold" });
 		} catch (error) {
 			return report(error);
 		}
-		let plan;
-		try {
-			plan = requiredOption(parsed, "--plan", "scaffold");
-		} catch (error) {
-			return report(error);
-		}
-		const workspace = optionalOption(parsed, "--workspace");
-		const name = optionalOption(parsed, "--name");
+		const workspace = parsed.get("--workspace");
+		const name = parsed.get("--name");
 		try {
 			const result = await scaffoldReviewWorkspace({
-				planPath: fromCwd(plan),
+				planPath: fromCwd(parsed.get("--plan")),
 				workspace: workspace === void 0 ? fromCwd(".kami-design") : fromCwd(workspace),
 				...name === void 0 ? {} : { name },
 				packageRoot: skillRoot(import.meta.url),
@@ -39648,21 +39758,12 @@ async function runSitemapReview(argv = process.argv.slice(2)) {
 	if (command === "build") {
 		let parsed;
 		try {
-			parsed = parseOptions(rest, {
-				valued: ["--root"],
-				boolean: []
-			});
-		} catch (error) {
-			return report(error);
-		}
-		let root;
-		try {
-			root = requiredOption(parsed, "--root", "build");
+			parsed = parseFlags(rest, ROOT_FLAGS, { command: "build" });
 		} catch (error) {
 			return report(error);
 		}
 		try {
-			const result = await buildReviewWorkspace(fromCwd(root));
+			const result = await buildReviewWorkspace(fromCwd(parsed.get("--root")));
 			console.log(`sitemap review built -> ${result.root} (plan ${result.planRevision}, review ${result.reviewRevision})`);
 			console.log(`public: ${result.htmlPath}, ${result.mmPath}`);
 			return EXIT.OK;
@@ -39673,57 +39774,31 @@ async function runSitemapReview(argv = process.argv.slice(2)) {
 	if (command === "serve") {
 		let parsed;
 		try {
-			parsed = parseOptions(rest, {
-				valued: ["--root"],
-				boolean: []
-			});
-		} catch (error) {
-			return report(error);
-		}
-		let root;
-		try {
-			root = requiredOption(parsed, "--root", "serve");
+			parsed = parseFlags(rest, ROOT_FLAGS, { command: "serve" });
 		} catch (error) {
 			return report(error);
 		}
 		let server;
 		try {
-			server = await startSitemapReview({ root: fromCwd(root) });
+			server = await startSitemapReview({ root: fromCwd(parsed.get("--root")) });
 		} catch (error) {
 			return report(error);
 		}
 		console.log(`sitemap review live at ${server.url}`);
-		const stop = (code) => {
-			server.close().then(() => {
-				process.exitCode = code;
-			}, () => {
-				process.exitCode = EXIT.GENERIC;
-			});
-		};
-		process.once("SIGINT", () => stop(EXIT.OK));
-		process.once("SIGTERM", () => stop(EXIT.OK));
+		closeOnSignal(server);
 		return EXIT.OK;
 	}
 	if (command === "export") {
 		let parsed;
 		try {
-			parsed = parseOptions(rest, {
-				valued: ["--root", "--out"],
-				boolean: []
-			});
+			parsed = parseFlags(rest, EXPORT_FLAGS, { command: "export" });
 		} catch (error) {
 			return report(error);
 		}
-		let root;
-		try {
-			root = requiredOption(parsed, "--root", "export");
-		} catch (error) {
-			return report(error);
-		}
-		const out = optionalOption(parsed, "--out");
+		const out = parsed.get("--out");
 		try {
 			const result = await exportSitemapReview({
-				root: fromCwd(root),
+				root: fromCwd(parsed.get("--root")),
 				...out === void 0 ? {} : { outDir: fromCwd(out) }
 			});
 			console.log(`sitemap review exported (plan ${result.planRevision}, review ${result.reviewRevision}) -> ${result.htmlPath}, ${result.mmPath}`);

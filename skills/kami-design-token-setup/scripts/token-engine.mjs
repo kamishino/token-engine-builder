@@ -5658,10 +5658,6 @@ function renderDeltaScorecardTable(scorecard) {
 }
 //#endregion
 //#region src/shared/cli-flags.ts
-/**
-* The shipped CLI surface: one declaration per subcommand. Flags drive the
-* `--help` usage line and the SKILL.md parity check in scripts/lint-skills.mjs.
-*/
 var COMMAND_KEYS = [
 	"sync",
 	"init",
@@ -5738,11 +5734,11 @@ var COMMANDS = {
 		},
 		{
 			flag: "--min-ratio",
-			arg: String(DEFAULT_MIN_RATIO)
+			arg: "4.5"
 		},
 		{
 			flag: "--min-apca",
-			arg: String(60)
+			arg: "60"
 		},
 		{
 			flag: "--spec",

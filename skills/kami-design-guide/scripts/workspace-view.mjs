@@ -1,9 +1,71 @@
 #!/usr/bin/env node
+import { createServer } from "node:http";
 import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer } from "node:http";
 import { createHash } from "node:crypto";
+//#region src/shared/cli-parse.ts
+/** A command-line usage mistake; callers map it to exit code 2. */
+var UsageError = class extends RangeError {};
+function parseFlags(argv, flags, options) {
+	const declared = /* @__PURE__ */ new Map();
+	for (const spec of flags) declared.set(spec.flag, spec);
+	const values = /* @__PURE__ */ new Map();
+	const positionals = [];
+	for (let index = 0; index < argv.length; index++) {
+		const token = argv[index];
+		if (!token.startsWith("-")) {
+			if (options?.positionals === true) {
+				positionals.push(token);
+				continue;
+			}
+			throw new UsageError(`unexpected argument: ${token}`);
+		}
+		const eq = token.indexOf("=");
+		const flag = eq === -1 ? token : token.slice(0, eq);
+		const inline = eq === -1 ? void 0 : token.slice(eq + 1);
+		const spec = declared.get(flag);
+		if (spec === void 0) throw new UsageError(`unknown option: ${token}`);
+		if (values.has(flag)) throw new UsageError(`duplicate option: ${flag}`);
+		if (spec.arg === void 0) {
+			if (inline !== void 0) throw new UsageError(`option ${flag} takes no value`);
+			values.set(flag, true);
+			continue;
+		}
+		let value;
+		if (inline !== void 0) {
+			if (inline === "") throw new UsageError(`missing value for ${flag}`);
+			value = inline;
+		} else {
+			const next = argv[index + 1];
+			if (next === void 0 || next.startsWith("-")) {
+				if (spec.optionalValue === true) {
+					values.set(flag, true);
+					continue;
+				}
+				throw new UsageError(`missing value for ${flag}`);
+			}
+			index++;
+			if (next === "") throw new UsageError(`missing value for ${flag}`);
+			value = next;
+		}
+		if (spec.choices !== void 0 && !spec.choices.includes(value)) throw new UsageError(`${flag} must be one of ${spec.choices.join(", ")}, got ${JSON.stringify(value)}`);
+		values.set(flag, value);
+	}
+	for (const spec of flags) if (spec.required === true && !values.has(spec.flag)) {
+		const label = spec.arg === void 0 ? spec.flag : `${spec.flag} ${spec.arg}`;
+		throw new UsageError(options?.command === void 0 ? `${label} is required` : `${options.command} requires ${label}`);
+	}
+	return {
+		has: (flag) => values.has(flag),
+		get: (flag) => {
+			const value = values.get(flag);
+			return value === true ? void 0 : value;
+		},
+		positionals
+	};
+}
+//#endregion
 //#region src/shared/exit-codes.ts
 /**
 * Standard exit code taxonomy for token-engine CLI and cores:
@@ -22,6 +84,62 @@ var EXIT = {
 	AUDIT: 4,
 	VALIDATION: 5
 };
+//#endregion
+//#region src/shared/local-server.ts
+/**
+* Loopback-only HTTP server lifecycle shared by the bundled preview and
+* review servers: one `127.0.0.1` bind, tracked sockets destroyed on close,
+* and one signal-handling helper for CLI entries.
+*/
+/** Loopback-only HTTP server with tracked sockets; not listening until `listen()`. */
+function createLocalServer(handler) {
+	const server = createServer(handler);
+	const sockets = /* @__PURE__ */ new Set();
+	server.on("connection", (socket) => {
+		sockets.add(socket);
+		socket.on("close", () => sockets.delete(socket));
+	});
+	const boundPort = () => {
+		const address = server.address();
+		if (address === null || typeof address === "string") return 0;
+		return address.port;
+	};
+	let closed = false;
+	const close = async () => {
+		if (closed) return;
+		closed = true;
+		for (const socket of [...sockets]) socket.destroy();
+		sockets.clear();
+		await new Promise((done) => server.close(() => done()));
+	};
+	return {
+		listen: async (port = 0) => {
+			await new Promise((resolveListen, rejectListen) => {
+				server.once("error", rejectListen);
+				server.listen(port, "127.0.0.1", () => {
+					server.removeListener("error", rejectListen);
+					resolveListen();
+				});
+			});
+		},
+		port: boundPort,
+		host: () => `127.0.0.1:${boundPort()}`,
+		url: () => `http://127.0.0.1:${boundPort()}/`,
+		close
+	};
+}
+/** Close the server on SIGINT/SIGTERM and set `process.exitCode` (EXIT.OK, or EXIT.GENERIC if close rejects). */
+function closeOnSignal(server) {
+	const stop = (code) => {
+		server.close().then(() => {
+			process.exitCode = code;
+		}, () => {
+			process.exitCode = EXIT.GENERIC;
+		});
+	};
+	process.once("SIGINT", () => stop(EXIT.OK));
+	process.once("SIGTERM", () => stop(EXIT.OK));
+}
 //#endregion
 //#region src/shared/paths.ts
 /**
@@ -1514,8 +1632,8 @@ async function startWorkspaceExplorer(options) {
 		"/ui/basecoat.css": basecoat,
 		"/ui/presentation.css": presentation
 	};
-	const server = createServer((req, res) => {
-		const expected = `127.0.0.1:${boundPort(server)}`;
+	const handle = createLocalServer((req, res) => {
+		const expected = handle.host();
 		if ((req.headers.host ?? "") !== expected) {
 			writeText(res, 403, "Forbidden\n");
 			return;
@@ -1568,40 +1686,15 @@ async function startWorkspaceExplorer(options) {
 		}
 		writeText(res, 404, "Not Found\n");
 	});
-	const sockets = /* @__PURE__ */ new Set();
-	server.on("connection", (socket) => {
-		sockets.add(socket);
-		socket.on("close", () => sockets.delete(socket));
-	});
-	let closed = false;
-	const close = async () => {
-		if (closed) return;
-		closed = true;
-		for (const socket of [...sockets]) socket.destroy();
-		sockets.clear();
-		await new Promise((done) => server.close(() => done()));
-	};
-	await new Promise((resolveListen, rejectListen) => {
-		server.once("error", rejectListen);
-		server.listen(0, "127.0.0.1", () => {
-			server.removeListener("error", rejectListen);
-			resolveListen();
-		});
-	});
-	const address = server.address();
-	if (address === null || typeof address === "string") {
-		await close();
+	await handle.listen();
+	if (handle.port() === 0) {
+		await handle.close();
 		throw new WorkspaceExplorerError(EXIT.GENERIC, "workspace explorer did not bind a TCP port");
 	}
 	return {
-		url: `http://127.0.0.1:${address.port}/`,
-		close
+		url: handle.url(),
+		close: handle.close
 	};
-}
-function boundPort(server) {
-	const address = server.address();
-	if (address === null || typeof address === "string") return 0;
-	return address.port;
 }
 function send(res, status, asset, head) {
 	res.writeHead(status, {
@@ -1644,30 +1737,11 @@ var WORKSPACE_VIEW_USAGE = [
 	"1 missing packaged resources or runtime failure.",
 	""
 ].join("\n");
-/** Strict flag scan: known once, separate or `=` value, no positionals. */
-function parseServeArgs(args) {
-	const values = /* @__PURE__ */ new Map();
-	for (let index = 0; index < args.length; index++) {
-		const arg = args[index] ?? "";
-		const eq = arg.indexOf("=");
-		const flag = eq === -1 ? arg : arg.slice(0, eq);
-		if (flag !== "--workspace") throw new RangeError(`unknown option: ${arg}`);
-		if (values.has(flag)) throw new RangeError(`duplicate option: ${flag}`);
-		let value;
-		if (eq !== -1) value = arg.slice(eq + 1);
-		else {
-			const next = args[index + 1];
-			if (next === void 0 || next.startsWith("-")) throw new RangeError(`missing value for ${flag}`);
-			value = next;
-			index++;
-		}
-		if (value === "") throw new RangeError(`missing value for ${flag}`);
-		values.set(flag, value);
-	}
-	const workspace = values.get("--workspace");
-	if (workspace === void 0) throw new RangeError("serve requires --workspace <hub>");
-	return { workspace: fromCwd(workspace) };
-}
+var SERVE_FLAGS = [{
+	flag: "--workspace",
+	arg: "<hub>",
+	required: true
+}];
 async function runWorkspaceView(argv = process.argv.slice(2)) {
 	const [command, ...rest] = argv;
 	if (command === void 0 || command === "--help" || command === "-h" || argv.includes("--help")) {
@@ -1678,9 +1752,9 @@ async function runWorkspaceView(argv = process.argv.slice(2)) {
 		console.error(`unknown command: ${command}\n${WORKSPACE_VIEW_USAGE}`);
 		return EXIT.USAGE;
 	}
-	let args;
+	let workspace;
 	try {
-		args = parseServeArgs(rest);
+		workspace = fromCwd(parseFlags(rest, SERVE_FLAGS, { command: "serve" }).get("--workspace"));
 	} catch (error) {
 		console.error(error instanceof RangeError ? error.message : String(error));
 		return EXIT.USAGE;
@@ -1688,7 +1762,7 @@ async function runWorkspaceView(argv = process.argv.slice(2)) {
 	let server;
 	try {
 		server = await startWorkspaceExplorer({
-			workspace: args.workspace,
+			workspace,
 			skillRoot: skillRoot(import.meta.url)
 		});
 	} catch (error) {
@@ -1700,15 +1774,7 @@ async function runWorkspaceView(argv = process.argv.slice(2)) {
 		return EXIT.GENERIC;
 	}
 	console.log(`workspace explorer live at ${server.url}`);
-	const stop = (code) => {
-		server.close().then(() => {
-			process.exitCode = code;
-		}, () => {
-			process.exitCode = EXIT.GENERIC;
-		});
-	};
-	process.once("SIGINT", () => stop(EXIT.OK));
-	process.once("SIGTERM", () => stop(EXIT.OK));
+	closeOnSignal(server);
 	return EXIT.OK;
 }
 if (isMainModule(import.meta.url)) runWorkspaceView().then((code) => {
