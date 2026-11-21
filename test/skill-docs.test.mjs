@@ -199,10 +199,7 @@ test('the documented evidence labels match the website-plan validator vocabulary
     join(repoRoot, 'src', 'shared', 'templates', 'design-workspace', 'entry.md'),
     'utf8',
   );
-  const section = entry.slice(
-    entry.indexOf('## Evidence labels'),
-    entry.indexOf('## Folder roles for new consumer artifacts'),
-  );
+  const section = entry.slice(entry.indexOf('## Evidence labels'));
   const labels = section
     .split('\n')
     .filter((line) => line.startsWith('| `'))
