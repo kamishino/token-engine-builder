@@ -42,7 +42,7 @@ test('runBuild emits structured diagnostics when tokens directory is missing', a
     assert.equal(code, EXIT.USAGE);
     const output = messages.join('\n');
     assert.match(output, /state: missing-tokens/);
-    assert.match(output, /next: initialize tokens/);
+    assert.match(output, /next: ask the human/);
     assert.match(output, /why: authored token JSON is the compilation input/);
   } finally {
     console.error = originalError;

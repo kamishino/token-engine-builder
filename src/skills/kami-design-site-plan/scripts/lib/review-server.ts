@@ -2,9 +2,10 @@
  * Local review server for a sitemap review workspace.
  *
  * Serves the last-valid rendered view, pushes Server-Sent Events on validated
- * changes, and applies explicitly authorized presentation saves. It never
- * writes plans, exports, snapshots, or Git state except through the explicit
- * save/export routes, and never touches arbitrary filesystem paths.
+ * changes, and applies explicitly authorized presentation saves and snapshot
+ * exports. It never writes plans, exports, snapshots, or Git state except
+ * through the explicit save/export routes, and never touches arbitrary
+ * filesystem paths.
  */
 import { randomBytes } from 'node:crypto';
 import { readFileSync, watch, type FSWatcher } from 'node:fs';

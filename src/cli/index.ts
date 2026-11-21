@@ -76,6 +76,7 @@ export {
   checkContrast,
   dtcgColorValue,
   dtcgToOklch,
+  oklchToHex,
   parseToOklch,
 } from '../shared/colors.js';
 export { pairedLineHeights, radiusScale, spacingScale, typographyScale } from '../shared/scales.js';

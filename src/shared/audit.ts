@@ -14,7 +14,7 @@ import {
 import { EXIT, type ExitCode } from './exit-codes.js';
 import { removeAuditStamp, writeAuditStamp } from './guard.js';
 import { loadSpecOrError } from './spec.js';
-import { tokensDirNotFound } from './tokens.js';
+import { MISSING_TOKENS_NEXT, tokensDirNotFound } from './tokens.js';
 import type { Logger } from './types.js';
 
 export interface AuditTokensOptions {
@@ -92,7 +92,7 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
       tokensDirNotFound(tokensDir),
       'state: missing-tokens',
       `evidence: no authored token tree at ${tokensDir}`,
-      'next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
+      `next: ${MISSING_TOKENS_NEXT}`,
       'why: authored token JSON is the audit input',
     ];
     return {

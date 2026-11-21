@@ -53,10 +53,10 @@ Project entry modules:
 
 ### Measured specimen spacing
 
-The scaffold ships `components/spacing-evidence.js`; the overlay copies it beside your project modules, so import it by relative path:
+The scaffold ships `src/components/spacing-evidence.js`. From `src/project/index.ts`, import it by relative path:
 
 ```js
-import { appendSpacingEvidence } from './spacing-evidence.js';
+import { appendSpacingEvidence } from '../components/spacing-evidence.js';
 
 appendSpacingEvidence(host, 'micro', [
   {

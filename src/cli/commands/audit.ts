@@ -5,6 +5,7 @@ import { auditTokens } from '../../shared/audit.js';
 import { UsageError, type ParsedFlags } from '../../shared/cli-parse.js';
 import { EXIT } from '../../shared/exit-codes.js';
 import { fromCwd } from '../../shared/paths.js';
+import { MISSING_TOKENS_NEXT } from '../../shared/tokens.js';
 import { runCommand } from '../command.js';
 
 function numericFlag(flags: ParsedFlags, flag: string): number {
@@ -35,7 +36,7 @@ export function runAudit(argv: string[] = process.argv.slice(2)): number {
           {
             state: 'missing-tokens',
             evidence: [`tokens directory not found: ${tokensDir}`],
-            next: 'initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
+            next: MISSING_TOKENS_NEXT,
             why: 'token-engine audit reads the authored token tree',
           },
           null,

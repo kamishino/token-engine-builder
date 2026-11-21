@@ -12,7 +12,7 @@ import type { Diagnosis, Finding } from './diagnose.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
 import type { SystemPaths, SystemState } from './system-state.js';
-import { findTokenFiles, TOKEN_TIER_DIRS } from './tokens.js';
+import { findTokenFiles, MISSING_TOKENS_NEXT, TOKEN_TIER_DIRS } from './tokens.js';
 import type { ContrastResult } from './types.js';
 
 // 1. Recipe findings: optional metadata, never the token authority.
@@ -69,7 +69,7 @@ function tokenFindings(state: SystemState, paths: SystemPaths): Finding[] {
       title: 'No token themes found in tokens directory',
       detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
       evidence: [paths.tokens],
-      next: 'initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal',
+      next: MISSING_TOKENS_NEXT,
     });
   }
   return findings;

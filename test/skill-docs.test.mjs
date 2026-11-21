@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import * as engine from '../src/cli/index.ts';
+import { MISSING_TOKENS_NEXT } from '../src/shared/tokens.ts';
+import { SITEMAP_REVIEW_USAGE } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function walkFiles(dir, predicate) {
+  const found = [];
+  if (!statSync(dir, { throwIfNoEntry: false })) return found;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...walkFiles(full, predicate));
+    else if (predicate(entry.name)) found.push(full);
+  }
+  return found;
+}
+
+test('engine snippets in kami-design-tokens docs only use exported helpers', () => {
+  const refsDir = join(repoRoot, 'src', 'skills', 'kami-design-tokens', 'references');
+  const destructurePattern = new RegExp(
+    'const\\s*\\{([\\s\\S]*?)\\}\\s*=\\s*await\\s+import\\(',
+    'g',
+  );
+  const documented = new Set();
+  for (const file of readdirSync(refsDir).filter((name) => name.endsWith('.md'))) {
+    const content = readFileSync(join(refsDir, file), 'utf8');
+    for (const match of content.matchAll(destructurePattern)) {
+      for (const name of match[1].split(',')) {
+        const identifier = name.trim().split(':')[0].trim();
+        if (identifier !== '') documented.add(identifier);
+      }
+    }
+  }
+  const skillMd = readFileSync(
+    join(repoRoot, 'src', 'skills', 'kami-design-tokens', 'SKILL.md'),
+    'utf8',
+  );
+  const helpersLine = skillMd.split('\n').find((line) => line.includes('pure helpers'));
+  assert.ok(helpersLine, 'SKILL.md lists the engine helper names');
+  for (const match of helpersLine.matchAll(new RegExp('`([A-Za-z]+)`', 'g'))) {
+    documented.add(match[1]);
+  }
+  assert.ok(documented.size > 0, 'found documented engine helpers');
+  for (const name of documented) {
+    assert.ok(
+      name in engine,
+      `documentation uses ${name}, which ../src/cli/index.ts does not export`,
+    );
+  }
+});
+
+test('spacing-evidence import in agent-authoring matches every shipped example', () => {
+  const doc = readFileSync(
+    join(repoRoot, 'src', 'skills', 'kami-design-prototype', 'references', 'agent-authoring.md'),
+    'utf8',
+  );
+  const docSpec = doc.match(
+    new RegExp("import\\s*\\{\\s*appendSpacingEvidence\\s*\\}\\s*from\\s*'([^']+)'"),
+  );
+  assert.ok(docSpec, 'agent-authoring.md shows the spacing-evidence import');
+  const examples = walkFiles(
+    join(repoRoot, 'src', 'skills', 'kami-design-prototype', 'assets', 'examples'),
+    (name) => name === 'index.ts',
+  );
+  assert.ok(examples.length > 0, 'shipped examples exist');
+  for (const example of examples) {
+    const content = readFileSync(example, 'utf8');
+    assert.ok(
+      content.includes(`from '${docSpec[1]}'`),
+      `${example} imports spacing-evidence via "${docSpec[1]}"`,
+    );
+  }
+});
+
+test('every kami-design-token-setup mention in engine code names who runs it', () => {
+  const codeFiles = [
+    ...walkFiles(join(repoRoot, 'src', 'shared'), (name) => name.endsWith('.ts')),
+    ...walkFiles(join(repoRoot, 'src', 'cli'), (name) => name.endsWith('.ts')),
+  ];
+  for (const file of codeFiles) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      if (line.includes('kami-design-token-setup')) {
+        assert.ok(
+          line.toLowerCase().includes('human'),
+          `${file}: "${line.trim()}" names kami-design-token-setup without saying who runs it`,
+        );
+      }
+    }
+  }
+  assert.ok(MISSING_TOKENS_NEXT.includes('ask the human'));
+});
+
+test('kami-design-tokens docs no longer tell agents to re-run generate on an authored tree', () => {
+  const docs = walkFiles(join(repoRoot, 'src', 'skills', 'kami-design-tokens'), (name) =>
+    name.endsWith('.md'),
+  );
+  for (const doc of docs) {
+    assert.ok(
+      !readFileSync(doc, 'utf8').includes('re-run `token-engine generate`'),
+      `${doc} still prescribes re-running token-engine generate`,
+    );
+  }
+});
+
+test('sitemap-review serve usage mentions snapshot exports', () => {
+  assert.ok(SITEMAP_REVIEW_USAGE.includes('snapshot exports'));
+});

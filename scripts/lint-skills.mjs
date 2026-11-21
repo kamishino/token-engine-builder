@@ -113,6 +113,30 @@ export function runLint({ root = rootDir } = {}) {
           }
         }
       }
+      // Step citations in references must name an existing SKILL.md step heading.
+      const stepTitles = new Map();
+      for (const m of skillContent.matchAll(/^#{2,3} (\d+)\. (.+)$/gm)) {
+        stepTitles.set(m[1], m[2]);
+      }
+      if (existsSync(refsDir)) {
+        for (const sub of readdirSync(refsDir, { recursive: true, withFileTypes: true })) {
+          if (sub.isFile() && sub.name.endsWith('.md')) {
+            const parent = sub.parentPath ?? sub.path;
+            const fullPath = join(parent, sub.name);
+            const relPath = relative(skillDir, fullPath).replaceAll('\\', '/');
+            const refContent = readFileSync(fullPath, 'utf8');
+            for (const cite of refContent.matchAll(/Step (\d+) \(([^)]+)\)/g)) {
+              const actual = stepTitles.get(cite[1]);
+              if (actual !== cite[2]) {
+                fail(
+                  `${relPath}: cites "Step ${cite[1]} (${cite[2]})" but SKILL.md step ${cite[1]} is "${actual ?? 'missing'}"`,
+                );
+              }
+            }
+          }
+        }
+      }
+
       // Prohibit README.md in skill package and check child entries
       for (const sub of readdirSync(skillDir, { withFileTypes: true })) {
         if (sub.name === 'SKILL.md') continue;
@@ -162,6 +186,28 @@ export function runLint({ root = rootDir } = {}) {
           fail(
             'shared workspace entry procedure is missing: src/shared/templates/design-workspace/entry.md',
           );
+        }
+      }
+
+      // "Workspace first procedure above/below" must agree with the section's position.
+      const workspaceFirstIndex = skillContent.indexOf('## Workspace first');
+      const phraseIndexes = (phrase) => {
+        const indexes = [];
+        let idx = skillContent.indexOf(phrase);
+        while (idx !== -1) {
+          indexes.push(idx);
+          idx = skillContent.indexOf(phrase, idx + 1);
+        }
+        return indexes;
+      };
+      for (const idx of phraseIndexes('Workspace first procedure above')) {
+        if (workspaceFirstIndex === -1 || idx < workspaceFirstIndex) {
+          fail('"Workspace first procedure above" appears before the "## Workspace first" section');
+        }
+      }
+      for (const idx of phraseIndexes('Workspace first procedure below')) {
+        if (workspaceFirstIndex === -1 || idx > workspaceFirstIndex) {
+          fail('"Workspace first procedure below" appears after the "## Workspace first" section');
         }
       }
 

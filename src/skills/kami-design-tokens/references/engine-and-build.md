@@ -109,7 +109,7 @@ const { parseToOklch, buildRamp, checkContrast } =
   await import('./.kami-design/tools/token-engine/scripts/token-engine.mjs');
 ```
 
-`parseToOklch`, `dtcgToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale` and `radiusScale` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
+`parseToOklch`, `dtcgToOklch`, `oklchToHex`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale` and `radiusScale` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
 
 ### Explicit bootstrap (create route)
 

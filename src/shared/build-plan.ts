@@ -11,7 +11,7 @@ import { EXIT, type ExitCode } from './exit-codes.js';
 import { checkAuditStamp, type AuditStampStatus } from './guard.js';
 import { profileFileName, UI_PROFILE_IDS, type UiProfileId } from './profile-registry.js';
 import { loadSpecOrError } from './spec.js';
-import { TOKEN_TIER_DIRS, tokensDirNotFound, tokenThemes } from './tokens.js';
+import { MISSING_TOKENS_NEXT, TOKEN_TIER_DIRS, tokensDirNotFound, tokenThemes } from './tokens.js';
 import type { BuildTokensOptions, Logger } from './types.js';
 
 export interface CompileTokensOptions {
@@ -109,7 +109,7 @@ export function planBuild(
       tokensDirNotFound(tokensDir),
       'state: missing-tokens',
       `evidence: no authored token tree at ${tokensDir}`,
-      'next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
+      `next: ${MISSING_TOKENS_NEXT}`,
       'why: authored token JSON is the compilation input',
     ];
     return {

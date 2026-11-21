@@ -10,7 +10,7 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 A design sandbox makes an idea visible so the human can react to it. Build the Design System and Preview, then iterate from feedback.
 
-Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure above.
+Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure below.
 
 ## Workspace first
 

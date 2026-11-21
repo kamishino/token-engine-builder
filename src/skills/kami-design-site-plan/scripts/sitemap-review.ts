@@ -30,7 +30,7 @@ export const SITEMAP_REVIEW_USAGE = [
   '  serve --root <review-workspace>',
   '      Serve a live local review on 127.0.0.1 with an OS-assigned port and',
   '      print the URL. Validated edits refresh the browser; the server',
-  '      accepts explicit presentation saves only.',
+  '      accepts explicit presentation saves and snapshot exports only.',
   '  export --root <review-workspace> [--out <empty-directory>]',
   '      Write an immutable sitemap.html + sitemap.mm snapshot. Without',
   '      --out, uses <hub>/reviews/<name>/<reviewRevision>/. Refuses',

@@ -13,7 +13,7 @@ Prepare a project so it can audit and compile authored token JSON with one proje
 
 **Before running a command:** state the resolved value of `<skill-root>`, then substitute it. Never run a command containing literal `<` or `>` placeholders.
 
-Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure above.
+Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure below.
 
 ## Workspace first
 

@@ -434,3 +434,88 @@ test('runLint accepts a workspace-first skill with the entry section and shared 
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('runLint reports "procedure above" placed before the Workspace first heading', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-wf-position-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'Resolve the hub through the Workspace first procedure above.\n\n## Workspace first\n\nDo the workspace thing.',
+      ),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes(
+          '"Workspace first procedure above" appears before the "## Workspace first" section',
+        ),
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint reports a reference citing a step title that differs from SKILL.md', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-step-cite-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const refsDir = join(skillDir, 'references');
+    mkdirSync(refsDir, { recursive: true });
+    writeFileSync(join(refsDir, 'doc.md'), '# Doc\nRead during Step 1 (Wrong Title).\n', 'utf8');
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'See [references/doc.md](references/doc.md).',
+      ),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(
+      failures.some((f) =>
+        f.includes(
+          'references/doc.md: cites "Step 1 (Wrong Title)" but SKILL.md step 1 is "First Step"',
+        ),
+      ),
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('runLint accepts a matching step citation and Workspace first direction', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lint-cite-ok-'));
+  try {
+    const skillDir = join(dir, 'src', 'skills', 'demo');
+    makeValidSkill(skillDir);
+    const refsDir = join(skillDir, 'references');
+    mkdirSync(refsDir, { recursive: true });
+    writeFileSync(join(refsDir, 'doc.md'), '# Doc\nRead during Step 1 (First Step).\n', 'utf8');
+    const skillContent = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    writeFileSync(
+      join(skillDir, 'SKILL.md'),
+      skillContent.replace(
+        'Interface and implementation.',
+        'Resolve the hub through the Workspace first procedure below. See [references/doc.md](references/doc.md).\n\n## Workspace first\n\nDo the workspace thing.',
+      ),
+      'utf8',
+    );
+
+    const failures = runLint({ root: dir });
+    assert.ok(failures.every((f) => !f.includes('Workspace first procedure')));
+    assert.ok(failures.every((f) => !f.includes('cites')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -28,6 +28,10 @@ export function tokensDirNotFound(tokensDir: string): string {
   return `tokens dir not found: ${tokensDir}`;
 }
 
+/** Next step when no authored token tree exists; setup is human-invoked, so the advice says who runs it. */
+export const MISSING_TOKENS_NEXT =
+  'ask the human to run kami-design-token-setup, or prepare an explicit token-engine generate proposal for review';
+
 /** 3-tier tree layout: the only definition of tier directory names. */
 export const TOKEN_TIER_DIRS = {
   primitive: 'primitive',
