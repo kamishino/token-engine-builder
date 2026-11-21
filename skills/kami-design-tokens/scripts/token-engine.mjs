@@ -40986,15 +40986,15 @@ function diagnoseDesignSystem(root, paths) {
 			title: "Incomplete build outputs",
 			detail: `${missingArtifacts.length} standard artifact(s) are missing from the build directory.`,
 			evidence: missingArtifacts,
-			next: "token-engine build: run token-engine build --tokens tokens --out build --theme light --force"
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
 		});
 		if (state.cssProvenance.status === "tampered" || state.cssProvenance.status === "unreadable") findings.push({
 			id: "css-provenance-tampered",
 			severity: "warning",
 			title: `Build output provenance is ${state.cssProvenance.status}`,
-			detail: "Generated CSS or Markdown files in build/ have been hand-edited.",
+			detail: `Generated CSS or Markdown files in ${paths.build} have been hand-edited.`,
 			evidence: [...state.cssProvenance.changed, ...state.cssProvenance.missing],
-			next: "token-engine build: run token-engine build --tokens tokens --out build --theme light --force"
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
 		});
 		const tokensCss = join(paths.build, "tokens.css");
 		const themeCss = join(paths.build, "theme.css");
@@ -41014,7 +41014,7 @@ function diagnoseDesignSystem(root, paths) {
 				title: "Build artifact verification failures",
 				detail: "Emitted CSS or documentation files failed internal consistency assertions.",
 				evidence: problems,
-				next: "token-engine build: run token-engine build --tokens tokens --out build --theme light --force"
+				next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`
 			});
 		}
 		const missingProfiles = [];
@@ -41026,9 +41026,9 @@ function diagnoseDesignSystem(root, paths) {
 			id: "profile-coverage",
 			severity: "info",
 			title: "UI-library profiles not built",
-			detail: `${missingProfiles.length} UI profile(s) have not been compiled in build/profiles.`,
+			detail: `${missingProfiles.length} UI profile(s) have not been compiled in ${join(paths.build, "profiles")}.`,
 			evidence: missingProfiles,
-			next: "token-engine build: run token-engine build --tokens tokens --out build/profiles --profile <id>"
+			next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${join(paths.build, "profiles")}" --profile <id>`
 		});
 		const visPath = join(paths.build, "visualizer.html");
 		if (!existsSync(visPath)) findings.push({
@@ -41727,15 +41727,10 @@ async function extractSpec(opts) {
 	if (auditBaseline) {
 		const baseline = extractColorPairs(scannedFiles);
 		const baselineJsonPath = outBaselineArg ? fromCwd(outBaselineArg) : join(dirname(outPath), ".pre-audit-baseline.json");
-		const baselineMdPath = outBaselineArg ? outBaselineArg.replace(/\.json$/, ".md") : join(dirname(outPath), "pre-audit-baseline.md");
-		if (!dryRun) {
-			writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
-			writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), "utf8");
-			log(`pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`);
-		} else log(JSON.stringify({
-			baseline: baseline.summary,
-			pairs: baseline.pairs.length
-		}, null, 2));
+		const baselineMdPath = outBaselineArg ? `${baselineJsonPath.replace(/\.json$/, "")}.md` : join(dirname(outPath), "pre-audit-baseline.md");
+		writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
+		writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), "utf8");
+		log(`pre-audit baseline: ${baseline.summary.total} pair(s) evaluated (${baseline.summary.passWcag} pass, ${baseline.summary.failWcag} fail) → ${basename(baselineJsonPath)}`);
 	}
 	log("next: kami-design-tokens read-back (confirm or veto), then token-engine generate");
 	return {
@@ -42735,13 +42730,14 @@ function runRoute(argv = process.argv.slice(2)) {
 * token-engine — Unified deterministic CLI for W3C DTCG design tokens.
 *
 * Commands:
-*   sync        Run complete pipeline in one pass (extract → math → audit → build)
+*   sync        Audit the authored tree, then compile it
 *   init        Detect codebase context and initialize tokens.config.json
 *   audit       Verify WCAG 2.1 & APCA contrast floors and check audit stamps
 *   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
 *   extract     Extract color and typography signals from existing CSS/code
 *   generate    Bootstrap a new 3-tier token tree from an explicit recipe
 *   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
+*   route       Inspect project state and recommend the next action
 *   diagnose    Evaluate design system health, find holes, and report next actions
 *   figma       Import from or export to Figma Variables REST format
 */
@@ -42754,12 +42750,12 @@ function usage() {
 Deterministic design token pipeline for W3C DTCG, OKLCH scales, and Style Dictionary.
 
 Commands:
-  sync        Run complete pipeline in one pass (extract → math → audit → build)
+  sync        Audit the authored tree, then compile it
   init        Detect codebase context and initialize tokens.config.json
   audit       Verify WCAG 2.1 and APCA contrast floors and check audit stamps
   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
   extract     Extract color and typography signals from existing CSS/code
-  generate    Scaffold 3-tier token tree and populate primitives from spec
+  generate    Bootstrap a new 3-tier token tree from an explicit recipe
   scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
   route       Inspect project state and recommend the next action
   diagnose    Evaluate design system health, find holes, and report next actions
