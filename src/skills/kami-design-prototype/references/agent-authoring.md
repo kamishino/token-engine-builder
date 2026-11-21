@@ -86,6 +86,15 @@ Developer-facing headings, navigation labels, and explanatory prose default to E
 
 Required foundation DOM/token hooks stay intact: foundation sections and readout IDs (typography specimens, `#spacing-scale-rows`, overview and grid controls), typography roles, the 1..64 spacing scale, inspector semantic roles, and the overview brand/neutral/success families. Changing required token values or aliases to the confirmed direction is expected; deleting inspector-required foundation roles is not. Scaffold titles, iframe title, and intro copy are neutral; the agent may edit project titles and descriptive prose in `src/index.html`/`src/preview.html` while preserving shell roots and controllers.
 
+## Authoring rules
+
+- The shipped foundation is already usable: the neutral starter in `src/project/pages/foundation.html` and the shared `src/ui/` snapshot (native templates, presentation CSS, `createUiButton`/`createUiField`, pinned Basecoat) work without a build of your own UI code. Confirm that baseline works, then author the requested design on top.
+- Refining the consumer look is expected after the direction is agreed. Keep it inside project-owned templates, styles and DTCG values; a genuinely new interaction belongs in the owning project module.
+- Preserve suitable existing conventions; the starter is an example, not a required framework.
+- Co-locate each component's TypeScript, template and CSS, and keep approximate values marked as estimates in `reference-analysis.md`.
+- Specimen evidence is measured on real components: micro validates internal relationships and macro validates page/region composition, never foundations examples alone.
+- For a prompt-only request, the component inventory and the form/interaction contract come from this file; when a visual reference is supplied, its foundation, Forms/interaction, token-ownership and later-adoption guidance come from reference-to-design-system.md.
+
 ## Build, serve, verify
 
 1. Author `src/project/index.ts`, project modules, `src/project/styles.css`, and tokens under `src/tokens/`. Adjust project titles in `src/*.html`.
