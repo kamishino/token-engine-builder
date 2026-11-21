@@ -8,6 +8,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compileCssDictionary } from '../../../../shared/compiler.js';
+import {
+  REVIEW_DESCRIPTOR_KIND,
+  REVIEW_DESCRIPTOR_SCHEMA_VERSION,
+} from '../../../../shared/design-workspace.js';
 import { EXIT } from '../../../../shared/exit-codes.js';
 import { sha256Hex } from '../../../../shared/guard.js';
 import { KEBAB_CASE } from '../../../../shared/naming.js';
@@ -56,8 +60,8 @@ export interface CommonPatternLibrary {
 }
 
 export interface ReviewWorkspaceFile {
-  kind: 'sitemap-review-workspace';
-  schemaVersion: 1;
+  kind: typeof REVIEW_DESCRIPTOR_KIND;
+  schemaVersion: typeof REVIEW_DESCRIPTOR_SCHEMA_VERSION;
   name: string;
   planPath: string;
   workspacePath: string;
@@ -78,7 +82,6 @@ export const REVIEW_STYLES: readonly ReviewStyleId[] = [
   'editorial-light',
 ];
 export const DEFAULT_REVIEW_STYLE: ReviewStyleId = 'neutral-light';
-export const REVIEW_JSON_NAME = 'review.json';
 export const REVIEW_PAGE_TYPES_NAME = 'page-types.json';
 export const REVIEW_COMMON_PATTERNS_NAME = 'common-page-types.json';
 export const REVIEW_MARKER_NAME = '.sitemap-review-output.json';
@@ -211,8 +214,9 @@ export function parseReviewWorkspace(json: string, sourceLabel: string): ReviewW
     { kind: true, schemaVersion: true, name: true, planPath: true, workspacePath: true, selectedStyle: true },
     sourceLabel,
   );
-  if (record.kind !== 'sitemap-review-workspace') fail(`${sourceLabel}: not a review workspace`);
-  if (record.schemaVersion !== 1) fail(`${sourceLabel}: unsupported schemaVersion`);
+  if (record.kind !== REVIEW_DESCRIPTOR_KIND) fail(`${sourceLabel}: not a review workspace`);
+  if (record.schemaVersion !== REVIEW_DESCRIPTOR_SCHEMA_VERSION)
+    fail(`${sourceLabel}: unsupported schemaVersion`);
   for (const key of ['name', 'planPath', 'workspacePath'] as const) {
     if (typeof record[key] !== 'string' || (record[key] as string).length === 0) {
       fail(`${sourceLabel} needs a ${key}`);
@@ -222,8 +226,8 @@ export function parseReviewWorkspace(json: string, sourceLabel: string): ReviewW
     fail(`${sourceLabel} needs a known selectedStyle`);
   }
   return {
-    kind: 'sitemap-review-workspace',
-    schemaVersion: 1,
+    kind: REVIEW_DESCRIPTOR_KIND,
+    schemaVersion: REVIEW_DESCRIPTOR_SCHEMA_VERSION,
     name: record.name as string,
     planPath: record.planPath as string,
     workspacePath: record.workspacePath as string,

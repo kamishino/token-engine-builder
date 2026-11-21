@@ -8,6 +8,14 @@
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, parse as parsePath, relative, resolve, sep } from 'node:path';
+import {
+  REVIEW_DESCRIPTOR_KIND,
+  REVIEW_DESCRIPTOR_NAME,
+  REVIEW_DESCRIPTOR_SCHEMA_VERSION,
+  WORKSPACE_INDEX_NAME,
+  WORKSPACE_SECTIONS,
+  reviewBlockMarkers,
+} from '../../../../shared/design-workspace.js';
 import { EXIT } from '../../../../shared/exit-codes.js';
 import { sha256Hex } from '../../../../shared/guard.js';
 import { canonicalize, isWithin } from '../../../../shared/path-containment.js';
@@ -31,7 +39,6 @@ import {
   parsePageTypeDocument,
   parseReviewWorkspace,
   REVIEW_COMMON_PATTERNS_NAME,
-  REVIEW_JSON_NAME,
   REVIEW_MARKER_NAME,
   REVIEW_MARKER_OWNER,
   REVIEW_PAGE_TYPES_NAME,
@@ -45,8 +52,6 @@ import {
   type ReviewWorkspaceFile,
 } from './review-presentation.js';
 import { renderSitemapHtml, renderSitemapMm, SitemapReviewError, type ReviewDocumentAssets, type SitemapPresentation } from './review.js';
-
-const WORKSPACE_MARKER = 'workspace.md';
 
 function fail(code: (typeof EXIT)[keyof typeof EXIT], message: string, options?: ErrorOptions): never {
   throw new SitemapReviewError(code, message, options);
@@ -221,7 +226,10 @@ export interface LoadedWorkspace {
 /** Load, validate and compile every workspace input. Throws before any write. */
 export async function loadWorkspace(root: string): Promise<LoadedWorkspace> {
   const rootAbs = resolve(root);
-  const descriptor = parseReviewWorkspace(readText(join(rootAbs, REVIEW_JSON_NAME), 'review descriptor'), 'review.json');
+  const descriptor = parseReviewWorkspace(
+    readText(join(rootAbs, REVIEW_DESCRIPTOR_NAME), 'review descriptor'),
+    REVIEW_DESCRIPTOR_NAME,
+  );
   const srcDir = join(rootAbs, 'src');
   const publicDir = join(rootAbs, 'public');
   const planAbs = resolve(rootAbs, descriptor.planPath);
@@ -495,11 +503,10 @@ function readHubBlock(loaded: LoadedWorkspace): HubBlock | undefined {
   const abs = hubPath(workspaceAbs);
   if (!existsSync(abs)) return undefined;
   const content = readFileSync(abs, 'utf8');
-  const { start, end } = blockMarkers(loaded.descriptor.name);
+  const { start, end } = reviewBlockMarkers(loaded.descriptor.name);
   const startIndex = content.indexOf(start);
   const endIndex = content.indexOf(end);
-  const duplicates =
-    content.split(start).length > 2 || content.split(end).length > 2;
+  const duplicates = content.split(start).length > 2 || content.split(end).length > 2;
   if (startIndex === -1 || endIndex === -1 || endIndex < startIndex || duplicates) {
     fail(EXIT.REFUSAL, `review hub block is malformed: ${abs}`);
   }
@@ -513,7 +520,7 @@ function refreshHubBlock(loaded: LoadedWorkspace, reviewRevision: string): void 
   const block = renderHubBlock(loaded, reviewRevision);
   writeFileSync(
     hub.abs,
-    `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + blockMarkers(loaded.descriptor.name).end.length)}`,
+    `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + reviewBlockMarkers(loaded.descriptor.name).end.length)}`,
     'utf8',
   );
 }
@@ -554,15 +561,15 @@ export async function scaffoldReviewWorkspace(options: ScaffoldOptions): Promise
     const pageTypes = generatePageTypes(plan, patterns);
     writeFileSync(join(stagingSrc, REVIEW_PAGE_TYPES_NAME), `${JSON.stringify(pageTypes, null, 2)}\n`, 'utf8');
     const descriptor = {
-      kind: 'sitemap-review-workspace',
-      schemaVersion: 1,
+      kind: REVIEW_DESCRIPTOR_KIND,
+      schemaVersion: REVIEW_DESCRIPTOR_SCHEMA_VERSION,
       name,
       planPath: slash(relative(root, planAbs)),
       workspacePath: slash(relative(root, workspaceAbs)),
       selectedStyle: DEFAULT_REVIEW_STYLE,
     };
     parseReviewWorkspace(JSON.stringify(descriptor), 'review descriptor');
-    writeFileSync(join(staging, REVIEW_JSON_NAME), `${JSON.stringify(descriptor, null, 2)}\n`, 'utf8');
+    writeFileSync(join(staging, REVIEW_DESCRIPTOR_NAME), `${JSON.stringify(descriptor, null, 2)}\n`, 'utf8');
     checkRoot(root, options.skillRoot === undefined ? undefined : canonicalize(resolve(options.skillRoot)));
     if (existsSync(root)) rmdirSync(root);
     renameSync(staging, root);
@@ -700,7 +707,7 @@ export async function saveReviewPresentation(options: {
     fail(EXIT.REFUSAL, 'presentation changed since this draft; reload before saving');
   }
 
-  const beforeDescriptor = readText(join(rootAbs, REVIEW_JSON_NAME), 'review descriptor');
+  const beforeDescriptor = readText(join(rootAbs, REVIEW_DESCRIPTOR_NAME), 'review descriptor');
   const beforeSourcesDigest = sourceDigest(current.srcDir);
   const beforeHub = readHubBlock(current);
   const beforePageTypes = canonicalJsonString(current.pageTypes);
@@ -762,7 +769,7 @@ export async function saveReviewPresentation(options: {
       selectedStyle: checked.selectedStyle,
     };
     writeFileSync(
-      join(staging, REVIEW_JSON_NAME),
+      join(staging, REVIEW_DESCRIPTOR_NAME),
       `${JSON.stringify(stagedDescriptor, null, 2)}\n`,
       'utf8',
     );
@@ -794,7 +801,7 @@ export async function saveReviewPresentation(options: {
     const latestHub = readHubBlock(reloaded);
     if (
       computeLoadedRevision(reloaded) !== currentRevision ||
-      readText(join(rootAbs, REVIEW_JSON_NAME), 'review descriptor') !== beforeDescriptor ||
+      readText(join(rootAbs, REVIEW_DESCRIPTOR_NAME), 'review descriptor') !== beforeDescriptor ||
       sourceDigest(reloaded.srcDir) !== beforeSourcesDigest ||
       (latestHub?.content ?? null) !== (beforeHub?.content ?? null) ||
       (latestHub?.abs ?? null) !== (beforeHub?.abs ?? null)
@@ -802,10 +809,10 @@ export async function saveReviewPresentation(options: {
       fail(EXIT.REFUSAL, 'presentation changed during save; reload before saving');
     }
 
-    const descriptorPath = join(rootAbs, REVIEW_JSON_NAME);
+    const descriptorPath = join(rootAbs, REVIEW_DESCRIPTOR_NAME);
     const finalDescriptor = {
-      kind: 'sitemap-review-workspace',
-      schemaVersion: 1,
+      kind: REVIEW_DESCRIPTOR_KIND,
+      schemaVersion: REVIEW_DESCRIPTOR_SCHEMA_VERSION,
       name: current.descriptor.name,
       planPath: current.descriptor.planPath,
       workspacePath: current.descriptor.workspacePath,
@@ -924,11 +931,7 @@ export async function exportSitemapReview(options: { root: string; outDir?: stri
 }
 
 function hubPath(workspaceAbs: string): string {
-  return join(workspaceAbs, WORKSPACE_MARKER);
-}
-
-function blockMarkers(name: string): { start: string; end: string } {
-  return { start: `<!-- sitemap-review:${name}:start -->`, end: `<!-- sitemap-review:${name}:end -->` };
+  return join(workspaceAbs, WORKSPACE_INDEX_NAME);
 }
 
 /** Create the hub index from the packaged template when absent. */
@@ -968,7 +971,7 @@ function snapshotEntries(workspaceAbs: string, name: string): string[] {
 }
 
 function renderHubBlock(loaded: LoadedWorkspace, reviewRevision: string): string {
-  const { start, end } = blockMarkers(loaded.descriptor.name);
+  const { start, end } = reviewBlockMarkers(loaded.descriptor.name);
   const hubAbs = resolve(loaded.root, loaded.descriptor.workspacePath);
   const rel = (abs: string): string => slash(relative(hubAbs, abs));
   const lines = [start];
@@ -988,7 +991,7 @@ function renderHubBlock(loaded: LoadedWorkspace, reviewRevision: string): string
 export function writeHubBlock(workspaceAbs: string, name: string, packageRoot: string): void {
   const abs = ensureHubIndex(workspaceAbs, packageRoot);
   const content = readFileSync(abs, 'utf8');
-  const { start, end } = blockMarkers(name);
+  const { start, end } = reviewBlockMarkers(name);
   const startIndex = content.indexOf(start);
   const endIndex = content.indexOf(end);
   if (startIndex !== -1 && (endIndex === -1 || endIndex < startIndex)) {
@@ -997,7 +1000,7 @@ export function writeHubBlock(workspaceAbs: string, name: string, packageRoot: s
   if (startIndex !== -1) return;
   const block = `${start}\n- Review: [plans/${name}/review/](plans/${name}/review/)\n${end}`;
   const base = content.endsWith('\n') ? content : `${content}\n`;
-  const heading = '## Reviews';
+  const heading = `## ${WORKSPACE_SECTIONS.reviews}`;
   const headingIndex = base.indexOf(heading);
   if (headingIndex === -1) {
     writeFileSync(abs, `${base}\n${heading}\n\n${block}\n`, 'utf8');
@@ -1019,7 +1022,7 @@ function appendSnapshotLink(loaded: LoadedWorkspace, reviewRevision: string): vo
   const block = renderHubBlock(loaded, reviewRevision);
   writeFileSync(
     hub.abs,
-    `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + blockMarkers(loaded.descriptor.name).end.length)}`,
+    `${hub.content.slice(0, hub.start)}${block}${hub.content.slice(hub.end + reviewBlockMarkers(loaded.descriptor.name).end.length)}`,
     'utf8',
   );
 }

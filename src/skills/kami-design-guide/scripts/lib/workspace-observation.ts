@@ -7,6 +7,17 @@
  */
 import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path';
+import {
+  APPLICATION_TARGET_FIELDS,
+  HANDOFF_COLUMNS,
+  isReviewBlockEnd,
+  PROTOTYPE_COLUMNS,
+  REVIEW_DESCRIPTOR_NAME,
+  reviewBlockStart,
+  reviewDescriptorLinks,
+  WORKSPACE_INDEX_NAME,
+  WORKSPACE_SECTIONS,
+} from '../../../../shared/design-workspace.js';
 import { EXIT } from '../../../../shared/exit-codes.js';
 import { parseWebsitePlan, websitePlanMetadata } from '../../../../shared/website-plan.js';
 import { WorkspaceExplorerError } from './errors.js';
@@ -92,9 +103,7 @@ export interface WorkspaceObservation {
   warnings: ObservationWarning[];
 }
 
-const INDEX_NAME = 'workspace.md';
 const MAX_TEXT_BYTES = 1024 * 1024;
-const REVIEW_JSON = 'review.json';
 const RECORD_FIELD_NAMES = new Set([
   'bound plan',
   'baseline',
@@ -107,12 +116,27 @@ const RECORD_FIELD_NAMES = new Set([
   'application adoption',
   'export path',
 ]);
+// Role → owning skill is guide presentation, so it stays here; the shared
+// format supplies the labels and roles.
+const APPLICATION_ROLE_OWNERS: Record<string, ArtifactOwner> = {
+  'token-root': 'kami-design-tokens',
+  'derived-outputs': 'kami-design-tokens',
+  'token-engine': 'kami-design-token-setup',
+  'bootstrap-recipe': 'kami-design-token-setup',
+};
+// 'Bootstrap recipe (optional)' normalizes to a key no index ever produced;
+// the observed 'bootstrap recipe' spelling stays with the legacy entries.
 const APPLICATION_ROLES: Record<string, { role: string; owner: ArtifactOwner }> = {
-  'authored token root': { role: 'token-root', owner: 'kami-design-tokens' },
+  ...Object.fromEntries(
+    APPLICATION_TARGET_FIELDS.filter(
+      (field) => field.role in APPLICATION_ROLE_OWNERS && field.role !== 'bootstrap-recipe',
+    ).map((field) => [
+      normalizeHeader(field.label),
+      { role: field.role, owner: APPLICATION_ROLE_OWNERS[field.role] as ArtifactOwner },
+    ]),
+  ),
   'managed token tree': { role: 'token-root', owner: 'kami-design-tokens' },
-  'derived outputs': { role: 'derived-outputs', owner: 'kami-design-tokens' },
   'production outputs': { role: 'derived-outputs', owner: 'kami-design-tokens' },
-  'token engine': { role: 'token-engine', owner: 'kami-design-token-setup' },
   'compiler of record': { role: 'token-engine', owner: 'kami-design-token-setup' },
   'bootstrap recipe': { role: 'bootstrap-recipe', owner: 'kami-design-token-setup' },
   'recorded token contract': { role: 'token-contract', owner: 'kami-design-tokens' },
@@ -146,10 +170,6 @@ interface ParsedIndex {
 
 function fail(code: typeof EXIT.USAGE | typeof EXIT.REFUSAL | typeof EXIT.VALIDATION, message: string): never {
   throw new WorkspaceExplorerError(code, message);
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 function splitRow(line: string): string[] {
@@ -243,13 +263,13 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
     }
     if (fence) continue;
 
-    const markerStart = /<!--\s*sitemap-review:([A-Za-z0-9_-]+):start\s*-->/.exec(raw);
-    if (markerStart?.[1] !== undefined) {
-      block = { name: markerStart[1], links: [] };
+    const markerStart = reviewBlockStart(raw);
+    if (markerStart !== undefined) {
+      block = { name: markerStart, links: [] };
       parsed.reviewBlocks.push(block);
       continue;
     }
-    if (/<!--\s*sitemap-review:[A-Za-z0-9_-]+:end\s*-->/.test(raw)) {
+    if (isReviewBlockEnd(raw)) {
       block = null;
       continue;
     }
@@ -264,7 +284,7 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
       continue;
     }
 
-    if (section === 'application target') {
+    if (section === normalizeHeader(WORKSPACE_SECTIONS.applicationTarget)) {
       const bullet = /^\s*[-*]\s+(.+)$/.exec(raw);
       const entry = bullet?.[1];
       if (entry !== undefined && (entry.includes(':') || entry.includes('\u2014'))) {
@@ -276,7 +296,7 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
       continue;
     }
 
-    if (section === 'structural plan') {
+    if (section === normalizeHeader(WORKSPACE_SECTIONS.structuralPlan)) {
       const bullet = /^\s*[-*]\s+(.+)$/.exec(raw);
       const entry = bullet?.[1];
       if (entry !== undefined && entry.includes(':')) {
@@ -289,7 +309,7 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
       continue;
     }
 
-    if (section === 'archive' && parsed.archive === null) {
+    if (section === normalizeHeader(WORKSPACE_SECTIONS.archive) && parsed.archive === null) {
       const code = /`([^`]+)`/.exec(raw);
       if (code?.[1] !== undefined) parsed.archive = code[1];
       continue;
@@ -309,7 +329,7 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
         const status = columnIndex(headers, 'status');
         if (plan === -1) {
           parsed.warnings.push({
-            path: INDEX_NAME,
+            path: WORKSPACE_INDEX_NAME,
             line: lineNumber,
             message: 'Structural plans table has no Plan column; its rows are ignored.',
           });
@@ -322,15 +342,15 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
             line: row.line,
           });
         }
-      } else if (section === 'prototypes') {
-        const name = columnIndex(headers, 'name');
-        const source = columnIndex(headers, 'source');
-        const record = columnIndex(headers, 'record');
-        const bound = columnIndex(headers, 'bound plan');
-        const status = columnIndex(headers, 'status');
+      } else if (section === normalizeHeader(WORKSPACE_SECTIONS.prototypes)) {
+        const name = columnIndex(headers, normalizeHeader(PROTOTYPE_COLUMNS[0]));
+        const source = columnIndex(headers, normalizeHeader(PROTOTYPE_COLUMNS[1]));
+        const record = columnIndex(headers, normalizeHeader(PROTOTYPE_COLUMNS[2]));
+        const bound = columnIndex(headers, normalizeHeader(PROTOTYPE_COLUMNS[3]));
+        const status = columnIndex(headers, normalizeHeader(PROTOTYPE_COLUMNS[4]));
         if (source === -1) {
           parsed.warnings.push({
-            path: INDEX_NAME,
+            path: WORKSPACE_INDEX_NAME,
             line: lineNumber,
             message: 'Prototypes table has no Source column; its rows are ignored.',
           });
@@ -345,11 +365,11 @@ function parseIndex(workspacePath: string, text: string): ParsedIndex {
             line: row.line,
           });
         }
-      } else if (section === 'handoffs') {
-        const path = columnIndex(headers, 'handoff', 'path');
-        const from = columnIndex(headers, 'from');
-        const to = columnIndex(headers, 'to');
-        const outcome = columnIndex(headers, 'outcome');
+      } else if (section === normalizeHeader(WORKSPACE_SECTIONS.handoffs)) {
+        const path = columnIndex(headers, normalizeHeader(HANDOFF_COLUMNS[0]), 'path');
+        const from = columnIndex(headers, normalizeHeader(HANDOFF_COLUMNS[1]));
+        const to = columnIndex(headers, normalizeHeader(HANDOFF_COLUMNS[2]));
+        const outcome = columnIndex(headers, normalizeHeader(HANDOFF_COLUMNS[3]));
         for (const row of rows) {
           parsed.handoffs.push({
             path: stripInlineMarkup(cellAt(row, path)),
@@ -536,7 +556,7 @@ function readReviewProjection(
   hub: string,
   warnings: ObservationWarning[],
 ): ReviewProjection | null {
-  const descriptorPath = join(reviewDir, REVIEW_JSON);
+  const descriptorPath = join(reviewDir, REVIEW_DESCRIPTOR_NAME);
   const text = readHubText(descriptorPath, hub);
   if (text === null) return null;
   let parsed: unknown;
@@ -550,15 +570,8 @@ function readReviewProjection(
     });
     return null;
   }
-  if (
-    !isObject(parsed) ||
-    parsed['kind'] !== 'sitemap-review-workspace' ||
-    parsed['schemaVersion'] !== 1 ||
-    typeof parsed['planPath'] !== 'string' ||
-    typeof parsed['workspacePath'] !== 'string' ||
-    parsed['planPath'] === '' ||
-    parsed['workspacePath'] === ''
-  ) {
+  const links = reviewDescriptorLinks(parsed);
+  if (links === undefined) {
     warnings.push({
       path: relativeToHub(descriptorPath, hub),
       line: null,
@@ -566,7 +579,7 @@ function readReviewProjection(
     });
     return null;
   }
-  return { planPath: parsed['planPath'], workspacePath: parsed['workspacePath'] };
+  return { planPath: links.planPath, workspacePath: links.workspacePath };
 }
 
 export function readWorkspaceObservation(workspacePath: string): WorkspaceObservation {
@@ -581,7 +594,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
     fail(EXIT.REFUSAL, `workspace hub must be a real directory, not a symlink or file: ${hub}`);
   }
   const projectRoot = dirname(hub);
-  const indexAbs = join(hub, INDEX_NAME);
+  const indexAbs = join(hub, WORKSPACE_INDEX_NAME);
   let indexStats;
   try {
     indexStats = lstatSync(indexAbs);
@@ -602,7 +615,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
     fail(EXIT.VALIDATION, `workspace index is unreadable: ${indexAbs} (${String(error)})`);
   }
 
-  const parsed = parseIndex(INDEX_NAME, indexText);
+  const parsed = parseIndex(WORKSPACE_INDEX_NAME, indexText);
   const warnings: ObservationWarning[] = [...parsed.warnings];
   const artifacts: WorkspaceArtifact[] = [];
   const relations: WorkspaceRelation[] = [];
@@ -624,16 +637,16 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
   };
 
   const indexArtifact: WorkspaceArtifact = {
-    id: artifactId('index', INDEX_NAME),
+    id: artifactId('index', WORKSPACE_INDEX_NAME),
     kind: 'index',
     owner: 'unassigned',
     label: 'Workspace index',
-    recordedPath: INDEX_NAME,
+    recordedPath: WORKSPACE_INDEX_NAME,
     resolvedPath: indexAbs,
     existence: 'present',
     recordedStatus: null,
     recordedFields: [],
-    source: { path: INDEX_NAME, line: 1, field: 'title' },
+    source: { path: WORKSPACE_INDEX_NAME, line: 1, field: 'title' },
     planRevision: null,
   };
   addArtifact(indexArtifact);
@@ -684,7 +697,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
 
   const applicationFields: RecordedField[] = [];
   for (const entry of parsed.application) {
-    const source: SourceRef = { path: INDEX_NAME, line: entry.line, field: entry.name };
+    const source: SourceRef = { path: WORKSPACE_INDEX_NAME, line: entry.line, field: entry.name };
     const field: RecordedField = { name: entry.name, value: entry.value, source };
     applicationFields.push(field);
     const mapping = APPLICATION_ROLES[entry.name.toLowerCase()];
@@ -717,7 +730,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
     status: string,
     field: string,
   ): void => {
-    const source: SourceRef = { path: INDEX_NAME, line, field };
+    const source: SourceRef = { path: WORKSPACE_INDEX_NAME, line, field };
     const target = resolveTarget(raw, hub, hub, projectRoot, 'index');
     if (target.path === null) return;
     const state = observe(target);
@@ -727,7 +740,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
       fields.push({
         name: 'Scope',
         value: stripInlineMarkup(scopeText),
-        source: { path: INDEX_NAME, line, field: 'Scope' },
+        source: { path: WORKSPACE_INDEX_NAME, line, field: 'Scope' },
       });
     }
     const artifact: WorkspaceArtifact = {
@@ -766,7 +779,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
 
   for (const row of parsed.prototypes) {
     if (row.source === '') continue;
-    const sourceRef: SourceRef = { path: INDEX_NAME, line: row.line, field: 'Source' };
+    const sourceRef: SourceRef = { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Source' };
     const sourceTarget = resolveTarget(row.source, hub, hub, projectRoot, 'index');
     if (sourceTarget.path === null) continue;
     const sourceState = observe(sourceTarget);
@@ -796,7 +809,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
         raw: row.record,
         baseDir: hub,
         mode: 'index',
-        source: { path: INDEX_NAME, line: row.line, field: 'Record' },
+        source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Record' },
         recordedFields: [],
       });
       if (recordArtifact !== null && recordArtifact.resolvedPath !== null) {
@@ -842,11 +855,11 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
             from: boundArtifact.artifact.id,
             to: sourceArtifact.id,
             kind: 'bound-plan',
-            source: { path: INDEX_NAME, line: row.line, field: 'Bound plan' },
+            source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Bound plan' },
           });
         } else {
           warnings.push({
-            path: INDEX_NAME,
+            path: WORKSPACE_INDEX_NAME,
             line: row.line,
             message: `Bound plan is not an indexed plan: ${row.boundPlan}`,
           });
@@ -873,7 +886,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
           existence: 'present',
           recordedStatus: null,
           recordedFields: [],
-          source: { path: INDEX_NAME, line: row.line, field: 'Source' },
+          source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Source' },
           planRevision: null,
         };
         if (addArtifact(derived)) {
@@ -922,15 +935,15 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
       raw: row.path,
       baseDir: hub,
       mode: 'index',
-      source: { path: INDEX_NAME, line: row.line, field: 'Handoff' },
+      source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Handoff' },
       recordedStatus: row.outcome === '' ? null : row.outcome,
       recordedFields: [
-        { name: 'From', value: row.from, source: { path: INDEX_NAME, line: row.line, field: 'From' } },
-        { name: 'To', value: row.to, source: { path: INDEX_NAME, line: row.line, field: 'To' } },
+        { name: 'From', value: row.from, source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'From' } },
+        { name: 'To', value: row.to, source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'To' } },
         {
           name: 'Outcome',
           value: row.outcome,
-          source: { path: INDEX_NAME, line: row.line, field: 'Outcome' },
+          source: { path: WORKSPACE_INDEX_NAME, line: row.line, field: 'Outcome' },
         },
       ],
     });
@@ -970,7 +983,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
         existence: state.existence,
         recordedStatus: null,
         recordedFields: [],
-        source: { path: INDEX_NAME, line: link.line, field: `sitemap-review:${block.name}` },
+        source: { path: WORKSPACE_INDEX_NAME, line: link.line, field: `sitemap-review:${block.name}` },
         planRevision: null,
       };
       if (!addArtifact(artifact)) continue;
@@ -1004,13 +1017,13 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
               {
                 name: 'review.json planPath',
                 value: projection.planPath,
-                source: { path: relativeToHub(join(reviewTarget.path, REVIEW_JSON), hub), line: 1, field: 'planPath' },
+                source: { path: relativeToHub(join(reviewTarget.path, REVIEW_DESCRIPTOR_NAME), hub), line: 1, field: 'planPath' },
               },
               {
                 name: 'review.json workspacePath',
                 value: projection.workspacePath,
                 source: {
-                  path: relativeToHub(join(reviewTarget.path, REVIEW_JSON), hub),
+                  path: relativeToHub(join(reviewTarget.path, REVIEW_DESCRIPTOR_NAME), hub),
                   line: 1,
                   field: 'workspacePath',
                 },
@@ -1027,7 +1040,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
               });
             } else {
               warnings.push({
-                path: relativeToHub(join(reviewTarget.path, REVIEW_JSON), hub),
+                path: relativeToHub(join(reviewTarget.path, REVIEW_DESCRIPTOR_NAME), hub),
                 line: null,
                 message: 'Review descriptor names a plan that is not indexed here.',
               });
@@ -1046,7 +1059,7 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
       raw: parsed.archive,
       baseDir: hub,
       mode: 'index',
-      source: { path: INDEX_NAME, line: 1, field: 'Archive' },
+      source: { path: WORKSPACE_INDEX_NAME, line: 1, field: 'Archive' },
     });
   }
 
