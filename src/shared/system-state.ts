@@ -51,7 +51,8 @@ export function detectCodebaseContext(root: string): CodebaseContext {
   let packageManager: CodebaseContext['packageManager'] = 'npm';
   if (existsSync(join(root, 'pnpm-lock.yaml'))) packageManager = 'pnpm';
   else if (existsSync(join(root, 'yarn.lock'))) packageManager = 'yarn';
-  else if (existsSync(join(root, 'bun.lockb')) || existsSync(join(root, 'bun.lock'))) packageManager = 'bun';
+  else if (existsSync(join(root, 'bun.lockb')) || existsSync(join(root, 'bun.lock')))
+    packageManager = 'bun';
 
   let maturity: CodebaseContext['maturity'] = 'greenfield';
   let runtime: CodebaseContext['runtime'] = 'dom';
@@ -62,7 +63,12 @@ export function detectCodebaseContext(root: string): CodebaseContext {
     try {
       const entries = readdirSync(dir, { withFileTypes: true });
       for (const entry of entries) {
-        if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'dist' || entry.name === 'build') {
+        if (
+          entry.name.startsWith('.') ||
+          entry.name === 'node_modules' ||
+          entry.name === 'dist' ||
+          entry.name === 'build'
+        ) {
           continue;
         }
         if (entry.isDirectory()) {
@@ -72,10 +78,20 @@ export function detectCodebaseContext(root: string): CodebaseContext {
           if (styleExtensions.some((ext) => lower.endsWith(ext))) {
             maturity = 'brownfield';
           }
-          if (lower.endsWith('.ts') || lower.endsWith('.js') || lower.endsWith('.tsx') || lower.endsWith('.jsx') || lower.endsWith('.css')) {
+          if (
+            lower.endsWith('.ts') ||
+            lower.endsWith('.js') ||
+            lower.endsWith('.tsx') ||
+            lower.endsWith('.jsx') ||
+            lower.endsWith('.css')
+          ) {
             try {
               const sample = readFileSync(join(dir, entry.name), 'utf8').slice(0, 4000);
-              if (sample.includes(':host') || sample.includes('attachShadow') || sample.includes('ShadowRoot')) {
+              if (
+                sample.includes(':host') ||
+                sample.includes('attachShadow') ||
+                sample.includes('ShadowRoot')
+              ) {
                 runtime = 'shadow-dom';
               }
               if (sample.includes('oklch(') || sample.includes('#') || sample.includes('rgb(')) {

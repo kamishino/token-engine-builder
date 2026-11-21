@@ -401,10 +401,7 @@ const CASES = [
       );
       expectExit(genRes, 0, 'seed generate');
       expectFile(join(dir, 'tokens/primitive/color.tokens.json'), 'seed primitive tokens');
-      expectFile(
-        join(dir, 'tokens/themes/dark/semantic/color.tokens.json'),
-        'seed dark overlay',
-      );
+      expectFile(join(dir, 'tokens/themes/dark/semantic/color.tokens.json'), 'seed dark overlay');
       expectFile(join(dir, 'tokens/.token-engine-tokens-manifest.json'), 'seed manifest');
 
       // 2. audit (read-only)
@@ -421,13 +418,7 @@ const CASES = [
         dir,
       );
       expectExit(buildRes, 0, 'seed build');
-      for (const art of [
-        'tokens.css',
-        'tokens.scss',
-        'theme.css',
-        'components.md',
-        'DESIGN.md',
-      ]) {
+      for (const art of ['tokens.css', 'tokens.scss', 'theme.css', 'components.md', 'DESIGN.md']) {
         expectFile(join(dir, 'build', art), `seed build ${art}`);
       }
       const tokensCss = readFileSync(join(dir, 'build/tokens.css'), 'utf8');
@@ -798,11 +789,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       };
       writeJson(join(dir, 'custom.json'), spec);
 
-      const genRes = runBundled(
-        'generate',
-        ['--spec', 'custom.json', '--out', 'tokens'],
-        dir,
-      );
+      const genRes = runBundled('generate', ['--spec', 'custom.json', '--out', 'tokens'], dir);
       expectExit(genRes, 0, 'custom theme generate');
       expectFile(
         join(dir, 'tokens/themes/midnight/semantic/color.tokens.json'),
@@ -844,11 +831,7 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
 
       // 2. Refuses to bootstrap into an existing tree; --force is not a
       // generate flag, so strict parsing rejects it before any refusal
-      const resRefuse = runBundled(
-        'generate',
-        ['--spec', 'spec.json', '--out', 'tokens'],
-        dir,
-      );
+      const resRefuse = runBundled('generate', ['--spec', 'spec.json', '--out', 'tokens'], dir);
       expectExit(resRefuse, 3, 'generate refuse (no force)');
       expectContains(resRefuse.stderr, 'refusing to bootstrap into non-empty', 'bootstrap refusal');
       const resForce = runBundled(
@@ -1744,7 +1727,12 @@ body { font-family: "Inter", system-ui, sans-serif; border-radius: 8px; }`,
       lightData.semantic.color.text.tertiary.$value = '{color.neutral.200}';
       writeJson(lightFile, lightData);
 
-      const resLow = run('improve-design-system', 'diagnose.mjs', ['--root', '.', '--tokens', 'tokens'], dir);
+      const resLow = run(
+        'improve-design-system',
+        'diagnose.mjs',
+        ['--root', '.', '--tokens', 'tokens'],
+        dir,
+      );
       expectExit(resLow, 0, 'diagnose low contrast');
       const jsonLow = JSON.parse(resLow.stdout);
       const auditFail = jsonLow.findings.find(

@@ -3,9 +3,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { EXIT } from '../src/shared/exit-codes.ts';
-import { checkTokensProvenance, sha256Hex, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
 import { runFigma } from '../src/cli/commands/figma.ts';
+import { EXIT } from '../src/shared/exit-codes.ts';
 import {
   dtcgTokensToFigma,
   exportFigmaVariables,
@@ -15,6 +14,7 @@ import {
   loadTokenTrees,
   toFigmaFile,
 } from '../src/shared/figma.ts';
+import { checkTokensProvenance, sha256Hex, TOKENS_MANIFEST_NAME } from '../src/shared/guard.ts';
 
 test('dtcgTokensToFigma exports dimension objects to FLOAT and returns loss reports', () => {
   const tree = {
@@ -204,7 +204,11 @@ test('runFigma from-figma import writes provenance and enforces --force on exist
 
     assert.equal(runFigma(['--from-figma', figmaJsonPath, '--out', outTokensDir]), EXIT.REFUSAL);
 
-    writeFileSync(join(outTokensDir, 'primitive', 'figma-imported.tokens.json'), 'tampered', 'utf8');
+    writeFileSync(
+      join(outTokensDir, 'primitive', 'figma-imported.tokens.json'),
+      'tampered',
+      'utf8',
+    );
     assert.equal(runFigma(['--from-figma', figmaJsonPath, '--out', outTokensDir]), EXIT.REFUSAL);
 
     assert.equal(runFigma(['--from-figma', figmaJsonPath, '--out', outTokensDir, '--force']), 0);

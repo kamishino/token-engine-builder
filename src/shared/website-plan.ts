@@ -48,7 +48,12 @@ export interface WebsitePlanMetadata extends WebsitePlan {
   planRevision: string;
 }
 
-const EVIDENCE: Record<string, true> = { observed: true, estimated: true, proposed: true, unknown: true };
+const EVIDENCE: Record<string, true> = {
+  observed: true,
+  estimated: true,
+  proposed: true,
+  unknown: true,
+};
 const PAGE_KEYS: Record<string, true> = {
   id: true,
   label: true,
@@ -110,7 +115,11 @@ function expectKeys(
  * Extract the single fenced JSON block from a plan document.
  * Any other fenced block (for example `text`) is ignored.
  */
-export function extractPlanBlock(markdown: string, sourceLabel: string, fail: (reason: string) => never): string {
+export function extractPlanBlock(
+  markdown: string,
+  sourceLabel: string,
+  fail: (reason: string) => never,
+): string {
   const text = markdown.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const lines = text.split('\n');
   const blocks: string[] = [];
@@ -129,18 +138,25 @@ export function extractPlanBlock(markdown: string, sourceLabel: string, fail: (r
   }
   if (current !== null) fail(`${sourceLabel} has an unterminated json block`);
   if (blocks.length === 0) fail(`${sourceLabel} has no fenced json block`);
-  if (blocks.length > 1) fail(`${sourceLabel} has ${blocks.length} fenced json blocks; keep exactly one`);
+  if (blocks.length > 1)
+    fail(`${sourceLabel} has ${blocks.length} fenced json blocks; keep exactly one`);
   return blocks[0] ?? '';
 }
 
-function validatePage(entry: unknown, where: string, fail: (reason: string) => never): WebsitePlanPage {
+function validatePage(
+  entry: unknown,
+  where: string,
+  fail: (reason: string) => never,
+): WebsitePlanPage {
   if (!isObject(entry)) fail(`${where} must be an object`);
   expectKeys(entry, PAGE_KEYS, where, fail);
   if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-  if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+  if (!KEBAB_CASE.test(entry.id))
+    fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
   if (!isText(entry.label)) fail(`page "${entry.id}" requires a non-empty label`);
   if (!isText(entry.type)) fail(`page "${entry.id}" requires a non-empty type`);
-  if (typeof entry.required !== 'boolean') fail(`page "${entry.id}" requires a boolean required flag`);
+  if (typeof entry.required !== 'boolean')
+    fail(`page "${entry.id}" requires a boolean required flag`);
   if (!isText(entry.reason)) fail(`page "${entry.id}" requires a reason`);
   const page: WebsitePlanPage = {
     id: entry.id,
@@ -154,8 +170,10 @@ function validatePage(entry: unknown, where: string, fail: (reason: string) => n
     page.parentId = entry.parentId;
   }
   if (entry.external !== undefined) {
-    if (!isText(entry.external)) fail(`page "${entry.id}" external must be non-empty boundary text`);
-    if (entry.required !== true) fail(`page "${entry.id}" marks an external boundary that is not required`);
+    if (!isText(entry.external))
+      fail(`page "${entry.id}" external must be non-empty boundary text`);
+    if (entry.required !== true)
+      fail(`page "${entry.id}" marks an external boundary that is not required`);
     page.external = entry.external;
   }
   if (entry.evidence !== undefined) {
@@ -180,11 +198,16 @@ function validatePage(entry: unknown, where: string, fail: (reason: string) => n
   return page;
 }
 
-function validateFlow(entry: unknown, where: string, fail: (reason: string) => never): WebsitePlanFlow {
+function validateFlow(
+  entry: unknown,
+  where: string,
+  fail: (reason: string) => never,
+): WebsitePlanFlow {
   if (!isObject(entry)) fail(`${where} must be an object`);
   expectKeys(entry, FLOW_KEYS, where, fail);
   if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-  if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+  if (!KEBAB_CASE.test(entry.id))
+    fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
   if (!isText(entry.label)) fail(`flow "${entry.id}" requires a non-empty label`);
   if (!isText(entry.success)) fail(`flow "${entry.id}" requires a success condition`);
   if (!Array.isArray(entry.pageIds) || entry.pageIds.length === 0)
@@ -203,7 +226,10 @@ function validateFlow(entry: unknown, where: string, fail: (reason: string) => n
     flow.goal = entry.goal;
   }
   if (entry.requiredStates !== undefined) {
-    if (!Array.isArray(entry.requiredStates) || entry.requiredStates.some((state) => !isText(state)))
+    if (
+      !Array.isArray(entry.requiredStates) ||
+      entry.requiredStates.some((state) => !isText(state))
+    )
       fail(`flow "${entry.id}" requiredStates must be an array of non-empty strings`);
     flow.requiredStates = entry.requiredStates as string[];
   }
@@ -218,9 +244,11 @@ function validatePlan(value: unknown, fail: (reason: string) => never): WebsiteP
   if (!isObject(value)) fail('the fenced block must contain a JSON object');
   expectKeys(value, ROOT_KEYS, 'the plan', fail);
   if (value.kind !== 'website-plan') fail('kind must be "website-plan"');
-  if (value.schemaVersion !== 1) fail(`schemaVersion must be 1, got ${JSON.stringify(value.schemaVersion)}`);
+  if (value.schemaVersion !== 1)
+    fail(`schemaVersion must be 1, got ${JSON.stringify(value.schemaVersion)}`);
   if (!isText(value.title)) fail('title must be a non-empty string');
-  if (!Array.isArray(value.pages) || value.pages.length === 0) fail('pages must be a non-empty array');
+  if (!Array.isArray(value.pages) || value.pages.length === 0)
+    fail('pages must be a non-empty array');
   const pages = value.pages.map((page, index) => validatePage(page, `pages[${index}]`, fail));
   const byId = new Map<string, WebsitePlanPage>();
   for (const page of pages) {
@@ -244,7 +272,8 @@ function validatePlan(value: unknown, fail: (reason: string) => never): WebsiteP
   if (!isText(value.entry)) fail('entry must be a page id');
   const entryPage = byId.get(value.entry);
   if (!entryPage) fail(`entry names unknown page "${value.entry}"`);
-  if (entryPage.external !== undefined) fail(`entry page "${entryPage.id}" cannot be an external boundary`);
+  if (entryPage.external !== undefined)
+    fail(`entry page "${entryPage.id}" cannot be an external boundary`);
   if (!Array.isArray(value.flows)) fail('flows must be an array');
   const flows = value.flows.map((flow, index) => validateFlow(flow, `flows[${index}]`, fail));
   const flowIds = new Set<string>();
@@ -266,7 +295,8 @@ function validatePlan(value: unknown, fail: (reason: string) => never): WebsiteP
     if (trialPageIds.includes(pageId)) fail(`duplicate trial page id "${pageId}"`);
     trialPageIds.push(pageId);
   }
-  if (!trialPageIds.includes(entryPage.id)) fail(`trialPageIds must include the entry page "${entryPage.id}"`);
+  if (!trialPageIds.includes(entryPage.id))
+    fail(`trialPageIds must include the entry page "${entryPage.id}"`);
   return {
     kind: 'website-plan',
     schemaVersion: 1,
@@ -311,7 +341,7 @@ export function readWebsitePlan(filePath: string): WebsitePlan {
 export function websitePlanMetadata(plan: WebsitePlan): WebsitePlanMetadata {
   const canonical = JSON.stringify(plan);
   return {
-    ...JSON.parse(canonical) as WebsitePlan,
+    ...(JSON.parse(canonical) as WebsitePlan),
     planRevision: createHash('sha256').update(canonical).digest('hex'),
   };
 }

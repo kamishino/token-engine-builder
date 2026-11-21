@@ -85,7 +85,9 @@ export function tokenThemes(tokensDir: string): string[] {
     for (const child of readdirSync(themeRoot, { withFileTypes: true })) {
       if (!child.isDirectory()) {
         if (child.name.endsWith(THEME_TOKEN_SUFFIX)) {
-          throw new Error(`${rel}/${child.name}: theme tokens belong under semantic/ or component/`);
+          throw new Error(
+            `${rel}/${child.name}: theme tokens belong under semantic/ or component/`,
+          );
         }
         continue;
       }
@@ -215,7 +217,8 @@ export function validateTierDependencies(tokens: ReadonlyMap<string, FlattenedTo
     }
     const targetEntry = tokens.get(target);
     if (targetEntry === undefined) continue;
-    const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : 'semantic';
+    const expected =
+      entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : 'semantic';
     if (targetEntry.tier !== expected) {
       violations.push({
         path,

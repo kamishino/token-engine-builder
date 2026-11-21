@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { GOLD_PAIRS } from '../scripts/sample-css.mjs';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { oklchToHex, parseToOklch } from '../src/shared/colors.ts';
 import { ResolvedDictionary } from '../src/shared/compiler-dictionary.ts';
 import { loadThemeTokens } from '../src/shared/compiler-themes.ts';
-import { runGenerate } from '../src/cli/commands/generate.ts';
 import { profileFileName, UI_PROFILE_IDS } from '../src/shared/profile-registry.ts';
 import { SEMANTIC_ROLE_PATHS } from '../src/shared/roles.ts';
 import { buildUiProfile, renderProfile } from '../src/shared/ui-profiles.ts';
@@ -42,12 +42,7 @@ test('buildUiProfile emits distinct polarized radix blocks for root and dark', a
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     await buildUiProfile('radix', tokensDir, outDir);
     const css = readFileSync(join(outDir, 'radix-theme.css'), 'utf8');
@@ -66,12 +61,7 @@ test('buildUiProfile builds fluent, antd, mui, chakra, and shadcn profiles succe
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     for (const profile of ['fluent', 'antd', 'mui', 'chakra', 'shadcn']) {
       const file = await buildUiProfile(profile, tokensDir, outDir);
@@ -88,12 +78,7 @@ test('renderProfile returns content for all eight profiles without writing files
   const dir = mkdtempSync(join(tmpdir(), 'render-prof-test-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     const lightData = await loadThemeTokens(tokensDir, 'light');
     const darkData = await loadThemeTokens(tokensDir, 'dark');
 

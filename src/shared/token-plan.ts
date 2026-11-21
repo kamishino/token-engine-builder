@@ -184,8 +184,7 @@ export function planTokenFiles(spec: StyleSpec): PlannedTokenFile[] {
     segments: [TOKEN_TIER_DIRS.semantic, 'spacing.tokens.json'],
     note: 'shared layout baseline',
     data: {
-      $description:
-        'Tier 2 — semantic layout roles (shared baseline). Aliases only; generated.',
+      $description: 'Tier 2 — semantic layout roles (shared baseline). Aliases only; generated.',
       layout: lightData['layout'],
     },
   });

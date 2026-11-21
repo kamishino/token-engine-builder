@@ -14,18 +14,34 @@ test('readKamiUiResources loads templates, presentation and vendored bytes', () 
 });
 
 test('readKamiUiResources fails with the missing path', () => {
-  assert.throws(() => readKamiUiResources('/nonexistent-kami-ui-root'), /shared UI resource missing/);
+  assert.throws(
+    () => readKamiUiResources('/nonexistent-kami-ui-root'),
+    /shared UI resource missing/,
+  );
 });
 
 test('renderKamiTemplate escapes text and passes trusted fragments', () => {
-  const out = renderKamiTemplate('<h1>{{text:title}}</h1><div>{{html:body}}</div>', {
-    title: 'A <b>bold</b> & "quoted"',
-  }, { body: '<p>trusted</p>' });
-  assert.equal(out, '<h1>A &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quoted&quot;</h1><div><p>trusted</p></div>');
+  const out = renderKamiTemplate(
+    '<h1>{{text:title}}</h1><div>{{html:body}}</div>',
+    {
+      title: 'A <b>bold</b> & "quoted"',
+    },
+    { body: '<p>trusted</p>' },
+  );
+  assert.equal(
+    out,
+    '<h1>A &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quoted&quot;</h1><div><p>trusted</p></div>',
+  );
 });
 
 test('renderKamiTemplate throws naming unknown markers', () => {
-  assert.throws(() => renderKamiTemplate('{{text:missing}}', {}), /shared UI template marker missing/);
-  assert.throws(() => renderKamiTemplate('{{html:missing}}', {}, {}), /shared UI template marker missing/);
+  assert.throws(
+    () => renderKamiTemplate('{{text:missing}}', {}),
+    /shared UI template marker missing/,
+  );
+  assert.throws(
+    () => renderKamiTemplate('{{html:missing}}', {}, {}),
+    /shared UI template marker missing/,
+  );
   assert.throws(() => renderKamiTemplate('{{bogus:x}}', {}, {}), /\{\{bogus:x\}\}/);
 });

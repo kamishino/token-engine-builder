@@ -186,9 +186,7 @@ export function evaluateAudit(
   const floors = floorTable(minRatio, minApca);
   const discovered = tokenThemes(tokensDir);
   const themes =
-    options.theme === undefined || options.theme === 'all'
-      ? discovered
-      : [options.theme];
+    options.theme === undefined || options.theme === 'all' ? discovered : [options.theme];
   const reports = new Map<string, AuditReport>();
 
   for (const themeName of themes) {

@@ -21,9 +21,7 @@ function stagedPackageRoot() {
 const staged = stagedPackageRoot();
 after(() => rmSync(staged.root, { recursive: true, force: true }));
 
-const PAGES = [
-  { id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' },
-];
+const PAGES = [{ id: 'home', label: 'Home', type: 'landing', required: true, reason: 'Entry' }];
 
 function fixturePlan() {
   const root = mkdtempSync(join(tmpdir(), 'review-rollback-'));
@@ -37,7 +35,11 @@ function fixturePlan() {
     flows: [],
     trialPageIds: ['home'],
   };
-  writeFileSync(planPath, `# Rollback\n\n\`\`\`json\n${JSON.stringify(doc, null, 2)}\n\`\`\`\n`, 'utf8');
+  writeFileSync(
+    planPath,
+    `# Rollback\n\n\`\`\`json\n${JSON.stringify(doc, null, 2)}\n\`\`\`\n`,
+    'utf8',
+  );
   return { root, planPath };
 }
 
@@ -50,7 +52,15 @@ test('a caught publication failure restores owned sources and derived output', a
   });
   const base = `http://127.0.0.1:${new URL('http://127.0.0.1:1').port}`;
   void base;
-  const primitive = join(review.root, 'src', 'styles', 'neutral-light', 'tokens', 'primitive', 'base.tokens.json');
+  const primitive = join(
+    review.root,
+    'src',
+    'styles',
+    'neutral-light',
+    'tokens',
+    'primitive',
+    'base.tokens.json',
+  );
   const publicFile = join(review.root, 'public', 'sitemap.html');
   const descriptor = join(review.root, 'review.json');
   const before = {
@@ -106,9 +116,8 @@ try {
   };
 
   // The request revision must match; read it from a fresh scaffold load.
-  const { loadWorkspace, computeLoadedRevision } = await import(
-    '../src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts'
-  );
+  const { loadWorkspace, computeLoadedRevision } =
+    await import('../src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts');
   const loaded = await loadWorkspace(review.root);
   const run = spawnSync(
     process.execPath,

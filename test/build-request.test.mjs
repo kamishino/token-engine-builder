@@ -55,12 +55,7 @@ test('runBuild supports --theme all, --selector, --package, and emits typed TS/J
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
     const { runGenerate } = await import('../src/cli/commands/generate.ts');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const code = await runBuild([
       '--tokens',
@@ -111,12 +106,7 @@ test('runBuild single theme succeeds from tokens directory outside process.cwd()
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
     const { runGenerate } = await import('../src/cli/commands/generate.ts');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const code = await runBuild([
       '--tokens',
@@ -146,24 +136,28 @@ test('runBuild refuses evidence audited below the explicitly requested policy', 
     runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
 
-    const strict = JSON.parse(
-      readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'),
-    );
+    const strict = JSON.parse(readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'));
     strict.targets = { ...(strict.targets ?? {}), minWcagRatio: 7 };
     const specPath = join(dir, 'strict.tokens.config.json');
     writeFileSync(specPath, JSON.stringify(strict, null, 2), 'utf8');
 
     // A recipe present but not requested must not raise the execution policy.
     writeFileSync(join(dir, 'tokens.config.json'), JSON.stringify(strict, null, 2), 'utf8');
-    assert.equal(
-      await runBuild(['--tokens', tokensDir, '--out', outDir, '--theme', 'all']),
-      0,
-    );
+    assert.equal(await runBuild(['--tokens', tokensDir, '--out', outDir, '--theme', 'all']), 0);
     assert.ok(existsSync(join(outDir, 'tokens.css')));
     rmSync(outDir, { recursive: true, force: true });
 
     assert.equal(
-      await runBuild(['--tokens', tokensDir, '--out', outDir, '--theme', 'all', '--spec', specPath]),
+      await runBuild([
+        '--tokens',
+        tokensDir,
+        '--out',
+        outDir,
+        '--theme',
+        'all',
+        '--spec',
+        specPath,
+      ]),
       EXIT.REFUSAL,
     );
     assert.equal(existsSync(join(outDir, 'tokens.css')), false);

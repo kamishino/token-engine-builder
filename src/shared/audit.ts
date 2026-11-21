@@ -2,6 +2,7 @@
  * audit — Core accessibility and contrast gatekeeper over a 3-tier token tree.
  */
 import { existsSync, readFileSync } from 'node:fs';
+import { resolveAuditPolicy } from './audit-policy.js';
 import {
   computeDeltaScorecard,
   evaluateAudit,
@@ -11,7 +12,6 @@ import {
   type PreAuditBaseline,
 } from './audit-report.js';
 import { EXIT, type ExitCode } from './exit-codes.js';
-import { resolveAuditPolicy } from './audit-policy.js';
 import { removeAuditStamp, writeAuditStamp } from './guard.js';
 import { loadSpecOrError } from './spec.js';
 import { tokensDirNotFound } from './tokens.js';

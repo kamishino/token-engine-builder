@@ -4,11 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { evaluateAudit } from '../src/shared/audit-report.ts';
 import { runAudit } from '../src/cli/commands/audit.ts';
+import { runGenerate } from '../src/cli/commands/generate.ts';
+import { evaluateAudit } from '../src/shared/audit-report.ts';
 import { auditTokens } from '../src/shared/audit.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runGenerate } from '../src/cli/commands/generate.ts';
 import { checkAuditStamp } from '../src/shared/guard.ts';
 
 test('runAudit fails closed on empty tokens directory and writes no stamp', () => {
@@ -62,12 +62,7 @@ test('auditTokens returns a passing report for the generated example tree', () =
   const dir = mkdtempSync(join(tmpdir(), 'audit-pass-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     const result = evaluateAudit(tokensDir, { theme: 'light', minRatio: 4.5, minApca: 60 });
     assert.equal(result.pass, true);
     assert.equal(result.provenance.status, 'clean');
@@ -178,12 +173,7 @@ test('runAudit with --baseline displays before-vs-after delta scorecard', () => 
   const dir = mkdtempSync(join(tmpdir(), 'audit-delta-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const baselinePath = join(dir, '.pre-audit-baseline.json');
     const mockBaseline = {
@@ -261,12 +251,7 @@ test('auditTokens fails with code 4 when non-audit component tokens form an alia
   const dir = mkdtempSync(join(tmpdir(), 'audit-comp-cycle-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     // Introduce a component-only alias cycle
     writeFileSync(
@@ -293,17 +278,10 @@ test('audit stamp records the audited themes and blocks unaudited dark builds', 
   const dir = mkdtempSync(join(tmpdir(), 'audit-coverage-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'light']), 0);
-    const stamp = JSON.parse(
-      readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'),
-    );
+    const stamp = JSON.parse(readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'));
     assert.equal(stamp.version, 2);
     assert.deepEqual(stamp.themes, ['light']);
 
@@ -314,11 +292,12 @@ test('audit stamp records the audited themes and blocks unaudited dark builds', 
       'missing coverage is not a passing stamp',
     );
     assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
-    const covered = JSON.parse(
-      readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'),
-    );
+    const covered = JSON.parse(readFileSync(join(tokensDir, '.token-engine-audit.json'), 'utf8'));
     assert.deepEqual(covered.themes, ['dark', 'high-contrast', 'light']);
-    assert.equal(checkAuditStamp(tokensDir, { themes: ['dark', 'light'], minRatio: 4.5, minApca: 60 }), 'pass');
+    assert.equal(
+      checkAuditStamp(tokensDir, { themes: ['dark', 'light'], minRatio: 4.5, minApca: 60 }),
+      'pass',
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -328,12 +307,7 @@ test('audit --dry-run computes results without creating or removing a stamp', ()
   const dir = mkdtempSync(join(tmpdir(), 'audit-dry-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     assert.equal(runAudit(['--tokens', tokensDir, '--dry-run']), 0);
     assert.equal(existsSync(join(tokensDir, '.token-engine-audit.json')), false);
 
@@ -377,12 +351,7 @@ test('auditTokens without a baseline path never borrows a baseline from the work
       'utf8',
     );
     const tokensDir = join(projectDir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     const prevCwd = process.cwd();
     let captured = '';
     try {
@@ -441,7 +410,10 @@ test('a failed non-dry-run audit invalidates prior same-tree evidence', () => {
     const stampPath = join(tokensDir, '.token-engine-audit.json');
     const passing = readFileSync(stampPath, 'utf8');
 
-    assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all', '--min-ratio', '21']), EXIT.AUDIT);
+    assert.equal(
+      runAudit(['--tokens', tokensDir, '--theme', 'all', '--min-ratio', '21']),
+      EXIT.AUDIT,
+    );
     assert.equal(existsSync(stampPath), false);
 
     assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);

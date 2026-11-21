@@ -160,15 +160,16 @@ export function checkSpecBinding(tokensDir: string, specHash: string): SpecBindi
   return manifest.inputHash === specHash ? 'match' : 'mismatch';
 }
 
-function readStamp(
-  tokensDir: string,
-): {
-  pass?: unknown;
-  treeHash?: unknown;
-  themes?: unknown;
-  minRatio?: unknown;
-  minApca?: unknown;
-} | 'missing' | 'unreadable' {
+function readStamp(tokensDir: string):
+  | {
+      pass?: unknown;
+      treeHash?: unknown;
+      themes?: unknown;
+      minRatio?: unknown;
+      minApca?: unknown;
+    }
+  | 'missing'
+  | 'unreadable' {
   const stampPath = join(tokensDir, AUDIT_STAMP_NAME);
   if (!existsSync(stampPath)) return 'missing';
   try {

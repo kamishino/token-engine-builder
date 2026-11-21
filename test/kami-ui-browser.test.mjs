@@ -92,7 +92,9 @@ test('shared buttons expose every declared variant with native behavior', async 
     const host = document.getElementById('host');
     const button = window.__kamiUi.createUiButton(document, { label: 'Press' });
     let clicks = 0;
-    button.addEventListener('click', () => { clicks += 1; });
+    button.addEventListener('click', () => {
+      clicks += 1;
+    });
     host.appendChild(button);
     button.click();
     button.disabled = true;
@@ -162,7 +164,13 @@ test('shared fields wire labels, help, errors and native states', async (t) => {
 
   const numeric = await page.evaluate(() => {
     const result = window.__kamiUi.createUiField(document, {
-      id: 'radius', label: 'Corner radius', type: 'number', min: 0, max: 12, step: 1, value: 6,
+      id: 'radius',
+      label: 'Corner radius',
+      type: 'number',
+      min: 0,
+      max: 12,
+      step: 1,
+      value: 6,
     });
     document.getElementById('host').appendChild(result.element);
     return { value: result.control.value, min: result.control.min, max: result.control.max };

@@ -66,7 +66,9 @@ test('diagnostic report template escapes project facts and needs no network', ()
   const dir = 'src/shared/templates/diagnostic-report';
   const read = (name) => readFileSync(join(dir, name), 'utf8');
   const evidence = [
-    renderKamiTemplate(read('evidence-line.html'), { line: 'pair <img onerror=alert(1)> at 2.1:1' }),
+    renderKamiTemplate(read('evidence-line.html'), {
+      line: 'pair <img onerror=alert(1)> at 2.1:1',
+    }),
   ].join('');
   const finding = renderKamiTemplate(
     read('finding.html'),

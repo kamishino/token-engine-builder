@@ -9,8 +9,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { aliasTarget, followAliasChain, isAlias } from '../shared/aliases.js';
-import { compileCssDictionary } from '../shared/compiler.js';
 import { tokenValue, type ResolvedToken } from '../shared/compiler-dictionary.js';
+import { compileCssDictionary } from '../shared/compiler.js';
 import { kebabCase } from '../shared/naming.js';
 import {
   deepMerge,
@@ -249,12 +249,21 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
     if (overrideKeys.length > 0) {
       for (const key of overrideKeys) {
         if (!(WORKBENCH_TIERS as readonly string[]).includes(key)) {
-          throw new Error(`${overridesRel}: expected a ${WORKBENCH_TIERS.join('/')} root, found "${key}"`);
+          throw new Error(
+            `${overridesRel}: expected a ${WORKBENCH_TIERS.join('/')} root, found "${key}"`,
+          );
         }
       }
       const overrideLeaves: LeafInfo[] = [];
       for (const key of overrideKeys) {
-        collectLeaves({ [key]: json[key] as JsonObject }, key as WorkbenchTier, overridesRel, '', undefined, overrideLeaves);
+        collectLeaves(
+          { [key]: json[key] as JsonObject },
+          key as WorkbenchTier,
+          overridesRel,
+          '',
+          undefined,
+          overrideLeaves,
+        );
       }
       const effective = new Map(flat);
       for (const leaf of overrideLeaves) {

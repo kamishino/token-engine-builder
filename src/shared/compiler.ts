@@ -9,11 +9,7 @@
  */
 import StyleDictionary from 'style-dictionary';
 import { artifactNames, selectArtifacts } from './artifacts.js';
-import {
-  extractAllTokens,
-  type ResolvedToken,
-  type SdToken,
-} from './compiler-dictionary.js';
+import { extractAllTokens, type ResolvedToken, type SdToken } from './compiler-dictionary.js';
 import { createEngine, engineHooks } from './compiler-engine.js';
 import {
   dimensionPreserveTransform,
@@ -71,8 +67,7 @@ export async function compileCssDictionary(
   const { selector, prefix, cssNames } = options;
   const outputReferences = options.outputReferences ?? true;
   const preserveUnits = options.preserveUnits ?? false;
-  const filterSet =
-    options.filterPaths === undefined ? undefined : new Set(options.filterPaths);
+  const filterSet = options.filterPaths === undefined ? undefined : new Set(options.filterPaths);
   const nameTransform = {
     name: 'workbench/css-name',
     type: 'name' as const,
@@ -122,7 +117,7 @@ export async function compileCssDictionary(
           {
             format: 'token-engine/css-variables',
             filter: filterSet
-              ? ((token: SdToken) => filterSet.has(token.path.join('.'))) as never
+              ? (((token: SdToken) => filterSet.has(token.path.join('.'))) as never)
               : undefined,
             options: { selector, outputReferences, showFileHeader: false },
           },
@@ -150,14 +145,16 @@ export async function buildTokens(options: BuildTokensOptions): Promise<Compiled
   const buildPath = options.outDir.endsWith('/') ? options.outDir : `${options.outDir}/`;
   const sd = createEngine(
     options.tokens,
-    selectArtifacts(options).map(
-      (artifact) => ({
-        destination: artifact.name,
-        format: artifact.format,
-        ...(artifact.options === undefined ? {} : { options: artifact.options(options) }),
-      }),
-    ),
-    { buildPath, ...(options.prefix === undefined ? {} : { prefix: options.prefix }), silent: options.silent },
+    selectArtifacts(options).map((artifact) => ({
+      destination: artifact.name,
+      format: artifact.format,
+      ...(artifact.options === undefined ? {} : { options: artifact.options(options) }),
+    })),
+    {
+      buildPath,
+      ...(options.prefix === undefined ? {} : { prefix: options.prefix }),
+      silent: options.silent,
+    },
   );
   await sd.buildAllPlatforms();
   const artifacts = Object.fromEntries(

@@ -29,3 +29,12 @@ evals/.runs/
 .smoke-run/
 release/
 /release.tmp/
+
+# Pinned upstream vendor files: integrity-hashed by scripts/build-engine.mjs, never reformatted.
+src/shared/templates/kami-ui/vendor/
+
+# HTML template fragments are rendered byte-for-byte into generated documents.
+src/shared/templates/**/*.html
+
+# Standalone diagram exports.
+docs/diagrams/

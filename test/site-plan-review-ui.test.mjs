@@ -15,7 +15,9 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Staged installable package: syncSkillPackages injects the shared UI resources. */
 function stagedPackageRoot() {
   const root = mkdtempSync(join(tmpdir(), 'review-pkg-'));
-  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), ['kami-design-site-plan']);
+  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), [
+    'kami-design-site-plan',
+  ]);
   return { root, packageRoot: join(root, 'stage', 'kami-design-site-plan') };
 }
 
@@ -24,27 +26,114 @@ after(() => rmSync(staged.root, { recursive: true, force: true }));
 const PACKAGE_ROOT = staged.packageRoot;
 
 const PAGES = [
-  { id: 'home', label: 'Home — entry point with a deliberately overlong label that must wrap inside its card', type: 'landing', required: true, reason: 'Entry' },
-  { id: 'branch', label: 'Branch', type: 'listing', parentId: 'home', required: true, reason: 'Groups' },
-  { id: 'leaf-a', label: 'Leaf A', type: 'detail', parentId: 'branch', required: true, reason: 'First child' },
-  { id: 'leaf-b', label: 'Leaf B optional', type: 'detail', parentId: 'branch', required: false, reason: 'Second child' },
-  { id: 'deep-1', label: 'Deep 1', type: 'detail', parentId: 'leaf-a', required: false, reason: 'Depth' },
-  { id: 'deep-2', label: 'Deep 2', type: 'detail', parentId: 'deep-1', required: false, reason: 'Depth' },
-  { id: 'deep-3', label: 'Deep 3', type: 'detail', parentId: 'deep-2', required: false, reason: 'Depth' },
-  { id: 'deep-4', label: 'Deep 4', type: 'detail', parentId: 'deep-3', required: false, reason: 'Depth' },
-  { id: 'outside', label: 'Outside provider with markup-looking <b>label</b> & entities', type: 'external boundary', parentId: 'home', required: true, reason: 'Provider', external: 'Card provider' },
-  { id: 'second', label: 'Second root', type: 'about', required: false, reason: 'Independent peer' },
+  {
+    id: 'home',
+    label: 'Home — entry point with a deliberately overlong label that must wrap inside its card',
+    type: 'landing',
+    required: true,
+    reason: 'Entry',
+  },
+  {
+    id: 'branch',
+    label: 'Branch',
+    type: 'listing',
+    parentId: 'home',
+    required: true,
+    reason: 'Groups',
+  },
+  {
+    id: 'leaf-a',
+    label: 'Leaf A',
+    type: 'detail',
+    parentId: 'branch',
+    required: true,
+    reason: 'First child',
+  },
+  {
+    id: 'leaf-b',
+    label: 'Leaf B optional',
+    type: 'detail',
+    parentId: 'branch',
+    required: false,
+    reason: 'Second child',
+  },
+  {
+    id: 'deep-1',
+    label: 'Deep 1',
+    type: 'detail',
+    parentId: 'leaf-a',
+    required: false,
+    reason: 'Depth',
+  },
+  {
+    id: 'deep-2',
+    label: 'Deep 2',
+    type: 'detail',
+    parentId: 'deep-1',
+    required: false,
+    reason: 'Depth',
+  },
+  {
+    id: 'deep-3',
+    label: 'Deep 3',
+    type: 'detail',
+    parentId: 'deep-2',
+    required: false,
+    reason: 'Depth',
+  },
+  {
+    id: 'deep-4',
+    label: 'Deep 4',
+    type: 'detail',
+    parentId: 'deep-3',
+    required: false,
+    reason: 'Depth',
+  },
+  {
+    id: 'outside',
+    label: 'Outside provider with markup-looking <b>label</b> & entities',
+    type: 'external boundary',
+    parentId: 'home',
+    required: true,
+    reason: 'Provider',
+    external: 'Card provider',
+  },
+  {
+    id: 'second',
+    label: 'Second root',
+    type: 'about',
+    required: false,
+    reason: 'Independent peer',
+  },
 ];
 
 const FLOWS = [
-  { id: 'buy', label: 'Buy', goal: 'Convert', success: 'Paid', pageIds: ['home', 'branch', 'leaf-a', 'home'] },
+  {
+    id: 'buy',
+    label: 'Buy',
+    goal: 'Convert',
+    success: 'Paid',
+    pageIds: ['home', 'branch', 'leaf-a', 'home'],
+  },
 ];
 
 function fixturePlan() {
   const root = mkdtempSync(join(tmpdir(), 'review-ui-plan-'));
-  const doc = { kind: 'website-plan', schemaVersion: 1, title: 'UI proof', entry: 'home', pages: PAGES, flows: FLOWS, trialPageIds: ['home'] };
+  const doc = {
+    kind: 'website-plan',
+    schemaVersion: 1,
+    title: 'UI proof',
+    entry: 'home',
+    pages: PAGES,
+    flows: FLOWS,
+    trialPageIds: ['home'],
+  };
   const planPath = join(root, 'site-plan.md');
-  writeFileSync(planPath, `# UI proof\n\n\`\`\`json\n${JSON.stringify(doc, null, 2)}\n\`\`\`\n`, 'utf8');
+  writeFileSync(
+    planPath,
+    `# UI proof\n\n\`\`\`json\n${JSON.stringify(doc, null, 2)}\n\`\`\`\n`,
+    'utf8',
+  );
   return { root, planPath };
 }
 
@@ -69,19 +158,28 @@ test('review shell has one Header Main Aside Footer landmark and no body overflo
   t.after(() => rmSync(fixture.root, { recursive: true, force: true }));
   const browser = await launch();
   t.after(() => browser.close());
-  for (const viewport of [{ width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 390, height: 844 }]) {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
     const page = await browser.newPage({ viewport });
     await page.goto(pathToFileURL(review.htmlPath).href);
     assert.equal(await page.locator('header.review-header').count(), 1);
     assert.equal(await page.locator('main#review-main').count(), 1);
     assert.equal(await page.locator('aside.review-inspector').count(), 1);
     assert.equal(await page.locator('footer.review-footer').count(), 1);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    );
     assert.ok(overflow, `no body-wide overflow at ${viewport.width}`);
     if (viewport.width > 900) {
       const main = await page.locator('main#review-main').boundingBox();
       const aside = await page.locator('aside.review-inspector').boundingBox();
-      assert.ok(main && aside && aside.x >= main.x + main.width, 'aside is right of main on desktop');
+      assert.ok(
+        main && aside && aside.x >= main.x + main.width,
+        'aside is right of main on desktop',
+      );
     }
     await page.close();
   }
@@ -94,14 +192,23 @@ test('vertical outline indents one step per depth and aligns siblings', async (t
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(pathToFileURL(review.htmlPath).href);
-  const indent = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--review-component-hierarchy-indent').trim());
+  const indent = await page.evaluate(() =>
+    getComputedStyle(document.body).getPropertyValue('--review-component-hierarchy-indent').trim(),
+  );
   assert.equal(indent, '24px');
   const xs = await page.evaluate(() => {
     const at = (id) => {
       const card = document.querySelector(`#app [data-page="${id}"]`);
       return card ? card.getBoundingClientRect().x : -1;
     };
-    return { branch: at('branch'), leafA: at('leaf-a'), leafB: at('leaf-b'), deep4: at('deep-4'), second: at('second'), home: at('home') };
+    return {
+      branch: at('branch'),
+      leafA: at('leaf-a'),
+      leafB: at('leaf-b'),
+      deep4: at('deep-4'),
+      second: at('second'),
+      home: at('home'),
+    };
   });
   assert.ok(xs.branch > xs.home, 'child starts right of parent');
   assert.equal(xs.leafA, xs.leafB, 'siblings share x-start');
@@ -129,13 +236,18 @@ test('horizontal map places children right of parents with orthogonal connectors
     return {
       childRightOfParent: leafA.x >= branch.x + branch.width,
       siblingsOrdered: leafB.y > leafA.y,
-      diagonals: [...document.querySelectorAll('#app .hwires path')].map((p) => p.getAttribute('d')),
+      diagonals: [...document.querySelectorAll('#app .hwires path')].map((p) =>
+        p.getAttribute('d'),
+      ),
     };
   });
   assert.ok(geometry.childRightOfParent, 'child card is right of its parent');
   assert.ok(geometry.siblingsOrdered, 'siblings stay ordered vertically');
   assert.ok(geometry.diagonals.length > 0, 'connectors drawn');
-  assert.ok(geometry.diagonals.every((d) => /^[M\d\s.\-HV]+$/.test(d)), 'orthogonal paths only');
+  assert.ok(
+    geometry.diagonals.every((d) => /^[M\d\s.\-HV]+$/.test(d)),
+    'orthogonal paths only',
+  );
 });
 
 test('selection collapse and orientation survive switches and deep links', async (t) => {
@@ -150,7 +262,9 @@ test('selection collapse and orientation survive switches and deep links', async
   await page.locator('input[name="sitemap-orientation"][value="horizontal"]').check();
   await page.waitForSelector('#app .hmap');
   assert.ok((await page.locator('#app .is-journey').count()) === 0, 'no journey selected yet');
-  const selectedStill = await page.locator('#app [data-page="leaf-a"][aria-current="true"]').count();
+  const selectedStill = await page
+    .locator('#app [data-page="leaf-a"][aria-current="true"]')
+    .count();
   assert.equal(selectedStill, 1, 'selection survives orientation switch');
   await page.goto(`${pathToFileURL(review.htmlPath).href}#page=deep-4`);
   await page.waitForSelector('#app [data-page="deep-4"][aria-current="true"]');
@@ -198,15 +312,27 @@ test('appearance edits validate inline, gate save, and reach computed styles', a
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(pathToFileURL(review.htmlPath).href);
-  const inspectorWidth = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--review-component-shell-inspector-width').trim());
+  const inspectorWidth = await page.evaluate(() =>
+    getComputedStyle(document.body)
+      .getPropertyValue('--review-component-shell-inspector-width')
+      .trim(),
+  );
   assert.equal(inspectorWidth, '336px');
-  const radiusBefore = await page.locator('#app .review-button.secondary').first().evaluate((node) => getComputedStyle(node).borderRadius);
+  const radiusBefore = await page
+    .locator('#app .review-button.secondary')
+    .first()
+    .evaluate((node) => getComputedStyle(node).borderRadius);
   const radiusInput = page.locator('aside details summary:has-text("Appearance")');
   await radiusInput.click();
-  const input = page.locator('#appearance-primitive\\.dimension\\.radius, input[id$="radius"]').first();
+  const input = page
+    .locator('#appearance-primitive\\.dimension\\.radius, input[id$="radius"]')
+    .first();
   await input.fill('0');
   await page.waitForFunction(() => !document.querySelector('#draft-state').hidden);
-  const radiusAfter = await page.locator('#app .review-button.secondary').first().evaluate((node) => getComputedStyle(node).borderRadius);
+  const radiusAfter = await page
+    .locator('#app .review-button.secondary')
+    .first()
+    .evaluate((node) => getComputedStyle(node).borderRadius);
   assert.notEqual(radiusBefore, radiusAfter, 'token override reaches computed styles');
   await input.fill('99');
   await page.waitForSelector('#primitive\\.dimension\\.radius-error:not([hidden])');
@@ -280,7 +406,11 @@ test('live save adopts committed state in place and supports repeated saves', as
   assert.equal(afterFirst.radius, '10px', 'saved token CSS applies immediately');
   assert.equal(afterFirst.inspectorInert, false, 'editing unlocks after save');
   assert.equal(afterFirst.actionsInert, false, 'save actions unlock after save');
-  assert.equal(afterFirst.focus, 'appearance-primitive.dimension.radius', 'editor focus is preserved');
+  assert.equal(
+    afterFirst.focus,
+    'appearance-primitive.dimension.radius',
+    'editor focus is preserved',
+  );
   assert.equal(afterFirst.bannerVisible, false, 'own save is not reported as external conflict');
   assert.equal(afterFirst.busy, false, 'busy state is released');
   assert.match(afterFirst.reviewCss, /--review-primitive-dimension-radius/);
@@ -300,13 +430,10 @@ test('live save adopts committed state in place and supports repeated saves', as
   await input.fill('11');
   await page.waitForFunction(() => !document.querySelector('#draft-state').hidden);
   await page.locator('#action-save').click();
-  await page.waitForFunction(
-    (previous) => {
-      const text = document.querySelector('#save-outcome')?.textContent ?? '';
-      return /Saved/.test(text) && text !== previous;
-    },
-    firstOutcome,
-  );
+  await page.waitForFunction((previous) => {
+    const text = document.querySelector('#save-outcome')?.textContent ?? '';
+    return /Saved/.test(text) && text !== previous;
+  }, firstOutcome);
   const secondValue = await page.evaluate(
     () => document.querySelector('input[id$="radius"]')?.value,
   );
@@ -398,6 +525,8 @@ test('authored document owns the shell and Basecoat tabs drive the views', async
   assert.equal(hash, '#view=journeys');
   // A deep link restores the tab and panel.
   await page.goto(`${pathToFileURL(review.htmlPath).href}#view=types&type=landing`);
-  await page.waitForFunction(() => document.getElementById('tab-types').getAttribute('aria-selected') === 'true');
+  await page.waitForFunction(
+    () => document.getElementById('tab-types').getAttribute('aria-selected') === 'true',
+  );
   assert.equal(await page.locator('#review-panel-types').isVisible(), true);
 });

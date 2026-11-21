@@ -115,8 +115,9 @@ export function createUiField(
 ) {
   if (!FIELD_KINDS.includes(type)) throw new Error(`unsupported field kind: ${type}`);
   if (!id || !label) throw new Error('fields require a caller-supplied id and visible label');
-  const element = requireTemplate(doc, `kami-ui-field-${type}`).content.cloneNode(true)
-    .firstElementChild;
+  const element = requireTemplate(doc, `kami-ui-field-${type}`).content.cloneNode(
+    true,
+  ).firstElementChild;
   element.id = `${id}-field`;
   const labelNode = part(element, 'label');
   labelNode.textContent = `${label}${required ? ' (required)' : ''}`;

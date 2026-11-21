@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { runAudit } from '../src/cli/commands/audit.ts';
 import { runBuild } from '../src/cli/commands/build.ts';
-import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
 import { runGenerate } from '../src/cli/commands/generate.ts';
+import { diagnoseDesignSystem } from '../src/shared/diagnose.ts';
 import { resolveSystemPaths } from '../src/shared/system-state.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';
@@ -123,10 +123,7 @@ test('diagnoseDesignSystem treats a missing recipe over an authored tree as opti
     const buildDir = join(dir, 'build');
     assert.equal(runGenerate(['--spec', exampleSpec, '--out', tokensDir]), 0);
     assert.equal(runAudit(['--tokens', tokensDir, '--theme', 'all']), 0);
-    assert.equal(
-      await runBuild(['--tokens', tokensDir, '--out', buildDir, '--theme', 'all']),
-      0,
-    );
+    assert.equal(await runBuild(['--tokens', tokensDir, '--out', buildDir, '--theme', 'all']), 0);
 
     const paths = resolveSystemPaths(dir, { tokens: tokensDir, build: buildDir });
     const diagnosis = diagnoseDesignSystem(dir, paths);

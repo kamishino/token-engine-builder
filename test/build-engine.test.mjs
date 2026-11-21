@@ -314,7 +314,13 @@ test('syncSkillPackages ships shared UI and protocol to every skill that consume
   try {
     const skillsDir = join(root, 'src', 'skills');
     const distDir = join(root, 'stage');
-    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-guide', 'kami-design-tokens']) {
+    for (const skill of [
+      'kami-design-site-plan',
+      'kami-design-prototype',
+      'kami-design-token-setup',
+      'kami-design-guide',
+      'kami-design-tokens',
+    ]) {
       mkdirSync(join(skillsDir, skill), { recursive: true });
       writeFileSync(join(skillsDir, skill, 'SKILL.md'), `# ${skill}\n`, 'utf8');
     }
@@ -326,18 +332,52 @@ test('syncSkillPackages ships shared UI and protocol to every skill that consume
     mkdirSync(join(sharedTemplates, 'tokens'), { recursive: true });
     writeFileSync(join(sharedTemplates, 'tokens', 'seed.json'), '{}\n', 'utf8');
 
-    syncSkillPackages(skillsDir, distDir, ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-guide', 'kami-design-tokens']);
-    for (const skill of ['kami-design-site-plan', 'kami-design-prototype', 'kami-design-token-setup', 'kami-design-tokens', 'kami-design-guide']) {
+    syncSkillPackages(skillsDir, distDir, [
+      'kami-design-site-plan',
+      'kami-design-prototype',
+      'kami-design-token-setup',
+      'kami-design-guide',
+      'kami-design-tokens',
+    ]);
+    for (const skill of [
+      'kami-design-site-plan',
+      'kami-design-prototype',
+      'kami-design-token-setup',
+      'kami-design-tokens',
+      'kami-design-guide',
+    ]) {
       assert.ok(existsSync(join(distDir, skill, 'templates', 'kami-ui', 'components.html')), skill);
     }
-    assert.ok(existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')));
     assert.ok(
-      existsSync(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui', 'vendor', 'basecoat-1.1.0', 'integrity.json')),
+      existsSync(join(distDir, 'kami-design-guide', 'templates', 'design-workspace', 'entry.md')),
     );
-    assert.deepEqual(validateKamiVendor(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui')), {
-      vendorDir: join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui', 'vendor', 'basecoat-1.1.0'),
-      files: VENDOR_FILES,
-    });
+    assert.ok(
+      existsSync(
+        join(
+          distDir,
+          'kami-design-site-plan',
+          'templates',
+          'kami-ui',
+          'vendor',
+          'basecoat-1.1.0',
+          'integrity.json',
+        ),
+      ),
+    );
+    assert.deepEqual(
+      validateKamiVendor(join(distDir, 'kami-design-site-plan', 'templates', 'kami-ui')),
+      {
+        vendorDir: join(
+          distDir,
+          'kami-design-site-plan',
+          'templates',
+          'kami-ui',
+          'vendor',
+          'basecoat-1.1.0',
+        ),
+        files: VENDOR_FILES,
+      },
+    );
 
     // A single corrupt byte must stop publication before any package is staged.
     const corrupted = mkdtempSync(join(tmpdir(), 'sync-ui-corrupt-'));
@@ -352,13 +392,15 @@ test('syncSkillPackages ships shared UI and protocol to every skill that consume
       const corrupt = writeKamiUiFixture(corruptUi);
       writeFileSync(join(corrupt.vendorDir, 'basecoat.min.js'), 'ui:tampered\n', 'utf8');
       assert.throws(
-        () => syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
+        () =>
+          syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
         /hash mismatch|size mismatch/,
       );
       assert.equal(existsSync(join(corruptDist, 'kami-design-site-plan')), false);
       rmSync(join(corrupt.vendorDir, 'integrity.json'));
       assert.throws(
-        () => syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
+        () =>
+          syncSkillPackages(join(corruptRoot, 'skills'), corruptDist, ['kami-design-site-plan']),
         /integrity unreadable/,
       );
     } finally {

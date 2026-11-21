@@ -105,13 +105,17 @@ function renderRampStep(
   const badges =
     s.semantics.length === 0
       ? ''
-      : renderKamiTemplate(t['badges.html'], {}, {
-          badges: s.semantics
-            .map((sem) =>
-              renderKamiTemplate(t['badge.html'], { full: sem, short: shortSemanticName(sem) }),
-            )
-            .join(''),
-        });
+      : renderKamiTemplate(
+          t['badges.html'],
+          {},
+          {
+            badges: s.semantics
+              .map((sem) =>
+                renderKamiTemplate(t['badge.html'], { full: sem, short: shortSemanticName(sem) }),
+              )
+              .join(''),
+          },
+        );
   return renderKamiTemplate(
     t['ramp-step.html'],
     {
@@ -134,19 +138,23 @@ function renderSemantics(
   if (groups.length === 0) return emptyState(t, 'No semantic color tokens in this theme.');
   return groups
     .map(({ group, roles }) =>
-      renderKamiTemplate(t['semantic-group.html'], { group }, {
-        rows: roles
-          .map((r) =>
-            renderKamiTemplate(t['semantic-row.html'], {
-              swatch: r.value,
-              role: shortSemanticName(r.path),
-              hex: r.hex ?? '—',
-              value: r.value,
-              source: r.source ? `{${r.source}}` : '—',
-            }),
-          )
-          .join(''),
-      }),
+      renderKamiTemplate(
+        t['semantic-group.html'],
+        { group },
+        {
+          rows: roles
+            .map((r) =>
+              renderKamiTemplate(t['semantic-row.html'], {
+                swatch: r.value,
+                role: shortSemanticName(r.path),
+                hex: r.hex ?? '—',
+                value: r.value,
+                source: r.source ? `{${r.source}}` : '—',
+              }),
+            )
+            .join(''),
+        },
+      ),
     )
     .join('');
 }
@@ -158,34 +166,46 @@ export function renderVisualizerHtml(model: VisualizerModel): string {
       ? emptyState(t, 'No color ramp tokens in this theme.')
       : model.ramps
           .map(({ group, steps }) =>
-            renderKamiTemplate(t['ramp-group.html'], { group }, {
-              chips: steps.map((s) => renderRampStep(t, s)).join(''),
-            }),
+            renderKamiTemplate(
+              t['ramp-group.html'],
+              { group },
+              {
+                chips: steps.map((s) => renderRampStep(t, s)).join(''),
+              },
+            ),
           )
           .join('');
   const semanticsHtml = renderSemantics(t, model.semantics);
   const typeStepsHtml =
     model.typography.steps.length === 0
       ? emptyState(t, 'No typography tokens in this theme.')
-      : renderKamiTemplate(t['type-table.html'], {}, {
-          rows: model.typography.steps
-            .map((s) =>
-              renderKamiTemplate(t['type-step.html'], {
-                step: s.step,
-                fontSize: s.fontSize,
-                lineHeight: s.lineHeight ?? 'inherit',
-                lineHeightValue: s.lineHeight ?? '—',
-              }),
-            )
-            .join(''),
-        });
+      : renderKamiTemplate(
+          t['type-table.html'],
+          {},
+          {
+            rows: model.typography.steps
+              .map((s) =>
+                renderKamiTemplate(t['type-step.html'], {
+                  step: s.step,
+                  fontSize: s.fontSize,
+                  lineHeight: s.lineHeight ?? 'inherit',
+                  lineHeightValue: s.lineHeight ?? '—',
+                }),
+              )
+              .join(''),
+          },
+        );
   const weightsHtml =
     model.typography.weights.length > 0
-      ? renderKamiTemplate(t['weights.html'], {}, {
-          weights: model.typography.weights
-            .map((w) => renderKamiTemplate(t['weight.html'], { name: w.name, value: w.value }))
-            .join(''),
-        })
+      ? renderKamiTemplate(
+          t['weights.html'],
+          {},
+          {
+            weights: model.typography.weights
+              .map((w) => renderKamiTemplate(t['weight.html'], { name: w.name, value: w.value }))
+              .join(''),
+          },
+        )
       : '';
   const typographyHtml =
     renderKamiTemplate(t['type-header.html'], { fontFamily: model.typography.fontFamily }) +

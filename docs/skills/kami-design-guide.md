@@ -35,7 +35,7 @@ Ordinary routing needs no engine, build or server. The optional workspace explor
 
 ## Workspace explorer
 
-When you ask to *see* how the skills connect or what the workspace contains, the guide can open a packaged read-only view:
+When you ask to _see_ how the skills connect or what the workspace contains, the guide can open a packaged read-only view:
 
 ```sh
 node <skill-root>/scripts/workspace-view.mjs serve --workspace <hub>

@@ -47,7 +47,8 @@ function doc(block, { crlf = false, bom = false } = {}) {
 function rejects(markdown, pattern) {
   assert.throws(
     () => parseWebsitePlan(markdown, 'plan.md'),
-    (error) => /^Invalid website plan: plan\.md: /.test(error.message) && pattern.test(error.message),
+    (error) =>
+      /^Invalid website plan: plan\.md: /.test(error.message) && pattern.test(error.message),
   );
 }
 
@@ -91,10 +92,7 @@ test('parseWebsitePlan refuses duplicate and malformed ids', () => {
     doc({ ...VALID, pages: [VALID.pages[0], { ...VALID.pages[1], id: 'home' }] }),
     /duplicate page id "home"/,
   );
-  rejects(
-    doc({ ...VALID, pages: [{ ...VALID.pages[0], id: 'Home Page' }] }),
-    /must be kebab-case/,
-  );
+  rejects(doc({ ...VALID, pages: [{ ...VALID.pages[0], id: 'Home Page' }] }), /must be kebab-case/);
   rejects(
     doc({ ...VALID, flows: [VALID.flows[0], { ...VALID.flows[0], label: 'Again' }] }),
     /duplicate flow id "browse"/,
@@ -128,7 +126,10 @@ test('parseWebsitePlan refuses an invalid entry and unknown flow pages', () => {
 
 test('parseWebsitePlan refuses unusable trial sets', () => {
   rejects(doc({ ...VALID, trialPageIds: [] }), /trialPageIds must be a non-empty array/);
-  rejects(doc({ ...VALID, trialPageIds: ['detail'] }), /trialPageIds must include the entry page "home"/);
+  rejects(
+    doc({ ...VALID, trialPageIds: ['detail'] }),
+    /trialPageIds must include the entry page "home"/,
+  );
   rejects(doc({ ...VALID, trialPageIds: ['home', 'home'] }), /duplicate trial page id "home"/);
   rejects(doc({ ...VALID, trialPageIds: ['home', 'ghost'] }), /names unknown page "ghost"/);
 });

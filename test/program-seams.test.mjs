@@ -21,7 +21,10 @@ const engineEntry = join(repoRoot, 'src', 'cli', 'index.ts');
 test('isMainModule identifies only the exact executing module', () => {
   assert.equal(isMainModule(import.meta.url), true);
   assert.equal(isMainModule('file:///nonexistent/target.ts'), false);
-  assert.equal(isMainModule(pathToFileURL(join(repoRoot, 'src', 'shared', 'paths.ts')).href), false);
+  assert.equal(
+    isMainModule(pathToFileURL(join(repoRoot, 'src', 'shared', 'paths.ts')).href),
+    false,
+  );
 });
 
 test('helper import from a similarly named consumer never runs the CLI', () => {
@@ -39,9 +42,19 @@ test('helper import from a similarly named consumer never runs the CLI', () => {
         ].join('\n'),
         'utf8',
       );
-      const run = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--import', pathToFileURL(join(repoRoot, 'test', 'loader.mjs')).href, consumer], {
-        encoding: 'utf8',
-      });
+      const run = spawnSync(
+        process.execPath,
+        [
+          '--experimental-strip-types',
+          '--no-warnings',
+          '--import',
+          pathToFileURL(join(repoRoot, 'test', 'loader.mjs')).href,
+          consumer,
+        ],
+        {
+          encoding: 'utf8',
+        },
+      );
       assert.equal(run.status, 0, `${name} exit: ${run.stderr}`);
       assert.match(run.stdout.trim(), /^SENTINEL \d+$/, `${name} stdout: ${run.stdout}`);
       assert.equal(run.stdout.includes('Usage: token-engine'), false, `${name} ran the CLI`);
@@ -54,7 +67,14 @@ test('helper import from a similarly named consumer never runs the CLI', () => {
 test('direct source execution still dispatches help', () => {
   const run = spawnSync(
     process.execPath,
-    ['--experimental-strip-types', '--no-warnings', '--import', pathToFileURL(join(repoRoot, 'test', 'loader.mjs')).href, engineEntry, '--help'],
+    [
+      '--experimental-strip-types',
+      '--no-warnings',
+      '--import',
+      pathToFileURL(join(repoRoot, 'test', 'loader.mjs')).href,
+      engineEntry,
+      '--help',
+    ],
     { encoding: 'utf8' },
   );
   assert.equal(run.status, 0, run.stderr);

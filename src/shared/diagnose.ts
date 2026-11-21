@@ -1,10 +1,6 @@
 import { planNextActions } from './diagnose-actions.js';
 import { collectFindings } from './diagnose-findings.js';
-import {
-  inspectSystem,
-  type SystemPaths,
-  type SystemState,
-} from './system-state.js';
+import { inspectSystem, type SystemPaths, type SystemState } from './system-state.js';
 import type { ContrastResult } from './types.js';
 
 export interface Finding {

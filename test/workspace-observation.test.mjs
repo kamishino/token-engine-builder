@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { readWorkspaceObservation } from '../src/skills/kami-design-guide/scripts/lib/workspace-observation.ts';
 import { parseWebsitePlan, websitePlanMetadata } from '../src/shared/website-plan.ts';
+import { readWorkspaceObservation } from '../src/skills/kami-design-guide/scripts/lib/workspace-observation.ts';
 
 const PLAN = {
   kind: 'website-plan',
@@ -130,11 +130,10 @@ test('legacy index resolves once, keeps bindings separate and leaks no plan pros
     assert.ok(!serialized.includes('SECRET-REASON-TEXT'));
     assert.ok(!serialized.includes('SECRET-CONTENT-TEXT'));
     assert.ok(!('approved' in observation));
-    assert.deepEqual(observation.applicationFields.map((field) => field.name), [
-      'Status',
-      'Managed token tree',
-      'Compiler of record',
-    ]);
+    assert.deepEqual(
+      observation.applicationFields.map((field) => field.name),
+      ['Status', 'Managed token tree', 'Compiler of record'],
+    );
     assert.equal(
       observation.artifacts.some((artifact) => artifact.kind === 'application-path'),
       false,
@@ -142,7 +141,9 @@ test('legacy index resolves once, keeps bindings separate and leaks no plan pros
 
     const plan = observation.artifacts.find((artifact) => artifact.kind === 'plan');
     assert.ok(plan, 'indexed plan is observed');
-    const expectedRevision = websitePlanMetadata(parseWebsitePlan(planMarkdown(), 'site.md')).planRevision;
+    const expectedRevision = websitePlanMetadata(
+      parseWebsitePlan(planMarkdown(), 'site.md'),
+    ).planRevision;
     assert.equal(plan.planRevision, expectedRevision);
     assert.equal(plan.recordedStatus, 'confirmed for the sample');
     assert.equal(plan.existence, 'present');
@@ -151,11 +152,14 @@ test('legacy index resolves once, keeps bindings separate and leaks no plan pros
       (artifact) => artifact.kind === 'prototype-source' && artifact.recordedPath.includes('demo'),
     );
     const singleSource = observation.artifacts.find(
-      (artifact) => artifact.kind === 'prototype-source' && artifact.recordedPath.includes('single'),
+      (artifact) =>
+        artifact.kind === 'prototype-source' && artifact.recordedPath.includes('single'),
     );
     assert.ok(demoSource && singleSource);
 
-    const associated = observation.relations.filter((relation) => relation.kind === 'associated-plan');
+    const associated = observation.relations.filter(
+      (relation) => relation.kind === 'associated-plan',
+    );
     assert.equal(associated.length, 1);
     assert.equal(associated[0].to, demoSource.id);
     assert.equal(
@@ -175,7 +179,8 @@ test('legacy index resolves once, keeps bindings separate and leaks no plan pros
     assert.ok(record.recordedFields.some((field) => field.name === 'Structural approval'));
     assert.equal(
       observation.artifacts.some(
-        (artifact) => artifact.kind === 'prototype-output' && artifact.recordedPath.includes('demo'),
+        (artifact) =>
+          artifact.kind === 'prototype-output' && artifact.recordedPath.includes('demo'),
       ),
       true,
     );
@@ -311,7 +316,10 @@ test('fenced examples are ignored and an index symlink is refused', (t) => {
       ].join('\n'),
     );
     const observation = readWorkspaceObservation(hub);
-    assert.equal(observation.artifacts.some((artifact) => artifact.label === 'fake'), false);
+    assert.equal(
+      observation.artifacts.some((artifact) => artifact.label === 'fake'),
+      false,
+    );
     assert.equal(observation.artifacts.filter((artifact) => artifact.kind === 'plan').length, 0);
 
     const linked = join(root, '.kami-design-link');

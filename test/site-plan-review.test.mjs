@@ -20,7 +20,17 @@ import {
 } from '../src/skills/kami-design-site-plan/scripts/lib/review.ts';
 
 const reviewDocument = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'skills', 'kami-design-site-plan', 'assets', 'sitemap-review', 'workspace', 'review-document.html'),
+  join(
+    dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'src',
+    'skills',
+    'kami-design-site-plan',
+    'assets',
+    'sitemap-review',
+    'workspace',
+    'review-document.html',
+  ),
   'utf8',
 );
 
@@ -336,8 +346,14 @@ test('renderSitemapHtml embeds shells, token css, and revisioned data without ab
   assert.ok(html.includes('id="review-panel-types"'));
   assert.ok(html.includes('id="review-panel-journeys"'));
   assert.ok(html.includes('id="action-save"'));
-  assert.ok(html.includes('<div class="review-actions" id="actions-live" hidden>'), 'snapshot hides live actions');
-  assert.ok(html.includes('<div class="review-actions" id="actions-snapshot">'), 'snapshot shows offline actions');
+  assert.ok(
+    html.includes('<div class="review-actions" id="actions-live" hidden>'),
+    'snapshot hides live actions',
+  );
+  assert.ok(
+    html.includes('<div class="review-actions" id="actions-snapshot">'),
+    'snapshot shows offline actions',
+  );
   const live = renderSitemapHtml({
     plan,
     sourceRef: '../plan.md',

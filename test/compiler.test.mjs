@@ -3,15 +3,15 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import { verifyGeneratedFiles } from '../src/shared/build-verify.ts';
-import { buildTokens, compileCssDictionary } from '../src/shared/compiler.ts';
 import { ResolvedDictionary } from '../src/shared/compiler-dictionary.ts';
 import {
   buildMultiThemeTokens,
   loadThemeTokens,
   themeSelector,
 } from '../src/shared/compiler-themes.ts';
-import { runGenerate } from '../src/cli/commands/generate.ts';
+import { buildTokens, compileCssDictionary } from '../src/shared/compiler.ts';
 import { loadTokenTree } from '../src/shared/tokens.ts';
 
 test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visualizer', async () => {
@@ -19,12 +19,7 @@ test('buildTokens compiles DTCG tokens to CSS, Tailwind @theme, docs, and visual
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const tokens = loadTokenTree(tokensDir, { theme: 'light' }).merged;
 
@@ -80,12 +75,7 @@ test('buildTokens supports custom CSS selector scoping', async () => {
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const tokens = loadTokenTree(tokensDir, { theme: 'light' }).merged;
 
@@ -120,12 +110,7 @@ test('buildMultiThemeTokens emits consolidated CSS and per-theme files', async (
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     const emitted = await buildMultiThemeTokens({
       tokensDir,
@@ -178,12 +163,7 @@ test('buildTokens fails closed when required token is missing', async () => {
   try {
     const tokensDir = join(dir, 'tokens');
     const outDir = join(dir, 'out');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
 
     rmSync(join(tokensDir, 'primitive', 'radius.tokens.json'));
 
@@ -206,12 +186,7 @@ test('loadThemeTokens fails closed on a missing theme', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'theme-missing-'));
   try {
     const tokensDir = join(dir, 'tokens');
-    runGenerate([
-      '--spec',
-      'src/shared/assets/tokens.config.example.json',
-      '--out',
-      tokensDir,
-    ]);
+    runGenerate(['--spec', 'src/shared/assets/tokens.config.example.json', '--out', tokensDir]);
     await assert.rejects(() => loadThemeTokens(tokensDir, 'nope'), /theme "nope" not found/);
   } finally {
     rmSync(dir, { recursive: true, force: true });

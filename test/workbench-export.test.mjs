@@ -3,8 +3,8 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -12,8 +12,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { exportWorkbenchPreview } from '../src/workbench/workbench-export.ts';
 import { buildWorkbench } from '../src/workbench/workbench-build.ts';
+import { exportWorkbenchPreview } from '../src/workbench/workbench-export.ts';
 
 function write(file, content) {
   mkdirSync(dirname(file), { recursive: true });
@@ -29,7 +29,8 @@ function makeOutput(root, extra = {}) {
     'assets/icons/logo.svg': '<svg/>\n',
     ...extra,
   };
-  for (const [rel, content] of Object.entries(files)) write(join(root, 'public', ...rel.split('/')), content);
+  for (const [rel, content] of Object.entries(files))
+    write(join(root, 'public', ...rel.split('/')), content);
   const inventory = [...Object.keys(files), '.workbench-output.json'].sort();
   write(
     join(root, 'public', '.workbench-output.json'),
@@ -83,7 +84,12 @@ test('export accepts a safe workspace child and refuses repeat or unsafe destina
     );
     assert.equal(readFileSync(join(out, 'preview.html'), 'utf8'), 'preview\n');
 
-    for (const unsafe of [root, join(root, 'src', 'client'), join(root, 'public', 'client'), dirname(root)]) {
+    for (const unsafe of [
+      root,
+      join(root, 'src', 'client'),
+      join(root, 'public', 'client'),
+      dirname(root),
+    ]) {
       assert.throws(
         () => exportWorkbenchPreview({ root, out: unsafe, skillRoot: skillRoot() }),
         (error) => error.code === 3,
@@ -92,7 +98,11 @@ test('export accepts a safe workspace child and refuses repeat or unsafe destina
     }
     const empty = join(parent, 'empty');
     mkdirSync(empty);
-    assert.ok(exportWorkbenchPreview({ root, out: empty, skillRoot: skillRoot() }).files.includes('index.html'));
+    assert.ok(
+      exportWorkbenchPreview({ root, out: empty, skillRoot: skillRoot() }).files.includes(
+        'index.html',
+      ),
+    );
 
     const file = join(parent, 'file.txt');
     writeFileSync(file, 'x');
@@ -144,7 +154,8 @@ test('export refuses invalid ownership and unexpected output entries', () => {
 
     const missing = join(parent, 'no-public');
     assert.throws(
-      () => exportWorkbenchPreview({ root: missing, out: join(parent, 'x'), skillRoot: skillRoot() }),
+      () =>
+        exportWorkbenchPreview({ root: missing, out: join(parent, 'x'), skillRoot: skillRoot() }),
       (error) => error.code === 2 && /build/.test(error.message),
     );
   } finally {
@@ -160,19 +171,34 @@ test('export needs no toolchain and leaves no staging behind', async () => {
       write(
         join(root, `src/tokens/${namespace}/primitive.tokens.json`),
         JSON.stringify({
-          primitive: { $type: 'color', bg: { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } } },
+          primitive: {
+            $type: 'color',
+            bg: { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } },
+          },
         }),
       );
       write(
         join(root, `src/tokens/${namespace}/semantic.tokens.json`),
         JSON.stringify({ semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } } }),
       );
-      write(join(root, `src/tokens/${namespace}/component.tokens.json`), JSON.stringify({ component: {} }));
+      write(
+        join(root, `src/tokens/${namespace}/component.tokens.json`),
+        JSON.stringify({ component: {} }),
+      );
     }
-    write(join(root, 'src/index.html'), '<!doctype html><html data-workbench-view="catalog"></html>\n');
-    write(join(root, 'src/preview.html'), '<!doctype html><html data-workbench-view="preview"></html>\n');
+    write(
+      join(root, 'src/index.html'),
+      '<!doctype html><html data-workbench-view="catalog"></html>\n',
+    );
+    write(
+      join(root, 'src/preview.html'),
+      '<!doctype html><html data-workbench-view="preview"></html>\n',
+    );
     write(join(root, 'src/styles/main.css'), 'body{margin:0}\n');
-    write(join(root, 'src/components/main.js'), "import 'virtual:workbench-tokens.css';\nexport const v = 1;\n");
+    write(
+      join(root, 'src/components/main.js'),
+      "import 'virtual:workbench-tokens.css';\nexport const v = 1;\n",
+    );
     await buildWorkbench({ root, toolchain: process.cwd() });
     const out = join(parent, 'client');
     const result = exportWorkbenchPreview({ root, out, skillRoot: skillRoot() });

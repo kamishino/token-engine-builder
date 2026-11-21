@@ -1,7 +1,7 @@
 /* global document: readonly, window: readonly */
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import test, { after } from 'node:test';
@@ -21,11 +21,23 @@ function writeText(root, rel, content) {
 function makeWorkspace() {
   const root = mkdtempSync(join(tmpdir(), 'website-route-'));
   for (const ns of ['sandbox', 'shell']) {
-    writeText(root, `src/tokens/${ns}/primitive.tokens.json`, JSON.stringify({ primitive: { $type: 'color', bg: { $value: COLOR } } }));
-    writeText(root, `src/tokens/${ns}/semantic.tokens.json`, JSON.stringify({ semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } } }));
+    writeText(
+      root,
+      `src/tokens/${ns}/primitive.tokens.json`,
+      JSON.stringify({ primitive: { $type: 'color', bg: { $value: COLOR } } }),
+    );
+    writeText(
+      root,
+      `src/tokens/${ns}/semantic.tokens.json`,
+      JSON.stringify({ semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } } }),
+    );
     writeText(root, `src/tokens/${ns}/component.tokens.json`, JSON.stringify({ component: {} }));
   }
-  writeText(root, 'src/index.html', '<!doctype html><html data-workbench-view="catalog"><body></body></html>\n');
+  writeText(
+    root,
+    'src/index.html',
+    '<!doctype html><html data-workbench-view="catalog"><body></body></html>\n',
+  );
   writeText(
     root,
     'src/preview.html',
@@ -34,7 +46,16 @@ function makeWorkspace() {
   writeText(root, 'src/styles/main.css', 'body { margin: 0; }\n');
   mkdirSync(join(root, 'src', 'components'), { recursive: true });
   copyFileSync(
-    join(repoRoot, 'src', 'skills', 'kami-design-prototype', 'assets', 'scaffold', 'components', 'website.js'),
+    join(
+      repoRoot,
+      'src',
+      'skills',
+      'kami-design-prototype',
+      'assets',
+      'scaffold',
+      'components',
+      'website.js',
+    ),
     join(root, 'src', 'components', 'website.js'),
   );
   writeText(
@@ -48,7 +69,7 @@ function makeWorkspace() {
       'export const website = bindWebsitePlan(sitePlan, {',
       "  stage: 'style-trial',",
       '  renderers: {',
-      "    home: () => ({ destroy() {} }),",
+      '    home: () => ({ destroy() {} }),',
       '  },',
       '});',
       "if (document.getElementById('preview-root')) {",
@@ -71,12 +92,21 @@ function writePlan(root) {
     flows: [],
     trialPageIds: ['home'],
   };
-  writeText(root, 'design/site-plan.md', `# Plan\n\n\`\`\`json\n${JSON.stringify(plan, null, 2)}\n\`\`\`\n`);
+  writeText(
+    root,
+    'design/site-plan.md',
+    `# Plan\n\n\`\`\`json\n${JSON.stringify(plan, null, 2)}\n\`\`\`\n`,
+  );
   return planPath;
 }
 
 function servePublic(dir) {
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+  const types = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+  };
   const server = createServer((req, res) => {
     const raw = (req.url ?? '/').split('?')[0];
     const rel = raw === '/' ? '/preview.html' : raw;

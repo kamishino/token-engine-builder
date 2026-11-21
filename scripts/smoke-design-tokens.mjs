@@ -323,7 +323,10 @@ try {
       { cwd: setupTempDir, stdio: 'pipe' },
     );
 
-    assert(existsSync(join(setupTempDir, 'tokens/.token-engine-audit.json')), 'sync writes audit stamp');
+    assert(
+      existsSync(join(setupTempDir, 'tokens/.token-engine-audit.json')),
+      'sync writes audit stamp',
+    );
     const stamp = JSON.parse(
       readFileSync(join(setupTempDir, 'tokens/.token-engine-audit.json'), 'utf8'),
     );
@@ -368,17 +371,44 @@ try {
     assert(/\$spacing-4: 16px;/.test(scss), 'Sass bridge keeps authored px units');
 
     // 5. A second build with --force is repeatable
-    execFileSync(process.execPath, [projectCli, 'sync', '--root', '.', '--tokens', 'tokens', '--out', 'build', '--theme', 'all', '--force'], {
-      cwd: setupTempDir,
-      stdio: 'pipe',
-    });
+    execFileSync(
+      process.execPath,
+      [
+        projectCli,
+        'sync',
+        '--root',
+        '.',
+        '--tokens',
+        'tokens',
+        '--out',
+        'build',
+        '--theme',
+        'all',
+        '--force',
+      ],
+      {
+        cwd: setupTempDir,
+        stdio: 'pipe',
+      },
+    );
 
     // Phase 6: Visual Proof through the project-local engine, from outside
     // the builder and without access to sibling skill packages.
     console.log('\n[Phase 6] Project-local Engine Visual Proof');
     execFileSync(
       process.execPath,
-      [projectCli, 'build', '--tokens', 'tokens', '--out', 'build/engine', '--theme', 'all', '--visualizer', '--force'],
+      [
+        projectCli,
+        'build',
+        '--tokens',
+        'tokens',
+        '--out',
+        'build/engine',
+        '--theme',
+        'all',
+        '--visualizer',
+        '--force',
+      ],
       { cwd: setupTempDir, stdio: 'pipe' },
     );
     const visPath = join(setupTempDir, 'build/engine/visualizer.html');

@@ -3,12 +3,17 @@ import test from 'node:test';
 import { oklchToHex, parseToOklch } from '../src/shared/colors.ts';
 import { buildVisualizerModel } from '../src/shared/compiler-visualizer.ts';
 import { renderVisualizerHtml } from '../src/shared/visualizer.ts';
+
 test('buildVisualizerModel constructs ramps and cssVars from dictionary', () => {
   const model = buildVisualizerModel(
     {
       allTokens: [
         { name: 'primary-500', path: ['color', 'brand', '500'], $value: 'oklch(60% 0.15 250)' },
-        { name: 'danger-500', path: ['color', 'feedback', 'danger', '500'], $value: 'oklch(52% 0.22 25)' },
+        {
+          name: 'danger-500',
+          path: ['color', 'feedback', 'danger', '500'],
+          $value: 'oklch(52% 0.22 25)',
+        },
         {
           name: 'action-primary',
           path: ['semantic', 'color', 'action', 'primary'],
@@ -140,8 +145,15 @@ test('renderVisualizerHtml embeds the model values in the document', () => {
     semantics: [],
     typography: { fontFamily: 'sans-serif', steps: [], weights: [] },
     cssVars: {
-      bg: '#ffffff', surface: '#f8fafc', text: '#111827', textMuted: '#6b7280',
-      primary: '#2563eb', primaryText: '#ffffff', border: '#e5e7eb', radius: '8px', font: 'sans-serif',
+      bg: '#ffffff',
+      surface: '#f8fafc',
+      text: '#111827',
+      textMuted: '#6b7280',
+      primary: '#2563eb',
+      primaryText: '#ffffff',
+      border: '#e5e7eb',
+      radius: '8px',
+      font: 'sans-serif',
     },
   });
   assert.ok(tricky.includes('Tricky &lt;b&gt;Brand&lt;/b&gt;'));

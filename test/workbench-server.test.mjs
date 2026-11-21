@@ -14,8 +14,8 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { startWorkbenchServer } from '../src/workbench/workbench-server.ts';
 import { buildWorkbench, validateWorkbenchOutput } from '../src/workbench/workbench-build.ts';
+import { startWorkbenchServer } from '../src/workbench/workbench-server.ts';
 
 const OUTPUT_FILES = ['index.html', 'preview.html', 'build/workbench.js', 'build/workbench.css'];
 
@@ -27,7 +27,8 @@ function write(file, content) {
 /** A marker-valid published tree without building anything. */
 function makeOutput(root, extra = {}) {
   const files = { ...Object.fromEntries(OUTPUT_FILES.map((f) => [f, `${f}\n`])), ...extra };
-  for (const [rel, content] of Object.entries(files)) write(join(root, 'public', ...rel.split('/')), content);
+  for (const [rel, content] of Object.entries(files))
+    write(join(root, 'public', ...rel.split('/')), content);
   const inventory = [...Object.keys(files), '.workbench-output.json'].sort();
   write(
     join(root, 'public', '.workbench-output.json'),
@@ -42,9 +43,17 @@ function portOf(server) {
 }
 
 async function get(server, path, init) {
-  const response = await fetch(`${server.url.replace(/\/$/, '')}${path}`, { redirect: 'manual', ...init });
+  const response = await fetch(`${server.url.replace(/\/$/, '')}${path}`, {
+    redirect: 'manual',
+    ...init,
+  });
   const body = Buffer.from(await response.arrayBuffer());
-  return { status: response.status, type: response.headers.get('content-type'), body, headers: response.headers };
+  return {
+    status: response.status,
+    type: response.headers.get('content-type'),
+    body,
+    headers: response.headers,
+  };
 }
 
 function rawGet(port, rawPath) {
@@ -57,9 +66,7 @@ function rawGet(port, rawPath) {
     });
     socket.on('end', () => resolve(data));
     socket.on('error', reject);
-    socket.write(
-      `GET ${rawPath} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`,
-    );
+    socket.write(`GET ${rawPath} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`);
   });
 }
 
@@ -82,7 +89,12 @@ test('preview surface exposes only the Preview payload', async () => {
     assert.equal(script.status, 200);
     assert.equal(script.type, 'text/javascript; charset=utf-8');
 
-    for (const path of ['/index.html', '/.workbench-output.json', '/components/main.js', '/nope.png']) {
+    for (const path of [
+      '/index.html',
+      '/.workbench-output.json',
+      '/components/main.js',
+      '/nope.png',
+    ]) {
       const denied = await get(server, path);
       assert.equal(denied.status, 404, path);
       assert.equal(denied.body.toString(), 'Not Found\n');
@@ -188,23 +200,47 @@ test('a real rebuild refreshes the same origin and an occupied port fails', asyn
   const root = mkdtempSync(join(tmpdir(), 'workbench-server-build-'));
   try {
     for (const namespace of ['sandbox', 'shell']) {
-      write(join(root, `src/tokens/${namespace}/primitive.tokens.json`),
-        JSON.stringify({ primitive: { $type: 'color', bg: { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } } } }));
-      write(join(root, `src/tokens/${namespace}/semantic.tokens.json`),
-        JSON.stringify({ semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } } }));
-      write(join(root, `src/tokens/${namespace}/component.tokens.json`), JSON.stringify({ component: {} }));
+      write(
+        join(root, `src/tokens/${namespace}/primitive.tokens.json`),
+        JSON.stringify({
+          primitive: {
+            $type: 'color',
+            bg: { $value: { colorSpace: 'oklch', components: [0.6, 0.15, 250] } },
+          },
+        }),
+      );
+      write(
+        join(root, `src/tokens/${namespace}/semantic.tokens.json`),
+        JSON.stringify({ semantic: { $type: 'color', surface: { $value: '{primitive.bg}' } } }),
+      );
+      write(
+        join(root, `src/tokens/${namespace}/component.tokens.json`),
+        JSON.stringify({ component: {} }),
+      );
     }
-    write(join(root, 'src/index.html'), '<!doctype html><html data-workbench-view="catalog"></html>\n');
-    write(join(root, 'src/preview.html'), '<!doctype html><html data-workbench-view="preview"></html>\n');
+    write(
+      join(root, 'src/index.html'),
+      '<!doctype html><html data-workbench-view="catalog"></html>\n',
+    );
+    write(
+      join(root, 'src/preview.html'),
+      '<!doctype html><html data-workbench-view="preview"></html>\n',
+    );
     write(join(root, 'src/styles/main.css'), 'body{margin:0}\n');
-    write(join(root, 'src/components/main.js'), "import 'virtual:workbench-tokens.css';\nexport const v = 'one';\n");
+    write(
+      join(root, 'src/components/main.js'),
+      "import 'virtual:workbench-tokens.css';\nexport const v = 'one';\n",
+    );
     await buildWorkbench({ root, toolchain: repo });
     const server = await startWorkbenchServer({ root, surface: 'preview' });
     try {
       const first = (await get(server, '/build/workbench.js')).body.toString();
       assert.match(first, /one/);
 
-      write(join(root, 'src/components/main.js'), "import 'virtual:workbench-tokens.css';\nexport const v = 'two';\n");
+      write(
+        join(root, 'src/components/main.js'),
+        "import 'virtual:workbench-tokens.css';\nexport const v = 'two';\n",
+      );
       await buildWorkbench({ root, toolchain: repo });
       const second = (await get(server, '/build/workbench.js')).body.toString();
       assert.match(second, /two/);

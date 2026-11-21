@@ -7,6 +7,7 @@
  * toolchain (explicit `--toolchain` or a workspace/ancestor `node_modules`);
  * a missing or unsupported toolchain is a prerequisite error, never an install.
  */
+import { spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
@@ -19,7 +20,6 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -401,10 +401,7 @@ export function resolveTypeScriptCompiler(
  * managed once it owns `src/project/`; legacy workspaces keep their Vite-only
  * behavior. Diagnostics fail the build before anything is staged or published.
  */
-export function checkManagedProjectTypes(
-  srcDir: string,
-  toolchain: ResolvedViteToolchain,
-): void {
+export function checkManagedProjectTypes(srcDir: string, toolchain: ResolvedViteToolchain): void {
   const projectDir = join(srcDir, 'project');
   const isManaged = (): boolean => {
     try {

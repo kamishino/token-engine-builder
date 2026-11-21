@@ -119,7 +119,10 @@ test('audit stamp write, check, and computeTreeHash cycle cleanly', () => {
     writeAuditStamp(dir, { minRatio: 4.5, minApca: 60, themes: ['light'] });
     assert.equal(checkAuditStamp(dir, { themes: [], minRatio: 4.5, minApca: 60 }), 'pass');
     assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 4.5, minApca: 60 }), 'pass');
-    assert.equal(checkAuditStamp(dir, { themes: ['light', 'dark'], minRatio: 4.5, minApca: 60 }), 'fail');
+    assert.equal(
+      checkAuditStamp(dir, { themes: ['light', 'dark'], minRatio: 4.5, minApca: 60 }),
+      'fail',
+    );
 
     // Modifying tokens invalidates stamp
     writeFileSync(join(dir, 'test.tokens.json'), '{"token":2}', 'utf8');
@@ -227,7 +230,13 @@ test('audit stamp requires recorded floors to dominate the requested policy', ()
     // A stamp predating floor recording fails closed rather than guessing.
     writeFileSync(
       join(dir, '.token-engine-audit.json'),
-      JSON.stringify({ version: 2, pass: true, at: 1, treeHash: computeTreeHash(dir), themes: ['light'] }),
+      JSON.stringify({
+        version: 2,
+        pass: true,
+        at: 1,
+        treeHash: computeTreeHash(dir),
+        themes: ['light'],
+      }),
       'utf8',
     );
     assert.equal(checkAuditStamp(dir, { themes: ['light'], minRatio: 4.5, minApca: 60 }), 'fail');
@@ -237,9 +246,8 @@ test('audit stamp requires recorded floors to dominate the requested policy', ()
 });
 
 test('resolveAuditPolicy applies explicit precedence and rejects non-finite floors', async () => {
-  const { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO, resolveAuditPolicy } = await import(
-    '../src/shared/audit-policy.ts'
-  );
+  const { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO, resolveAuditPolicy } =
+    await import('../src/shared/audit-policy.ts');
   assert.equal(DEFAULT_MIN_RATIO, 4.5);
   assert.equal(DEFAULT_MIN_APCA, 60);
   assert.deepEqual(resolveAuditPolicy(), {

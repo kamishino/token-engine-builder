@@ -14,7 +14,6 @@ import test, { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { syncSkillPackages } from '../scripts/build-engine.mjs';
 import { EXIT } from '../src/shared/exit-codes.ts';
-import { runSitemapReview } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
 import { startSitemapReview } from '../src/skills/kami-design-site-plan/scripts/lib/review-server.ts';
 import {
   buildReviewWorkspace,
@@ -22,13 +21,16 @@ import {
   scaffoldReviewWorkspace,
 } from '../src/skills/kami-design-site-plan/scripts/lib/review-workspace.ts';
 import { SitemapReviewError } from '../src/skills/kami-design-site-plan/scripts/lib/review.ts';
+import { runSitemapReview } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Staged installable package: syncSkillPackages injects the shared UI resources. */
 function stagedPackageRoot() {
   const root = mkdtempSync(join(tmpdir(), 'review-ws-pkg-'));
-  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), ['kami-design-site-plan']);
+  syncSkillPackages(join(repoRoot, 'src', 'skills'), join(root, 'stage'), [
+    'kami-design-site-plan',
+  ]);
   return { root, packageRoot: join(root, 'stage', 'kami-design-site-plan') };
 }
 
@@ -638,7 +640,10 @@ test('save commits only changed leaves and acknowledges the committed state', as
     for (const style of ['neutral-dark', 'editorial-light']) {
       assert.equal(readFileSync(styleFile(style), 'utf8'), before[style], `${style} untouched`);
     }
-    assert.equal(readFileSync(join(review.root, 'src', 'page-types.json'), 'utf8'), pageTypesBefore);
+    assert.equal(
+      readFileSync(join(review.root, 'src', 'page-types.json'), 'utf8'),
+      pageTypesBefore,
+    );
     assert.equal(readFileSync(fixture.planPath, 'utf8'), planBefore);
 
     // A second save from the acknowledged revision succeeds without reloading.

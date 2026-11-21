@@ -150,9 +150,18 @@ export function runLint({ root = rootDir } = {}) {
         if (!skillContent.includes('templates/design-workspace/entry.md')) {
           fail('Workspace first section must refer to templates/design-workspace/entry.md');
         }
-        const sharedEntry = join(root, 'src', 'shared', 'templates', 'design-workspace', 'entry.md');
+        const sharedEntry = join(
+          root,
+          'src',
+          'shared',
+          'templates',
+          'design-workspace',
+          'entry.md',
+        );
         if (!existsSync(sharedEntry)) {
-          fail('shared workspace entry procedure is missing: src/shared/templates/design-workspace/entry.md');
+          fail(
+            'shared workspace entry procedure is missing: src/shared/templates/design-workspace/entry.md',
+          );
         }
       }
 

@@ -87,11 +87,31 @@ function makeSkill() {
     `${JSON.stringify({ owner: 'prototype-workbench', files }, null, 2)}\n`,
   );
   writeText(skillRoot, 'assets/examples/booking/project/index.ts', 'booking project\n');
-  writeText(skillRoot, 'assets/examples/booking/project/styles.css', '@import "./components/booking/booking.css";\n');
-  writeText(skillRoot, 'assets/examples/booking/project/pages/booking.html', '<template id="b"></template>\n');
-  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.ts', 'booking component\n');
-  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.html', '<template id="f"></template>\n');
-  writeText(skillRoot, 'assets/examples/booking/project/components/booking/booking.css', '/* booking */\n');
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/styles.css',
+    '@import "./components/booking/booking.css";\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/pages/booking.html',
+    '<template id="b"></template>\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/components/booking/booking.ts',
+    'booking component\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/components/booking/booking.html',
+    '<template id="f"></template>\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/components/booking/booking.css',
+    '/* booking */\n',
+  );
   writeText(skillRoot, 'assets/examples/sample-library/project/index.ts', 'library project\n');
   writeText(skillRoot, 'assets/examples/sample-library/project/styles.css', '/* library */\n');
   writeText(
@@ -101,9 +121,21 @@ function makeSkill() {
   );
   writeText(skillRoot, 'assets/examples/electronics-store/project/index.ts', 'store project\n');
   writeText(skillRoot, 'assets/examples/electronics-store/project/styles.css', '/* store */\n');
-  writeText(skillRoot, 'assets/examples/electronics-store/project/components/site/site.ts', 'store site\n');
-  writeText(skillRoot, 'assets/examples/electronics-store/project/components/storefront/storefront.ts', 'store renderers\n');
-  writeText(skillRoot, 'assets/examples/electronics-store/project/components/storefront/storefront.css', '/* store */\n');
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/components/site/site.ts',
+    'store site\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/components/storefront/storefront.ts',
+    'store renderers\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/components/storefront/storefront.css',
+    '/* store */\n',
+  );
   writeText(skillRoot, 'assets/examples/electronics-store/website-plan.md', '# plan\n');
   return skillRoot;
 }

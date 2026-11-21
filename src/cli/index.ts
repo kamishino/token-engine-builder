@@ -78,10 +78,5 @@ export {
   dtcgToOklch,
   parseToOklch,
 } from '../shared/colors.js';
-export {
-  pairedLineHeights,
-  radiusScale,
-  spacingScale,
-  typographyScale,
-} from '../shared/scales.js';
+export { pairedLineHeights, radiusScale, spacingScale, typographyScale } from '../shared/scales.js';
 export { readKamiUiResources, renderKamiTemplate } from '../shared/ui.js';

@@ -78,7 +78,9 @@ export async function startWorkbenchServer(
   const root = resolve(options.root);
   const surface = options.surface ?? 'workbench';
   if (surface !== 'workbench' && surface !== 'preview') {
-    throw new RangeError(`surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`);
+    throw new RangeError(
+      `surface must be "workbench" or "preview", got ${JSON.stringify(surface)}`,
+    );
   }
   const port = options.port ?? 0;
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
@@ -114,7 +116,12 @@ export async function startWorkbenchServer(
     ...(surface === 'preview' ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
   });
 
-  const send = (res: ServerResponse, status: number, body: string, type = 'text/plain; charset=utf-8'): void => {
+  const send = (
+    res: ServerResponse,
+    status: number,
+    body: string,
+    type = 'text/plain; charset=utf-8',
+  ): void => {
     res.writeHead(status, headers(type));
     res.end(res.req.method === 'HEAD' ? undefined : body);
   };

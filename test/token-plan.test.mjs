@@ -66,7 +66,11 @@ test('planTokenFiles writes category baselines then sparse theme overlays', () =
 });
 
 test('planTokenFiles tracks compact spacing in raw grid gutters', () => {
-  const spec = loadStyleSpec({ ...loadStyleSpec(EXAMPLE).spec, spacingBasePx: 3, density: 'compact' }).spec;
+  const spec = loadStyleSpec({
+    ...loadStyleSpec(EXAMPLE).spec,
+    spacingBasePx: 3,
+    density: 'compact',
+  }).spec;
   const files = planTokenFiles(spec);
   const grid = files.find((file) => file.segments.join('/') === 'primitive/grid.tokens.json').data;
   assert.deepEqual(grid.grid.gutter.sm.$value, { value: 10.5, unit: 'px' });

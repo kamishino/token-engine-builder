@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
-  DEFAULT_THEME,
   deepMerge,
+  DEFAULT_THEME,
   flattenTokens,
   loadTokenTree,
   overlayViolation,
@@ -152,17 +152,11 @@ test('composition never mutates cached documents or the baseline', () => {
     const light = loadTokenTree(dir, { theme: DEFAULT_THEME, cache });
     assert.equal(light.flat.get('semantic.color.bg')?.value, '{color.white}');
     assert.equal(JSON.stringify([...cache.entries()]), cachedBefore);
-    assert.equal(
-      light.merged.semantic.color.bg.$value,
-      '{color.white}',
-    );
+    assert.equal(light.merged.semantic.color.bg.$value, '{color.white}');
 
     const reversed = loadTokenTree(dir, { theme: DEFAULT_THEME });
     assert.equal(reversed.flat.get('semantic.color.bg')?.value, '{color.white}');
-    assert.equal(
-      dark.merged.semantic.color.bg.$value,
-      '{color.black}',
-    );
+    assert.equal(dark.merged.semantic.color.bg.$value, '{color.black}');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -18,9 +26,13 @@ function write(file, content) {
 /** A packaged-looking guide skill root: local assets plus shared UI. */
 function makeSkillRoot() {
   const root = mkdtempSync(join(tmpdir(), 'workspace-explorer-skill-'));
-  cpSync(join(guideRoot, 'assets', 'workspace-explorer'), join(root, 'assets', 'workspace-explorer'), {
-    recursive: true,
-  });
+  cpSync(
+    join(guideRoot, 'assets', 'workspace-explorer'),
+    join(root, 'assets', 'workspace-explorer'),
+    {
+      recursive: true,
+    },
+  );
   cpSync(join(repo, 'src', 'shared', 'templates', 'kami-ui'), join(root, 'templates', 'kami-ui'), {
     recursive: true,
   });
@@ -61,17 +73,14 @@ function fetchAt(base, path, init) {
 
 function rawRequest(port, path, headers) {
   return new Promise((resolve, reject) => {
-    const req = request(
-      { host: '127.0.0.1', port, path, method: 'GET', headers },
-      (res) => {
-        let body = '';
-        res.setEncoding('utf8');
-        res.on('data', (chunk) => {
-          body += chunk;
-        });
-        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
-      },
-    );
+    const req = request({ host: '127.0.0.1', port, path, method: 'GET', headers }, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => {
+        body += chunk;
+      });
+      res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
+    });
     req.on('error', reject);
     req.end();
   });
@@ -106,7 +115,10 @@ test('serves only packaged assets and read-only JSON', async () => {
     assert.ok(Array.isArray(model.edges));
 
     const workspace = await (await fetchAt(server.url, '/api/workspace')).json();
-    assert.equal(workspace.artifacts.some((artifact) => artifact.kind === 'prototype-source'), true);
+    assert.equal(
+      workspace.artifacts.some((artifact) => artifact.kind === 'prototype-source'),
+      true,
+    );
     assert.equal('approved' in workspace, false);
 
     assert.equal((await fetchAt(server.url, '/nope')).status, 404);
@@ -117,7 +129,10 @@ test('serves only packaged assets and read-only JSON', async () => {
 
     const badHost = await rawRequest(port, '/', { Host: 'evil.test' });
     assert.equal(badHost.status, 403);
-    const badOrigin = await rawRequest(port, '/', { Host: `127.0.0.1:${port}`, Origin: 'http://evil.test' });
+    const badOrigin = await rawRequest(port, '/', {
+      Host: `127.0.0.1:${port}`,
+      Origin: 'http://evil.test',
+    });
     assert.equal(badOrigin.status, 403);
     const sameOrigin = await rawRequest(port, '/', {
       Host: `127.0.0.1:${port}`,
@@ -211,9 +226,8 @@ test('CLI flags are strict and missing resources fail closed', async () => {
 
   const emptySkill = mkdtempSync(join(tmpdir(), 'workspace-explorer-empty-'));
   try {
-    const { startWorkspaceExplorer: start } = await import(
-      '../src/skills/kami-design-guide/scripts/lib/workspace-server.ts'
-    );
+    const { startWorkspaceExplorer: start } =
+      await import('../src/skills/kami-design-guide/scripts/lib/workspace-server.ts');
     await assert.rejects(
       () => start({ workspace: hub, skillRoot: emptySkill }),
       (error) => error.code === 1 && /shared UI|asset missing/.test(error.message),

@@ -23,7 +23,8 @@ export function resolveAuditPolicy(options?: {
   minApca?: number;
 }): AuditPolicy {
   const specFloor = options?.spec?.targets?.minWcagRatio;
-  const minRatio = options?.minRatio ?? (typeof specFloor === 'number' ? specFloor : DEFAULT_MIN_RATIO);
+  const minRatio =
+    options?.minRatio ?? (typeof specFloor === 'number' ? specFloor : DEFAULT_MIN_RATIO);
   const minApca = options?.minApca ?? DEFAULT_MIN_APCA;
   if (!Number.isFinite(minRatio) || !Number.isFinite(minApca)) {
     throw new RangeError('audit policy floors must be finite numbers');

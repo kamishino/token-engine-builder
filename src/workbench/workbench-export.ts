@@ -9,8 +9,8 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
   renameSync,
   rmdirSync,
   rmSync,
@@ -21,7 +21,11 @@ import { homedir } from 'node:os';
 import { dirname, join, parse, resolve } from 'node:path';
 import { EXIT } from '../shared/exit-codes.js';
 import { canonicalize, isWithin } from '../shared/path-containment.js';
-import { isPreviewOutputFile, validateWorkbenchOutput, WorkbenchBuildError } from './workbench-build.js';
+import {
+  isPreviewOutputFile,
+  validateWorkbenchOutput,
+  WorkbenchBuildError,
+} from './workbench-build.js';
 
 export interface ExportWorkbenchPreviewOptions {
   /** Workspace root containing the published `public/` tree. */
@@ -82,8 +86,10 @@ export function exportWorkbenchPreview(
   }
 
   const canonicalOut = canonicalize(options.out);
-  if (canonicalOut === parse(canonicalOut).root) refuse(`refusing to export at filesystem root: ${canonicalOut}`);
-  if (canonicalOut === canonicalize(homedir())) refuse(`refusing to export at home directory: ${canonicalOut}`);
+  if (canonicalOut === parse(canonicalOut).root)
+    refuse(`refusing to export at filesystem root: ${canonicalOut}`);
+  if (canonicalOut === canonicalize(homedir()))
+    refuse(`refusing to export at home directory: ${canonicalOut}`);
   if (isWithin(canonicalOut, canonicalize(options.skillRoot))) {
     refuse(`refusing to export inside the installed skill directory: ${canonicalOut}`);
   }

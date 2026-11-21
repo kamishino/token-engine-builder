@@ -35,8 +35,14 @@ export function validateKamiVendor(kamiUiDir) {
   } catch (error) {
     throw new Error(`shared UI vendor integrity unreadable: ${integrityPath}`, { cause: error });
   }
-  if (integrity === null || typeof integrity !== 'object' || integrity.version !== KAMI_UI_VERSION) {
-    throw new Error(`shared UI vendor integrity version must be ${KAMI_UI_VERSION}: ${integrityPath}`);
+  if (
+    integrity === null ||
+    typeof integrity !== 'object' ||
+    integrity.version !== KAMI_UI_VERSION
+  ) {
+    throw new Error(
+      `shared UI vendor integrity version must be ${KAMI_UI_VERSION}: ${integrityPath}`,
+    );
   }
   const files = integrity.files;
   if (files === null || typeof files !== 'object' || Array.isArray(files)) {
@@ -194,7 +200,9 @@ export function syncSkillPackages(
       if (scaffoldRel !== undefined) {
         for (const rel of kamiUiFiles) {
           if (!existsSync(join(dest, ...rel.split('/')))) {
-            throw new Error(`missing staged shared UI resource: ${skillName}/templates/kami-ui/${rel}`);
+            throw new Error(
+              `missing staged shared UI resource: ${skillName}/templates/kami-ui/${rel}`,
+            );
           }
         }
         // These copies become part of the consumer's authored source snapshot.

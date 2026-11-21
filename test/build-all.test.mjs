@@ -1,13 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -129,7 +122,16 @@ test('runBuildAll stages shared UI into the site-plan scaffold snapshot', () => 
     runBuildAll([], { root, runVite: () => {} });
     assert.ok(
       existsSync(
-        join(root, 'skills', 'kami-design-site-plan', 'assets', 'sitemap-review', 'workspace', 'ui', 'components.html'),
+        join(
+          root,
+          'skills',
+          'kami-design-site-plan',
+          'assets',
+          'sitemap-review',
+          'workspace',
+          'ui',
+          'components.html',
+        ),
       ),
     );
     assert.ok(
@@ -148,7 +150,10 @@ test('runBuildAll refuses a scaffold snapshot with missing shared UI', () => {
     writeFileSync(join(skillsDir, 'kami-design-site-plan', 'SKILL.md'), '# site-plan\n', 'utf8');
     const sharedUi = writeSharedUi(root);
     rmSync(join(sharedUi, 'dom.js'));
-    assert.throws(() => runBuildAll([], { root, runVite: () => {} }), /missing staged shared UI resource/);
+    assert.throws(
+      () => runBuildAll([], { root, runVite: () => {} }),
+      /missing staged shared UI resource/,
+    );
     assert.ok(!existsSync(join(root, 'skills', 'kami-design-site-plan')));
   } finally {
     rmSync(root, { recursive: true, force: true });
