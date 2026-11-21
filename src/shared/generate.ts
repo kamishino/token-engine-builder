@@ -4,6 +4,7 @@
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { DEFAULT_MIN_RATIO } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
 import { EXIT } from './exit-codes.js';
 import { assertSafeOutDir, specInputHash, writeTokensProvenance } from './guard.js';
@@ -127,7 +128,7 @@ export function runGenerate(argv = process.argv.slice(2)): number {
 
   if (!dryRun) {
     const tokensOut = getArg(argv, '--out', 'tokens');
-    console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio 4.5`);
+    console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
   }
 
   return result.code;

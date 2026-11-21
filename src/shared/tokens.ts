@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { aliasTarget, containsAlias, followAliasChain } from './aliases.js';
 import { dtcgToOklch } from './colors.js';
+import { KEBAB_CASE } from './naming.js';
 import type { DtcgColorValue, OklchColor } from './types.js';
 
 export type JsonObject = Record<string, unknown>;
@@ -14,14 +16,17 @@ export interface LoadedTokenTree {
   merged: JsonObject;
   flat: ReadonlyMap<string, FlattenedToken>;
   files: Array<{ path: string; tier: string }>;
-  resolveColor(path: string, unresolved?: string[], depth?: number): OklchColor | undefined;
+  resolveColor(path: string, unresolved?: string[]): OklchColor | undefined;
   checkRawValueViolations(): string[];
   checkUnresolvedAliases(): string[];
 }
 
-const ALIAS = /^\{([^}]+)\}$/;
 const THEME_TOKEN_SUFFIX = '.tokens.json';
-const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Missing-token-tree error lead line shared by audit and build. */
+export function tokensDirNotFound(tokensDir: string): string {
+  return `tokens dir not found: ${tokensDir}`;
+}
 
 /** 3-tier tree layout: the only definition of tier directory names. */
 export const TOKEN_TIER_DIRS = {
@@ -73,7 +78,7 @@ export function tokenThemes(tokensDir: string): string[] {
     if (entry.name === DEFAULT_THEME) {
       throw new Error(`${rel}: "${DEFAULT_THEME}" is reserved for the shared baseline tokens`);
     }
-    if (!THEME_NAME.test(entry.name)) {
+    if (!KEBAB_CASE.test(entry.name)) {
       throw new Error(`${rel}: theme names must be kebab-case`);
     }
     const themeRoot = join(themesDir, entry.name);
@@ -178,12 +183,15 @@ export function flattenTokens(
   return out;
 }
 
-function containsAlias(value: unknown): boolean {
-  if (typeof value === 'string') return ALIAS.test(value.trim());
-  if (value !== null && typeof value === 'object') {
-    return Object.values(value as JsonObject).some((entry) => containsAlias(entry));
-  }
-  return false;
+/** One tier-discipline finding: the token path and the rule it broke. */
+export interface TierIssue {
+  path: string;
+  message: string;
+}
+
+/** `<path> <message>`: the single-line form used in thrown errors and audit reports. */
+export function formatTierIssue(issue: TierIssue): string {
+  return `${issue.path} ${issue.message}`;
 }
 
 /**
@@ -191,27 +199,28 @@ function containsAlias(value: unknown): boolean {
  * primitives, and component tokens alias semantic tokens. Missing or cyclic
  * targets are reported separately by `checkUnresolvedAliases`.
  */
-export function validateTierDependencies(tokens: ReadonlyMap<string, FlattenedToken>): string[] {
-  const violations: string[] = [];
+export function validateTierDependencies(tokens: ReadonlyMap<string, FlattenedToken>): TierIssue[] {
+  const violations: TierIssue[] = [];
   for (const [path, entry] of tokens) {
-    const target = typeof entry.value === 'string' ? (ALIAS.exec(entry.value.trim())?.[1] ?? undefined) : undefined;
+    const target = aliasTarget(entry.value);
     if (entry.tier === TOKEN_TIER_DIRS.primitive) {
       if (containsAlias(entry.value)) {
-        violations.push(`${path} (primitive: raw value required, alias is not allowed)`);
+        violations.push({ path, message: '(primitive: raw value required, alias is not allowed)' });
       }
       continue;
     }
     if (target === undefined) {
-      violations.push(`${path} (${entry.tier}: alias value required)`);
+      violations.push({ path, message: `(${entry.tier}: alias value required)` });
       continue;
     }
     const targetEntry = tokens.get(target);
     if (targetEntry === undefined) continue;
     const expected = entry.tier === TOKEN_TIER_DIRS.semantic ? TOKEN_TIER_DIRS.primitive : 'semantic';
     if (targetEntry.tier !== expected) {
-      violations.push(
-        `${path} (${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`,
-      );
+      violations.push({
+        path,
+        message: `(${entry.tier}) must alias a ${expected} token, found ${targetEntry.tier} "${target}"`,
+      });
     }
   }
   return violations;
@@ -316,29 +325,22 @@ export function loadTokenTree(
 
   const violations = validateTierDependencies(flat);
   if (violations.length > 0) {
-    throw new Error(`token dependency violations:\n${violations.join('\n')}`);
+    throw new Error(`token dependency violations:\n${violations.map(formatTierIssue).join('\n')}`);
   }
 
-  const resolveColor = (
-    path: string,
-    unresolved: string[] = [],
-    depth = 0,
-  ): OklchColor | undefined => {
-    if (depth > 16) {
-      unresolved.push(`${path} (alias cycle)`);
+  const resolveColor = (path: string, unresolved: string[] = []): OklchColor | undefined => {
+    const { chain, end } = followAliasChain(path, flat);
+    const last = chain[chain.length - 1] as string;
+    if (end === 'missing') {
+      unresolved.push(last);
       return undefined;
     }
-    const entry = flat.get(path);
-    if (entry === undefined) {
-      unresolved.push(path);
+    if (end === 'cycle' || end === 'depth') {
+      unresolved.push(`${last} (alias cycle)`);
       return undefined;
     }
-    const val = entry.value;
-    if (typeof val === 'string') {
-      const match = ALIAS.exec(val.trim());
-      if (match?.[1] !== undefined) return resolveColor(match[1], unresolved, depth + 1);
-      return dtcgToOklch(val);
-    }
+    const val = flat.get(last)?.value;
+    if (typeof val === 'string') return dtcgToOklch(val);
     if (val !== null && typeof val === 'object' && 'colorSpace' in val) {
       return dtcgToOklch(val as DtcgColorValue);
     }
@@ -346,7 +348,7 @@ export function loadTokenTree(
   };
 
   const checkRawValueViolations = (): string[] => {
-    const violations = validateTierDependencies(flat);
+    const violations = validateTierDependencies(flat).map(formatTierIssue);
     for (const [path, entry] of flat) {
       if (entry.tier === TOKEN_TIER_DIRS.primitive) continue;
       if (typeof entry.value === 'string' && entry.value.includes('#')) {
@@ -359,41 +361,9 @@ export function loadTokenTree(
   const checkUnresolvedAliases = (): string[] => {
     const unresolved: string[] = [];
     for (const [startPath, entry] of flat) {
-      if (typeof entry.value === 'string') {
-        const match = ALIAS.exec(entry.value.trim());
-        if (match?.[1] !== undefined) {
-          const visited = new Set<string>([startPath]);
-          let current = match[1];
-          const chain = [startPath, current];
-          let depth = 0;
-          while (depth < 16) {
-            if (!flat.has(current)) {
-              unresolved.push(chain.join(' → '));
-              break;
-            }
-            if (visited.has(current)) {
-              unresolved.push(chain.join(' → '));
-              break;
-            }
-            visited.add(current);
-            const targetVal = flat.get(current)?.value;
-            if (typeof targetVal === 'string') {
-              const nextMatch = ALIAS.exec(targetVal.trim());
-              if (nextMatch?.[1] !== undefined) {
-                current = nextMatch[1];
-                chain.push(current);
-                depth++;
-                if (depth >= 16) {
-                  unresolved.push(chain.join(' → '));
-                  break;
-                }
-                continue;
-              }
-            }
-            break;
-          }
-        }
-      }
+      if (aliasTarget(entry.value) === undefined) continue;
+      const { chain, end } = followAliasChain(startPath, flat);
+      if (end !== 'value') unresolved.push(chain.join(' → '));
     }
     return unresolved;
   };

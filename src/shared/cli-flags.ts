@@ -2,6 +2,8 @@
  * The shipped CLI surface: one declaration per subcommand. Flags drive the
  * `--help` usage line and the SKILL.md parity check in scripts/lint-skills.mjs.
  */
+import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from './audit-policy.js';
+
 export interface FlagSpec {
   flag: string;
   /** Value placeholder rendered after the flag; omit for boolean flags. */
@@ -62,8 +64,8 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     flags: [
       { flag: '--tokens', arg: '<dir>' },
       { flag: '--theme', arg: '<name>|all' },
-      { flag: '--min-ratio', arg: '4.5' },
-      { flag: '--min-apca', arg: '60' },
+      { flag: '--min-ratio', arg: String(DEFAULT_MIN_RATIO) },
+      { flag: '--min-apca', arg: String(DEFAULT_MIN_APCA) },
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--baseline', arg: '<pre-audit-baseline.json>' },
       { flag: '--dry-run' },

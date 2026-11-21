@@ -7,6 +7,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { KEBAB_CASE } from './naming.js';
 
 export type WebsiteEvidence = 'observed' | 'estimated' | 'proposed' | 'unknown';
 
@@ -47,7 +48,6 @@ export interface WebsitePlanMetadata extends WebsitePlan {
   planRevision: string;
 }
 
-const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EVIDENCE: Record<string, true> = { observed: true, estimated: true, proposed: true, unknown: true };
 const PAGE_KEYS: Record<string, true> = {
   id: true,
@@ -137,7 +137,7 @@ function validatePage(entry: unknown, where: string, fail: (reason: string) => n
   if (!isObject(entry)) fail(`${where} must be an object`);
   expectKeys(entry, PAGE_KEYS, where, fail);
   if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-  if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+  if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
   if (!isText(entry.label)) fail(`page "${entry.id}" requires a non-empty label`);
   if (!isText(entry.type)) fail(`page "${entry.id}" requires a non-empty type`);
   if (typeof entry.required !== 'boolean') fail(`page "${entry.id}" requires a boolean required flag`);
@@ -184,7 +184,7 @@ function validateFlow(entry: unknown, where: string, fail: (reason: string) => n
   if (!isObject(entry)) fail(`${where} must be an object`);
   expectKeys(entry, FLOW_KEYS, where, fail);
   if (!isText(entry.id)) fail(`${where} requires a non-empty id`);
-  if (!ID_PATTERN.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
+  if (!KEBAB_CASE.test(entry.id)) fail(`${where} id "${entry.id}" must be kebab-case (a-z, 0-9, hyphen)`);
   if (!isText(entry.label)) fail(`flow "${entry.id}" requires a non-empty label`);
   if (!isText(entry.success)) fail(`flow "${entry.id}" requires a success condition`);
   if (!Array.isArray(entry.pageIds) || entry.pageIds.length === 0)

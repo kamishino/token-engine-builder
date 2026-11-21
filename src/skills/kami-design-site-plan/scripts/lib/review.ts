@@ -3,6 +3,7 @@
  * validated website plan. The plan stays the single structural authority;
  * these artifacts are disposable review copies and never edit sources.
  */
+import { escapeHtmlText } from '../../../../shared/html.js';
 import { renderKamiTemplate } from '../../../../shared/ui.js';
 import { type WebsitePlanMetadata, type WebsitePlanPage } from '../../../../shared/website-plan.js';
 import { EXIT, type ExitCode } from '../../../../shared/exit-codes.js';
@@ -21,15 +22,6 @@ export class SitemapReviewError extends Error {
     this.name = 'SitemapReviewError';
     this.code = code;
   }
-}
-
-export function escapeHtmlText(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 /** XML 1.0 characters that can never appear, even escaped: C0 controls outside tab/LF/CR, noncharacters, and lone surrogates. */

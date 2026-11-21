@@ -8,8 +8,17 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { aliasTarget, followAliasChain, isAlias } from '../shared/aliases.js';
 import { compileCssDictionary, tokenValue, type ResolvedToken } from '../shared/compiler.js';
-import { deepMerge, validateTierDependencies, type FlattenedToken, type JsonObject } from '../shared/tokens.js';
+import { kebabCase } from '../shared/naming.js';
+import {
+  deepMerge,
+  formatTierIssue,
+  validateTierDependencies,
+  type FlattenedToken,
+  type JsonObject,
+  type TierIssue,
+} from '../shared/tokens.js';
 import type { DtcgValue } from '../shared/types.js';
 
 export const WORKBENCH_NAMESPACES = ['sandbox', 'shell'] as const;
@@ -31,7 +40,6 @@ export const WORKBENCH_SELECTORS: Record<WorkbenchNamespace, string> = {
 };
 
 const CSS_NAME_EXTENSION = 'org.token-engine.workbench';
-const ALIAS = /^\{([^}]+)\}$/;
 
 export interface WorkbenchTokenEntry {
   path: string;
@@ -83,20 +91,8 @@ interface LeafInfo {
   cssNameOverride: string | undefined;
 }
 
-function kebab(segment: string): string {
-  return segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-}
-
-function isAlias(value: unknown): value is string {
-  return typeof value === 'string' && ALIAS.test(value.trim());
-}
-
-function aliasTarget(value: string): string {
-  return ALIAS.exec(value.trim())?.[1] as string;
-}
-
 function defaultCssName(ns: WorkbenchNamespace, path: string): string {
-  return `--${ns}-${path.split('.').map(kebab).join('-')}`;
+  return `--${ns}-${path.split('.').map(kebabCase).join('-')}`;
 }
 
 function readJson(abs: string, rel: string): JsonObject {
@@ -194,38 +190,35 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
   );
   const dependencyIssues = validateTierDependencies(flat);
   if (dependencyIssues.length > 0) {
-    const first = dependencyIssues[0] ?? '';
-    const path = first.split(' ')[0] as string;
-    const leaf = leaves.find((entry) => entry.path === path);
-    throw new Error(`${leaf?.file ?? files[0]}: token "${path}" ${first.slice(path.length)}`);
+    const issue = dependencyIssues[0] as TierIssue;
+    const leaf = leaves.find((entry) => entry.path === issue.path);
+    throw new Error(`${leaf?.file ?? files[0]}: token "${issue.path}" ${issue.message}`);
   }
 
   // Aliases resolve within the namespace; cycles and dangling targets refuse.
   for (const leaf of leaves) {
     if (!isAlias(leaf.$value)) continue;
-    const seen = new Set<string>([leaf.path]);
-    let current = aliasTarget(leaf.$value);
-    let hops = 0;
-    for (;;) {
-      const target = byPath.get(current);
-      if (target === undefined) {
+    const { chain, end } = followAliasChain(leaf.path, flat);
+    const hops = chain.slice(1);
+    for (let index = 0; index < hops.length; index++) {
+      const current = hops[index] as string;
+      const isLast = index === hops.length - 1;
+      if (isLast && end === 'missing') {
         throw new Error(
           `${leaf.file}: token "${leaf.path}" references unknown path "${current}" (aliases resolve within namespace "${ns}")`,
         );
       }
-      if (seen.has(current)) {
+      if (isLast && end === 'cycle') {
         throw new Error(`${leaf.file}: token "${leaf.path}" alias cycle at "${current}"`);
       }
-      if (leaf.$type !== undefined && target.$type !== undefined && leaf.$type !== target.$type) {
+      if (isLast && end === 'depth') {
+        throw new Error(`${leaf.file}: token "${leaf.path}" alias chain too deep`);
+      }
+      const target = byPath.get(current);
+      if (leaf.$type !== undefined && target?.$type !== undefined && leaf.$type !== target.$type) {
         throw new Error(
           `${leaf.file}: token "${leaf.path}" type "${leaf.$type}" does not match alias target "${current}" type "${target.$type}"`,
         );
-      }
-      seen.add(current);
-      if (!isAlias(target.$value)) break;
-      current = aliasTarget(target.$value);
-      if (++hops > 32) {
-        throw new Error(`${leaf.file}: token "${leaf.path}" alias chain too deep`);
       }
     }
   }
@@ -277,7 +270,10 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
       }
       const overrideIssues = validateTierDependencies(effective);
       if (overrideIssues.length > 0) {
-        throw new Error(`${overridesRel}: ${overrideIssues[0] ?? 'invalid override'}`);
+        const first = overrideIssues[0];
+        throw new Error(
+          `${overridesRel}: ${first === undefined ? 'invalid override' : formatTierIssue(first)}`,
+        );
       }
       overrides = json;
       overridesFile = overridesRel;
@@ -333,9 +329,11 @@ function entriesFromResolved(
     const named = names.get(path);
     const cssName = named?.cssName ?? defaultCssName(ns, path);
     const rawValue = token.original?.$value ?? token.original?.value ?? tokenValue(token);
-    const cssValue = isAlias(rawValue)
-      ? `var(${names.get(aliasTarget(rawValue))?.cssName ?? defaultCssName(ns, aliasTarget(rawValue))})`
-      : String(tokenValue(token));
+    const target = aliasTarget(rawValue);
+    const cssValue =
+      target === undefined
+        ? String(tokenValue(token))
+        : `var(${names.get(target)?.cssName ?? defaultCssName(ns, target)})`;
     return {
       path,
       cssName,

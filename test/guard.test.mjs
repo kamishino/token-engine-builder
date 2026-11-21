@@ -237,8 +237,15 @@ test('audit stamp requires recorded floors to dominate the requested policy', ()
 });
 
 test('resolveAuditPolicy applies explicit precedence and rejects non-finite floors', async () => {
-  const { resolveAuditPolicy } = await import('../src/shared/audit-policy.ts');
-  assert.deepEqual(resolveAuditPolicy(), { minRatio: 4.5, minApca: 60 });
+  const { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO, resolveAuditPolicy } = await import(
+    '../src/shared/audit-policy.ts'
+  );
+  assert.equal(DEFAULT_MIN_RATIO, 4.5);
+  assert.equal(DEFAULT_MIN_APCA, 60);
+  assert.deepEqual(resolveAuditPolicy(), {
+    minRatio: DEFAULT_MIN_RATIO,
+    minApca: DEFAULT_MIN_APCA,
+  });
   assert.deepEqual(resolveAuditPolicy({ spec: { targets: { minWcagRatio: 7 } } }), {
     minRatio: 7,
     minApca: 60,

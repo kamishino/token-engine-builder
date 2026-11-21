@@ -207,15 +207,16 @@ test('strict tier dependencies reject bypasses and primitive aliases', () => {
 
   const bypass = new Map(tokens);
   bypass.set('component.button.bg', { value: '{color.black}', tier: 'component' });
-  assert.match(validateTierDependencies(bypass)[0], /must alias a semantic token/);
+  assert.equal(validateTierDependencies(bypass)[0].path, 'component.button.bg');
+  assert.match(validateTierDependencies(bypass)[0].message, /must alias a semantic token/);
 
   const sameTier = new Map(tokens);
   sameTier.set('semantic.color.surface', { value: '{semantic.color.text}', tier: 'semantic' });
-  assert.match(validateTierDependencies(sameTier)[0], /must alias a primitive token/);
+  assert.match(validateTierDependencies(sameTier)[0].message, /must alias a primitive token/);
 
   const primitiveAlias = new Map(tokens);
   primitiveAlias.set('color.alias', { value: '{color.black}', tier: 'primitive' });
-  assert.match(validateTierDependencies(primitiveAlias)[0], /raw value required/);
+  assert.match(validateTierDependencies(primitiveAlias)[0].message, /raw value required/);
 });
 
 test('setTokenLeaf inserts sparse overrides without cloning the whole tree', () => {

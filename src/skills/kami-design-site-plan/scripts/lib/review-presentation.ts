@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { compileCssDictionary } from '../../../../shared/compiler.js';
 import { EXIT } from '../../../../shared/exit-codes.js';
 import { sha256Hex } from '../../../../shared/guard.js';
+import { KEBAB_CASE } from '../../../../shared/naming.js';
 import { flattenTokens, loadTokenTree, setTokenLeaf, type JsonObject } from '../../../../shared/tokens.js';
 import { SitemapReviewError } from './review.js';
 
@@ -84,7 +85,6 @@ export const REVIEW_MARKER_NAME = '.sitemap-review-output.json';
 export const REVIEW_MARKER_OWNER = 'sitemap-review';
 export const REVIEW_SLOTS = ['header', 'navigation', 'canvas', 'inspector', 'status'] as const;
 
-const REGION_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REGION_KINDS: Record<string, true> = {
   navigation: true,
   content: true,
@@ -114,7 +114,7 @@ function checkRegion(region: unknown, what: string): SketchRegion {
   const record = mustBeObject(region, what);
   checkNoExtraKeys(record, { id: true, kind: true, label: true, note: true }, what);
   const { id, kind, label, note } = record;
-  if (typeof id !== 'string' || !REGION_ID.test(id)) {
+  if (typeof id !== 'string' || !KEBAB_CASE.test(id)) {
     fail(`${what} needs a kebab-case id`);
   }
   if (typeof kind !== 'string' || REGION_KINDS[kind] !== true) {

@@ -7,6 +7,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { escapeHtmlText } from './html.js';
 import { templatePath } from './paths.js';
 
 export interface KamiUiResources {
@@ -52,15 +53,6 @@ export function readKamiUiResources(root?: string): KamiUiResources {
     vendorDir,
     vendor,
   };
-}
-
-function escapeHtmlText(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 /**

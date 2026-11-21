@@ -13,8 +13,9 @@
  *   diagnose    Evaluate design system health, find holes, and report next actions
  *   figma       Import from or export to Figma Variables REST format
  */
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { findPreAuditBaseline } from '../shared/audit-baseline.js';
+import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from '../shared/audit-policy.js';
 import { auditTokens, runAudit } from '../shared/audit.js';
 import { compileTokens, runBuild } from '../shared/build.js';
 import { COMMAND_KEYS, usageText, type CommandKey } from '../shared/cli-flags.js';
@@ -90,11 +91,7 @@ export async function runSync(argv: string[]): Promise<number> {
   const hasPackage = hasFlag(argv, '--package');
   const packageName = hasPackage ? packageArg || 'tokens' : undefined;
   const baselineArg = getArg(argv, '--baseline');
-  const baselinePath = baselineArg
-    ? resolve(root, baselineArg)
-    : existsSync(resolve(root, '.pre-audit-baseline.json'))
-      ? resolve(root, '.pre-audit-baseline.json')
-      : undefined;
+  const baselinePath = baselineArg ? resolve(root, baselineArg) : findPreAuditBaseline(root);
   const force = hasFlag(argv, '--force');
   const dryRun = hasFlag(argv, '--dry-run');
   const allowUnaudited = hasFlag(argv, '--allow-unaudited');
@@ -170,8 +167,8 @@ export async function runSync(argv: string[]): Promise<number> {
           themes: themes.length > 0 ? themes : [theme],
           audit: {
             pass: auditResult.code === EXIT.OK,
-            minRatio: auditResult.report?.minRatio ?? 4.5,
-            minApca: auditResult.report?.minApca ?? 60,
+            minRatio: auditResult.report?.minRatio ?? DEFAULT_MIN_RATIO,
+            minApca: auditResult.report?.minApca ?? DEFAULT_MIN_APCA,
           },
           artifacts: buildResult.artifacts ?? [],
         },

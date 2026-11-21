@@ -16,12 +16,13 @@ import {
   sRGB,
   to,
 } from 'colorjs.io/fn';
+import { DEFAULT_MIN_APCA } from './audit-policy.js';
+import type { FeedbackRole } from './roles.js';
 import type {
   ColorRamp,
   ContrastKind,
   ContrastResult,
   DtcgColorValue,
-  FeedbackRole,
   HarmonyMethod,
   OklchColor,
   RampStepCount,
@@ -130,7 +131,7 @@ export function checkContrast(
   backgroundName: string,
   background: OklchColor,
   minRatio: number,
-  minApcaLc = 60,
+  minApcaLc = DEFAULT_MIN_APCA,
   kind: ContrastKind = 'text',
 ): ContrastResult {
   const ratio = contrastRatio(foreground, background);

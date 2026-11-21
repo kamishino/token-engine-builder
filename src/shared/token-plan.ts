@@ -1,4 +1,5 @@
 import { buildFeedbackColors, buildRamp, dtcgColorValue } from './colors.js';
+import { KEBAB_CASE } from './naming.js';
 import { paletteRoleExtensions } from './roles.js';
 import {
   baselinePx,
@@ -24,8 +25,6 @@ export interface PlannedTokenFile {
   data: unknown;
   note?: string;
 }
-
-const THEME_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 function rampGroup(ramp: ColorRamp, description?: string, role?: string): TokenGroup {
   const group: TokenGroup = {};
@@ -193,7 +192,7 @@ export function planTokenFiles(spec: StyleSpec): PlannedTokenFile[] {
 
   for (const proposal of proposals) {
     if (proposal.theme === DEFAULT_THEME) continue;
-    if (!THEME_NAME.test(proposal.theme) || proposal.theme === 'all') {
+    if (!KEBAB_CASE.test(proposal.theme) || proposal.theme === 'all') {
       throw new Error(
         `theme name "${proposal.theme}" must be kebab-case and cannot be "light" or "all"`,
       );

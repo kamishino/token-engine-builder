@@ -12,10 +12,12 @@ import {
 } from './audit-report.js';
 import { usageText } from './cli-flags.js';
 import { EXIT } from './exit-codes.js';
-import { resolveAuditPolicy } from './audit-policy.js';
+import { findPreAuditBaseline } from './audit-baseline.js';
+import { DEFAULT_MIN_APCA, resolveAuditPolicy } from './audit-policy.js';
 import { removeAuditStamp, writeAuditStamp } from './guard.js';
 import { fromCwd, getArg, hasFlag } from './paths.js';
 import { loadSpecOrError } from './spec.js';
+import { tokensDirNotFound } from './tokens.js';
 import type { Logger } from './types.js';
 
 export interface AuditTokensOptions {
@@ -90,7 +92,7 @@ export function auditTokens(opts: AuditTokensOptions): AuditTokensResult {
 
   if (!existsSync(tokensDir)) {
     const lines = [
-      `tokens dir not found: ${tokensDir}`,
+      tokensDirNotFound(tokensDir),
       'state: missing-tokens',
       `evidence: no authored token tree at ${tokensDir}`,
       'next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
@@ -205,14 +207,10 @@ export function runAudit(argv = process.argv.slice(2)): number {
   const specArg = getArg(argv, '--spec');
   const specPath = specArg !== undefined ? fromCwd(specArg) : undefined;
   const minRatio = argv.includes('--min-ratio') ? Number(getArg(argv, '--min-ratio')) : undefined;
-  const minApca = Number(getArg(argv, '--min-apca', '60'));
+  const minApca = Number(getArg(argv, '--min-apca', String(DEFAULT_MIN_APCA)));
   const dryRun = hasFlag(argv, '--dry-run');
   const baselineArg = getArg(argv, '--baseline');
-  const baselinePath = baselineArg
-    ? fromCwd(baselineArg)
-    : existsSync(fromCwd('.pre-audit-baseline.json'))
-      ? fromCwd('.pre-audit-baseline.json')
-      : undefined;
+  const baselinePath = baselineArg ? fromCwd(baselineArg) : findPreAuditBaseline(process.cwd());
   const asJson = hasFlag(argv, '--json');
 
   if (asJson && !existsSync(tokensDir)) {

@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { REQUIRED_ARTIFACT_NAMES } from './artifacts.js';
 import { evaluateAudit } from './audit-report.js';
 import { resolveAuditPolicy } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
-import { verifyGeneratedFiles } from './compiler.js';
+import { verifyBuildOutputs } from './compiler.js';
 import { fromCwd, getArg, hasFlag, resolveSkillPathPlaceholders } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
 import { AUDIT_PAIRS } from './roles.js';
@@ -42,8 +43,6 @@ export interface Diagnosis {
     themes: Record<string, { pass: boolean; totalPairs: number; failing: ContrastResult[] }>;
   };
 }
-
-const REQUIRED_BUILD_ARTIFACTS = ['tokens.css', 'theme.css', 'components.md', 'DESIGN.md'];
 
 export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosis {
   const state = inspectSystem(root, paths);
@@ -234,7 +233,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all`,
     });
   } else {
-    const missingArtifacts = REQUIRED_BUILD_ARTIFACTS.filter(
+    const missingArtifacts = REQUIRED_ARTIFACT_NAMES.filter(
       (name) => !state.build.artifacts.includes(name),
     );
     if (missingArtifacts.length > 0) {
@@ -259,28 +258,16 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
       });
     }
 
-    const tokensCss = join(paths.build, 'tokens.css');
-    const themeCss = join(paths.build, 'theme.css');
-    const designMd = join(paths.build, 'DESIGN.md');
-    if (existsSync(tokensCss) && existsSync(themeCss)) {
-      const css = readFileSync(tokensCss, 'utf8');
-      const theme = readFileSync(themeCss, 'utf8');
-      const design = existsSync(designMd) ? readFileSync(designMd, 'utf8') : undefined;
-      const problems = verifyGeneratedFiles({
-        css,
-        theme,
-        ...(design !== undefined ? { design } : {}),
+    const problems = verifyBuildOutputs(paths.build);
+    if (problems.length > 0) {
+      findings.push({
+        id: 'design-drift',
+        severity: 'error',
+        title: 'Build artifact verification failures',
+        detail: 'Emitted CSS or documentation files failed internal consistency assertions.',
+        evidence: problems,
+        next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`,
       });
-      if (problems.length > 0) {
-        findings.push({
-          id: 'design-drift',
-          severity: 'error',
-          title: 'Build artifact verification failures',
-          detail: 'Emitted CSS or documentation files failed internal consistency assertions.',
-          evidence: problems,
-          next: `token-engine build: run token-engine build --tokens "${paths.tokens}" --out "${paths.build}" --theme all --force`,
-        });
-      }
     }
 
     // Profiles check
@@ -369,7 +356,7 @@ export function diagnoseDesignSystem(root: string, paths: SystemPaths): Diagnosi
     });
   } else if (
     state.build.status === 'missing' ||
-    REQUIRED_BUILD_ARTIFACTS.some((name) => !state.build.artifacts.includes(name))
+    REQUIRED_ARTIFACT_NAMES.some((name) => !state.build.artifacts.includes(name))
   ) {
     nextActions.push({
       skill: 'build',

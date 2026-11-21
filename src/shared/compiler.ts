@@ -11,9 +11,19 @@
  * being re-bundled into a standalone .mjs, and this keeps builds portable.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import StyleDictionary from 'style-dictionary';
 import { fileHeader, formattedVariables, usesReferences } from 'style-dictionary/utils';
+import { aliasTarget } from './aliases.js';
+import {
+  ARTIFACTS,
+  artifactNames,
+  perThemeArtifactName,
+  perThemeArtifactNames,
+  selectArtifacts,
+} from './artifacts.js';
 import { clampToSrgb, dtcgToOklch, formatOklch, oklchToHex, parseToOklch } from './colors.js';
+import { kebabCase } from './naming.js';
 import { SEMANTIC_ROLE_PATHS } from './roles.js';
 import { TYPE_STEPS } from './scales.js';
 import { loadTokenTree, type JsonObject } from './tokens.js';
@@ -199,11 +209,6 @@ const fontWeightCssTransform = {
   },
 };
 
-/** camelCase path segment → kebab-case (`bgHover` → `bg-hover`), digits untouched. */
-function kebab(segment: string): string {
-  return segment.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
-}
-
 /**
  * Tailwind v4 `@theme` property name: namespace prefix + kebab-cased path.
  * Redundant head segments are stripped (`font-family/sans` → `--font-sans`,
@@ -211,7 +216,7 @@ function kebab(segment: string): string {
  * namespace and `radius/*` in `--radius-*`, matching Tailwind v4.
  */
 function themeName(type: string, path: string[]): string {
-  const segments = path.map(kebab);
+  const segments = path.map(kebabCase);
   if (type === 'color') {
     const rest = segments[0] === 'color' ? segments.slice(1) : segments;
     return `--color-${rest.join('-')}`;
@@ -446,14 +451,12 @@ export function buildVisualizerModel(
     const dottedPath = t.path.join('.');
     const rawVal = t.original?.$value ?? t.original?.value ?? t.$value ?? t.value;
     let source: string | undefined;
-    if (typeof rawVal === 'string') {
-      const match = /^\{([^}]+)\}$/.exec(rawVal.trim());
-      if (match?.[1] !== undefined) {
-        source = match[1];
-        const list = reverseMap.get(source) ?? [];
-        list.push(dottedPath);
-        reverseMap.set(source, list);
-      }
+    const target = aliasTarget(rawVal);
+    if (target !== undefined) {
+      source = target;
+      const list = reverseMap.get(source) ?? [];
+      list.push(dottedPath);
+      reverseMap.set(source, list);
     }
 
     const group = t.path[2] as string;
@@ -840,86 +843,6 @@ export async function compileCssDictionary(
   return { css: output, tokens };
 }
 
-export type ArtifactName =
-  | 'tokens.css'
-  | 'tokens.scss'
-  | 'tokens.js'
-  | 'tokens.d.ts'
-  | 'theme.css'
-  | 'components.md'
-  | 'DESIGN.md'
-  | 'visualizer.html';
-
-export interface ArtifactSpec {
-  name: ArtifactName;
-  format: string;
-  category?: 'css' | 'ts';
-  /** Only emitted when `BuildTokensOptions.visualizer` is true. */
-  optional?: true;
-  options?: (options: BuildTokensOptions) => Record<string, unknown>;
-}
-
-export const ARTIFACTS: readonly ArtifactSpec[] = [
-  {
-    name: 'tokens.css',
-    format: 'token-engine/css-variables',
-    category: 'css',
-    options: (options) => ({ selector: options.selector ?? ':root' }),
-  },
-  {
-    name: 'tokens.scss',
-    format: 'token-engine/scss-aliases',
-    category: 'css',
-  },
-  {
-    name: 'tokens.js',
-    format: 'token-engine/javascript-esm',
-    category: 'ts',
-    options: (options) => ({ themes: options.themeDictionaries }),
-  },
-  {
-    name: 'tokens.d.ts',
-    format: 'token-engine/typescript-declarations',
-    category: 'ts',
-    options: (options) => ({ themes: options.themeDictionaries }),
-  },
-  { name: 'theme.css', format: 'tailwind/v4-theme', category: 'css' },
-  {
-    name: 'components.md',
-    format: 'token-engine/component-specs',
-    category: 'css',
-    options: (options) => ({ label: options.label ?? 'tokens' }),
-  },
-  {
-    name: 'DESIGN.md',
-    format: 'design-md/stitch',
-    category: 'css',
-    options: (options) => ({ label: options.label ?? 'tokens', guide: options.guide }),
-  },
-  {
-    name: 'visualizer.html',
-    format: 'token-engine/visualizer',
-    category: 'css',
-    optional: true,
-    options: (options) => ({ label: options.label ?? 'tokens', guide: options.guide }),
-  },
-];
-
-/** Every known output, including conditional ones; used by overwrite guards. */
-export const ARTIFACT_NAMES: readonly ArtifactName[] = ARTIFACTS.map((artifact) => artifact.name);
-
-/** Emitted outputs for this build, in manifest order. */
-export function artifactNames(
-  options: { visualizer?: boolean | undefined; format?: 'all' | 'css' | 'ts' | undefined } = {},
-): ArtifactName[] {
-  const targetCategory = options.format && options.format !== 'all' ? options.format : undefined;
-  return ARTIFACTS.filter((artifact) => {
-    if (artifact.optional === true && options.visualizer !== true) return false;
-    if (targetCategory !== undefined && artifact.category !== targetCategory) return false;
-    return true;
-  }).map((artifact) => artifact.name);
-}
-
 export interface CompiledOutputs {
   /** Artifact file name → build path, in manifest order. */
   artifacts: Record<string, string>;
@@ -988,17 +911,31 @@ export function verifyGeneratedFiles(input: {
   return problems;
 }
 
+/** Read `buildDir`'s tokens.css/theme.css/DESIGN.md and verify internal consistency. */
+export function verifyBuildOutputs(
+  buildDir: string,
+  options?: { expectedPrimaryHex?: string | undefined },
+): string[] {
+  const cssPath = join(buildDir, 'tokens.css');
+  const themeCssPath = join(buildDir, 'theme.css');
+  if (!existsSync(cssPath) || !existsSync(themeCssPath)) return [];
+  const designPath = join(buildDir, 'DESIGN.md');
+  const design = existsSync(designPath) ? readFileSync(designPath, 'utf8') : undefined;
+  return verifyGeneratedFiles({
+    css: readFileSync(cssPath, 'utf8'),
+    theme: readFileSync(themeCssPath, 'utf8'),
+    ...(design === undefined ? {} : { design }),
+    ...(options?.expectedPrimaryHex === undefined
+      ? {}
+      : { expectedPrimaryHex: options.expectedPrimaryHex }),
+  });
+}
+
 export async function buildTokens(options: BuildTokensOptions): Promise<CompiledOutputs> {
   const buildPath = options.outDir.endsWith('/') ? options.outDir : `${options.outDir}/`;
   const sd = createEngine(
     options.tokens,
-    ARTIFACTS.filter((artifact) => {
-      if (artifact.optional === true && options.visualizer !== true) return false;
-      if (options.format && options.format !== 'all' && artifact.category !== options.format) {
-        return false;
-      }
-      return true;
-    }).map(
+    selectArtifacts(options).map(
       (artifact) => ({
         destination: artifact.name,
         format: artifact.format,
@@ -1055,25 +992,22 @@ export async function buildMultiThemeTokens(
     const tree = loadTokenTree(options.tokensDir, { theme: t, cache });
     trees.set(t, tree);
     const merged = tree.merged;
-    const perThemeFiles: EngineFile[] = [
-      {
-        destination: `tokens.${t}.css`,
-        format: 'token-engine/css-variables',
-        options: { selector: options.selector ?? ':root' },
-      },
-      {
-        destination: `theme.${t}.css`,
-        format: 'tailwind/v4-theme',
-      },
-    ];
+    const perThemeFiles: EngineFile[] = ARTIFACTS.filter(
+      (artifact) => artifact.perTheme === true,
+    ).map((artifact) => ({
+      destination: perThemeArtifactName(artifact.name, t),
+      format: artifact.format,
+      ...(artifact.options === undefined ? {} : { options: artifact.options(options) }),
+    }));
     const themeEngine = createEngine(merged, perThemeFiles, {
       buildPath,
       ...(options.prefix === undefined ? {} : { prefix: options.prefix }),
       silent: options.silent,
     });
     await themeEngine.buildAllPlatforms();
-    perThemeArtifacts[`tokens.${t}.css`] = `${buildPath}tokens.${t}.css`;
-    perThemeArtifacts[`theme.${t}.css`] = `${buildPath}theme.${t}.css`;
+    for (const name of perThemeArtifactNames(t)) {
+      perThemeArtifacts[name] = `${buildPath}${name}`;
+    }
 
     const dict = await themeEngine.getPlatformTokens('css');
     const rawTokens = extractAllTokens(dict);

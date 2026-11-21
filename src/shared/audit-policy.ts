@@ -11,8 +11,10 @@ export interface AuditPolicy {
   minApca: number;
 }
 
-const DEFAULT_MIN_RATIO = 4.5;
-const DEFAULT_MIN_APCA = 60;
+/** Default WCAG 2.1 contrast-ratio floor when no spec or flag overrides it. */
+export const DEFAULT_MIN_RATIO = 4.5;
+/** Default APCA lightness-contrast floor when no flag overrides it. */
+export const DEFAULT_MIN_APCA = 60;
 
 /** Resolve explicit floors, then an intentionally supplied spec, then defaults. */
 export function resolveAuditPolicy(options?: {

@@ -1,16 +1,12 @@
 /**
  * build — Core multi-theme and UI profile CSS/TS compiler for 3-tier DTCG tokens.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { artifactNames, perThemeArtifactNames } from './artifacts.js';
 import { resolveAuditPolicy } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
-import {
-  artifactNames,
-  buildMultiThemeTokens,
-  buildTokens,
-  verifyGeneratedFiles,
-} from './compiler.js';
+import { buildMultiThemeTokens, buildTokens, verifyBuildOutputs } from './compiler.js';
 import { EXIT } from './exit-codes.js';
 import {
   assertSafeOutDir,
@@ -23,7 +19,7 @@ import {
 import { fromCwd, getArg, hasFlag } from './paths.js';
 import { profileFileName, UI_PROFILE_IDS, type UiProfileId } from './profile-registry.js';
 import { loadSpecOrError } from './spec.js';
-import { loadTokenTree, tokenThemes, TOKEN_TIER_DIRS } from './tokens.js';
+import { loadTokenTree, tokensDirNotFound, tokenThemes, TOKEN_TIER_DIRS } from './tokens.js';
 import type { BuildTokensOptions, Logger } from './types.js';
 import { buildUiProfile } from './ui-profiles.js';
 
@@ -113,7 +109,7 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
 
   if (!existsSync(tokensDir)) {
     const lines = [
-      `tokens dir not found: ${tokensDir}`,
+      tokensDirNotFound(tokensDir),
       'state: missing-tokens',
       `evidence: no authored token tree at ${tokensDir}`,
       'next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal',
@@ -165,7 +161,7 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
   } else if (isAllThemes) {
     outputNames.push(...artifactNames({ visualizer, format: formatArg }));
     for (const t of availableThemes) {
-      outputNames.push(`tokens.${t}.css`, `theme.${t}.css`);
+      outputNames.push(...perThemeArtifactNames(t));
     }
   } else {
     outputNames.push(...artifactNames({ visualizer, format: formatArg }));
@@ -299,21 +295,8 @@ export async function compileTokens(opts: CompileTokensOptions): Promise<Compile
         error: `build failed: Style Dictionary produced no tokens for ${published.missing.join(', ')}`,
       };
     }
-    const cssPath = join(outDir, 'tokens.css');
-    const themeCssPath = join(outDir, 'theme.css');
-    const designPath = join(outDir, 'DESIGN.md');
-    if (existsSync(cssPath) && existsSync(themeCssPath)) {
-      const css = readFileSync(cssPath, 'utf8');
-      const themeCss = readFileSync(themeCssPath, 'utf8');
-      const design = existsSync(designPath) ? readFileSync(designPath, 'utf8') : undefined;
-      const problems = verifyGeneratedFiles({
-        css,
-        theme: themeCss,
-        ...(design === undefined ? {} : { design }),
-        ...(guide?.primaryHex === undefined ? {} : { expectedPrimaryHex: guide.primaryHex }),
-      });
-      for (const p of problems) log(`warning: ${p}`);
-    }
+    const problems = verifyBuildOutputs(outDir, { expectedPrimaryHex: guide?.primaryHex });
+    for (const p of problems) log(`warning: ${p}`);
   }
   return { code: EXIT.OK, artifacts: emittedFiles };
 }

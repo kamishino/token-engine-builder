@@ -1,3 +1,5 @@
+import { aliasTarget, MAX_ALIAS_DEPTH } from './aliases.js';
+import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from './audit-policy.js';
 import { checkContrast } from './colors.js';
 import { checkTokensProvenance, type TamperReport } from './guard.js';
 import { AUDIT_PAIRS } from './roles.js';
@@ -17,7 +19,6 @@ function floorTable(minRatio: number, minApca: number): Record<ContrastKind, Aud
   };
 }
 
-const ALIAS_VALUE = /^\{([^}]+)\}$/;
 const ROLE_ALIAS = /^\{color\.(.+)\.(\d+)\}$/;
 
 function escapeRegExp(s: string): string {
@@ -28,12 +29,9 @@ function escapeRegExp(s: string): string {
 function semanticOverridePath(tree: LoadedTokenTree, path: string): string | undefined {
   if (path.startsWith('semantic.')) return path;
   let current = path;
-  for (let depth = 0; depth < 16; depth++) {
-    const raw = tree.flat.get(current)?.value;
-    if (typeof raw !== 'string') return undefined;
-    const match = ALIAS_VALUE.exec(raw.trim());
-    if (match?.[1] === undefined) return undefined;
-    const target = match[1];
+  for (let depth = 0; depth < MAX_ALIAS_DEPTH; depth++) {
+    const target = aliasTarget(tree.flat.get(current)?.value);
+    if (target === undefined) return undefined;
     if (target.startsWith('semantic.')) return target;
     if (target.startsWith('color.')) return undefined;
     current = target;
@@ -89,7 +87,7 @@ function nearestPassingAlias(
 
 export function evaluateTheme(
   tree: LoadedTokenTree,
-  floors: Record<ContrastKind, AuditFloors> = floorTable(4.5, 60),
+  floors: Record<ContrastKind, AuditFloors> = floorTable(DEFAULT_MIN_RATIO, DEFAULT_MIN_APCA),
 ): AuditReport {
   const rawValueViolations = tree.checkRawValueViolations();
   const unresolvedAliases: string[] = [];
@@ -183,8 +181,8 @@ export function evaluateAudit(
     cache?: Map<string, unknown> | undefined;
   } = {},
 ): AuditResult {
-  const minRatio = options.minRatio ?? 4.5;
-  const minApca = options.minApca ?? 60;
+  const minRatio = options.minRatio ?? DEFAULT_MIN_RATIO;
+  const minApca = options.minApca ?? DEFAULT_MIN_APCA;
   const floors = floorTable(minRatio, minApca);
   const discovered = tokenThemes(tokensDir);
   const themes =

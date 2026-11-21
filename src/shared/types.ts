@@ -83,7 +83,6 @@ export type RampStepCount = 5 | 9 | 11;
 
 export type HarmonyMethod =
   'triadic' | 'analogous' | 'complementary' | 'split-complementary' | 'tetradic' | 'monochromatic';
-export type FeedbackRole = 'success' | 'warning' | 'danger' | 'info' | 'help';
 
 export interface CustomThemeConfig {
   /** Polarity mode: 'light' or 'dark' base mapping. */

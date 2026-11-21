@@ -1,12 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ARTIFACT_NAMES } from './artifacts.js';
 import { resolveAuditPolicy } from './audit-policy.js';
-import { ARTIFACT_NAMES } from './compiler.js';
 import {
   checkAuditStamp,
   checkCssProvenance,
   checkTokensProvenance,
   specInputHash,
+  type AuditStampStatus,
   type TamperReport,
 } from './guard.js';
 import { loadStyleSpec } from './spec.js';
@@ -41,7 +42,7 @@ export interface SystemState {
   spec: SpecState;
   tokens: { status: 'missing' | 'present'; path: string; themes: string[] };
   provenance: TamperReport;
-  auditStamp: 'pass' | 'stale' | 'fail' | 'missing' | 'unreadable';
+  auditStamp: AuditStampStatus;
   build: { status: 'missing' | 'present'; path: string; artifacts: string[] };
   cssProvenance: TamperReport;
 }

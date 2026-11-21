@@ -8,6 +8,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import type { PreAuditBaseline, RawColorPair } from './audit-report.js';
+import { PRE_AUDIT_BASELINE_JSON, PRE_AUDIT_BASELINE_MD } from './audit-baseline.js';
+import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from './audit-policy.js';
 import { usageText } from './cli-flags.js';
 import { COLOR_NAME_PREFIXES, nearestColorName } from './color-names.js';
 import {
@@ -219,7 +221,7 @@ export function composeStyleSpec(evidence: ExtractionEvidence): ComposedSpec | n
             full: 9999,
           }
         : { ...designFrontmatter.rounded, full: 9999 },
-    targets: { minWcagRatio: 4.5 },
+    targets: { minWcagRatio: DEFAULT_MIN_RATIO },
   };
 
   return { spec, notes };
@@ -614,7 +616,14 @@ export function extractColorPairs(files: Array<{ text: string; file: string }>):
       if (fgColor && bgColor) {
         const fgHex = oklchToHex(clampToSrgb(fgColor));
         const bgHex = oklchToHex(clampToSrgb(bgColor));
-        const check = checkContrast(selector, fgColor, selector, bgColor, 4.5, 60);
+        const check = checkContrast(
+          selector,
+          fgColor,
+          selector,
+          bgColor,
+          DEFAULT_MIN_RATIO,
+          DEFAULT_MIN_APCA,
+        );
         pairs.push({
           id: `${file}::${selector}`,
           selector,
@@ -623,8 +632,8 @@ export function extractColorPairs(files: Array<{ text: string; file: string }>):
           bgHex,
           wcagRatio: check.ratio,
           apcaLc: check.apcaLc,
-          passWcag: check.ratio >= 4.5,
-          passApca: check.apcaLc >= 60,
+          passWcag: check.ratio >= DEFAULT_MIN_RATIO,
+          passApca: check.apcaLc >= DEFAULT_MIN_APCA,
           roleTag,
         });
       } else if (fgColor) {
@@ -639,7 +648,14 @@ export function extractColorPairs(files: Array<{ text: string; file: string }>):
   for (const item of standaloneFg) {
     const fgHex = oklchToHex(clampToSrgb(item.color));
     const bgHex = oklchToHex(clampToSrgb(dominantBg));
-    const check = checkContrast(item.selector, item.color, 'canvas', dominantBg, 4.5, 60);
+    const check = checkContrast(
+      item.selector,
+      item.color,
+      'canvas',
+      dominantBg,
+      DEFAULT_MIN_RATIO,
+      DEFAULT_MIN_APCA,
+    );
     pairs.push({
       id: `${item.file}::${item.selector}`,
       selector: item.selector,
@@ -648,8 +664,8 @@ export function extractColorPairs(files: Array<{ text: string; file: string }>):
       bgHex,
       wcagRatio: check.ratio,
       apcaLc: check.apcaLc,
-      passWcag: check.ratio >= 4.5,
-      passApca: check.apcaLc >= 60,
+      passWcag: check.ratio >= DEFAULT_MIN_RATIO,
+      passApca: check.apcaLc >= DEFAULT_MIN_APCA,
       roleTag: item.roleTag,
     });
   }
@@ -675,8 +691,8 @@ export function renderPreAuditMarkdown(baseline: PreAuditBaseline): string {
     '',
     '## Executive Summary',
     `- Evaluated Production Pairs: ${baseline.summary.total}`,
-    `- WCAG 2.1 AA (≥ 4.5:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
-    `- APCA (|Lc| ≥ 60): ${baseline.summary.passApca} PASS, ${baseline.summary.failApca} FAIL`,
+    `- WCAG 2.1 AA (≥ ${DEFAULT_MIN_RATIO}:1): ${baseline.summary.passWcag} PASS, ${baseline.summary.failWcag} FAIL`,
+    `- APCA (|Lc| ≥ ${DEFAULT_MIN_APCA}): ${baseline.summary.passApca} PASS, ${baseline.summary.failApca} FAIL`,
     `- Average Contrast Ratio: ${baseline.summary.avgRatio}:1`,
     '',
     '## Evaluated Production Pairs',
@@ -830,10 +846,10 @@ export async function extractSpec(opts: ExtractSpecOptions): Promise<ExtractSpec
     const baseline = extractColorPairs(scannedFiles);
     const baselineJsonPath = outBaselineArg
       ? fromCwd(outBaselineArg)
-      : join(dirname(outPath), '.pre-audit-baseline.json');
+      : join(dirname(outPath), PRE_AUDIT_BASELINE_JSON);
     const baselineMdPath = outBaselineArg
       ? `${baselineJsonPath.replace(/\.json$/, '')}.md`
-      : join(dirname(outPath), 'pre-audit-baseline.md');
+      : join(dirname(outPath), PRE_AUDIT_BASELINE_MD);
 
     writeFileSync(baselineJsonPath, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
     writeFileSync(baselineMdPath, renderPreAuditMarkdown(baseline), 'utf8');

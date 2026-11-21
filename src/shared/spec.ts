@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { DEFAULT_MIN_RATIO } from './audit-policy.js';
 import { COLOR_NAME_PREFIXES, COLOR_NAMES, nearestColorName } from './color-names.js';
 import { clampToSrgb } from './colors.js';
+import { KEBAB_CASE } from './naming.js';
 import type { HarmonyMethod, RampStepCount, StyleSpec } from './types.js';
 
 export interface StyleSpecValidationResult {
@@ -20,7 +22,6 @@ function isCatalogName(name: string): boolean {
   return (COLOR_NAME_PREFIXES as readonly string[]).includes(prefix) && CATALOG_NAMES.has(base);
 }
 
-const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ALIAS_PATTERN = /^\{[a-z0-9.-]+\}$/;
 export const GENERATED_THEMES = ['light', 'dark', 'high-contrast'] as const;
 export type GeneratedTheme = (typeof GENERATED_THEMES)[number];
@@ -74,7 +75,7 @@ export function validateStyleSpec(raw: unknown): StyleSpecValidationResult {
       }
       const entry = item as Record<string, unknown>;
       const name = entry['name'];
-      if (typeof name !== 'string' || !SLUG_PATTERN.test(name) || paletteNames.has(name)) {
+      if (typeof name !== 'string' || !KEBAB_CASE.test(name) || paletteNames.has(name)) {
         errors.push(`palette name "${String(name)}" must be a unique kebab-case slug`);
       } else {
         paletteNames.add(name);
@@ -299,7 +300,7 @@ export function normalizeStyleSpec(spec: StyleSpec): StyleSpec {
     spacingBasePx: spec.spacingBasePx ?? 4,
     density: spec.density ?? 'comfortable',
     radius: spec.radius ?? { sm: 4, md: 8, lg: 12, full: 9999 },
-    targets: spec.targets ?? { minWcagRatio: 4.5 },
+    targets: spec.targets ?? { minWcagRatio: DEFAULT_MIN_RATIO },
     typography: {
       ...spec.typography,
       baseLineHeight: spec.typography?.baseLineHeight ?? 1.5,
