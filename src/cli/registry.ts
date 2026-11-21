@@ -13,10 +13,7 @@ import { runRoute } from './commands/route.js';
 import { runScaffold } from './commands/scaffold.js';
 import { runSync } from './commands/sync.js';
 
-export const COMMAND_RUNNERS: Record<
-  CommandKey,
-  (argv: string[]) => number | Promise<number>
-> = {
+export const COMMAND_RUNNERS: Record<CommandKey, (argv: string[]) => number | Promise<number>> = {
   sync: runSync,
   init: runInit,
   audit: runAudit,

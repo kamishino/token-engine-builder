@@ -83,7 +83,8 @@ const LINK_FLAGS = [
   { flag: '--no-prune' },
   { flag: '--unlink' },
 ];
-const LINK_USAGE = 'Usage: link-skills.mjs [--dir <path>] [--copy] [--force] [--no-prune] [--unlink]';
+const LINK_USAGE =
+  'Usage: link-skills.mjs [--dir <path>] [--copy] [--force] [--no-prune] [--unlink]';
 
 export function runLink(argv = process.argv.slice(2), { root = rootDir } = {}) {
   if (argv.includes('--help')) {

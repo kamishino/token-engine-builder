@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { runAudit } from '../src/cli/commands/audit.ts';
-import { EXIT } from '../src/shared/exit-codes.ts';
 import { runGenerate } from '../src/cli/commands/generate.ts';
 import { runRoute } from '../src/cli/commands/route.ts';
+import { EXIT } from '../src/shared/exit-codes.ts';
 
 const exampleSpec = 'src/shared/assets/tokens.config.example.json';
 

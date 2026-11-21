@@ -4,10 +4,10 @@
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { ARTIFACTS, perThemeArtifactName, perThemeArtifactNames } from './artifacts.js';
-import { buildTokens, type CompiledOutputs } from './compiler.js';
 import { extractAllTokens, ResolvedDictionary, type SdToken } from './compiler-dictionary.js';
 import { createEngine, type EngineFile } from './compiler-engine.js';
 import { toIdentifier } from './compiler-formats.js';
+import { buildTokens, type CompiledOutputs } from './compiler.js';
 import { loadTokenTree } from './tokens.js';
 import type { BuildTokensOptions } from './types.js';
 
@@ -80,8 +80,7 @@ export async function buildMultiThemeTokens(
   }
 
   const defaultTree =
-    trees.get(defaultTheme) ??
-    loadTokenTree(options.tokensDir, { theme: defaultTheme, cache });
+    trees.get(defaultTheme) ?? loadTokenTree(options.tokensDir, { theme: defaultTheme, cache });
   const defaultOutputs = await buildTokens({
     tokens: defaultTree.merged,
     outDir: options.outDir,

@@ -26,9 +26,7 @@ export function runAudit(argv: string[] = process.argv.slice(2)): number {
     const minApca = flags.has('--min-apca') ? numericFlag(flags, '--min-apca') : DEFAULT_MIN_APCA;
     const dryRun = flags.has('--dry-run');
     const baselineArg = flags.get('--baseline');
-    const baselinePath = baselineArg
-      ? fromCwd(baselineArg)
-      : findPreAuditBaseline(process.cwd());
+    const baselinePath = baselineArg ? fromCwd(baselineArg) : findPreAuditBaseline(process.cwd());
     const asJson = flags.has('--json');
 
     if (asJson && !existsSync(tokensDir)) {

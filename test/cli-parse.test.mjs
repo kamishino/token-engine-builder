@@ -13,9 +13,7 @@ function usageError(fn, message) {
   assert.throws(
     fn,
     (error) =>
-      error instanceof UsageError &&
-      error instanceof RangeError &&
-      error.message === message,
+      error instanceof UsageError && error instanceof RangeError && error.message === message,
   );
 }
 
@@ -40,10 +38,7 @@ test('unknown flags reject with the token as typed', () => {
 });
 
 test('a flag used twice rejects as a duplicate', () => {
-  usageError(
-    () => parseFlags(['--name', 'a', '--name=b'], FLAGS),
-    'duplicate option: --name',
-  );
+  usageError(() => parseFlags(['--name', 'a', '--name=b'], FLAGS), 'duplicate option: --name');
   usageError(() => parseFlags(['--force', '--force'], FLAGS), 'duplicate option: --force');
 });
 
@@ -78,10 +73,7 @@ test('choices reject out-of-set values with the exact message', () => {
 test('required flags report with or without a command prefix', () => {
   const required = [{ flag: '--root', arg: '<dir>', required: true }];
   usageError(() => parseFlags([], required), '--root <dir> is required');
-  usageError(
-    () => parseFlags([], required, { command: 'serve' }),
-    'serve requires --root <dir>',
-  );
+  usageError(() => parseFlags([], required, { command: 'serve' }), 'serve requires --root <dir>');
 });
 
 test('positionals are collected only when enabled', () => {

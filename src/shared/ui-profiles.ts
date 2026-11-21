@@ -1,10 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { formatOklch, oklchToHex, parseToOklch } from './colors.js';
-import {
-  ResolvedDictionary,
-  tokenValue,
-  type ResolvedToken,
-} from './compiler-dictionary.js';
+import { ResolvedDictionary, tokenValue, type ResolvedToken } from './compiler-dictionary.js';
 import { loadThemeTokens } from './compiler-themes.js';
 import { profileFileName, type UiProfileId } from './profile-registry.js';
 import { feedbackBgPath, feedbackTextPath, paletteRoleOf, SEMANTIC_ROLE_PATHS } from './roles.js';

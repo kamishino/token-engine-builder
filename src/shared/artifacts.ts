@@ -56,7 +56,13 @@ export const ARTIFACTS: readonly ArtifactSpec[] = [
     category: 'ts',
     options: (options) => ({ themes: options.themeDictionaries }),
   },
-  { name: 'theme.css', format: 'tailwind/v4-theme', category: 'css', required: true, perTheme: true },
+  {
+    name: 'theme.css',
+    format: 'tailwind/v4-theme',
+    category: 'css',
+    required: true,
+    perTheme: true,
+  },
   {
     name: 'components.md',
     format: 'token-engine/component-specs',

@@ -15,10 +15,8 @@ export function planNextActions(
   const nextActions: NextAction[] = [];
   const auditSummary = audit;
   const hasAuthoredTree = state.tokens.status === 'present' && state.tokens.themes.length > 0;
-  const specFlag =
-    state.spec.status === 'valid' ? ` --spec "${paths.spec}"` : '';
-  const selectorFlag =
-    state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
+  const specFlag = state.spec.status === 'valid' ? ` --spec "${paths.spec}"` : '';
+  const selectorFlag = state.context.runtime === 'shadow-dom' ? ' --selector ":host, :root"' : '';
   if (!hasAuthoredTree) {
     if (state.spec.status === 'invalid') {
       nextActions.push({
@@ -29,7 +27,8 @@ export function planNextActions(
       nextActions.push({
         skill: 'generate',
         command: `node <skill-root>/scripts/token-engine.mjs generate --spec "${paths.spec}" --out "${paths.tokens}"`,
-        reason: 'review the proposed fresh tree, then generate once into the empty token destination',
+        reason:
+          'review the proposed fresh tree, then generate once into the empty token destination',
       });
     } else {
       const extractAction: NextAction = {

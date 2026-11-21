@@ -5,8 +5,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { REQUIRED_ARTIFACT_NAMES } from './artifacts.js';
-import { evaluateAudit } from './audit-report.js';
 import { resolveAuditPolicy } from './audit-policy.js';
+import { evaluateAudit } from './audit-report.js';
 import { verifyBuildOutputs } from './build-verify.js';
 import type { Diagnosis, Finding } from './diagnose.js';
 import { profileFileName, UI_PROFILE_IDS } from './profile-registry.js';
@@ -35,8 +35,7 @@ function recipeFindings(state: SystemState, paths: SystemPaths): Finding[] {
       title: 'Invalid tokens.config.json',
       detail: state.spec.error ?? 'tokens.config.json failed validation',
       evidence: [state.spec.error ?? paths.spec],
-      next:
-        'kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative',
+      next: 'kami-design-tokens: correct the recipe if it is part of the reviewed scope; existing authored tokens stay authoritative',
     });
   } else if (state.spec.warnings.length > 0) {
     findings.push({

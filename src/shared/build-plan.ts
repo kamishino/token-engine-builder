@@ -11,7 +11,7 @@ import { EXIT, type ExitCode } from './exit-codes.js';
 import { checkAuditStamp, type AuditStampStatus } from './guard.js';
 import { profileFileName, UI_PROFILE_IDS, type UiProfileId } from './profile-registry.js';
 import { loadSpecOrError } from './spec.js';
-import { tokensDirNotFound, tokenThemes, TOKEN_TIER_DIRS } from './tokens.js';
+import { TOKEN_TIER_DIRS, tokensDirNotFound, tokenThemes } from './tokens.js';
 import type { BuildTokensOptions, Logger } from './types.js';
 
 export interface CompileTokensOptions {
@@ -76,7 +76,11 @@ export function planBuild(
     }
     const loaded = loadSpecOrError(specPath);
     if (!loaded.ok) {
-      return { ok: false, code: EXIT.VALIDATION, error: `tokens config not readable: ${loaded.error}` };
+      return {
+        ok: false,
+        code: EXIT.VALIDATION,
+        error: `tokens config not readable: ${loaded.error}`,
+      };
     }
     try {
       policy = resolveAuditPolicy({ spec: loaded.spec });

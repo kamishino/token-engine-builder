@@ -7,9 +7,9 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
-import type { PreAuditBaseline, RawColorPair } from './audit-report.js';
 import { PRE_AUDIT_BASELINE_JSON, PRE_AUDIT_BASELINE_MD } from './audit-baseline.js';
 import { DEFAULT_MIN_APCA, DEFAULT_MIN_RATIO } from './audit-policy.js';
+import type { PreAuditBaseline, RawColorPair } from './audit-report.js';
 import { COLOR_NAME_PREFIXES, nearestColorName } from './color-names.js';
 import {
   buildHarmony,

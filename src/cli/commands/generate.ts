@@ -23,7 +23,9 @@ export function runGenerate(argv: string[] = process.argv.slice(2)): number {
 
     if (!dryRun) {
       const tokensOut = flags.get('--out') ?? 'tokens';
-      console.log(`next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`);
+      console.log(
+        `next: token-engine audit --tokens ${tokensOut} --min-ratio ${DEFAULT_MIN_RATIO}`,
+      );
     }
 
     return result.code;

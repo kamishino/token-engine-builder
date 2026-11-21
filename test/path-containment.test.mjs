@@ -33,8 +33,5 @@ test('canonicalize resolves through the deepest existing ancestor', (t) => {
     t.skip('directory links are not permitted here');
     return;
   }
-  assert.equal(
-    canonicalize(join(link, 'missing', 'x')),
-    join(realpathSync(real), 'missing', 'x'),
-  );
+  assert.equal(canonicalize(join(link, 'missing', 'x')), join(realpathSync(real), 'missing', 'x'));
 });

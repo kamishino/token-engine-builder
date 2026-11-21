@@ -3,11 +3,7 @@
  * scoped CSS variables, SCSS alias bridge, ESM JS and TypeScript declarations.
  */
 import { fileHeader, formattedVariables } from 'style-dictionary/utils';
-import {
-  extractAllTokens,
-  tokenValue,
-  type ResolvedToken,
-} from './compiler-dictionary.js';
+import { extractAllTokens, tokenValue, type ResolvedToken } from './compiler-dictionary.js';
 import { dimensionToCss } from './compiler-transforms.js';
 import { kebabCase } from './naming.js';
 import type { BuildTokensOptions } from './types.js';

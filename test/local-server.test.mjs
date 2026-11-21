@@ -34,10 +34,7 @@ test('a second listener on the same port rejects with EADDRINUSE', async () => {
     const second = createLocalServer((req, res) => {
       res.end('b');
     });
-    await assert.rejects(
-      second.listen(first.port()),
-      (error) => error.code === 'EADDRINUSE',
-    );
+    await assert.rejects(second.listen(first.port()), (error) => error.code === 'EADDRINUSE');
   } finally {
     await first.close();
   }

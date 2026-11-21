@@ -126,9 +126,7 @@ export async function runSync(argv: string[] = process.argv.slice(2)): Promise<n
     const selectorArg = flags.get('--selector');
     const packageName = flags.has('--package') ? flags.get('--package') || 'tokens' : undefined;
     const baselineArg = flags.get('--baseline');
-    const baselinePath = baselineArg
-      ? resolve(root, baselineArg)
-      : findPreAuditBaseline(root);
+    const baselinePath = baselineArg ? resolve(root, baselineArg) : findPreAuditBaseline(root);
     const force = flags.has('--force');
     const dryRun = flags.has('--dry-run');
     const allowUnaudited = flags.has('--allow-unaudited');
@@ -156,11 +154,7 @@ export async function runSync(argv: string[] = process.argv.slice(2)): Promise<n
       const error = outcome.error as string;
       if (asJson) {
         console.error(
-          JSON.stringify(
-            { error, code: outcome.audit.code, audit: outcome.audit.report },
-            null,
-            2,
-          ),
+          JSON.stringify({ error, code: outcome.audit.code, audit: outcome.audit.report }, null, 2),
         );
       } else {
         console.error(error);

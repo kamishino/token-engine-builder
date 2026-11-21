@@ -32,11 +32,7 @@ test('src/shared modules contain no argv parsing, usage generation, or console c
     const source = readFileSync(join(sharedDir, name), 'utf8');
     for (const [label, pattern] of FORBIDDEN) {
       if (label === 'process.argv' && ARGV_EXEMPT.has(name)) continue;
-      assert.equal(
-        pattern.test(source),
-        false,
-        `src/shared/${name} contains forbidden ${label}`,
-      );
+      assert.equal(pattern.test(source), false, `src/shared/${name} contains forbidden ${label}`);
     }
   }
 });

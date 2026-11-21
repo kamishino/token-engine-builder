@@ -1,12 +1,20 @@
 import assert from 'node:assert/strict';
 import console from 'node:console';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { runCli, usage } from '../src/cli/index.ts';
 import { runGenerate } from '../src/cli/commands/generate.ts';
 import { runSync } from '../src/cli/commands/sync.ts';
+import { runCli, usage } from '../src/cli/index.ts';
 import { COMMAND_RUNNERS } from '../src/cli/registry.ts';
 import { COMMAND_KEYS, COMMANDS } from '../src/shared/cli-flags.ts';
 import { EXIT } from '../src/shared/exit-codes.ts';
@@ -281,10 +289,7 @@ test('generate rejects a repeated --spec and accepts --flag=value', async () => 
       EXIT.USAGE,
     );
     const outDir = join(dir, 'tokens');
-    assert.equal(
-      await runCli(['generate', `--spec=${exampleSpec}`, `--out=${outDir}`]),
-      EXIT.OK,
-    );
+    assert.equal(await runCli(['generate', `--spec=${exampleSpec}`, `--out=${outDir}`]), EXIT.OK);
     assert.ok(existsSync(join(outDir, 'primitive')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -310,10 +315,7 @@ test('build --package takes an optional value', async () => {
       ]),
       EXIT.OK,
     );
-    assert.equal(
-      JSON.parse(readFileSync(join(defaultOut, 'package.json'), 'utf8')).name,
-      'tokens',
-    );
+    assert.equal(JSON.parse(readFileSync(join(defaultOut, 'package.json'), 'utf8')).name, 'tokens');
     const namedOut = join(dir, 'build-named');
     assert.equal(
       await runCli([
@@ -328,10 +330,7 @@ test('build --package takes an optional value', async () => {
       ]),
       EXIT.OK,
     );
-    assert.equal(
-      JSON.parse(readFileSync(join(namedOut, 'package.json'), 'utf8')).name,
-      'ui',
-    );
+    assert.equal(JSON.parse(readFileSync(join(namedOut, 'package.json'), 'utf8')).name, 'ui');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -340,10 +339,7 @@ test('build --package takes an optional value', async () => {
 test('scaffold --formatter outside the declared choices exits 2 and writes nothing', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'cli-scaffold-strict-'));
   try {
-    assert.equal(
-      await runCli(['scaffold', '--root', dir, '--formatter', 'foo']),
-      EXIT.USAGE,
-    );
+    assert.equal(await runCli(['scaffold', '--root', dir, '--formatter', 'foo']), EXIT.USAGE);
     assert.deepEqual(readdirSync(dir), []);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -504,4 +500,3 @@ test('scaffoldConfigs plans, writes, refuses collisions, and overwrites with for
     rmSync(dir, { recursive: true, force: true });
   }
 });
-

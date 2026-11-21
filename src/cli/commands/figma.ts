@@ -8,10 +8,13 @@ export function runFigma(argv: string[] = process.argv.slice(2)): number {
     const force = flags.has('--force');
     const toFigmaArg = flags.get('--to-figma');
     const fromFigmaArg = flags.get('--from-figma');
-    const outArg = flags.get('--out') ?? (toFigmaArg !== undefined ? 'figma-variables.json' : 'tokens');
+    const outArg =
+      flags.get('--out') ?? (toFigmaArg !== undefined ? 'figma-variables.json' : 'tokens');
 
     if (toFigmaArg === undefined && fromFigmaArg === undefined) {
-      console.error('specify either --to-figma <tokens-dir> or --from-figma <figma-variables.json>');
+      console.error(
+        'specify either --to-figma <tokens-dir> or --from-figma <figma-variables.json>',
+      );
       return EXIT.USAGE;
     }
 
