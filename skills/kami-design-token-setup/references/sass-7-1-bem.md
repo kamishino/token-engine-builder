@@ -34,7 +34,7 @@ styles/
 
 ### 1.1 Opt-in starter application
 
-Use this procedure only when the human explicitly requests a new Sass 7-1 starter and the resolved styles root is absent or empty. An empty directory is not implicit permission; present the starter and its emitted reset, body typography and button rules separately in the setup plan.
+Use this procedure only when the human explicitly requests a new Sass 7-1 starter and the resolved styles root is absent or empty. An empty directory is not implicit permission; present the starter and its emitted reset, body typography and button rules separately in the setup plan, with the resolved styles root, its absent/empty status, every source/destination pair and the generated tokens bridge. Plain CSS/Tailwind and nonempty styles roots skip starter copying.
 
 1. Resolve `<stylesRoot>` with [`detection-and-defaults.md`](detection-and-defaults.md) §3. Plan the source `templates/styles/` → destination `<stylesRoot>/` pair and the generated bridge before writing.
 2. Recheck the destination immediately before copying. If it is a file or nonempty directory, leave it unchanged and report the occupied destination. Do not choose another path or merge/overwrite starter files.
