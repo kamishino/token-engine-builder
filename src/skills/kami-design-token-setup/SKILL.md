@@ -66,6 +66,7 @@ Present one consolidated plan and wait for the human — this is the Gate:
 - Whether the opt-in Sass 7-1 starter will be applied: the resolved styles root, its absent/empty status, every source/destination pair, the reset/body/button content it emits, and the generated tokens bridge. Starter approval is separate from token-seed approval. Plain CSS/Tailwind and nonempty styles roots skip starter copying.
 - Packages to install: formatter/linter/CSS architecture only. Do not install Style Dictionary, Terrazzo or any second token compiler.
 - Files created or modified, and a statement that existing unrelated configuration is preserved. No git operations.
+- The hub index `.kami-design/workspace.md`: created from the packaged `templates/design-workspace/workspace.md` when absent, and its `Application target` section updated with the verified paths and build command.
 - For projects with an existing compiler: the proposed cutover, the obsolete files it would retire, and any custom transform that has no engine equivalent.
 - Present available non-compiler alternatives only when requested or when detected evidence makes one relevant; do not turn setup into a tool menu.
 
@@ -100,11 +101,12 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - State installed / kept / created / skipped with reasons.
 - Give the import order relative to the actual application entry: `build/tokens.css` (consolidated themes) then `<stylesRoot>/main.scss`. Do not import per-theme `tokens.*.css` files; their `:root` blocks bypass theme selection.
 - Dark mode uses `document.documentElement.dataset.theme = 'dark'`.
-- Render a **Handoff context** block with the actual token root, output directory, styles root/architecture, engine path, `tokens:build` command, scaffolded themes and starter/bridge status; note that seed values are placeholders for `kami-design-tokens`.
+- Record the setup in the hub: fill the `Application target` section of `.kami-design/workspace.md` with `Status: configured`, `Authored token root`, `Token engine`, `Build command`, `Derived outputs`, `Styles root` (the path and its architecture, or `none`) and `Bootstrap recipe (optional)`. Paths are relative to the index. This section is the durable handoff record that `kami-design-tokens` reads, so write only values this run verified.
+- Render a **Handoff context** block that repeats those recorded values and adds what the index does not hold: scaffolded themes and starter/bridge status. Note that seed values are placeholders for `kami-design-tokens`.
 - `templates/target-README.md` is an illustrative reference with default paths, not a consumer file to copy. Do not overwrite project README or other existing documents during automatic setup.
 - Suggest `chore(styles): set up token and engine prerequisites`.
-- Hand off to `kami-design-tokens` for brand work; record the same context in `.kami-design/workspace.md` when the project uses the hub.
-- **Done when**: the report and Handoff context are rendered, and no git mutation was performed.
+- Hand off to `kami-design-tokens` for brand work, pointing it at the recorded `Application target`.
+- **Done when**: the `Application target` section is recorded, the report and Handoff context are rendered, and no git mutation was performed.
 
 ---
 
@@ -115,4 +117,4 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - [ ] No second production compiler is installed or left as a writer.
 - [ ] Existing token trees, unrelated configuration and custom Sass variables were preserved.
 - [ ] The engine audit/build passed and Sass compiled when applicable.
-- [ ] The Handoff context names the token root, engine path and build command.
+- [ ] The hub's `Application target` records the token root, engine path, build command, derived outputs and styles root, and the Handoff context repeats them.

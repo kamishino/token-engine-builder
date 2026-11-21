@@ -293,6 +293,74 @@ test('malformed plan and missing index stay explicit', () => {
   }
 });
 
+test('Application target records build command as text and resolves a noted styles root', () => {
+  const root = mkdtempSync(join(tmpdir(), 'workspace-observation-'));
+  try {
+    const hub = join(root, '.kami-design');
+    mkdirSync(join(root, 'src', 'styles'), { recursive: true });
+    const indexWith = (fields) =>
+      ['# Design Workspace', '', '## Application target', '', ...fields, ''].join('\n');
+    write(
+      join(hub, 'workspace.md'),
+      indexWith([
+        '- Status: configured',
+        '- Authored token root: none',
+        '- Token engine: none',
+        '- Build command: npm run tokens:build',
+        '- Derived outputs: none',
+        '- Styles root: ../src/styles (Sass 7-1)',
+        '- Bootstrap recipe (optional): none',
+      ]),
+    );
+    const observation = readWorkspaceObservation(hub);
+    assert.deepEqual(
+      observation.applicationFields.map((field) => field.name),
+      [
+        'Status',
+        'Authored token root',
+        'Token engine',
+        'Build command',
+        'Derived outputs',
+        'Styles root',
+        'Bootstrap recipe (optional)',
+      ],
+    );
+    const applicationPaths = observation.artifacts.filter(
+      (artifact) => artifact.kind === 'application-path',
+    );
+    assert.equal(applicationPaths.length, 1);
+    const styles = applicationPaths[0];
+    assert.ok(styles.label.startsWith('styles-root'));
+    assert.equal(styles.owner, 'kami-design-token-setup');
+    assert.equal(styles.recordedPath, '../src/styles (Sass 7-1)');
+    assert.equal(styles.resolvedPath, join(root, 'src', 'styles'));
+    assert.equal(
+      applicationPaths.some(
+        (artifact) =>
+          artifact.label.includes('build-command') ||
+          artifact.recordedPath === 'npm run tokens:build',
+      ),
+      false,
+    );
+
+    write(
+      join(hub, 'workspace.md'),
+      indexWith(['- Status: configured', '- Build command: none', '- Styles root: none']),
+    );
+    const noneObserved = readWorkspaceObservation(hub);
+    assert.deepEqual(
+      noneObserved.applicationFields.map((field) => field.name),
+      ['Status', 'Build command', 'Styles root'],
+    );
+    assert.equal(
+      noneObserved.artifacts.some((artifact) => artifact.kind === 'application-path'),
+      false,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('fenced examples are ignored and an index symlink is refused', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'workspace-observation-'));
   try {

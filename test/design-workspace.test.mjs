@@ -66,6 +66,17 @@ test('shared field labels match the template bullets and table headers', () => {
     bulletLabels(WORKSPACE_SECTIONS.applicationTarget),
     APPLICATION_TARGET_FIELDS.map((field) => field.label),
   );
+  for (const field of APPLICATION_TARGET_FIELDS) {
+    assert.ok(
+      field.kind === 'text' || field.kind === 'path',
+      `${field.label} declares a value kind`,
+    );
+    if (field.label === 'Status' || field.label === 'Build command') {
+      assert.equal(field.kind, 'text', `${field.label} records text`);
+    } else {
+      assert.equal(field.kind, 'path', `${field.label} records a path`);
+    }
+  }
   assert.deepEqual(bulletLabels(WORKSPACE_SECTIONS.structuralPlan), [...STRUCTURAL_PLAN_FIELDS]);
 
   const headerCells = (section) => {

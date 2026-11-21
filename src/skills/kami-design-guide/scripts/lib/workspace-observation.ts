@@ -123,6 +123,7 @@ const APPLICATION_ROLE_OWNERS: Record<string, ArtifactOwner> = {
   'derived-outputs': 'kami-design-tokens',
   'token-engine': 'kami-design-token-setup',
   'bootstrap-recipe': 'kami-design-token-setup',
+  'styles-root': 'kami-design-token-setup',
 };
 // 'Bootstrap recipe (optional)' normalizes to a key no index ever produced;
 // the observed 'bootstrap recipe' spelling stays with the legacy entries.
@@ -703,7 +704,10 @@ export function readWorkspaceObservation(workspacePath: string): WorkspaceObserv
     const mapping = APPLICATION_ROLES[entry.name.toLowerCase()];
     if (mapping === undefined) continue;
     const raw = entry.value;
-    const target = resolveTarget(raw, hub, hub, projectRoot, 'index');
+    // A recorded "path (architecture note)" resolves the leading path token only.
+    const text = stripInlineMarkup(raw);
+    const note = text.indexOf(' (');
+    const target = resolveTarget(note === -1 ? text : text.slice(0, note), hub, hub, projectRoot, 'index');
     if (target.path === null) continue;
     const state = target.scope === 'hub' ? lstatKind(target.path) : { existence: 'external' as const, directory: false };
     addArtifact({

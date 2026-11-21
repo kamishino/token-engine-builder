@@ -16,7 +16,7 @@ Project workspace: resolve the consumer hub and reuse its owned artifacts throug
 
 ## Workspace first
 
-Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions, commands, or writes. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. Prefer the project-local engine recorded by the resolved hub; never install a second compiler.
+Read `templates/design-workspace/entry.md` from the resolved installed skill root before any task-specific questions, commands, or writes. Resolve the consumer project, hub, and owned artifacts first and reuse them; create missing workspace state only when the task authorizes writing. Read the hub's `Application target` section for the authored token root, token engine, build command, derived outputs and styles root, and use those recorded values instead of rediscovering them; a value recorded as `none` or missing is discovered from the project and stated in the brief. Prefer the project-local engine recorded there; never install a second compiler.
 
 ## Architecture: Seams and Decoupling
 
@@ -38,7 +38,7 @@ Present a short brief: `"<path>: <fact>"` evidence lines, the route — `create`
 
 - **Review:** follow [references/diagnose-and-report.md](references/diagnose-and-report.md) and finish. Review-only ends here.
 - Proposals: compute exact values by importing the engine's pure helpers — `parseToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `spacingScale`, `radiusScale`, `pairedLineHeights` — rather than estimating color or contrast.
-- **Improve:** read-only checks: `node <engine> audit --tokens <tokenRoot> --theme all --dry-run` (no stamp), plus `references/token-system.md` for the layout and tier rules. Change only the requested roles; preserve palette, type, density and radii unless the request or the human changes them. Palette work reads [references/palette.md](references/palette.md). Workbench revisions read [references/workbench-evidence.md](references/workbench-evidence.md); the brief is sandbox evidence, never an application tree.
+- **Improve:** read-only checks: `node <engine> audit --tokens <tokenRoot> --theme all --dry-run` (no stamp), plus `references/token-system.md` for the layout and tier rules. Change only the requested roles; preserve palette, type, density and radii unless the request or the human changes them. Palette work reads [references/palette.md](references/palette.md). Adopting prototype evidence requires the adoption handoff described in [references/workbench-evidence.md](references/workbench-evidence.md); without it, stop and report what is missing. A workbench brief is sandbox evidence, never an application tree.
 - **Create:** do not audit a tree that does not exist. Prepare the complete bootstrap proposal and its resolved empty destination, show the read-back, and wait for the human's review. Bootstrap generation is a separate, explicit step after that approval; see [references/engine-and-build.md](references/engine-and-build.md). A proposal recipe may live in OS temp; persisting one in the consumer is allowed only when the reviewed scope names it. An existing token tree always takes the improve route.
 - Present the scoped diff: token paths, old → new aliases/values, unresolved choices, and what will not change. Wait for the human's review.
 
@@ -52,7 +52,7 @@ Read [references/token-system.md](references/token-system.md) for the schema and
 
 ### 4. Verify the requested outcome
 
-Run `node <engine> audit --tokens <tokenRoot> --theme all` (writes the coverage stamp), then the project's `tokens:build` (or the engine build) to compile. Read [references/contrast.md](references/contrast.md) when interpreting failures or remedies. Inspect changed application usage when integration was requested, and compare with the brief: requested defects addressed, no unrelated identity change.
+Run `node <engine> audit --tokens <tokenRoot> --theme all` (writes the coverage stamp), then the recorded `Build command` (normally the project's `tokens:build`), or the engine build when none is recorded, to compile. Read [references/contrast.md](references/contrast.md) when interpreting failures or remedies. Inspect changed application usage when integration was requested, and compare with the brief: requested defects addressed, no unrelated identity change.
 
 Report measured results separately from design acceptance. Never invent a pass.
 

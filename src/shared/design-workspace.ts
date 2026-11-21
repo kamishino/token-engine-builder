@@ -22,11 +22,13 @@ export const WORKSPACE_SECTIONS = {
 
 /** Bullet labels of the Application target section, in template order, with the role each one records. */
 export const APPLICATION_TARGET_FIELDS = [
-  { label: 'Status', role: 'status' },
-  { label: 'Authored token root', role: 'token-root' },
-  { label: 'Token engine', role: 'token-engine' },
-  { label: 'Derived outputs', role: 'derived-outputs' },
-  { label: 'Bootstrap recipe (optional)', role: 'bootstrap-recipe' },
+  { label: 'Status', role: 'status', kind: 'text' },
+  { label: 'Authored token root', role: 'token-root', kind: 'path' },
+  { label: 'Token engine', role: 'token-engine', kind: 'path' },
+  { label: 'Build command', role: 'build-command', kind: 'text' },
+  { label: 'Derived outputs', role: 'derived-outputs', kind: 'path' },
+  { label: 'Styles root', role: 'styles-root', kind: 'path' },
+  { label: 'Bootstrap recipe (optional)', role: 'bootstrap-recipe', kind: 'path' },
 ] as const;
 export type ApplicationTargetRole = (typeof APPLICATION_TARGET_FIELDS)[number]['role'];
 

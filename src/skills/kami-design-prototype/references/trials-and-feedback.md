@@ -64,3 +64,14 @@ writeFileSync(file, `${JSON.stringify(tokens, null, 2)}\n`);
 - Disabled with `No applied trial changes` when there is no applied change; a pending draft is never presented as the result.
 - If the clipboard is unavailable, the brief opens in a read-only manual-copy view in the dialog; state is preserved and success is never claimed.
 - On a supplied brief, inspect the named source file and compare all before-values; a stale before-value is a conflict — resolve it, never overwrite. Apply exact primitive/alias changes, rebuild, and verify consumption and contrast yourself: the brief does not certify contrast. A brief is not permission to modify application tokens or approve the design.
+
+## Adoption handoff
+
+A revision brief changes sandbox sources only. Adopting it into the application is a separate human decision carried out by a separate skill. When the human has accepted the style **and** explicitly authorized adopting named token changes into the application:
+
+1. Save the brief as `revision-brief.md` beside the experiment's `reference-analysis.md`, exactly as copied. Do not edit values into it.
+2. Write `.kami-design/handoffs/<prototype-name>-tokens.md` from the packaged `templates/design-workspace/handoff.md`. From: `kami-design-prototype`. To: `kami-design-tokens`. Inputs: `reference-analysis.md` and `revision-brief.md`, with their paths. Approval evidence: the style acceptance and the adoption authorization as two separate entries, each with who decided, when, and the token changes it covers. Leave `## Result` empty.
+3. Add the handoff to the hub index's Handoffs table.
+4. Hand off to `kami-design-tokens` with that file. Do not edit application tokens or guess application token paths yourself.
+
+Without both decisions, write no handoff: record the reaction in `reference-analysis.md` and say which decision is still open. A handoff is a request, never an approval.

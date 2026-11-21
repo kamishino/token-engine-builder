@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/cli/index.ts';
+import { APPLICATION_TARGET_FIELDS } from '../src/shared/design-workspace.ts';
 import { MISSING_TOKENS_NEXT } from '../src/shared/tokens.ts';
 import { SITEMAP_REVIEW_USAGE } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
 
@@ -139,5 +140,52 @@ test('sitemap-review.mjs commands cited in site-plan docs exist in usage', () =>
         `${doc} cites "sitemap-review.mjs ${match[1]}", absent from the usage command list`,
       );
     }
+  }
+});
+
+test('setup and tokens SKILL.md agree on the Application target fields', () => {
+  const setupMd = readFileSync(
+    join(repoRoot, 'src', 'skills', 'kami-design-token-setup', 'SKILL.md'),
+    'utf8',
+  );
+  for (const field of APPLICATION_TARGET_FIELDS) {
+    assert.ok(
+      setupMd.includes(`\`${field.label}`),
+      `kami-design-token-setup SKILL.md never names ${field.label} in a backticked field entry`,
+    );
+  }
+  const tokensMd = readFileSync(
+    join(repoRoot, 'src', 'skills', 'kami-design-tokens', 'SKILL.md'),
+    'utf8',
+  );
+  assert.ok(tokensMd.includes('Application target'));
+});
+
+test('prototype and tokens docs spell the same adoption handoff', () => {
+  const handoff = '.kami-design/handoffs/<prototype-name>-tokens.md';
+  for (const file of [
+    join(
+      repoRoot,
+      'src',
+      'skills',
+      'kami-design-prototype',
+      'references',
+      'trials-and-feedback.md',
+    ),
+    join(repoRoot, 'src', 'skills', 'kami-design-tokens', 'references', 'workbench-evidence.md'),
+  ]) {
+    const doc = readFileSync(file, 'utf8');
+    assert.ok(doc.includes(handoff), `${file} does not name ${handoff}`);
+    assert.ok(doc.includes('revision-brief.md'), `${file} does not name revision-brief.md`);
+  }
+});
+
+test('the shared handoff template keeps the sections the instructions name', () => {
+  const template = readFileSync(
+    join(repoRoot, 'src', 'shared', 'templates', 'design-workspace', 'handoff.md'),
+    'utf8',
+  );
+  for (const heading of ['## Inputs', '## Approval evidence', '## Result']) {
+    assert.ok(template.includes(heading), `handoff.md lost the "${heading}" section`);
   }
 });
