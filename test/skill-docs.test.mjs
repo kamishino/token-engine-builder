@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { runGenerate } from '../src/cli/commands/generate.ts';
 import * as engine from '../src/cli/index.ts';
 import { APPLICATION_TARGET_FIELDS } from '../src/shared/design-workspace.ts';
+import { routeProject } from '../src/shared/route.ts';
 import { MISSING_TOKENS_NEXT } from '../src/shared/tokens.ts';
+import { WEBSITE_EVIDENCE_LABELS } from '../src/shared/website-plan.ts';
 import { SITEMAP_REVIEW_USAGE } from '../src/skills/kami-design-site-plan/scripts/sitemap-review.ts';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -188,4 +192,72 @@ test('the shared handoff template keeps the sections the instructions name', () 
   for (const heading of ['## Inputs', '## Approval evidence', '## Result']) {
     assert.ok(template.includes(heading), `handoff.md lost the "${heading}" section`);
   }
+});
+
+test('the documented evidence labels match the website-plan validator vocabulary', () => {
+  const entry = readFileSync(
+    join(repoRoot, 'src', 'shared', 'templates', 'design-workspace', 'entry.md'),
+    'utf8',
+  );
+  const section = entry.slice(
+    entry.indexOf('## Evidence labels'),
+    entry.indexOf('## Folder roles for new consumer artifacts'),
+  );
+  const labels = section
+    .split('\n')
+    .filter((line) => line.startsWith('| `'))
+    .map((line) => line.split('|')[1].trim().replace(/`/g, ''));
+  assert.deepEqual(labels, [...WEBSITE_EVIDENCE_LABELS]);
+});
+
+test('skill docs use one evidence vocabulary and point at its definition', () => {
+  for (const doc of walkFiles(join(repoRoot, 'src', 'skills'), (name) => name.endsWith('.md'))) {
+    assert.ok(
+      !readFileSync(doc, 'utf8').includes('observed, inferred'),
+      `${doc} still uses the retired "observed, inferred" vocabulary`,
+    );
+  }
+  const planning = readFileSync(
+    join(
+      repoRoot,
+      'src',
+      'skills',
+      'kami-design-site-plan',
+      'references',
+      'planning-and-handoff.md',
+    ),
+    'utf8',
+  );
+  assert.ok(planning.includes('templates/design-workspace/entry.md'));
+});
+
+test('route state.tokens facts behind the tokens route instruction are real', () => {
+  const empty = mkdtempSync(join(tmpdir(), 'route-state-empty-'));
+  try {
+    assert.equal(routeProject({ root: empty }).state.tokens.status, 'missing');
+  } finally {
+    rmSync(empty, { recursive: true, force: true });
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), 'route-state-present-'));
+  try {
+    const specPath = join(dir, 'tokens.config.json');
+    writeFileSync(
+      specPath,
+      readFileSync('src/shared/assets/tokens.config.example.json', 'utf8'),
+      'utf8',
+    );
+    assert.equal(runGenerate(['--spec', specPath, '--out', join(dir, 'tokens')]), 0);
+    const tokens = routeProject({ root: dir }).state.tokens;
+    assert.equal(tokens.status, 'present');
+    assert.ok(tokens.themes.length > 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  const tokensMd = readFileSync(
+    join(repoRoot, 'src', 'skills', 'kami-design-tokens', 'SKILL.md'),
+    'utf8',
+  );
+  assert.ok(tokensMd.includes('state.tokens.status'));
 });

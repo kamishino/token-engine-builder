@@ -138,6 +138,32 @@ test('parseWebsitePlan refuses unusable trial sets', () => {
   rejects(doc({ ...VALID, trialPageIds: ['home', 'ghost'] }), /names unknown page "ghost"/);
 });
 
+test('parseWebsitePlan enforces the external-boundary and flow-page rules the template states', () => {
+  const withExternal = {
+    ...VALID,
+    pages: [
+      ...VALID.pages,
+      {
+        id: 'pay',
+        label: 'Pay',
+        type: 'checkout',
+        required: true,
+        reason: 'Provider',
+        external: 'Card provider',
+      },
+    ],
+  };
+  rejects(doc({ ...withExternal, entry: 'pay' }), /entry page "pay" cannot be an external/);
+  rejects(
+    doc({ ...withExternal, trialPageIds: ['home', 'pay'] }),
+    /trialPageIds must not include external boundary "pay"/,
+  );
+  rejects(
+    doc({ ...VALID, flows: [{ ...VALID.flows[0], pageIds: [] }] }),
+    /flow "browse" requires at least one page/,
+  );
+});
+
 test('parseWebsitePlan refuses required field gaps', () => {
   rejects(
     doc({ ...VALID, pages: [{ ...VALID.pages[0], reason: '' }] }),

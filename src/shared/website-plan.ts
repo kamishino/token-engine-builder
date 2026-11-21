@@ -48,12 +48,11 @@ export interface WebsitePlanMetadata extends WebsitePlan {
   planRevision: string;
 }
 
-const EVIDENCE: Record<string, true> = {
-  observed: true,
-  estimated: true,
-  proposed: true,
-  unknown: true,
-};
+/** The four evidence labels a plan page may carry, in documented order. */
+export const WEBSITE_EVIDENCE_LABELS = ['observed', 'estimated', 'proposed', 'unknown'] as const;
+const EVIDENCE: Record<string, true> = Object.fromEntries(
+  WEBSITE_EVIDENCE_LABELS.map((label) => [label, true]),
+);
 const PAGE_KEYS: Record<string, true> = {
   id: true,
   label: true,
