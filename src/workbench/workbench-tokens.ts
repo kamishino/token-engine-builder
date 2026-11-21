@@ -15,6 +15,7 @@ import { kebabCase } from '../shared/naming.js';
 import {
   deepMerge,
   formatTierIssue,
+  overlayViolation,
   validateTierDependencies,
   type FlattenedToken,
   type JsonObject,
@@ -258,14 +259,13 @@ function loadNamespace(rootDir: string, ns: WorkbenchNamespace): WorkbenchNamesp
       const effective = new Map(flat);
       for (const leaf of overrideLeaves) {
         const base = byPath.get(leaf.path);
-        if (base === undefined) {
-          throw new Error(`${overridesRel}: override "${leaf.path}" matches no baseline token`);
-        }
-        if (base.tier !== leaf.tier) {
-          throw new Error(`${overridesRel}: override "${leaf.path}" belongs to ${base.tier} but is declared under ${leaf.tier}`);
-        }
-        if (base.$type !== undefined && leaf.$type !== undefined && base.$type !== leaf.$type) {
-          throw new Error(`${overridesRel}: override "${leaf.path}" changes type from "${base.$type}" to "${leaf.$type}"`);
+        const violation = overlayViolation(
+          leaf.path,
+          base === undefined ? undefined : { tier: base.tier, type: base.$type },
+          { tier: leaf.tier, type: leaf.$type },
+        );
+        if (violation !== undefined) {
+          throw new Error(`${overridesRel}: ${violation}`);
         }
         effective.set(leaf.path, { value: leaf.$value, tier: leaf.tier });
       }

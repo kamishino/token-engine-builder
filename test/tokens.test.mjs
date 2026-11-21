@@ -8,6 +8,7 @@ import {
   deepMerge,
   flattenTokens,
   loadTokenTree,
+  overlayViolation,
   setTokenLeaf,
   tokenSourceFiles,
   tokenThemes,
@@ -223,4 +224,62 @@ test('setTokenLeaf inserts sparse overrides without cloning the whole tree', () 
   const tree = {};
   setTokenLeaf(tree, ['semantic', 'color', 'bg'], { $value: '{color.black}' });
   assert.deepEqual(tree, { semantic: { color: { bg: { $value: '{color.black}' } } } });
+});
+
+test('overlayViolation reports missing baseline, wrong tier, and changed type', () => {
+  assert.equal(
+    overlayViolation('semantic.color.bg', undefined, { tier: 'semantic', type: 'color' }),
+    'override "semantic.color.bg" matches no baseline token',
+  );
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'primitive', type: 'color' },
+      { tier: 'semantic', type: 'color' },
+    ),
+    'override "semantic.color.bg" belongs to primitive but is declared under semantic',
+  );
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'semantic', type: 'color' },
+      { tier: 'semantic', type: 'dimension' },
+    ),
+    'override "semantic.color.bg" changes type from "color" to "dimension"',
+  );
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'semantic', type: 'color' },
+      { tier: 'semantic', type: 'color' },
+    ),
+    undefined,
+  );
+});
+
+test('overlayViolation ignores a missing type on either side', () => {
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'semantic', type: undefined },
+      { tier: 'semantic', type: 'color' },
+    ),
+    undefined,
+  );
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'semantic', type: 'color' },
+      { tier: 'semantic', type: undefined },
+    ),
+    undefined,
+  );
+  assert.equal(
+    overlayViolation(
+      'semantic.color.bg',
+      { tier: 'semantic', type: undefined },
+      { tier: 'semantic', type: undefined },
+    ),
+    undefined,
+  );
 });
