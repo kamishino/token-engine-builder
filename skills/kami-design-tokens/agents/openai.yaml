@@ -1,5 +1,5 @@
 interface:
   display_name: 'Kami Design Tokens'
-  short_description: 'Design, audit, and refactor W3C design tokens'
+  short_description: 'Create, audit and repair application design tokens'
 policy:
   allow_implicit_invocation: true
