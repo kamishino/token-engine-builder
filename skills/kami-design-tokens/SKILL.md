@@ -10,7 +10,7 @@ allowed-tools: 'Bash Read Write Edit Glob Grep'
 
 Inspect the project, choose the smallest justified route, validate and propose with exact math, wait for review, then edit the authored token JSON and verify. The token tree (`tokens/**`: primitive, semantic, component plus sparse appearance themes) is the authority; the project-local engine audits and compiles it.
 
-Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure above.
+Project workspace: resolve the consumer hub and reuse its owned artifacts through the Workspace first procedure below.
 
 **Before running a command:** state the resolved engine path. Prefer the project-local engine at `.kami-design/tools/token-engine/scripts/token-engine.mjs`; otherwise use `<skill-root>/scripts/token-engine.mjs` and resolve `<skill-root>` out loud. Never run a command containing literal `<` or `>`. If no engine exists, stop and tell the human to run the hand-invoked `kami-design-token-setup` skill.
 

@@ -1,6 +1,6 @@
 # Contrast — role floors and remediation
 
-Read during Step 3 (Apply the selected change) when interpreting contrast audit failures or remediating step/anchor overrides. Dual gate: WCAG 2.1 ratio via `colorjs.io/fn` `contrastWCAG21` AND real APCA via `contrastAPCA` (absolute |Lc|; APCA is polarity-signed, floors compare the absolute value). Both computed in OKLCH space (see `src/shared/colors.ts` in the builder repo). The metrics diverge in the dark theme in particular — a pair can pass WCAG and fail APCA (dark text on a mid-light action surface is the canonical case).
+Read during Step 4 (Verify the requested outcome) when interpreting contrast audit failures, and before proposing a remedy for one. Dual gate: WCAG 2.1 ratio via `colorjs.io/fn` `contrastWCAG21` AND real APCA via `contrastAPCA` (absolute |Lc|; APCA is polarity-signed, floors compare the absolute value). Both computed in OKLCH space (see `src/shared/colors.ts` in the builder repo). The metrics diverge in the dark theme in particular — a pair can pass WCAG and fail APCA (dark text on a mid-light action surface is the canonical case).
 
 ## Role floors (42 pairs per theme)
 
@@ -23,9 +23,13 @@ Light-cluster systems (anchor lightness ≥ 0.65) land action pairs near ≈4.5:
 
 ## Remediation ladder
 
-1. **Record the step move in the spec** (`overrides.<theme>.<path>` → one step further from its background, e.g. `neutral.700` → `neutral.800`), then re-run `token-engine generate` (or `token-engine sync`). The audit report's `remedy:` suggestion automatically searches the failing role's own ramp (foreground first, background when no foreground step clears the floor); the recorded override is still the decision. Overrides are applied by generate into the semantic files and survive regeneration; editing a generated semantic file directly does not (and trips the provenance manifest). Report the recorded override (path, old → new) in the Step 3 narration; no pause — this is the deterministic remedy.
-2. **Checkpoint (anchor shift)**: when step moves can't fix it (whole ramp misplaced), present the failing pairs, the proposed anchor (old OKLCH → new, Δl ≥ 0.05), and its brand consequence; edit `tokens.config.json` and re-run `token-engine generate` only after the user's reaction. Under autonomous opt-out, state the shift as a default and apply it.
+The authored token tree is the authority. A remedy is a reviewed edit to an authored alias or primitive value. Never regenerate the tree to apply one, and never route a remedy through `tokens.config.json`.
+
+1. **Move the failing role one ramp step.** The audit prints a `remedy:` line under each failing pair: the failing role's path and the nearest alias on its own ramp that clears both floors (foreground first, background when no foreground step does). Treat it as a suggestion, not a decision. Propose the alias change (path, old → new, measured ratio and Lc) and wait for the human's review. Then edit that role's alias in the authored file that owns it: the semantic baseline for the default appearance, or `themes/<theme>/semantic/` under the token root for one theme. Re-run the audit.
+2. **Checkpoint (ramp shift)**: when no step on the ramp clears the floor, the ramp itself is misplaced. Present the failing pairs, the proposed anchor (old OKLCH → new, Δl ≥ 0.05) and its brand consequence. Compute the replacement ramp with `buildRamp` and check the affected pairs with `checkContrast`. After the human's reaction, edit the authored primitive values for that ramp and re-run the audit. Under autonomous opt-out, state the shift as a default and apply it.
 3. **Gate** — **Escalate** with the failing pairs table after 3 loops. Lowering `--min-ratio` or `--min-apca` is the user's call, never a remediation.
+
+Only a fresh-tree proposal (the create route, before any tree exists) is corrected in its recipe: adjust the proposal and show the read-back again before the single reviewed `generate`.
 
 ## Quick ΔL check (unreliable heuristic)
 

@@ -5649,6 +5649,8 @@ var THEME_TOKEN_SUFFIX = ".tokens.json";
 function tokensDirNotFound(tokensDir) {
 	return `tokens dir not found: ${tokensDir}`;
 }
+/** Next step when no authored token tree exists; setup is human-invoked, so the advice says who runs it. */
+var MISSING_TOKENS_NEXT = "ask the human to run kami-design-token-setup, or prepare an explicit token-engine generate proposal for review";
 /** 3-tier tree layout: the only definition of tier directory names. */
 var TOKEN_TIER_DIRS = {
 	primitive: "primitive",
@@ -7255,7 +7257,7 @@ function auditTokens(opts) {
 			tokensDirNotFound(tokensDir),
 			"state: missing-tokens",
 			`evidence: no authored token tree at ${tokensDir}`,
-			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			`next: ${MISSING_TOKENS_NEXT}`,
 			"why: authored token JSON is the audit input"
 		];
 		return {
@@ -7461,7 +7463,7 @@ function runAudit(argv = process.argv.slice(2)) {
 			console.log(JSON.stringify({
 				state: "missing-tokens",
 				evidence: [`tokens directory not found: ${tokensDir}`],
-				next: "initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+				next: MISSING_TOKENS_NEXT,
 				why: "token-engine audit reads the authored token tree"
 			}, null, 2));
 			return EXIT.USAGE;
@@ -7658,7 +7660,7 @@ function planBuild(opts) {
 			tokensDirNotFound(tokensDir),
 			"state: missing-tokens",
 			`evidence: no authored token tree at ${tokensDir}`,
-			"next: initialize tokens with kami-design-token-setup or an explicit token-engine generate proposal",
+			`next: ${MISSING_TOKENS_NEXT}`,
 			"why: authored token JSON is the compilation input"
 		];
 		return {
@@ -41120,7 +41122,7 @@ function tokenFindings(state, paths) {
 		title: "No token themes found in tokens directory",
 		detail: `Expected ${TOKEN_TIER_DIRS.primitive}/, ${TOKEN_TIER_DIRS.semantic}/ and ${TOKEN_TIER_DIRS.component}/ sources.`,
 		evidence: [paths.tokens],
-		next: "initialize tokens with kami-design-token-setup or an explicit reviewed token-engine generate proposal"
+		next: MISSING_TOKENS_NEXT
 	});
 	return findings;
 }
@@ -43369,4 +43371,4 @@ async function runCli(argv = process.argv.slice(2)) {
 }
 if (isMainModule(import.meta.url)) runCli().then((code) => process.exit(code));
 //#endregion
-export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, spacingScale, typographyScale, usage };
+export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, oklchToHex, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, spacingScale, typographyScale, usage };

@@ -39261,9 +39261,10 @@ function appendSnapshotLink(loaded, reviewRevision) {
 * Local review server for a sitemap review workspace.
 *
 * Serves the last-valid rendered view, pushes Server-Sent Events on validated
-* changes, and applies explicitly authorized presentation saves. It never
-* writes plans, exports, snapshots, or Git state except through the explicit
-* save/export routes, and never touches arbitrary filesystem paths.
+* changes, and applies explicitly authorized presentation saves and snapshot
+* exports. It never writes plans, exports, snapshots, or Git state except
+* through the explicit save/export routes, and never touches arbitrary
+* filesystem paths.
 */
 function sendEvent(res, name, data) {
 	res.write(`event: ${name}\ndata: ${data}\n\n`);
@@ -39732,7 +39733,7 @@ var SITEMAP_REVIEW_USAGE = [
 	"  serve --root <review-workspace>",
 	"      Serve a live local review on 127.0.0.1 with an OS-assigned port and",
 	"      print the URL. Validated edits refresh the browser; the server",
-	"      accepts explicit presentation saves only.",
+	"      accepts explicit presentation saves and snapshot exports only.",
 	"  export --root <review-workspace> [--out <empty-directory>]",
 	"      Write an immutable sitemap.html + sitemap.mm snapshot. Without",
 	"      --out, uses <hub>/reviews/<name>/<reviewRevision>/. Refuses",
