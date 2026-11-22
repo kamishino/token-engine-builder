@@ -70,7 +70,7 @@ test('spacing-evidence import in agent-authoring matches every shipped example',
   assert.ok(docSpec, 'agent-authoring.md shows the spacing-evidence import');
   const examples = walkFiles(
     join(repoRoot, 'src', 'skills', 'kami-design-prototype', 'assets', 'examples'),
-    (name) => name === 'index.ts',
+    (name) => name.endsWith('.specimens.ts'),
   );
   assert.ok(examples.length > 0, 'shipped examples exist');
   for (const example of examples) {

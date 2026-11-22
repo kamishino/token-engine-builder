@@ -115,6 +115,33 @@ function makeSkill() {
     'assets/examples/booking/project/components/booking/booking.css',
     '/* booking */\n',
   );
+  writeText(
+    skillRoot,
+    'assets/examples/booking/project/components/booking/booking.specimens.ts',
+    'booking specimens\n',
+  );
+  writeText(skillRoot, 'assets/examples/booking/project/pages/booking-pages.ts', 'booking pages\n');
+  writeText(skillRoot, 'assets/examples/booking/project/catalog/catalog.ts', 'booking catalog\n');
+  writeText(
+    skillRoot,
+    'assets/examples/sample-library/project/components/sample-library/sample-library.specimens.ts',
+    'library catalog specimens\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/sample-library/project/catalog/catalog.ts',
+    'library catalog\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/components/storefront/storefront.specimens.ts',
+    'store specimens\n',
+  );
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/catalog/catalog.ts',
+    'store catalog\n',
+  );
   writeText(skillRoot, 'assets/examples/sample-library/project/index.ts', 'library project\n');
   writeText(skillRoot, 'assets/examples/sample-library/project/styles.css', '/* library */\n');
   writeText(
