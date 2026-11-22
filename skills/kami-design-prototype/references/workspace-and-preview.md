@@ -76,6 +76,21 @@ Check an initial delivery against the full taste gate in presentation-rules.md, 
 
 Prove mechanics, not button states. For each feature the delivery includes or the revision touches, the observable behavior must hold where that feature applies: stored ramps stay coherent across the 5/9/11 subsets; trial picker/sliders/numbers synchronize as drafts before Apply/Reset; the page grid paints one measured continuous overlay across agreeing regions when the page grid is part of the work; and spacing readouts beside real specimens refresh from applied tokens when specimens are included. A toolbar or status alone never proves a guide works.
 
+## Keep the shell current
+
+`scaffold` stamps the workspace with `.workbench-scaffold.json`: the scaffold revision, the example it started from, and a hash for every shell file. The shell is everything `scaffold` copied into `src/` except `src/project/` and `src/tokens/sandbox/`, which the project owns.
+
+```sh
+node <skill-root>/scripts/workbench.mjs status --root <workspace> [--json]
+node <skill-root>/scripts/workbench.mjs upgrade --root <workspace> [--dry-run] [--adopt]
+```
+
+- `status` is read-only. It reports each shell file as `current`, `outdated` (unchanged since scaffold, newer in the package), `edited` (changed in the workspace) or `missing`. Run it before a revision of an older workspace and whenever a shell defect is suspected.
+- `upgrade` replaces `outdated` files and adds new shell files, then rewrites the stamp. It never touches `src/project/`, `src/tokens/sandbox/` or project assets. If an `edited` file also changed in the package, it refuses the whole upgrade and lists those files: move each edit to a project input (see agent-authoring.md), restore the file from `<skill-root>/assets/scaffold/`, and run it again. Rebuild after a successful upgrade.
+- A workspace created before stamping has no stamp. `status` then reports each file that differs from the package as `different`, and `upgrade` refuses until it is run once with `--adopt`, which writes a stamp for the files that already match and changes nothing else.
+
+An upgrade changes developer chrome, never the design: report it as maintenance, separately from design work, and never run it as part of a review-only request.
+
 ## Leave it running
 
 Leave the review server running after checks and handoff. Close only temporary automation tabs and disposable test services. Stop an owned server only when the user asks, it failed, or it is no longer the selected preview. If no server can stay alive, state the limitation and give the actual restart command instead of claiming an available preview.

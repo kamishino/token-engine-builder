@@ -38522,6 +38522,197 @@ function exportWorkbenchPreview(options) {
 	}
 }
 //#endregion
+//#region src/workbench/workbench-shell.ts
+/**
+* Scaffold stamp, shell status and safe shell upgrade.
+*
+* The shell is everything `scaffold` copies into `src/` except the two
+* project-owned roots. A stamp in the workspace root records the hash each
+* shell file had when it was scaffolded, so a later run can tell an untouched
+* older file (safe to replace) from one edited in the workspace (never
+* overwritten).
+*/
+/** Stamp file written in the workspace root by `scaffold`, `upgrade` and `upgrade --adopt`. */
+var SCAFFOLD_STAMP = ".workbench-scaffold.json";
+var STAMP_KIND = "workbench-scaffold";
+/** Roots under `src/` the project owns; never part of the shell. */
+var PROJECT_OWNED = ["project/", "tokens/sandbox/"];
+/** Content hash that ignores line-ending conversion, so a Git checkout does not read as an edit. */
+function hashFile(path) {
+	const text = readFileSync(path).toString("latin1").split("\r\n").join("\n");
+	return createHash("sha256").update(text, "latin1").digest("hex");
+}
+/** Slash-relative shell files of a packaged scaffold directory, sorted. */
+function listShellFiles(scaffoldDir) {
+	const out = [];
+	const walk = (dir, prefix) => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const rel = `${prefix}${entry.name}`;
+			if (entry.isDirectory()) {
+				if (!PROJECT_OWNED.includes(`${rel}/`)) walk(join(dir, entry.name), `${rel}/`);
+			} else if (entry.isFile()) out.push(rel);
+		}
+	};
+	walk(scaffoldDir, "");
+	return out.sort();
+}
+function revisionOf(files) {
+	const lines = Object.keys(files).sort().map((path) => `${path}:${files[path]}`);
+	return createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 12);
+}
+function packagedHashes(scaffoldDir) {
+	const hashes = {};
+	for (const rel of listShellFiles(scaffoldDir)) hashes[rel] = hashFile(join(scaffoldDir, rel));
+	return hashes;
+}
+function writeStamp(workspaceRoot, stamp) {
+	const body = {
+		kind: STAMP_KIND,
+		schemaVersion: 1,
+		revision: stamp.revision,
+		example: stamp.example,
+		files: Object.fromEntries(Object.keys(stamp.files).sort().map((path) => [path, stamp.files[path]]))
+	};
+	writeFileSync(join(workspaceRoot, SCAFFOLD_STAMP), `${JSON.stringify(body, null, 2)}\n`, "utf8");
+}
+/** Stamp a freshly scaffolded workspace whose shell files equal the package. */
+function writeScaffoldStamp(workspaceRoot, scaffoldDir, example) {
+	const files = packagedHashes(scaffoldDir);
+	writeStamp(workspaceRoot, {
+		revision: revisionOf(files),
+		example,
+		files
+	});
+}
+function readStamp(workspaceRoot) {
+	const path = join(workspaceRoot, SCAFFOLD_STAMP);
+	if (!existsSync(path)) return null;
+	let parsed;
+	try {
+		parsed = JSON.parse(readFileSync(path, "utf8"));
+	} catch {
+		throw new WorkbenchBuildError(EXIT.VALIDATION, `${SCAFFOLD_STAMP} is not valid JSON`);
+	}
+	const record = parsed;
+	if (record === null || typeof record !== "object" || record.kind !== STAMP_KIND || record.schemaVersion !== 1 || typeof record.revision !== "string" || record.files === null || typeof record.files !== "object" || Array.isArray(record.files)) throw new WorkbenchBuildError(EXIT.VALIDATION, `${SCAFFOLD_STAMP} is not a supported scaffold stamp`);
+	const files = {};
+	for (const [path, hash] of Object.entries(record.files)) if (typeof hash === "string") files[path] = hash;
+	return {
+		revision: record.revision,
+		example: typeof record.example === "string" ? record.example : null,
+		files
+	};
+}
+function requireWorkspace(root) {
+	const srcDir = join(root, "src");
+	if (!existsSync(join(srcDir, "components", "main.js"))) throw new WorkbenchBuildError(EXIT.USAGE, `workspace "${root}" is not a workbench workspace (missing src/components/main.js)`);
+	return srcDir;
+}
+function isRegularFile(path) {
+	try {
+		return lstatSync(path).isFile();
+	} catch {
+		return false;
+	}
+}
+/** Read-only comparison of a workspace's shell files with the packaged scaffold. */
+function readShellStatus(options) {
+	const root = resolve(options.root);
+	const srcDir = requireWorkspace(root);
+	const packaged = packagedHashes(join(resolve(options.skillRoot), "assets", "scaffold"));
+	const stamp = readStamp(root);
+	const files = Object.keys(packaged).sort().map((path) => {
+		const abs = join(srcDir, path);
+		if (!isRegularFile(abs)) return {
+			path,
+			state: "missing"
+		};
+		const actual = hashFile(abs);
+		if (actual === packaged[path]) return {
+			path,
+			state: "current"
+		};
+		if (stamp === null) return {
+			path,
+			state: "different"
+		};
+		return {
+			path,
+			state: actual === stamp.files[path] ? "outdated" : "edited"
+		};
+	});
+	return {
+		stamped: stamp !== null,
+		revision: stamp?.revision ?? null,
+		packageRevision: revisionOf(packaged),
+		example: stamp?.example ?? null,
+		files
+	};
+}
+/**
+* Replace outdated shell files and add missing ones. Never touches a file
+* edited in the workspace: when the package also changed such a file the whole
+* upgrade is refused. An unstamped workspace is refused unless `adopt` is set,
+* which only writes a stamp for the files that already match.
+*/
+function upgradeShell(options) {
+	const root = resolve(options.root);
+	const srcDir = requireWorkspace(root);
+	const scaffoldDir = join(resolve(options.skillRoot), "assets", "scaffold");
+	const dryRun = options.dryRun === true;
+	const packaged = packagedHashes(scaffoldDir);
+	const stamp = readStamp(root);
+	const status = readShellStatus({
+		root,
+		skillRoot: options.skillRoot
+	});
+	if (stamp === null) {
+		if (options.adopt !== true) throw new WorkbenchBuildError(EXIT.REFUSAL, `workspace has no ${SCAFFOLD_STAMP}; run "upgrade --adopt" once to stamp the shell files that already match the package`);
+		const matching = {};
+		for (const file of status.files) if (file.state === "current") matching[file.path] = packaged[file.path];
+		if (!dryRun) writeStamp(root, {
+			revision: revisionOf(packaged),
+			example: null,
+			files: matching
+		});
+		return {
+			status,
+			replaced: [],
+			added: [],
+			kept: [],
+			adopted: true,
+			dryRun
+		};
+	}
+	const conflicts = status.files.filter((file) => file.state === "edited" && stamp.files[file.path] !== packaged[file.path]).map((file) => file.path);
+	if (conflicts.length > 0) throw new WorkbenchBuildError(EXIT.REFUSAL, `upgrade refused: ${conflicts.length} shell file(s) were edited in this workspace and also changed in the package: ${conflicts.join(", ")}. Move each edit to a project input, restore the file from the packaged scaffold, then run upgrade again.`);
+	const replaced = status.files.filter((f) => f.state === "outdated").map((f) => f.path);
+	const added = status.files.filter((f) => f.state === "missing").map((f) => f.path);
+	const kept = status.files.filter((f) => f.state === "edited").map((f) => f.path);
+	if (!dryRun) {
+		for (const path of [...replaced, ...added]) {
+			const dest = join(srcDir, path);
+			mkdirSync(dirname(dest), { recursive: true });
+			copyFileSync(join(scaffoldDir, path), dest);
+		}
+		const files = {};
+		for (const path of Object.keys(packaged)) files[path] = kept.includes(path) ? stamp.files[path] : packaged[path];
+		writeStamp(root, {
+			revision: revisionOf(packaged),
+			example: stamp.example,
+			files
+		});
+	}
+	return {
+		status,
+		replaced,
+		added,
+		kept,
+		adopted: false,
+		dryRun
+	};
+}
+//#endregion
 //#region src/workbench/workbench-scaffold.ts
 /**
 * Deterministic workbench workspace scaffolding.
@@ -38727,6 +38918,7 @@ function scaffoldWorkbench(options) {
 		copyTree(scaffoldDir, join(staging, "src"));
 		copyTree(templatesDir, join(staging, "public"));
 		if (exampleDir !== void 0) copyTree(join(exampleDir, "project"), join(staging, "src", "project"));
+		writeScaffoldStamp(staging, scaffoldDir, example ?? null);
 		const state = checkDestination(resolvedDest, canonicalDest, skillCanonical);
 		if (state.exists) try {
 			rmdirSync(canonicalDest);
@@ -38934,15 +39126,15 @@ async function startWorkbenchServer(options) {
 //#endregion
 //#region src/skills/kami-design-prototype/scripts/workbench.ts
 /**
-* kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`
-* and `serve`.
+* kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`,
+* `serve`, `status` and `upgrade`.
 *
-* Help/grid/scaffold/serve/export run with Node alone; `build` of edited
+* Help/grid/scaffold/serve/export/status/upgrade run with Node alone; `build` of edited
 * workspace sources requires an available Vite 8 toolchain, plus TypeScript
 * for a managed `src/project/` workspace (see references/build-and-tokens.md).
 */
 var WORKBENCH_USAGE = [
-	"Usage: workbench.mjs <build|export|grid|scaffold|serve|--help> [options]",
+	"Usage: workbench.mjs <build|export|grid|scaffold|serve|status|upgrade|--help> [options]",
 	"",
 	"Commands:",
 	"  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]",
@@ -38960,6 +39152,13 @@ var WORKBENCH_USAGE = [
 	"      hold the Preview document; only the compiled pair and assets are copied.",
 	"  grid --width <number> --columns <integer> --gutter <number>",
 	"      Print grid geometry JSON (W = N x C + (N-1) x G).",
+	"  status --root <workspace> [--json]",
+	"      Read-only. Compare the workspace shell files with the packaged scaffold:",
+	"      current, outdated, edited or missing.",
+	"  upgrade --root <workspace> [--dry-run] [--adopt]",
+	"      Replace outdated shell files and add new ones; never touches project",
+	"      files. Refuses when an edited shell file also changed in the package.",
+	"      --adopt stamps a workspace scaffolded before stamping existed.",
 	"  scaffold --root <workspace> [--example sample-library|booking|electronics-store]",
 	"      Copy the editable foundation into <workspace>/src/ and the prebuilt",
 	"      served output into <workspace>/public/. --root is required.",
@@ -39015,6 +39214,20 @@ var EXPORT_FLAGS = [{
 	arg: "<empty-directory>",
 	required: true
 }];
+var STATUS_FLAGS = [{
+	flag: "--root",
+	arg: "<workspace>",
+	required: true
+}, { flag: "--json" }];
+var UPGRADE_FLAGS = [
+	{
+		flag: "--root",
+		arg: "<workspace>",
+		required: true
+	},
+	{ flag: "--dry-run" },
+	{ flag: "--adopt" }
+];
 var GRID_FLAGS = [
 	{
 		flag: "--width",
@@ -39121,6 +39334,64 @@ async function runWorkbench(argv = process.argv.slice(2)) {
 				skillRoot: skillRoot(import.meta.url)
 			});
 			console.log(`workbench client exported -> ${result.outDir} (${result.files.length} files; index.html is Preview)`);
+			return EXIT.OK;
+		} catch (error) {
+			if (error instanceof WorkbenchBuildError) {
+				console.error(error.message);
+				return error.code;
+			}
+			console.error(error instanceof Error ? error.message : String(error));
+			return EXIT.GENERIC;
+		}
+	}
+	if (command === "status" || command === "upgrade") {
+		let flags;
+		try {
+			flags = parseFlags(rest, command === "status" ? STATUS_FLAGS : UPGRADE_FLAGS, { command });
+		} catch (error) {
+			console.error(error instanceof RangeError ? error.message : String(error));
+			return EXIT.USAGE;
+		}
+		const target = {
+			root: fromCwd(flags.get("--root")),
+			skillRoot: skillRoot(import.meta.url)
+		};
+		try {
+			if (command === "status") {
+				const status = readShellStatus(target);
+				if (flags.has("--json")) {
+					console.log(JSON.stringify(status, null, 2));
+					return EXIT.OK;
+				}
+				console.log(status.stamped ? `scaffold revision: ${status.revision} (package ${status.packageRevision})` : `scaffold revision: unstamped (package ${status.packageRevision}); run "upgrade --adopt" to stamp it`);
+				if (status.example !== null) console.log(`example: ${status.example}`);
+				console.log([
+					"current",
+					"outdated",
+					"edited",
+					"different",
+					"missing"
+				].map((state) => `${status.files.filter((file) => file.state === state).length} ${state}`).join(", "));
+				for (const file of status.files) if (file.state !== "current") console.log(`  ${file.state}: src/${file.path}`);
+				return EXIT.OK;
+			}
+			const result = upgradeShell({
+				...target,
+				dryRun: flags.has("--dry-run"),
+				adopt: flags.has("--adopt")
+			});
+			const verb = result.dryRun ? "would be" : "were";
+			if (result.adopted) {
+				const matching = result.status.files.filter((file) => file.state === "current").length;
+				console.log(`${matching} matching shell file(s) ${verb} stamped; no file changed`);
+				for (const file of result.status.files) if (file.state !== "current") console.log(`  not stamped (${file.state}): src/${file.path}`);
+				return EXIT.OK;
+			}
+			console.log(`${result.replaced.length} shell file(s) ${verb} replaced, ${result.added.length} added, ${result.kept.length} edited file(s) kept`);
+			for (const path of result.replaced) console.log(`  replaced: src/${path}`);
+			for (const path of result.added) console.log(`  added: src/${path}`);
+			for (const path of result.kept) console.log(`  kept (edited): src/${path}`);
+			if (!result.dryRun && result.replaced.length + result.added.length > 0) console.log("Rebuild before reviewing public/.");
 			return EXIT.OK;
 		} catch (error) {
 			if (error instanceof WorkbenchBuildError) {
