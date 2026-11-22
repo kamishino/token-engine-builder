@@ -256,6 +256,18 @@ var COMMANDS = {
 				flag: "--root",
 				arg: "<dir>"
 			},
+			{
+				flag: "--spec",
+				arg: "<tokens.config.json>"
+			},
+			{
+				flag: "--tokens",
+				arg: "<dir>"
+			},
+			{
+				flag: "--build",
+				arg: "<dir>"
+			},
 			{ flag: "--scaffold" },
 			{
 				flag: "--formatter",
@@ -303,7 +315,12 @@ var COMMANDS = {
 			{
 				flag: "--build",
 				arg: "<dir>"
-			}
+			},
+			{
+				flag: "--report",
+				arg: "<file.html>"
+			},
+			{ flag: "--force" }
 		]
 	},
 	figma: {
@@ -41017,6 +41034,79 @@ async function runBuild(argv = process.argv.slice(2)) {
 	});
 }
 //#endregion
+//#region src/shared/diagnose-report.ts
+/**
+* diagnose-report — renders a diagnosis as one self-contained HTML file from
+* the packaged diagnostic-report templates. Text is escaped by the template
+* binder; the shared presentation and pinned vendor CSS are inlined, so the
+* report needs no network.
+*/
+var REPORT_TEMPLATES = [
+	"document.html",
+	"status-table.html",
+	"status-row.html",
+	"pipeline-step.html",
+	"finding.html",
+	"evidence-line.html",
+	"no-findings.html"
+];
+function loadReportTemplates() {
+	const dir = templatePath(import.meta.url, "diagnostic-report");
+	const out = {};
+	for (const name of REPORT_TEMPLATES) try {
+		out[name] = readFileSync(join(dir, name), "utf8");
+	} catch (error) {
+		throw new Error(`shared report template missing: diagnostic-report/${name}`, { cause: error });
+	}
+	return out;
+}
+/** Render the health review for a diagnosis; next-action commands are printed as given. */
+function renderDiagnosisReport(diagnosis, options) {
+	const t = loadReportTemplates();
+	const ui = readKamiUiResources();
+	const { state, findings, nextActions, audit } = diagnosis;
+	const statusRows = [
+		["Recipe (optional)", state.spec.status],
+		["Authored tokens", state.tokens.status === "present" ? `present (${state.tokens.themes.join(", ") || "no themes"})` : "missing"],
+		["Audit stamp", state.auditStamp],
+		["Derived outputs", state.build.status === "present" ? `present (${state.build.artifacts.length} files)` : "missing"],
+		["Project", `${state.context.maturity}, ${state.context.runtime}`]
+	];
+	const statusTable = renderKamiTemplate(t["status-table.html"], {}, { rows: statusRows.map(([name, status]) => renderKamiTemplate(t["status-row.html"], {
+		name,
+		status
+	})).join("") });
+	const pipelineSteps = [
+		["Tokens", state.tokens.status],
+		["Audit", state.auditStamp],
+		["Build", state.build.status]
+	];
+	if (audit !== void 0) for (const [theme, result] of Object.entries(audit.themes)) pipelineSteps.push([`Contrast, ${theme}`, result.pass ? `pass (${result.totalPairs} pairs)` : `${result.failing.length} of ${result.totalPairs} pairs fail`]);
+	const pipeline = pipelineSteps.map(([step, status]) => renderKamiTemplate(t["pipeline-step.html"], {
+		step,
+		status
+	})).join("");
+	const findingsHtml = findings.length === 0 ? t["no-findings.html"] : findings.map((finding) => renderKamiTemplate(t["finding.html"], {
+		title: finding.title,
+		severity: finding.severity,
+		detail: finding.detail,
+		next: finding.next
+	}, { evidence: finding.evidence.map((line) => renderKamiTemplate(t["evidence-line.html"], { line })).join("") })).join("");
+	const top = nextActions[0];
+	return renderKamiTemplate(t["document.html"], {
+		project: options.project,
+		timestamp: options.timestamp,
+		recommendation: top === void 0 ? "No action needed: the design system is healthy." : top.reason,
+		command: top?.command ?? (top === void 0 ? "none" : top.skill)
+	}, {
+		vendorCss: `<style>${ui.vendor["basecoat.cdn.min.css"] ?? ""}</style>`,
+		sharedCss: `<style>${ui.presentationCss}</style>`,
+		statusTable,
+		pipeline,
+		findings: findingsHtml
+	});
+}
+//#endregion
 //#region src/shared/diagnose-actions.ts
 /**
 * diagnose-actions — Next-action planning for diagnoseDesignSystem: picks the
@@ -41451,15 +41541,33 @@ function runDiagnose(argv = process.argv.slice(2)) {
 		const specArg = flags.get("--spec");
 		const tokensArg = flags.get("--tokens");
 		const buildArg = flags.get("--build");
-		const diagnosis = diagnoseDesignSystem(root, resolveSystemPaths(root, {
+		const overrides = {
 			...specArg !== void 0 ? { spec: fromCwd(specArg) } : {},
 			...tokensArg !== void 0 ? { tokens: fromCwd(tokensArg) } : {},
 			...buildArg !== void 0 ? { build: fromCwd(buildArg) } : {}
-		}));
+		};
+		const reportArg = flags.get("--report");
+		const reportPath = reportArg === void 0 ? void 0 : fromCwd(reportArg);
+		if (reportPath !== void 0 && existsSync(reportPath) && !flags.has("--force")) {
+			console.error(`report exists: ${reportPath} (pass --force to overwrite)`);
+			return EXIT.REFUSAL;
+		}
+		const diagnosis = diagnoseDesignSystem(root, resolveSystemPaths(root, overrides));
 		const nextActions = diagnosis.nextActions.map((action) => action.command === void 0 ? action : {
 			...action,
 			command: resolveSkillPathPlaceholders(action.command, CLI_URL)
 		});
+		if (reportPath !== void 0) {
+			mkdirSync(dirname(reportPath), { recursive: true });
+			writeFileSync(reportPath, renderDiagnosisReport({
+				...diagnosis,
+				nextActions
+			}, {
+				project: basename(root),
+				timestamp: (/* @__PURE__ */ new Date()).toISOString()
+			}), "utf8");
+			console.error(`report written: ${reportPath}`);
+		}
 		console.log(JSON.stringify({
 			...diagnosis,
 			nextActions
@@ -43007,7 +43115,7 @@ function runGenerate(argv = process.argv.slice(2)) {
 * route — Core design system state detection and diagnosis.
 */
 function routeProject(opts) {
-	const diagnosis = diagnoseDesignSystem(opts.root, resolveSystemPaths(opts.root));
+	const diagnosis = diagnoseDesignSystem(opts.root, resolveSystemPaths(opts.root, opts.paths));
 	const errors = diagnosis.findings.filter((f) => f.severity === "error").length;
 	const warnings = diagnosis.findings.filter((f) => f.severity === "warning").length;
 	const infos = diagnosis.findings.filter((f) => f.severity === "info").length;
@@ -43148,7 +43256,19 @@ function runRoute(argv = process.argv.slice(2)) {
 	return runCommand("route", argv, (flags) => {
 		const root = fromCwd(flags.get("--root") ?? ".");
 		if (flags.has("--scaffold")) return scaffoldFiles(flags, root);
-		return renderRoute(routeProject({ root }), { asJson: flags.has("--json") });
+		const paths = {};
+		for (const key of [
+			"spec",
+			"tokens",
+			"build"
+		]) {
+			const value = flags.get(`--${key}`);
+			if (value !== void 0) paths[key] = fromCwd(value);
+		}
+		return renderRoute(routeProject({
+			root,
+			paths
+		}), { asJson: flags.has("--json") });
 	});
 }
 //#endregion
@@ -43371,4 +43491,4 @@ async function runCli(argv = process.argv.slice(2)) {
 }
 if (isMainModule(import.meta.url)) runCli().then((code) => process.exit(code));
 //#endregion
-export { buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, oklchToHex, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, spacingScale, typographyScale, usage };
+export { buildHarmony, buildRamp, checkContrast, dtcgColorValue, dtcgToOklch, nearestColorName, oklchToHex, pairedLineHeights, parseToOklch, radiusScale, readKamiUiResources, renderKamiTemplate, runCli, spacingScale, typographyScale, usage };

@@ -4,8 +4,6 @@ Read when running the engine: auditing, building, proposing with its helpers, or
 
 Operational guide for the bundled `token-engine` CLI: auditing authored token JSON, compiling derived outputs, and proving the result.
 
-Read when route inspection points to an implementation change, when running audit/build, or when explaining compiler ownership.
-
 ---
 
 ## Contents
@@ -107,12 +105,12 @@ The engine reports violations with the token path; fix the source rather than su
 ### Read-only review
 
 ```bash
-node <skill-root>/scripts/token-engine.mjs route --root . --json
-node <skill-root>/scripts/token-engine.mjs diagnose --root .
+node <skill-root>/scripts/token-engine.mjs route --root . --tokens tokens --build build --spec tokens.config.json --json
+node <skill-root>/scripts/token-engine.mjs diagnose --root . --tokens tokens --build build --spec tokens.config.json
 node <skill-root>/scripts/token-engine.mjs audit --tokens tokens --theme all --dry-run
 ```
 
-None of these mutate the project. Present evidence, then wait for the human.
+None of these mutate the project. Replace the three paths with the project's recorded token root, output folder and recipe; `route` and `diagnose` otherwise look only at `tokens/`, `build/` and `tokens.config.json` under the root. Present evidence, then wait for the human.
 
 ### Proposal math (no writes)
 
@@ -123,11 +121,11 @@ const { parseToOklch, buildRamp, checkContrast } =
   await import('./.kami-design/tools/token-engine/scripts/token-engine.mjs');
 ```
 
-`parseToOklch`, `dtcgToOklch`, `oklchToHex`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale` and `radiusScale` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
+`parseToOklch`, `dtcgToOklch`, `oklchToHex`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `pairedLineHeights`, `spacingScale`, `radiusScale`, `buildHarmony` and `nearestColorName` are exported. Use them to calculate a proposal; do not hand-compute OKLCH or contrast.
 
 ### Explicit bootstrap (create route)
 
-Only for a project with no usable authored tree. Prepare the proposal and its resolved empty destination, show both, and wait for the human's review.
+Only for a project with no usable authored tree. Start the proposal from `assets/tokens.config.example.json` beside the engine (fields in [token-system.md](token-system.md)) and validate it with `generate --dry-run`. Prepare the proposal and its resolved empty destination, show both, and wait for the human's review.
 
 ```bash
 node <engine> generate --spec <proposal>.json --out /tmp/token-proposal
@@ -159,8 +157,8 @@ For interchange limits and conversion expectations, read [figma-interoperability
 | `build` | Compile composed tokens to CSS/SCSS/Tailwind/TS/docs | `--tokens`, `--out`, `--theme`, `--selector`, `--format`, `--package`, `--prefix`, `--spec`, `--profile`, `--visualizer`, `--allow-unaudited`, `--force`, `--dry-run` | 0, 2, 3, 5 |
 | `generate` | Write one fresh bootstrap/proposal tree | `--spec`, `--out`, `--dry-run` | 0, 2, 3, 5 |
 | `extract` | Mine candidate colors/typography into a proposal spec | `--root`, `--url`, `--html`, `--out`, `--audit-baseline`, `--out-baseline`, `--force`, `--dry-run` | 0, 2, 3 |
-| `route` | Read-only state inspection and next-action recommendation | `--root`, `--scaffold`, `--formatter`, `--linter`, `--css`, `--json`, `--force`, `--dry-run` | 0, 2, 3 |
-| `diagnose` | Read-only health report | `--root`, `--spec`, `--tokens`, `--build` | 0, 2 |
+| `route` | Read-only state inspection and next-action recommendation | `--root`, `--spec`, `--tokens`, `--build`, `--scaffold`, `--formatter`, `--linter`, `--css`, `--json`, `--force`, `--dry-run` | 0, 2, 3 |
+| `diagnose` | Read-only health report; `--report` also writes the HTML review | `--root`, `--spec`, `--tokens`, `--build`, `--report`, `--force` | 0, 2, 3 |
 | `scaffold` | Companion formatter/linter/CSS configs | `--root`, `--formatter`, `--linter`, `--css`, `--force`, `--dry-run`, `--json` | 0, 2, 3 |
 | `figma` | Lossy import/export of Figma Variables JSON | `--to-figma`, `--from-figma`, `--out`, `--force` | 0, 2, 3, 5 |
 

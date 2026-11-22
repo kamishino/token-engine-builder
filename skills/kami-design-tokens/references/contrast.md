@@ -1,19 +1,19 @@
 # Contrast — role floors and remediation
 
-Read during Step 4 (Verify the requested outcome) when interpreting contrast audit failures, and before proposing a remedy for one. Dual gate: WCAG 2.1 ratio via `colorjs.io/fn` `contrastWCAG21` AND real APCA via `contrastAPCA` (absolute |Lc|; APCA is polarity-signed, floors compare the absolute value). Both computed in OKLCH space (see `src/shared/colors.ts` in the builder repo). The metrics diverge in the dark theme in particular — a pair can pass WCAG and fail APCA (dark text on a mid-light action surface is the canonical case).
+Read during Step 4 (Verify the requested outcome) when interpreting contrast audit failures, and before proposing a remedy for one. Dual gate: WCAG 2.1 ratio via `colorjs.io/fn` `contrastWCAG21` AND real APCA via `contrastAPCA` (absolute |Lc|; APCA is polarity-signed, floors compare the absolute value). Both are computed by the engine's `checkContrast` helper. The metrics diverge in the dark theme in particular — a pair can pass WCAG and fail APCA (dark text on a mid-light action surface is the canonical case).
 
 ## Role floors (42 pairs per theme)
 
 Text pairs gate at `--min-ratio` (default 4.5) AND `--min-apca` (default Lc 60). Meaningful borders gate at fixed non-text floors WCAG 3.0 / Lc 30 (printed with a `(border)` suffix). Decorative hairlines are measured and printed with a `(border, decorative)` suffix but never gated — WCAG 1.4.11 contrast requirements cover boundaries needed to identify components, not decorative separators.
 
-| Role | Pairs audited | Floors |
-| --- | --- | --- |
-| Body/secondary/tertiary/link text | text roles on `bg.canvas`/`surface`/`raised` | 4.5:1 + Lc 60 |
-| Action | `action.primary-text` on `action.primary` and `action.primary-hover` | 4.5:1 + Lc 60 |
-| Feedback | `feedback.<role>.text` on `feedback.<role>.bg` (×5) | 4.5:1 + Lc 60 |
-| Components (text) | `button/card/input.text` on their bg | 4.5:1 + Lc 60 |
-| Meaningful borders | `border.strong`, `border.focus`, `card.border`, `input.border` on their surfaces | 3.0:1 + Lc 30 |
-| Decorative borders | `border.default`, `border.subtle` on canvas/surface | measured, not gated |
+| Role | Pairs audited | Count | Floors |
+| --- | --- | --- | --- |
+| Body/secondary/tertiary/link text | `text.primary` on `bg.canvas`/`surface`/`raised`; `text.secondary` on canvas/surface; `text.tertiary` and `text.link` on canvas | 7 | 4.5:1 + Lc 60 |
+| Action | `action.primary-text` on `action.primary` and `action.primary-hover` | 2 | 4.5:1 + Lc 60 |
+| Feedback | `feedback.<role>.text` on `feedback.<role>.bg` for success, warning, danger, info and help | 5 | 4.5:1 + Lc 60 |
+| Components (text) | `button.text` and `card.text` on their `bg` and `bg-hover`; `input`, `badge`, `alert`, `dialog`, `avatar` and `tooltip` text on their `bg`; `table.header-text` on `header-bg`; `table.row-text` on `row-bg` and `row-hover-bg` | 13 | 4.5:1 + Lc 60 |
+| Meaningful borders | `border.strong` and `border.focus` on canvas; `card.border`, `input.border`, `input.focus-border`, `input.error-border`, `dialog.border` and `alert.icon` on their `bg` | 8 | 3.0:1 + Lc 30 |
+| Decorative borders | `border.default` on canvas/surface; `border.subtle` on canvas; `badge.border`, `alert.border`, `avatar.border` and `table.border` on their surface | 7 | measured, not gated |
 
 `text.disabled` is recorded in the semantic set but exempt from pairing (WCAG disability exemption). Component disabled states (`button/input.disabled-bg`, `disabled-text`) are likewise tokenized and documented in the generated component specs, exempt from gating; hover, focus, and error state pairs ARE gated (text pairs at text floors, focus/error borders at border floors).
 
@@ -29,7 +29,7 @@ The authored token tree is the authority. A remedy is a reviewed edit to an auth
 2. **Checkpoint (ramp shift)**: when no step on the ramp clears the floor, the ramp itself is misplaced. Present the failing pairs, the proposed anchor (old OKLCH → new, Δl ≥ 0.05) and its brand consequence. Compute the replacement ramp with `buildRamp` and check the affected pairs with `checkContrast`. After the human's reaction, edit the authored primitive values for that ramp and re-run the audit. Under autonomous opt-out, state the shift as a default and apply it.
 3. **Gate** — **Escalate** with the failing pairs table after 3 loops. Lowering `--min-ratio` or `--min-apca` is the user's call, never a remediation.
 
-Only a fresh-tree proposal (the create route, before any tree exists) is corrected in its recipe: adjust the proposal and show the read-back again before the single reviewed `generate`.
+Only a fresh-tree proposal (the create route, before any tree exists) is corrected in its recipe: adjust the proposal and show it again before the single reviewed `generate`.
 
 ## Quick ΔL check (unreliable heuristic)
 

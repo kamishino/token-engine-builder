@@ -1,10 +1,11 @@
 # Token System — DTCG Schema, Themes, Scales and Ramp Math
 
-Read when explaining the token layout, authoring/theme rules, layout roles or generated ramp values.
+Read when explaining the token layout, authoring/theme rules, layout roles or generated ramp values, when writing a bootstrap recipe, and when adding an appearance.
 
 ## Contents
 
 - Category layout and strict tiers
+- Adding an appearance
 - `tokens.config.json` (optional bootstrap proposal)
 - Scales, rhythm and layout roles
 - Ramp math the engine applies
@@ -70,6 +71,18 @@ Example semantic alias and theme overlay:
 }
 ```
 
+## Adding an appearance
+
+An appearance (dark, high-contrast or a custom name) is a sparse overlay, never a copy of the baseline.
+
+1. In the brief, name the appearance (kebab-case; `light` and `all` are reserved) and the roles that differ. Everything else inherits the baseline.
+2. Propose `themes/<name>/semantic/color.tokens.json` under the token root, holding only the roles that differ, each as an alias to an existing primitive. Start from the surface, text, border and action roles; for a dark appearance use the polarity table below. Add a `component/` overlay only when a component must differ from its semantic role.
+3. Check every changed text and border pair with `checkContrast` before proposing, show the scoped diff, and wait for the human's review.
+4. After review, write the overlay and run `audit --tokens <tokenRoot> --theme <name> --dry-run` until it passes. Then verify as in SKILL.md step 4, with `--theme all`, so the stamp covers every appearance the build emits.
+5. The application selects the appearance with `data-theme="<name>"` on its root element. The consolidated `tokens.css` carries the scoped block; the application imports no per-theme file.
+
+An overlay may only override paths that exist in the baseline, in the same tier and with the same type. The engine rejects an unknown path, a tier change or a type change when it loads the tree. A new primitive is a separate reviewed change to `primitive/`, not part of the overlay.
+
 ## `tokens.config.json` (optional bootstrap proposal)
 
 The recipe is optional input for an explicit `token-engine generate` bootstrap; it is not a live override of authored tokens. A minimal proposal:
@@ -90,7 +103,24 @@ The recipe is optional input for an explicit `token-engine generate` bootstrap; 
 }
 ```
 
-Optional fields: `neutralHue`, `neutralChroma`, `density`, `rampSteps`, `harmony`, `themes`, `overrides`; full schema in `src/shared/spec.ts`. Bootstrap emits the category layout plus sparse theme overlays. Review the result, then adopt accepted values into the project's token root.
+Start a proposal from the shipped example, `assets/tokens.config.example.json` beside the engine (`.kami-design/tools/token-engine/assets/`, or `<skill-root>/assets/`). The recipe fields:
+
+| Field | Required | Accepts |
+| --- | --- | --- |
+| `name` | yes | Non-empty string |
+| `palette` | yes | 3–5 entries, exactly one with `role: primary`. Each has `role` (`primary`, `secondary`, `accent` or `other`), `name` (a unique kebab-case slug) and `anchor` (`{ l: 0–1, c: ≥ 0, h: 0–360 }`) |
+| `typography` | yes | `fontFamily` (non-empty), `baseSizePx` (> 0), `ratio` (> 1); optional `baseLineHeight` (1–2.5, default 1.5) |
+| `rampSteps` | no | `5`, `9` or `11` (default 11) |
+| `neutralHue`, `neutralChroma` | no | Hue 0–360; chroma ≥ 0 |
+| `density` | no | `comfortable` or `compact` |
+| `spacingBasePx`, `radius` | no | Base spacing in px; `radius` gives numeric `sm`, `md`, `lg` and `full` |
+| `targets.minWcagRatio` | no | Positive number; the text contrast floor |
+| `themes` | no | Custom appearances by name, each with `mode` (`light` or `dark`) and optional `actionStep` and `surfaceSteps` |
+| `cluster`, `clusterBounds`, `harmony` | no | Provenance only: how the palette was chosen. Generation derives nothing from them |
+| `guide` | no | `overview`, `dos` and `donts` prose rendered into the derived DESIGN.md |
+| `overrides` | no | Theme → semantic path → alias, applied once at bootstrap. Never a way to change an authored tree |
+
+Every optional field has a default. `generate --dry-run` validates a recipe, names each invalid field, and lists the files it would write without writing them. Bootstrap emits the category layout plus sparse theme overlays; after the human reviews the proposal, generate once into the reviewed empty token root.
 
 ## Scales, rhythm and layout roles
 
@@ -127,7 +157,7 @@ Components bind **layout roles**, never raw spacing steps. Layout roles live in 
 
 ## Ramp math the engine applies
 
-The engine computes ramps deterministically (`token-engine generate` for a bootstrap proposal). Use these specifications to explain generated values or choose override steps; never hand-edit generated aliases.
+The engine computes ramps deterministically (`token-engine generate` for a bootstrap proposal). Use these specifications to explain generated values or to choose a different step; compute actual values with `buildRamp`, never by hand.
 
 ### 11-step OKLCH lightness ramp
 

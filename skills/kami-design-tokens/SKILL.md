@@ -29,14 +29,25 @@ Step 1 chooses one route; read a reference only when the work reaches it.
 | Also read | When |
 | --- | --- |
 | [references/discovery-and-evidence.md](references/discovery-and-evidence.md) | The evidence conflicts or is unclear, or candidates come from `extract` |
-| [references/palette.md](references/palette.md) | Creating a palette, adjusting anchors or naming primitive colours |
+| [references/palette-from-adjectives.md](references/palette-from-adjectives.md) | The brand is described in words, with no concrete colour to start from |
+| [references/palette.md](references/palette.md) | Adding or changing palette colours, deriving secondary or accent colours, or naming primitive colours |
+| "Adding an appearance" in [references/token-system.md](references/token-system.md) | Adding a dark, high-contrast or custom theme |
 | [references/contrast.md](references/contrast.md) | Interpreting an audit failure or proposing a remedy |
 | [references/workbench-evidence.md](references/workbench-evidence.md) | Adopting prototype evidence into the application |
 | [references/figma-interoperability.md](references/figma-interoperability.md) | The human asks about Figma |
 
 ## 1. Inspect and route
 
-Read the request with package/config files, styles, the token tree, and brand documents. Run `node <engine> route --root . --json` and `diagnose --root .`. Treat their recommendations as evidence, not authorization. The engine reports state; you choose the route. In the `route --json` output, `state.tokens.status` of `missing`, or `present` with an empty `themes` list, means `create`; a present tree with at least one theme means `improve`; `review` is chosen by the request, never by the engine. `nextActions` suggest a command or skill to consider, not a route.
+Read the request with package/config files, styles, the token tree, and brand documents. Then inspect state with the engine, telling it where this project keeps things:
+
+```sh
+node <engine> route --root . --tokens <tokenRoot> --build <outDir> --spec <recipe> --json
+node <engine> diagnose --root . --tokens <tokenRoot> --build <outDir> --spec <recipe>
+```
+
+Take the three paths from the hub's `Application target`. Omit a flag only when its value is not recorded: the engine then looks for `tokens/`, `build/` and `tokens.config.json` under the root, and reports a tree kept anywhere else as `missing`. State in the brief which paths you passed.
+
+Treat the engine's recommendations as evidence, not authorization. The engine reports state; you choose the route. In the `route --json` output, `state.tokens.status` of `missing`, or `present` with an empty `themes` list, means `create`; a present tree with at least one theme means `improve`; `review` is chosen by the request, never by the engine. Before accepting `create`, confirm the project holds no token tree at another path. `nextActions` suggest a command or skill to consider, not a route.
 
 Present a short brief: `"<path>: <fact>"` evidence lines, the route, why, and what stays versus changes. Never ask for a fact you can read. Conflicting canonical sources pause for the human's choice; nothing is written.
 
@@ -46,8 +57,8 @@ Present a short brief: `"<path>: <fact>"` evidence lines, the route, why, and wh
 
 - **Review:** follow the diagnose-and-report reference and finish. Review-only ends here.
 - **Improve:** run `node <engine> audit --tokens <tokenRoot> --theme all --dry-run` (read-only, no stamp). Change only the requested roles; preserve palette, type, density and radii unless the request or the human changes them. Adopting prototype evidence requires the adoption handoff described in the workbench-evidence reference; without it, stop and report what is missing.
-- **Create:** do not audit a tree that does not exist. Prepare the complete bootstrap proposal and its resolved empty destination, show the read-back, and wait for the human's review. Bootstrap generation is a separate, explicit step after that approval. A proposal recipe may live in OS temp; persisting one in the consumer is allowed only when the reviewed scope names it.
-- Compute exact values by importing the engine's pure helpers — `parseToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `spacingScale`, `radiusScale`, `pairedLineHeights` — rather than estimating color or contrast.
+- **Create:** do not audit a tree that does not exist. Prepare the complete bootstrap proposal and its resolved empty destination, show the proposal, and wait for the human's review. Bootstrap generation is a separate, explicit step after that approval. A proposal recipe may live in OS temp; persisting one in the consumer is allowed only when the reviewed scope names it.
+- Compute exact values by importing the engine's pure helpers — `parseToOklch`, `dtcgColorValue`, `buildRamp`, `checkContrast`, `typographyScale`, `spacingScale`, `radiusScale`, `pairedLineHeights`, `buildHarmony`, `nearestColorName` — rather than estimating color, contrast, harmonies or names.
 - Present the scoped diff: token paths, old → new aliases/values, unresolved choices, and what will not change. Wait for the human's review.
 
 **Done when**: measured evidence supports the proposal, the change is scoped, and the human has reviewed it.
