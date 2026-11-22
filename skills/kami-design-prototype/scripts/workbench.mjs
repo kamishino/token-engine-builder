@@ -38779,12 +38779,17 @@ var REQUIRED_EXAMPLE_FILES = {
 		"project/pages/booking.html",
 		"project/components/booking/booking.ts",
 		"project/components/booking/booking.html",
-		"project/components/booking/booking.css"
+		"project/components/booking/booking.css",
+		"project/components/booking/booking.specimens.ts",
+		"project/pages/booking-pages.ts",
+		"project/catalog/catalog.ts"
 	],
 	"sample-library": [
 		"project/index.ts",
 		"project/styles.css",
-		"project/components/sample-library/sample-specimens.ts"
+		"project/components/sample-library/sample-specimens.ts",
+		"project/components/sample-library/sample-library.specimens.ts",
+		"project/catalog/catalog.ts"
 	],
 	"electronics-store": [
 		"project/index.ts",
@@ -38792,6 +38797,8 @@ var REQUIRED_EXAMPLE_FILES = {
 		"project/components/site/site.ts",
 		"project/components/storefront/storefront.ts",
 		"project/components/storefront/storefront.css",
+		"project/components/storefront/storefront.specimens.ts",
+		"project/catalog/catalog.ts",
 		"website-plan.md"
 	]
 };

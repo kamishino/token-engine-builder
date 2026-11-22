@@ -64,10 +64,10 @@ Project entry modules:
 
 ### Measured specimen spacing
 
-The scaffold ships `src/components/spacing-evidence.js`. From `src/project/index.ts`, import it by relative path:
+The scaffold ships `src/components/spacing-evidence.js`. From a component's specimens file, import it by relative path:
 
 ```js
-import { appendSpacingEvidence } from '../components/spacing-evidence.js';
+import { appendSpacingEvidence } from '../../../components/spacing-evidence.js';
 
 appendSpacingEvidence(host, 'micro', [
   {
@@ -104,7 +104,7 @@ Never edit a shell file to add an icon, a font or a font link. The shell reads t
 - **Fonts** — `src/project/workbench.json`. `fonts.links` lists the stylesheet URLs for the project's font families; the build writes them into both documents. `fonts.trials` lists the pairings the Typography trial offers, each with `id`, `name`, `headline`, `display`, `body`, `recommended` and `note`; exactly one is `recommended`. When the file is absent the shell's default pairings apply. An invalid file fails the build and names the field.
 - **Icons** — `src/project/icons.ts` exports `icons`, an object mapping a kebab-case name to SVG inner markup for a 24×24 viewBox. The names join the shell's set, so `createIcon('<name>')` works for both; a name the shell already defines is refused when the page loads. Record the source and licence of every project icon in `src/project/icons-LICENSE.txt`; leave `src/assets/icons/LICENSE.txt` as shipped.
 
-Project code may import exactly two shell modules: `createIcon` from `../components/icons.js` and `appendSpacingEvidence` from `../components/spacing-evidence.js` (adjust the relative path to the importing file). Everything else under `src/components/`, `src/styles/`, `src/ui/` and `src/tokens/shell/` is shell-owned.
+Project code may import exactly two shell modules: `createIcon` from `src/components/icons.js` and `appendSpacingEvidence` from `src/components/spacing-evidence.js`, each by a path relative to the importing file. Everything else under `src/components/`, `src/styles/`, `src/ui/` and `src/tokens/shell/` is shell-owned.
 
 ## Authoring rules
 
