@@ -1,0 +1,27 @@
+{
+  "fonts": {
+    "links": [
+      "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap"
+    ],
+    "trials": [
+      {
+        "id": "manrope-manrope",
+        "name": "Manrope / Manrope",
+        "headline": 700,
+        "display": "'Manrope', sans-serif",
+        "body": "'Manrope', sans-serif",
+        "recommended": true,
+        "note": "Geometric sans for the storefront baseline."
+      },
+      {
+        "id": "manrope-noto",
+        "name": "Manrope / Noto Sans",
+        "headline": 700,
+        "display": "'Manrope', sans-serif",
+        "body": "'Noto Sans', sans-serif",
+        "recommended": false,
+        "note": "Geometric headlines with a humanist text face."
+      }
+    ]
+  }
+}

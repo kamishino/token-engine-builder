@@ -1,3 +1,4 @@
+import { createIcon } from '../../../components/icons.js';
 import { appendSpacingEvidence } from '../../../components/spacing-evidence.js';
 import {
   formatPrice,
@@ -71,7 +72,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   const action = doc.createElement('button');
   action.type = 'button';
   action.className = 'site-button';
-  action.textContent = 'Add to cart';
+  action.append(createIcon('laptop'), doc.createTextNode(' Add to cart'));
   const actionStatus = doc.createElement('p');
   actionStatus.className = 'site-status';
   actionStatus.setAttribute('role', 'status');

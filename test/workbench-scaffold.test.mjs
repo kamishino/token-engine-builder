@@ -166,6 +166,13 @@ function makeSkill() {
     'assets/examples/electronics-store/project/components/storefront/storefront.css',
     '/* store */\n',
   );
+  writeText(skillRoot, 'assets/examples/electronics-store/project/icons.ts', 'store icons\n');
+  writeText(
+    skillRoot,
+    'assets/examples/electronics-store/project/icons-LICENSE.txt',
+    'store icon licence\n',
+  );
+  writeText(skillRoot, 'assets/examples/electronics-store/project/workbench.json', '{}\n');
   writeText(skillRoot, 'assets/examples/electronics-store/website-plan.md', '# plan\n');
   return skillRoot;
 }
