@@ -46,7 +46,7 @@ The suite decouples cognitive agent reasoning from deterministic mathematics. Pr
 ```text
 ┌────────────────────────────────────────────────────────┐
 │        FLAGSHIP SKILL: kami-design-tokens (Cognitive)       │
-│  Context Discovery → Socratic Palette → Framework Wire │
+│  Context Discovery → Reviewed Palette → Framework Wire │
 └──────────────────────────┬─────────────────────────────┘
                            │ runs 1 command
                            ▼

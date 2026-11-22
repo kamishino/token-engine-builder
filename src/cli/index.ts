@@ -71,7 +71,9 @@ if (isMainModule(import.meta.url)) {
 
 // Pure calculation/validation helpers for agent proposals. Importing this module
 // performs no writes; the direct-invocation guard above owns CLI execution.
+export { nearestColorName } from '../shared/color-names.js';
 export {
+  buildHarmony,
   buildRamp,
   checkContrast,
   dtcgColorValue,

@@ -39,7 +39,7 @@ A passing audit proves the configured contrast checks. It does not prove design 
 
 ## How the workflow runs
 
-1. **Inspect and route.** Read the request, package/config files, styles, token tree, and brand documents. Run the engine’s route and diagnose recommendations as evidence, not authorization. Present a short brief: evidence path/fact, route, what stays, what changes, unresolved conflicts. No file changes yet.
+1. **Inspect and route.** Read the request, package/config files, styles, token tree, and brand documents. Run the engine’s route and diagnose commands with the token root, output folder and recipe path recorded in the hub, and treat their recommendations as evidence, not authorization. Present a short brief: evidence path/fact, route, what stays, what changes, unresolved conflicts. No file changes yet.
 2. **Validate and propose.** For review, follow the diagnose/report path and stop. For improve/create, run a read-only audit and compute exact values with the engine’s pure helpers rather than estimating. Propose a scoped diff with token paths, old → new values/aliases, unresolved choices, and what will not change. Wait for review.
 3. **Apply.** Edit only the reviewed baseline or selected theme overlay. Never regenerate the tree to apply a remedy. Keep tier direction and token identity.
 4. **Verify.** Run the audit that writes the coverage stamp, then the project’s `tokens:build` (or engine build). Inspect changed application usage only when integration was requested. Report measured results separately from design acceptance.
@@ -49,7 +49,7 @@ A passing audit proves the configured contrast checks. It does not prove design 
 
 **Contrast repair.** “Dark-mode secondary text is too faint; fix it.” Expected: inspect the relevant semantic/theme aliases, run a read-only audit, propose a scoped alias change with measured contrast, wait, edit the overlay, audit/build, and report the result without changing the palette.
 
-**Review-only.** “Audit the token system and tell me what’s wrong; don’t change anything.” Expected: a findings report with measured evidence and limits, no edits, no build stamp, and a stop.
+**Review-only.** “Audit the token system and tell me what’s wrong; don’t change anything.” Expected: the engine’s HTML report in the OS temp directory, findings with measured evidence and limits, no edits, no build stamp, and a stop.
 
 ## Common questions
 

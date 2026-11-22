@@ -126,6 +126,9 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
     summary: 'Inspect project state and recommend the next action',
     flags: [
       { flag: '--root', arg: '<dir>' },
+      { flag: '--spec', arg: '<tokens.config.json>' },
+      { flag: '--tokens', arg: '<dir>' },
+      { flag: '--build', arg: '<dir>' },
       { flag: '--scaffold' },
       { flag: '--formatter', arg: 'prettier|biome|none', choices: ['prettier', 'biome', 'none'] },
       { flag: '--linter', arg: 'stylelint|eslint|none', choices: ['stylelint', 'eslint', 'none'] },
@@ -142,6 +145,8 @@ export const COMMANDS: Record<CommandKey, CommandSpec> = {
       { flag: '--spec', arg: '<tokens.config.json>' },
       { flag: '--tokens', arg: '<dir>' },
       { flag: '--build', arg: '<dir>' },
+      { flag: '--report', arg: '<file.html>' },
+      { flag: '--force' },
     ],
   },
   figma: {

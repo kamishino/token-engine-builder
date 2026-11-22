@@ -1,5 +1,6 @@
 import { fromCwd, resolveSkillPathPlaceholders } from '../../shared/paths.js';
 import { routeProject, type RouteProjectResult } from '../../shared/route.js';
+import type { SystemPaths } from '../../shared/system-state.js';
 import { CLI_URL, runCommand } from '../command.js';
 import { scaffoldFiles } from './scaffold.js';
 
@@ -60,6 +61,11 @@ export function runRoute(argv: string[] = process.argv.slice(2)): number {
     if (flags.has('--scaffold')) {
       return scaffoldFiles(flags, root);
     }
-    return renderRoute(routeProject({ root }), { asJson: flags.has('--json') });
+    const paths: Partial<SystemPaths> = {};
+    for (const key of ['spec', 'tokens', 'build'] as const) {
+      const value = flags.get(`--${key}`);
+      if (value !== undefined) paths[key] = fromCwd(value);
+    }
+    return renderRoute(routeProject({ root, paths }), { asJson: flags.has('--json') });
   });
 }

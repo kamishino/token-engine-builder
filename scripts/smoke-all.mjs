@@ -264,6 +264,7 @@ const CASES = [
         'discovery-and-evidence.md',
         'engine-and-build.md',
         'palette.md',
+        'palette-from-adjectives.md',
         'token-system.md',
       ]) {
         expectFile(join(sDir, 'references', ref), `references/${ref}`);
