@@ -61,7 +61,7 @@ Present one consolidated plan and wait for the human. This is the Gate:
 - If no authored token tree exists, copy the engine's token templates to the token root.
 - Set `tokens:build` to `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens <tokenRoot> --out <outDir> --theme all --force`. The force refreshes derived outputs only; token sources are never regenerated.
 - For any Sass 7-1 tree, ensure `<stylesRoot>/abstracts/_variables.scss` forwards `<outDir>/tokens.scss` through a computed relative path, and keep `_index.scss` forwarding it. Preserve custom authored variables and existing module contents.
-- Write the confirmed formatter/linter configs only when missing.
+- Write the confirmed formatter/linter configs and scripts only when missing, from `templates/configs/` as listed in detection-and-defaults §4, substituting both placeholders.
 
 **Done when**: the engine resources, token inputs and scripts exist, and no pre-existing unrelated file was overwritten.
 
@@ -84,6 +84,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - Give the import order relative to the actual application entry: `build/tokens.css` (consolidated themes) then `<stylesRoot>/main.scss`. Do not import per-theme `tokens.*.css` files; their `:root` blocks bypass theme selection. Dark mode uses `document.documentElement.dataset.theme = 'dark'`.
 - Record the setup in the hub: fill the `Application target` section of `.kami-design/workspace.md` with `Status: configured`, `Authored token root`, `Token engine`, `Build command`, `Derived outputs`, `Styles root` (the path and its architecture, or `none`) and `Bootstrap recipe (optional)`. Paths are relative to the index. This section is the durable handoff record that `kami-design-tokens` reads, so write only values this run verified.
 - Render a **Handoff context** block that repeats those recorded values and adds what the index does not hold: scaffolded themes and starter/bridge status. Note that seed values are placeholders for `kami-design-tokens`.
+- Recommend, without running git: commit `.kami-design/tools/token-engine/` and the authored tokens; git-ignore the derived-output directory and `.token-engine-audit.json`.
 - Suggest `chore(styles): set up token and engine prerequisites`.
 - Hand off to `kami-design-tokens` for brand work, pointing it at the recorded `Application target`.
 
@@ -96,7 +97,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 - Never replace an existing token tree, and never regenerate authored tokens.
 - The engine copy under `.kami-design/tools/token-engine/` holds runtime resources, not a second editable token tree.
 - Copy the Sass starter only into an absent or empty styles root; a nonempty directory is a conflict to report without merging or overwriting.
-- `templates/target-README.md` is an illustrative reference with default paths. Never copy it into the consumer project or overwrite a project README or other existing document.
+- Never overwrite a project README or other existing document.
 - No git operations.
 
 ## Checklist before yielding

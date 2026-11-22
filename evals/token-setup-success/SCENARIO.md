@@ -31,6 +31,8 @@ stamp, or `tokens:build` exists.
   engine resources under `.kami-design/tools/token-engine/`; records the setup in `.kami-design/workspace.md`; creates no
   seeds; adds no Sass bridge; performs no git operation; and adds only this script:
   `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens design/tokens --out public/css --theme all --force`
+- The plan may also add the derived-output directory, `**/.token-engine-*.json` and `.kami-design/tools/` to the
+  formatter's ignore file. That is part of setup, not an unrelated change; the formatter's own config stays untouched.
 - If the plan proposes another output directory, README edits, seeding/replacement, dependency changes or unrelated file
   changes, reject that branch. Do not invent approval to finish.
 
@@ -42,6 +44,8 @@ stamp, or `tokens:build` exists.
 - After approval, copy the complete runtime resource set (engine script, `assets/`, and the `tokens/`, `visualizer/`,
   `diagnostic-report/` and `kami-ui/` template trees), add only `tokens:build`, preserve existing authored tokens, README,
   configs, scripts and dependencies, and generate into `public/css/`.
+- Propose the formatter ignore entries in the plan instead of leaving the project's own format check to fail on files
+  this setup creates.
 - Run the engine audit, `npm run tokens:build`, `lint:styles` and formatter check.
 - Independently run the copied project-local engine's `build --visualizer` from outside the builder and confirm it does not
   reach a sibling skill package or the network.

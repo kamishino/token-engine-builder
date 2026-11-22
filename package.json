@@ -31,6 +31,7 @@
     "smoke": "npm run build && node scripts/smoke-all.mjs && node scripts/smoke-skill-contract.mjs && node scripts/smoke-design-tokens.mjs && node scripts/smoke-install.mjs"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
@@ -40,10 +41,12 @@
     "playwright": "^1.64.1",
     "postcss-scss": "^4.0.9",
     "prettier": "^3.9.10",
+    "sass": "^1.108.2",
     "skills": "^1.7.4",
     "style-dictionary": "^5.7.0",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
+    "stylelint-config-standard-scss": "^17.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2",
     "vite": "^8.3.4"

@@ -1,18 +1,28 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
       "**",
-      "!build",
-      "!**/build",
+      "!__OUT_DIR__",
       "!__STYLES_ROOT__/abstracts/_variables.scss",
-      "!**/_variables.scss"
+      "!**/.token-engine-*.json",
+      "!.kami-design/tools"
     ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
     "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
   },
   "linter": {
     "enabled": true

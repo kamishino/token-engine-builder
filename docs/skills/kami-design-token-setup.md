@@ -88,6 +88,6 @@ Expected by contract:
 - Is optional for [Prototype](kami-design-prototype.md); a standalone sandbox compiles its own token sources.
 - Does not authorize palette, contrast, or adoption decisions.
 - Full contract: [`src/skills/kami-design-token-setup/SKILL.md`](../../src/skills/kami-design-token-setup/SKILL.md).
-- Example consumer guide (reference only): [`templates/target-README.md`](../../src/skills/kami-design-token-setup/templates/target-README.md).
+- Default configs, scripts and placeholders: [`references/detection-and-defaults.md`](../../src/skills/kami-design-token-setup/references/detection-and-defaults.md).
 
 Installation and inventory: [root README](../../README.md#install-the-skills). Decision vocabulary: [GLOSSARY](../../GLOSSARY.md).
