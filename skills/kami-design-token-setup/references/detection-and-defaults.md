@@ -43,4 +43,23 @@ _Guard_: If `.pnp.cjs` is detected (Yarn Plug'n'Play), stop execution and notify
 - If `src/` exists $\to$ use `src/styles`.
 - Otherwise $\to$ default to `styles`.
 
-Substitute `__STYLES_ROOT__` in all templates using the resolved relative posix path.
+See §4 for how `__STYLES_ROOT__` is substituted.
+
+---
+
+## 4. Default configs, scripts and placeholders
+
+Write a config or script only when its slot is missing. Copy each template to the project root:
+
+| Slot | Template | Destination | Scripts |
+| :-- | :-- | :-- | :-- |
+| Formatter (Prettier) | `templates/configs/.prettierrc.json`, `templates/configs/.prettierignore` | `.prettierrc.json`, `.prettierignore` | `"format": "prettier --write ."`, `"format:check": "prettier --check ."` |
+| Style linter (Sass) | `templates/configs/stylelint.config.mjs` | `stylelint.config.mjs` | `"lint:styles": "stylelint \"__STYLES_ROOT__/**/*.scss\""` |
+
+A fork replaces a row: Biome in [`fork-biome.md`](fork-biome.md), the plain-CSS linter config in [`fork-css-architectures.md`](fork-css-architectures.md), PostCSS in [`fork-css-transformers.md`](fork-css-transformers.md). The Sass starter tree is `templates/styles/`, applied through [`sass-7-1-bem.md`](sass-7-1-bem.md) §1.1.
+
+Templates use two placeholders. Replace `__STYLES_ROOT__` with the resolved styles root and `__OUT_DIR__` with the derived-output directory, each as a project-relative posix path with no leading `./` and no trailing slash (`src/styles`, `packages/design-tokens/dist`). Leave no placeholder in a written file.
+
+The ignore entries for `**/.token-engine-*.json` and `.kami-design/tools/` need no substitution. The engine writes its audit stamp into the token root on every audit, and the engine copy is vendored runtime; neither is formatted.
+
+When the project already has a formatter, keep its config. Propose adding the derived-output directory, `**/.token-engine-*.json` and `.kami-design/tools/` to that formatter's ignore file in the plan, because the project's own format check will otherwise fail on files this setup creates.

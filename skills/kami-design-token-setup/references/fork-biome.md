@@ -38,32 +38,13 @@ Do not install `prettier`, and do not write `.prettierrc.json` or `.prettierigno
 
 ## 3. Configuration Scaffolding
 
-Copy `templates/configs/biome.json` to `biome.json` at the project root:
+Copy `templates/configs/biome.json` to `biome.json` at the project root and substitute both placeholders as described in [`detection-and-defaults.md`](detection-and-defaults.md) §4. Do not retype the file from memory; the template is the source.
 
-```json
-{
-  "$schema": "https://biomejs.dev/schemas/2.6.3/schema.json",
-  "files": {
-    "includes": [
-      "**",
-      "!build",
-      "!**/build",
-      "!__STYLES_ROOT__/abstracts/_variables.scss",
-      "!**/_variables.scss"
-    ]
-  },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "lineWidth": 100
-  },
-  "linter": {
-    "enabled": true
-  }
-}
-```
+What the template decides:
 
-Replace `__STYLES_ROOT__` with the resolved styles directory (e.g. `src/styles` or `styles`).
+- It formats at 100 columns with single quotes, matching the shipped token seeds, Sass starter and Stylelint config, so a fresh setup passes `biome check` unchanged.
+- It skips the derived-output directory, the generated Sass bridge, the engine's `.token-engine-*.json` files and the engine copy under `.kami-design/tools/`.
+- Its `$schema` points at the installed package, so the config never lags the CLI version. If the project keeps `node_modules` elsewhere, correct that one path.
 
 ---
 
