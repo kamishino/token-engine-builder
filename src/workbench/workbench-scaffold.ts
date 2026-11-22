@@ -24,6 +24,7 @@ import { dirname, join, parse, resolve } from 'node:path';
 import { EXIT, type ExitCode } from '../shared/exit-codes.js';
 import { canonicalize, isWithin } from '../shared/path-containment.js';
 import { validateWorkbenchOutput, WorkbenchBuildError } from './workbench-build.js';
+import { writeScaffoldStamp } from './workbench-shell.js';
 
 export class WorkbenchScaffoldError extends Error {
   readonly code: ExitCode;
@@ -335,6 +336,7 @@ export function scaffoldWorkbench(options: ScaffoldWorkbenchOptions): ScaffoldWo
     if (exampleDir !== undefined) {
       copyTree(join(exampleDir, 'project'), join(staging, 'src', 'project'));
     }
+    writeScaffoldStamp(staging, scaffoldDir, example ?? null);
 
     // Recheck absence/emptiness immediately before rename: never remove an
     // entry another actor added after the initial check.

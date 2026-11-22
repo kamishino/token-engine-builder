@@ -27,6 +27,7 @@ Pick the route, then read only the references it names, in full, before acting o
 | Review-only | [presentation-rules](references/presentation-rules.md), [build-and-tokens](references/build-and-tokens.md) |
 | A session trial, a ramp anchor change, or adopting tokens into the application | [trials-and-feedback](references/trials-and-feedback.md) |
 | A client-facing link or export | Delivery in [workspace-and-preview](references/workspace-and-preview.md) |
+| An older workspace, or a suspected shell defect | "Keep the shell current" in [workspace-and-preview](references/workspace-and-preview.md) |
 
 - **New workbench** runs steps 1–5 in order.
 - **Whole website** is a multi-page site, or a request whose coverage matters more than one page. Use the confirmed plan the workspace index names. Without one, load the `kami-design-site-plan` skill and stop at structural approval. With one, reuse its typed structure rather than rediscovering coverage, and pass `--site-plan` on every rebuild.

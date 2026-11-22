@@ -1,8 +1,8 @@
 /**
- * kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`
- * and `serve`.
+ * kami-design-prototype command entry: `build`, `export`, `grid`, `scaffold`,
+ * `serve`, `status` and `upgrade`.
  *
- * Help/grid/scaffold/serve/export run with Node alone; `build` of edited
+ * Help/grid/scaffold/serve/export/status/upgrade run with Node alone; `build` of edited
  * workspace sources requires an available Vite 8 toolchain, plus TypeScript
  * for a managed `src/project/` workspace (see references/build-and-tokens.md).
  */
@@ -18,9 +18,10 @@ import {
   WorkbenchScaffoldError,
 } from '../../../workbench/workbench-scaffold.js';
 import { startWorkbenchServer, type WorkbenchSurface } from '../../../workbench/workbench-server.js';
+import { readShellStatus, upgradeShell } from '../../../workbench/workbench-shell.js';
 
 export const WORKBENCH_USAGE = [
-  'Usage: workbench.mjs <build|export|grid|scaffold|serve|--help> [options]',
+  'Usage: workbench.mjs <build|export|grid|scaffold|serve|status|upgrade|--help> [options]',
   '',
   'Commands:',
   '  build --root <workspace> [--toolchain <dir>] [--site-plan <file>]',
@@ -38,6 +39,13 @@ export const WORKBENCH_USAGE = [
   '      hold the Preview document; only the compiled pair and assets are copied.',
   '  grid --width <number> --columns <integer> --gutter <number>',
   '      Print grid geometry JSON (W = N x C + (N-1) x G).',
+  '  status --root <workspace> [--json]',
+  '      Read-only. Compare the workspace shell files with the packaged scaffold:',
+  '      current, outdated, edited or missing.',
+  '  upgrade --root <workspace> [--dry-run] [--adopt]',
+  '      Replace outdated shell files and add new ones; never touches project',
+  '      files. Refuses when an edited shell file also changed in the package.',
+  '      --adopt stamps a workspace scaffolded before stamping existed.',
   '  scaffold --root <workspace> [--example sample-library|booking|electronics-store]',
   '      Copy the editable foundation into <workspace>/src/ and the prebuilt',
   '      served output into <workspace>/public/. --root is required.',
@@ -64,6 +72,15 @@ const SERVE_FLAGS: readonly FlagSpec[] = [
 const EXPORT_FLAGS: readonly FlagSpec[] = [
   { flag: '--root', arg: '<workspace>', required: true },
   { flag: '--out', arg: '<empty-directory>', required: true },
+];
+const STATUS_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>', required: true },
+  { flag: '--json' },
+];
+const UPGRADE_FLAGS: readonly FlagSpec[] = [
+  { flag: '--root', arg: '<workspace>', required: true },
+  { flag: '--dry-run' },
+  { flag: '--adopt' },
 ];
 const GRID_FLAGS: readonly FlagSpec[] = [
   { flag: '--width', arg: '<number>', required: true },
@@ -188,6 +205,73 @@ export async function runWorkbench(argv: string[] = process.argv.slice(2)): Prom
       console.log(
         `workbench client exported -> ${result.outDir} (${result.files.length} files; index.html is Preview)`,
       );
+      return EXIT.OK;
+    } catch (error) {
+      if (error instanceof WorkbenchBuildError) {
+        console.error(error.message);
+        return error.code;
+      }
+      console.error(error instanceof Error ? error.message : String(error));
+      return EXIT.GENERIC;
+    }
+  }
+
+  if (command === 'status' || command === 'upgrade') {
+    let flags;
+    try {
+      flags = parseFlags(rest, command === 'status' ? STATUS_FLAGS : UPGRADE_FLAGS, { command });
+    } catch (error) {
+      console.error(error instanceof RangeError ? error.message : String(error));
+      return EXIT.USAGE;
+    }
+    const target = { root: fromCwd(flags.get('--root') as string), skillRoot: skillRoot(import.meta.url) };
+    try {
+      if (command === 'status') {
+        const status = readShellStatus(target);
+        if (flags.has('--json')) {
+          console.log(JSON.stringify(status, null, 2));
+          return EXIT.OK;
+        }
+        console.log(
+          status.stamped
+            ? `scaffold revision: ${status.revision} (package ${status.packageRevision})`
+            : `scaffold revision: unstamped (package ${status.packageRevision}); run "upgrade --adopt" to stamp it`,
+        );
+        if (status.example !== null) console.log(`example: ${status.example}`);
+        const states = ['current', 'outdated', 'edited', 'different', 'missing'] as const;
+        console.log(
+          states
+            .map((state) => `${status.files.filter((file) => file.state === state).length} ${state}`)
+            .join(', '),
+        );
+        for (const file of status.files) {
+          if (file.state !== 'current') console.log(`  ${file.state}: src/${file.path}`);
+        }
+        return EXIT.OK;
+      }
+      const result = upgradeShell({
+        ...target,
+        dryRun: flags.has('--dry-run'),
+        adopt: flags.has('--adopt'),
+      });
+      const verb = result.dryRun ? 'would be' : 'were';
+      if (result.adopted) {
+        const matching = result.status.files.filter((file) => file.state === 'current').length;
+        console.log(`${matching} matching shell file(s) ${verb} stamped; no file changed`);
+        for (const file of result.status.files) {
+          if (file.state !== 'current') console.log(`  not stamped (${file.state}): src/${file.path}`);
+        }
+        return EXIT.OK;
+      }
+      console.log(
+        `${result.replaced.length} shell file(s) ${verb} replaced, ${result.added.length} added, ${result.kept.length} edited file(s) kept`,
+      );
+      for (const path of result.replaced) console.log(`  replaced: src/${path}`);
+      for (const path of result.added) console.log(`  added: src/${path}`);
+      for (const path of result.kept) console.log(`  kept (edited): src/${path}`);
+      if (!result.dryRun && result.replaced.length + result.added.length > 0) {
+        console.log('Rebuild before reviewing public/.');
+      }
       return EXIT.OK;
     } catch (error) {
       if (error instanceof WorkbenchBuildError) {
