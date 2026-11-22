@@ -38798,6 +38798,9 @@ var REQUIRED_EXAMPLE_FILES = {
 		"project/components/storefront/storefront.ts",
 		"project/components/storefront/storefront.css",
 		"project/components/storefront/storefront.specimens.ts",
+		"project/icons.ts",
+		"project/icons-LICENSE.txt",
+		"project/workbench.json",
 		"project/catalog/catalog.ts",
 		"website-plan.md"
 	]
