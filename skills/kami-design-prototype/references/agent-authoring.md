@@ -112,6 +112,7 @@ Project code may import exactly two shell modules: `createIcon` from `../compone
 - Refining the consumer look is expected after the direction is agreed. Keep it inside project-owned templates, styles and DTCG values; a genuinely new interaction belongs in the owning project module.
 - Preserve suitable existing conventions; the starter is an example, not a required framework.
 - Co-locate each component's TypeScript, template and CSS, and keep approximate values marked as estimates in `reference-analysis.md`.
+- Put each component's catalog specimens in `<name>.specimens.ts` beside the component, exporting `mount<Name>Specimens(doc)` that returns its catalog sections. Compose the catalog in `src/project/catalog/catalog.ts` by importing each specimens file in catalog order; `src/project/index.ts` only re-exports `mountCatalog` and defines the Preview. The starter's `foundation-demo` component shows the shape.
 - Specimen evidence is measured on real components: micro validates internal relationships and macro validates page/region composition, never foundations examples alone.
 - For a prompt-only request, the component inventory and the form/interaction contract come from this file; when a visual reference is supplied, its foundation, Forms/interaction, token-ownership and later-adoption guidance come from reference-to-design-system.md.
 
