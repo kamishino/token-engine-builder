@@ -7,9 +7,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&amp;family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&amp;family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap"
       rel="stylesheet"
     />
+    <!-- workbench:fonts:start -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Manrope:wght@400;500;600;700&amp;family=Noto+Sans:wght@400;500;700&amp;family=Playfair+Display:wght@400;600;700&amp;display=swap"
+      rel="stylesheet"
+    />
+    <!-- workbench:fonts:end -->
     <link rel="stylesheet" href="./build/workbench.css" />
   </head>
   <body>
@@ -412,9 +418,10 @@
             </p>
             <p class="section-note">
               One page grid shared by catalog and Preview. Boxes are layout diagrams, not
-              photographs. Usable width subtracts 12px edge padding on each side; actual tracks plus
-              gutters divide the remainder. Compositions below are spans of the same twelve tracks,
-              not separate grid systems. Below 768px compositions stack full-span while the twelve
+              photographs. Usable width subtracts the measured edge padding
+              (<code id="grid-edge-padding">unmeasured</code>) on each side; actual tracks plus
+              gutters divide the remainder. Compositions below are spans of the same tracks, not
+              separate grid systems. At compact widths compositions stack full-span while the
               alignment tracks remain.
             </p>
             <button type="button" class="trial-button" id="grid-guides-toggle" aria-pressed="false">

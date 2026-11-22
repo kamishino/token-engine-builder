@@ -457,6 +457,113 @@ function websitePlanMetadata(plan) {
 		planRevision: createHash("sha256").update(canonical).digest("hex")
 	};
 }
+/** Delimiters of the project font links inside both shell documents. */
+var FONT_REGION_START = "<!-- workbench:fonts:start -->";
+var FONT_REGION_END = "<!-- workbench:fonts:end -->";
+var CONFIG_REL = "src/project/workbench.json";
+function isRecord(value) {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function onlyKeys(record, allowed, where) {
+	for (const key of Object.keys(record)) if (!allowed.includes(key)) throw new Error(`${CONFIG_REL}: ${where} has unsupported field "${key}"`);
+}
+function parseFontLinks(value) {
+	if (!Array.isArray(value)) throw new Error(`${CONFIG_REL}: fonts.links must be an array of URLs`);
+	return value.map((link, index) => {
+		if (typeof link !== "string" || !link.startsWith("https://") || /["<>\s]/.test(link)) throw new Error(`${CONFIG_REL}: fonts.links[${index}] must be an https:// URL`);
+		return link;
+	});
+}
+function parseFontTrials(value) {
+	if (!Array.isArray(value) || value.length === 0) throw new Error(`${CONFIG_REL}: fonts.trials must be a non-empty array`);
+	const seen = /* @__PURE__ */ new Set();
+	const trials = value.map((entry, index) => {
+		const where = `fonts.trials[${index}]`;
+		if (!isRecord(entry)) throw new Error(`${CONFIG_REL}: ${where} must be an object`);
+		onlyKeys(entry, [
+			"id",
+			"name",
+			"headline",
+			"display",
+			"body",
+			"recommended",
+			"note"
+		], where);
+		const { id, name, headline, display, body, recommended, note } = entry;
+		if (typeof id !== "string" || !KEBAB_CASE.test(id)) throw new Error(`${CONFIG_REL}: ${where}.id must be kebab-case`);
+		if (seen.has(id)) throw new Error(`${CONFIG_REL}: duplicate font trial id "${id}"`);
+		seen.add(id);
+		for (const [field, text] of [
+			["name", name],
+			["display", display],
+			["body", body],
+			["note", note]
+		]) if (typeof text !== "string" || text === "") throw new Error(`${CONFIG_REL}: ${where}.${field} must be a non-empty string`);
+		if (typeof headline !== "number" || !Number.isFinite(headline)) throw new Error(`${CONFIG_REL}: ${where}.headline must be a number`);
+		if (typeof recommended !== "boolean") throw new Error(`${CONFIG_REL}: ${where}.recommended must be true or false`);
+		return {
+			id,
+			name,
+			headline,
+			display,
+			body,
+			recommended,
+			note
+		};
+	});
+	const recommendedCount = trials.filter((trial) => trial.recommended).length;
+	if (recommendedCount !== 1) throw new Error(`${CONFIG_REL}: exactly one font trial must be recommended, found ${recommendedCount}`);
+	return trials;
+}
+/** Read and validate `src/project/workbench.json`; an absent file keeps every shell default. */
+function readProjectConfig(srcDir) {
+	const path = join(srcDir, "project", "workbench.json");
+	if (!existsSync(path)) return {
+		fontLinks: null,
+		fontTrials: null
+	};
+	let parsed;
+	try {
+		parsed = JSON.parse(readFileSync(path, "utf8"));
+	} catch (error) {
+		throw new Error(`${CONFIG_REL}: invalid JSON (${error instanceof Error ? error.message : String(error)})`, { cause: error });
+	}
+	if (!isRecord(parsed)) throw new Error(`${CONFIG_REL}: must contain a JSON object`);
+	onlyKeys(parsed, ["fonts"], "the document");
+	const fonts = parsed["fonts"];
+	if (fonts === void 0) return {
+		fontLinks: null,
+		fontTrials: null
+	};
+	if (!isRecord(fonts)) throw new Error(`${CONFIG_REL}: fonts must be an object`);
+	onlyKeys(fonts, ["links", "trials"], "fonts");
+	return {
+		fontLinks: fonts["links"] === void 0 ? null : parseFontLinks(fonts["links"]),
+		fontTrials: fonts["trials"] === void 0 ? null : parseFontTrials(fonts["trials"])
+	};
+}
+/**
+* Replace the delimited font region of a shell document with the project's
+* links. `links === null` leaves the document as shipped.
+*/
+function applyFontLinks(html, links, label) {
+	if (links === null) return html;
+	const start = html.indexOf(FONT_REGION_START);
+	const end = html.indexOf(FONT_REGION_END);
+	if (start === -1 || end === -1 || end < start) throw new Error(`${label} has no project font region; run "workbench.mjs upgrade" to refresh the shell before using fonts.links`);
+	const newline = html.includes("\r\n") ? "\r\n" : "\n";
+	const tags = links.map((link) => `    <link href="${link.replaceAll("&", "&amp;")}" rel="stylesheet" />`);
+	return [
+		html.slice(0, start + 30),
+		...tags,
+		`    ${html.slice(end)}`
+	].join(newline);
+}
+/** Source of the virtual project module: project icons (when authored) and font trials. */
+function projectModuleSource(srcDir, config) {
+	const iconsPath = join(srcDir, "project", "icons.ts");
+	return `${existsSync(iconsPath) ? `export { icons } from ${JSON.stringify(iconsPath.replaceAll("\\", "/"))};` : "export const icons = {};"}\nexport const fontTrials = ${JSON.stringify(config.fontTrials)};\n`;
+}
 var ALIAS = /^\{([^}]+)\}$/;
 /** Target path of a whole-value `{path.to.token}` alias (surrounding whitespace ignored), else undefined. */
 function aliasTarget(value) {
@@ -38096,6 +38203,18 @@ async function buildWorkbench(options) {
 		if (error instanceof WorkbenchBuildError) throw error;
 		throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
 	}
+	let projectConfig;
+	try {
+		projectConfig = readProjectConfig(srcDir);
+	} catch (error) {
+		throw new WorkbenchBuildError(EXIT.VALIDATION, error instanceof Error ? error.message : String(error));
+	}
+	const documents = /* @__PURE__ */ new Map();
+	for (const name of ["index.html", "preview.html"]) try {
+		documents.set(name, applyFontLinks(readFileSync(join(srcDir, name), "utf8"), projectConfig.fontLinks, `src/${name}`));
+	} catch (error) {
+		throw new WorkbenchBuildError(EXIT.USAGE, error instanceof Error ? error.message : String(error));
+	}
 	const toolchain = resolveViteToolchain(root, options.toolchain);
 	checkManagedProjectTypes(srcDir, toolchain);
 	mkdirSync(root, { recursive: true });
@@ -38119,12 +38238,13 @@ async function buildWorkbench(options) {
 		name: "workbench-tokens",
 		resolveId(id) {
 			if (id === "virtual:workbench-tokens" || id === "virtual:workbench-tokens.css") return `\0${id}`;
-			if (id === SITE_PLAN_MODULE) return `\0${id}`;
+			if (id === SITE_PLAN_MODULE || id === "virtual:workbench-project") return `\0${id}`;
 			return null;
 		},
 		load(id) {
 			if (id === "\0virtual:workbench-tokens") return `export default ${JSON.stringify(tokenMetadata)};\n`;
 			if (id === "\0virtual:workbench-tokens.css") return tokenCss;
+			if (id === `\0virtual:workbench-project`) return projectModuleSource(srcDir, projectConfig);
 			if (id === `\0${SITE_PLAN_MODULE}`) {
 				if (sitePlan === null) {
 					missingPlanInput = true;
@@ -38183,8 +38303,7 @@ async function buildWorkbench(options) {
 		throw new WorkbenchBuildError(EXIT.GENERIC, `workbench build did not emit the expected pair (got: ${emitted.sort().join(", ") || "nothing"})`);
 	}
 	try {
-		copyFileSync(join(srcDir, "index.html"), join(tmpPublic, "index.html"));
-		copyFileSync(join(srcDir, "preview.html"), join(tmpPublic, "preview.html"));
+		for (const [name, html] of documents) writeFileSync(join(tmpPublic, name), html, "utf8");
 		const srcAssets = join(srcDir, "assets");
 		if (existsSync(srcAssets)) {
 			if (lstatSync(srcAssets).isSymbolicLink() || !lstatSync(srcAssets).isDirectory()) throw new WorkbenchBuildError(EXIT.GENERIC, "workbench build failed: src/assets must be a directory");
@@ -38710,7 +38829,7 @@ async function startWorkbenchServer(options) {
 		"Content-Type": contentType,
 		"Cache-Control": "no-store",
 		"X-Content-Type-Options": "nosniff",
-		...surface === "preview" ? { "X-Robots-Tag": "noindex, nofollow" } : {}
+		...surface === "preview" ? { "X-Robots-Tag": "noindex, nofollow, noarchive" } : {}
 	});
 	const send = (res, status, body, type = "text/plain; charset=utf-8") => {
 		res.writeHead(status, headers(type));
