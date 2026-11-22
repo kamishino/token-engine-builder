@@ -16,7 +16,7 @@ Read `templates/design-workspace/entry.md` from the resolved installed skill roo
 
 ## Routes
 
-Pick the route, then read only the references it names, in full, before acting on them.
+Pick the route, then read only the references it names, in full, before acting on them. A link from one reference to another is a see-also pointer, never a required read: this table decides what to load.
 
 | Route | Read |
 | --- | --- |
