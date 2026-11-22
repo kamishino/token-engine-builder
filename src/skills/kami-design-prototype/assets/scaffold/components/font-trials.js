@@ -1,4 +1,6 @@
-export const FONT_TRIALS = [
+import { fontTrials as projectFontTrials } from 'virtual:workbench-project';
+
+const DEFAULT_FONT_TRIALS = [
   {
     id: 'manrope-manrope',
     name: 'Manrope / Manrope',
@@ -27,6 +29,9 @@ export const FONT_TRIALS = [
     note: 'Humanist sans with broad language coverage.',
   },
 ];
+
+// src/project/workbench.json may replace the pairings; the defaults apply otherwise.
+export const FONT_TRIALS = projectFontTrials ?? DEFAULT_FONT_TRIALS;
 
 export function getFontTrial(id) {
   return FONT_TRIALS.find((trial) => trial.id === id) ?? null;

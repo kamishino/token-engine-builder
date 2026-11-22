@@ -82,7 +82,7 @@ test('preview surface exposes only the Preview payload', async () => {
     assert.equal(preview.status, 200);
     assert.equal(preview.type, 'text/html; charset=utf-8');
     assert.equal(preview.headers.get('cache-control'), 'no-store');
-    assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
     assert.equal(preview.body.toString(), 'preview.html\n');
 
     const script = await get(server, '/build/workbench.js');

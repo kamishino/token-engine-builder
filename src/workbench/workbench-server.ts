@@ -113,7 +113,7 @@ export async function startWorkbenchServer(
     'Content-Type': contentType,
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
-    ...(surface === 'preview' ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
+    ...(surface === 'preview' ? { 'X-Robots-Tag': 'noindex, nofollow, noarchive' } : {}),
   });
 
   const send = (

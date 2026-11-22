@@ -9,6 +9,7 @@ The one reached recipe for turning a confirmed prompt into a workbench. Scaffold
 - Asset selection
 - Confirm before authoring
 - Foundation contract (do not break)
+- Project inputs the shell reads
 - Authoring rules
 - Build, serve, verify
 
@@ -95,6 +96,15 @@ Changing a generated ramp anchor means regenerating the whole stored family with
 Developer-facing headings, navigation labels, and explanatory prose default to English regardless of specimen or Preview language. Label the content language explicitly (`lang`) where content is non-English; never translate the requested content language to match the catalog.
 
 Required foundation DOM/token hooks stay intact: foundation sections and readout IDs (typography specimens, `#spacing-scale-rows`, overview and grid controls), typography roles, the 1..64 spacing scale, inspector semantic roles, and the overview brand/neutral/success families. Changing required token values or aliases to the confirmed direction is expected; deleting inspector-required foundation roles is not. Scaffold titles, iframe title, and intro copy are neutral; the agent may edit project titles and descriptive prose in `src/index.html`/`src/preview.html` while preserving shell roots and controllers.
+
+## Project inputs the shell reads
+
+Never edit a shell file to add an icon, a font or a font link. The shell reads these from two project-owned files; create each only when the project needs it.
+
+- **Fonts** — `src/project/workbench.json`. `fonts.links` lists the stylesheet URLs for the project's font families; the build writes them into both documents. `fonts.trials` lists the pairings the Typography trial offers, each with `id`, `name`, `headline`, `display`, `body`, `recommended` and `note`; exactly one is `recommended`. When the file is absent the shell's default pairings apply. An invalid file fails the build and names the field.
+- **Icons** — `src/project/icons.ts` exports `icons`, an object mapping a kebab-case name to SVG inner markup for a 24×24 viewBox. The names join the shell's set, so `createIcon('<name>')` works for both; a name the shell already defines is refused when the page loads. Record the source and licence of every project icon in `src/project/icons-LICENSE.txt`; leave `src/assets/icons/LICENSE.txt` as shipped.
+
+Project code may import exactly two shell modules: `createIcon` from `../components/icons.js` and `appendSpacingEvidence` from `../components/spacing-evidence.js` (adjust the relative path to the importing file). Everything else under `src/components/`, `src/styles/`, `src/ui/` and `src/tokens/shell/` is shell-owned.
 
 ## Authoring rules
 

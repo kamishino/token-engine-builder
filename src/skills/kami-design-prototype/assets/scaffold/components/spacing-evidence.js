@@ -36,8 +36,10 @@ function makeChip(text, className = '') {
   return chip;
 }
 
-function scoped(specimen, selector) {
+/** The element a binding selector names: the specimen itself when it matches, else a descendant. */
+export function resolveTarget(specimen, selector) {
   try {
+    if (specimen.matches?.(selector)) return specimen;
     return specimen.querySelector(selector);
   } catch {
     return null;
@@ -47,7 +49,7 @@ function scoped(specimen, selector) {
 function measure(binding, specimen) {
   const doc = specimen.ownerDocument ?? document;
   if (binding.kind === 'property') {
-    const target = scoped(specimen, binding.target);
+    const target = resolveTarget(specimen, binding.target);
     if (!target) return { status: `Unavailable: no element matches ${binding.target}` };
     const style = doc.defaultView?.getComputedStyle(target);
     if (!style) return { status: 'Unavailable: no computed style' };
@@ -75,8 +77,8 @@ function measure(binding, specimen) {
       declared,
     };
   }
-  const from = scoped(specimen, binding.from);
-  const to = scoped(specimen, binding.to);
+  const from = resolveTarget(specimen, binding.from);
+  const to = resolveTarget(specimen, binding.to);
   if (!from || !to) return { status: `Unavailable: missing ${!from ? binding.from : binding.to}` };
   if (from.parentElement !== to.parentElement)
     return { status: 'Unavailable: relationship elements are not siblings' };

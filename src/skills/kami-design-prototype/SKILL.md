@@ -73,7 +73,7 @@ Hand off with clickable dashboard and direct Preview links, the launch command, 
 
 ## Rules
 
-- Never edit `src/ui/vendor/`, shell controllers or another skill's logic to restyle a project. A skin-only change must not require script edits.
+- Never edit a shell file: not `src/ui/vendor/`, shell controllers or another skill's logic to restyle a project, and not to add an icon or a font, which are project inputs. A skin-only change must not require script edits.
 - Page structure is edited only in the plan, by its owner; route changed destinations or journeys to `kami-design-site-plan`.
 - A trial, a ramp change or a revision brief is a proposal, never design approval or a token save.
 - Route token generation to `kami-design-tokens` or the existing token owner. Adopting accepted prototype tokens into the application goes through the adoption handoff in trials-and-feedback.

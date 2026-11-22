@@ -26,6 +26,13 @@ import { pathToFileURL } from 'node:url';
 import { EXIT } from '../shared/exit-codes.js';
 import { readWebsitePlan, websitePlanMetadata } from '../shared/website-plan.js';
 import type { WebsitePlanMetadata } from '../shared/website-plan.js';
+import {
+  applyFontLinks,
+  PROJECT_MODULE,
+  projectModuleSource,
+  readProjectConfig,
+  type ProjectConfig,
+} from './workbench-project.js';
 import { buildWorkbenchTokenCss } from './workbench-tokens.js';
 import type { WorkbenchTokenMetadata } from './workbench-tokens.js';
 
@@ -525,6 +532,35 @@ export async function buildWorkbench(
       error instanceof Error ? error.message : String(error),
     );
   }
+  // Project inputs: fonts from src/project/workbench.json, written into both documents.
+  let projectConfig: ProjectConfig;
+  try {
+    projectConfig = readProjectConfig(srcDir);
+  } catch (error) {
+    throw new WorkbenchBuildError(
+      EXIT.VALIDATION,
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+  const documents = new Map<string, string>();
+  for (const name of ['index.html', 'preview.html']) {
+    try {
+      documents.set(
+        name,
+        applyFontLinks(
+          readFileSync(join(srcDir, name), 'utf8'),
+          projectConfig.fontLinks,
+          `src/${name}`,
+        ),
+      );
+    } catch (error) {
+      throw new WorkbenchBuildError(
+        EXIT.USAGE,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  }
+
   const toolchain = resolveViteToolchain(root, options.toolchain);
   checkManagedProjectTypes(srcDir, toolchain);
 
@@ -555,7 +591,7 @@ export async function buildWorkbench(
       if (id === 'virtual:workbench-tokens' || id === 'virtual:workbench-tokens.css') {
         return `\0${id}`;
       }
-      if (id === SITE_PLAN_MODULE) return `\0${id}`;
+      if (id === SITE_PLAN_MODULE || id === PROJECT_MODULE) return `\0${id}`;
       return null;
     },
     load(id: string) {
@@ -563,6 +599,7 @@ export async function buildWorkbench(
         return `export default ${JSON.stringify(tokenMetadata)};\n`;
       }
       if (id === '\0virtual:workbench-tokens.css') return tokenCss;
+      if (id === `\0${PROJECT_MODULE}`) return projectModuleSource(srcDir, projectConfig);
       if (id === `\0${SITE_PLAN_MODULE}`) {
         if (sitePlan === null) {
           missingPlanInput = true;
@@ -625,8 +662,7 @@ export async function buildWorkbench(
   }
 
   try {
-    copyFileSync(join(srcDir, 'index.html'), join(tmpPublic, 'index.html'));
-    copyFileSync(join(srcDir, 'preview.html'), join(tmpPublic, 'preview.html'));
+    for (const [name, html] of documents) writeFileSync(join(tmpPublic, name), html, 'utf8');
     const srcAssets = join(srcDir, 'assets');
     if (existsSync(srcAssets)) {
       if (lstatSync(srcAssets).isSymbolicLink() || !lstatSync(srcAssets).isDirectory()) {

@@ -549,6 +549,12 @@ export function mountInspector({ root, model, session, copy } = {}) {
   function refreshGrids() {
     const identity = doc.querySelector('#grid-identity');
     if (identity) identity.textContent = gridIdentity();
+    const edge = doc.querySelector('#grid-edge-padding');
+    const pageGrid = doc.querySelector('.page-grid[data-grid-specimen]');
+    if (edge && pageGrid) {
+      const padding = Number.parseFloat(getComputedStyle(pageGrid).paddingLeft);
+      edge.textContent = Number.isFinite(padding) ? measurementValue(padding) : 'unmeasured';
+    }
     const body = doc.querySelector('#grid-measurements tbody');
     body.replaceChildren();
     for (const figure of doc.querySelectorAll('[data-grid-specimen]')) {
