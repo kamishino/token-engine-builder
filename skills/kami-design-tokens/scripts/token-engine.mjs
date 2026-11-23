@@ -475,7 +475,7 @@ function isMainModule(importMetaUrl) {
 }
 //#endregion
 //#region src/shared/version.ts
-var ENGINE_VERSION = "2.15.0";
+var ENGINE_VERSION = "2.16.0";
 //#endregion
 //#region src/shared/audit-baseline.ts
 /**

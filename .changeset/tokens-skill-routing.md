@@ -1,5 +1,0 @@
----
-'token-engine-builder': minor
----
-
-Fix `kami-design-tokens` routing for projects whose tokens are not at `<root>/tokens`, and give the review route a real report. `token-engine route` now accepts `--spec`, `--tokens` and `--build`, and step 1 passes the paths recorded in the hub's `Application target`, so an existing tree kept elsewhere is no longer reported as missing. `token-engine diagnose --report <file>` renders the self-contained HTML health review itself instead of leaving the agent to assemble it from templates. The engine entry exports `buildHarmony` and `nearestColorName`. The references no longer cite builder source files: the create route points at the shipped example recipe and documents its fields, the palette guidance is split into `palette-from-adjectives.md` and `palette.md`, the contrast role table lists every audited component pair, `token-system.md` gains an "Adding an appearance" recipe, and wording from the old interview design is removed. Two evaluation scenarios cover contrast repair with a recorded token root and a report-only review.
