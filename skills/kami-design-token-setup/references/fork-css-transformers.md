@@ -89,14 +89,10 @@ bun add -d postcss@^8 autoprefixer@^10
 
 ### Configuration
 
-Copy `templates/configs/postcss.config.mjs` to `postcss.config.mjs`:
+Write `postcss.config.mjs` with the installed engine (it enables `autoprefixer`):
 
-```js
-export default {
-  plugins: {
-    autoprefixer: {},
-  },
-};
+```sh
+node .kami-design/tools/token-engine/scripts/token-engine.mjs scaffold --root . --formatter none --linter none --transformer postcss
 ```
 
 ### Bundler Execution Order
@@ -109,13 +105,4 @@ styles/main.scss ──> (Dart Sass) ──> CSS AST ──> (PostCSS / Autopref
 
 ### Interaction with Tailwind CSS
 
-If Tailwind CSS is selected alongside PostCSS, install `@tailwindcss/postcss@^4` instead of `autoprefixer`, and configure:
-
-```js
-// postcss.config.mjs
-export default {
-  plugins: {
-    '@tailwindcss/postcss': {},
-  },
-};
-```
+If Tailwind CSS is selected alongside PostCSS, install `@tailwindcss/postcss@^4` instead of `autoprefixer`, and add `--css tailwind` to the command above: the engine then writes a `postcss.config.mjs` that enables `@tailwindcss/postcss`.

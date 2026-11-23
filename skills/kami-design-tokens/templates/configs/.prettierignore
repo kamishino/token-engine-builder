@@ -1,0 +1,4 @@
+__OUT_DIR__/
+__STYLES_ROOT__/abstracts/_variables.scss
+**/.token-engine-*.json
+.kami-design/tools/

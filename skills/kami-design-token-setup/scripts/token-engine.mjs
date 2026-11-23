@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 import { createRequire } from "node:module";
 import * as actualFS from "node:fs";
-import _fs, { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, join, posix, relative, resolve, sep, win32 } from "node:path";
+import _fs, { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import os, { homedir } from "node:os";
 import process$1 from "node:process";
 import tty from "node:tty";
 import { channel, tracingChannel } from "node:diagnostics_channel";
-import { lstatSync, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync as realpathSync$1 } from "fs";
+import { lstatSync as lstatSync$1, readdir, readdirSync as readdirSync$1, readlinkSync, realpathSync as realpathSync$1 } from "fs";
 import { lstat, readdir as readdir$1, readlink, realpath } from "node:fs/promises";
 import { EventEmitter } from "node:events";
 import Stream from "node:stream";
@@ -26,6 +26,7 @@ var COMMAND_KEYS = [
 	"extract",
 	"generate",
 	"scaffold",
+	"install",
 	"route",
 	"diagnose",
 	"figma"
@@ -215,7 +216,7 @@ var COMMANDS = {
 		]
 	},
 	scaffold: {
-		summary: "Generate companion configs for Prettier, Biome, Stylelint, or Tailwind",
+		summary: "Write companion Prettier, Biome, Stylelint and PostCSS configs from the packaged templates",
 		flags: [
 			{
 				flag: "--root",
@@ -232,19 +233,45 @@ var COMMANDS = {
 			},
 			{
 				flag: "--linter",
-				arg: "stylelint|eslint|none",
-				choices: [
-					"stylelint",
-					"eslint",
-					"none"
-				]
+				arg: "stylelint|none",
+				choices: ["stylelint", "none"]
 			},
 			{
 				flag: "--css",
-				arg: "native|tailwind",
-				choices: ["native", "tailwind"]
+				arg: "sass|css|tailwind",
+				choices: [
+					"sass",
+					"css",
+					"tailwind"
+				]
+			},
+			{
+				flag: "--transformer",
+				arg: "postcss|none",
+				choices: ["postcss", "none"]
+			},
+			{
+				flag: "--styles-root",
+				arg: "<dir>"
+			},
+			{
+				flag: "--out",
+				arg: "<dir>"
 			},
 			{ flag: "--force" },
+			{ flag: "--dry-run" },
+			{ flag: "--json" }
+		]
+	},
+	install: {
+		summary: "Install or upgrade the project-local engine, or check whether it is current",
+		flags: [
+			{
+				flag: "--root",
+				arg: "<dir>"
+			},
+			{ flag: "--check" },
+			{ flag: "--upgrade" },
 			{ flag: "--dry-run" },
 			{ flag: "--json" }
 		]
@@ -268,33 +295,7 @@ var COMMANDS = {
 				flag: "--build",
 				arg: "<dir>"
 			},
-			{ flag: "--scaffold" },
-			{
-				flag: "--formatter",
-				arg: "prettier|biome|none",
-				choices: [
-					"prettier",
-					"biome",
-					"none"
-				]
-			},
-			{
-				flag: "--linter",
-				arg: "stylelint|eslint|none",
-				choices: [
-					"stylelint",
-					"eslint",
-					"none"
-				]
-			},
-			{
-				flag: "--css",
-				arg: "native|tailwind",
-				choices: ["native", "tailwind"]
-			},
-			{ flag: "--json" },
-			{ flag: "--force" },
-			{ flag: "--dry-run" }
+			{ flag: "--json" }
 		]
 	},
 	diagnose: {
@@ -472,6 +473,9 @@ function isMainModule(importMetaUrl) {
 		return false;
 	}
 }
+//#endregion
+//#region src/shared/version.ts
+var ENGINE_VERSION = "2.15.0";
 //#endregion
 //#region src/shared/audit-baseline.ts
 /**
@@ -22378,7 +22382,7 @@ var Minipass = class extends EventEmitter {
 //#region node_modules/path-scurry/dist/esm/index.js
 var realpathSync$2 = realpathSync$1.native;
 var defaultFS = {
-	lstatSync,
+	lstatSync: lstatSync$1,
 	readdir,
 	readdirSync: readdirSync$1,
 	readlinkSync,
@@ -43131,96 +43135,6 @@ function routeProject(opts) {
 	};
 }
 //#endregion
-//#region src/shared/scaffold.ts
-/**
-* scaffold — Companion config generation for Prettier, Biome, Stylelint, and Tailwind.
-*/
-function scaffoldConfigs(options) {
-	const { root, formatter = "prettier", linter = "stylelint", css = "native", force = false, dryRun = false } = options;
-	const scaffolds = [];
-	if (formatter === "prettier") scaffolds.push({
-		path: join(root, ".prettierrc.json"),
-		content: JSON.stringify({
-			semi: true,
-			singleQuote: true,
-			trailingComma: "all"
-		}, null, 2) + "\n"
-	});
-	else if (formatter === "biome") scaffolds.push({
-		path: join(root, "biome.json"),
-		content: JSON.stringify({
-			$schema: "https://biomejs.dev/schemas/2.6.3/schema.json",
-			formatter: {
-				enabled: true,
-				indentStyle: "space",
-				lineWidth: 100
-			}
-		}, null, 2) + "\n"
-	});
-	if (linter === "stylelint") scaffolds.push({
-		path: join(root, ".stylelintrc.json"),
-		content: JSON.stringify({ rules: { "color-no-hex": true } }, null, 2) + "\n"
-	});
-	else if (linter === "eslint") scaffolds.push({
-		path: join(root, ".eslintrc.json"),
-		content: JSON.stringify({ rules: { "no-restricted-properties": ["error", {
-			property: "style",
-			message: "Use design tokens custom properties instead of inline styles."
-		}] } }, null, 2) + "\n"
-	});
-	if (css === "tailwind") scaffolds.push({
-		path: join(root, "theme.import.css"),
-		content: "@import \"tailwindcss\";\n@import \"./build/theme.css\";\n"
-	});
-	else if (css === "native") scaffolds.push({
-		path: join(root, "tokens.import.css"),
-		content: "@import \"./build/tokens.css\";\n"
-	});
-	let hadCollision = false;
-	const files = [];
-	for (const item of scaffolds) if (dryRun) files.push({
-		path: item.path,
-		status: "planned"
-	});
-	else if (existsSync(item.path) && !force) {
-		hadCollision = true;
-		files.push({
-			path: item.path,
-			status: "exists"
-		});
-	} else {
-		writeFileSync(item.path, item.content, "utf8");
-		files.push({
-			path: item.path,
-			status: "written"
-		});
-	}
-	return {
-		code: hadCollision ? EXIT.REFUSAL : EXIT.OK,
-		files
-	};
-}
-//#endregion
-//#region src/cli/commands/scaffold.ts
-/** Shared by `scaffold` and `route --scaffold`: write the companion files and report each in order. */
-function scaffoldFiles(flags, root) {
-	const result = scaffoldConfigs({
-		root,
-		formatter: flags.get("--formatter"),
-		linter: flags.get("--linter"),
-		css: flags.get("--css"),
-		force: flags.has("--force"),
-		dryRun: flags.has("--dry-run")
-	});
-	for (const file of result.files) if (file.status === "planned") console.log(`would scaffold ${file.path}`);
-	else if (file.status === "written") console.log(`scaffolded: ${file.path}`);
-	else console.error(`file exists: ${file.path} (pass --force to overwrite)`);
-	return result.code;
-}
-function runScaffold(argv = process.argv.slice(2)) {
-	return runCommand("scaffold", argv, (flags) => scaffoldFiles(flags, fromCwd(flags.get("--root") ?? ".")));
-}
-//#endregion
 //#region src/cli/commands/route.ts
 /** Render a route diagnosis to stdout; shared by `route` and the greenfield `init` path. */
 function renderRoute(result, options) {
@@ -43255,7 +43169,6 @@ function renderRoute(result, options) {
 function runRoute(argv = process.argv.slice(2)) {
 	return runCommand("route", argv, (flags) => {
 		const root = fromCwd(flags.get("--root") ?? ".");
-		if (flags.has("--scaffold")) return scaffoldFiles(flags, root);
 		const paths = {};
 		for (const key of [
 			"spec",
@@ -43292,6 +43205,292 @@ async function runInit(argv = process.argv.slice(2)) {
 			return result.code;
 		}
 		return renderRoute(routeProject({ root }), { asJson: flags.has("--json") });
+	});
+}
+//#endregion
+//#region src/shared/engine-install.ts
+/**
+* engine-install — copy the packaged engine into a project and keep it current.
+*
+* The project-local engine lives at `.kami-design/tools/token-engine/`. A stamp
+* beside it records the package version and a hash of the engine script, so a
+* later run can tell a current copy from an outdated one and never replaces a
+* copy without being told to upgrade.
+*/
+/** Project-relative location of the project-local engine. */
+var ENGINE_INSTALL_DIR = ".kami-design/tools/token-engine";
+/** Stamp file written beside the installed engine. */
+var ENGINE_STAMP = "engine.json";
+var STAMP_KIND = "token-engine-install";
+var ENGINE_SCRIPT = "scripts/token-engine.mjs";
+/** Everything the installed engine needs at runtime; nothing else is ever replaced. */
+var ENGINE_RESOURCES = [
+	ENGINE_SCRIPT,
+	"templates/tokens",
+	"templates/visualizer",
+	"templates/diagnostic-report",
+	"templates/kami-ui",
+	"templates/configs",
+	"assets"
+];
+/** Hash that ignores line-ending conversion, so a Git checkout does not read as a change. */
+function hashFile(path) {
+	const text = readFileSync(path).toString("latin1").split("\r\n").join("\n");
+	return createHash("sha256").update(text, "latin1").digest("hex");
+}
+function readStampVersion(engineDir) {
+	try {
+		const parsed = JSON.parse(readFileSync(join(engineDir, ENGINE_STAMP), "utf8"));
+		return parsed !== null && parsed.kind === STAMP_KIND && typeof parsed.version === "string" ? parsed.version : null;
+	} catch {
+		return null;
+	}
+}
+function compareVersions(a, b) {
+	const left = a.split(".").map((part) => Number.parseInt(part, 10) || 0);
+	const right = b.split(".").map((part) => Number.parseInt(part, 10) || 0);
+	for (let i = 0; i < Math.max(left.length, right.length); i++) {
+		const diff = (left[i] ?? 0) - (right[i] ?? 0);
+		if (diff !== 0) return diff;
+	}
+	return 0;
+}
+/** Read-only: compare the project-local engine with the packaged one. */
+function checkEngine(options) {
+	const path = join(resolve(options.root), ...ENGINE_INSTALL_DIR.split("/"));
+	const base = {
+		path,
+		packageVersion: options.version
+	};
+	const script = join(path, ...ENGINE_SCRIPT.split("/"));
+	if (!existsSync(script)) return {
+		...base,
+		state: "missing",
+		installedVersion: null
+	};
+	const installedVersion = readStampVersion(path);
+	if (installedVersion === null) return {
+		...base,
+		state: "unstamped",
+		installedVersion
+	};
+	const packaged = join(resolve(options.sourceRoot), ...ENGINE_SCRIPT.split("/"));
+	if (existsSync(packaged) && hashFile(script) === hashFile(packaged)) return {
+		...base,
+		state: "current",
+		installedVersion
+	};
+	return {
+		...base,
+		state: compareVersions(installedVersion, options.version) > 0 ? "newer" : "outdated",
+		installedVersion
+	};
+}
+/**
+* Install the engine into a project, or upgrade an existing copy when
+* `upgrade` is set. Only the engine's own resources are replaced; any other
+* file in the engine directory, and everything outside it, is left alone.
+*/
+function installEngine(options) {
+	const sourceRoot = resolve(options.sourceRoot);
+	const status = checkEngine(options);
+	const dest = status.path;
+	for (const rel of ENGINE_RESOURCES) if (!existsSync(join(sourceRoot, ...rel.split("/")))) return {
+		code: EXIT.GENERIC,
+		status,
+		action: "refused",
+		error: `engine package is incomplete: missing ${rel} under ${sourceRoot}`
+	};
+	if (dest === sourceRoot || status.state === "current") return {
+		code: EXIT.OK,
+		status,
+		action: "none"
+	};
+	if (status.state === "newer") return {
+		code: EXIT.REFUSAL,
+		status,
+		action: "refused",
+		error: `the project engine (${status.installedVersion}) is newer than this package (${options.version}); update the installed skills instead of downgrading it`
+	};
+	if (status.state !== "missing" && options.upgrade !== true) return {
+		code: EXIT.REFUSAL,
+		status,
+		action: "refused",
+		error: `a different engine copy exists at ${dest} (${status.installedVersion ?? "unstamped"}); pass --upgrade to replace it with ${options.version}`
+	};
+	if (existsSync(dest) && !lstatSync(dest).isDirectory()) return {
+		code: EXIT.REFUSAL,
+		status,
+		action: "refused",
+		error: `engine destination is not a directory: ${dest}`
+	};
+	const action = status.state === "missing" ? "installed" : "upgraded";
+	if (options.dryRun === true) return {
+		code: EXIT.OK,
+		status,
+		action
+	};
+	mkdirSync(dest, { recursive: true });
+	const stage = mkdtempSync(join(dirname(dest), ".token-engine-stage-"));
+	try {
+		for (const rel of ENGINE_RESOURCES) {
+			const staged = join(stage, ...rel.split("/"));
+			mkdirSync(dirname(staged), { recursive: true });
+			cpSync(join(sourceRoot, ...rel.split("/")), staged, { recursive: true });
+		}
+		for (const rel of ENGINE_RESOURCES) {
+			const target = join(dest, ...rel.split("/"));
+			rmSync(target, {
+				recursive: true,
+				force: true
+			});
+			mkdirSync(dirname(target), { recursive: true });
+			renameSync(join(stage, ...rel.split("/")), target);
+		}
+		const stamp = {
+			kind: STAMP_KIND,
+			schemaVersion: 1,
+			version: options.version,
+			hash: hashFile(join(dest, ...ENGINE_SCRIPT.split("/")))
+		};
+		writeFileSync(join(dest, ENGINE_STAMP), `${JSON.stringify(stamp, null, 2)}\n`, "utf8");
+	} finally {
+		rmSync(stage, {
+			recursive: true,
+			force: true
+		});
+	}
+	return {
+		code: EXIT.OK,
+		status,
+		action
+	};
+}
+//#endregion
+//#region src/cli/commands/install.ts
+function runInstall(argv = process.argv.slice(2)) {
+	return runCommand("install", argv, (flags) => {
+		const options = {
+			root: fromCwd(flags.get("--root") ?? "."),
+			sourceRoot: skillRoot(CLI_URL),
+			version: ENGINE_VERSION
+		};
+		const asJson = flags.has("--json");
+		if (flags.has("--check")) {
+			const status = checkEngine(options);
+			if (asJson) console.log(JSON.stringify(status, null, 2));
+			else {
+				const installed = status.state === "missing" ? "none" : status.installedVersion ?? "unstamped";
+				console.log(`engine: ${status.state} (installed ${installed}, package ${status.packageVersion})`);
+				console.log(`path: ${status.path}`);
+			}
+			return EXIT.OK;
+		}
+		const result = installEngine({
+			...options,
+			upgrade: flags.has("--upgrade"),
+			dryRun: flags.has("--dry-run")
+		});
+		if (asJson) {
+			console.log(JSON.stringify(result, null, 2));
+			return result.code;
+		}
+		if (result.error !== void 0) {
+			console.error(result.error);
+			return result.code;
+		}
+		const verb = flags.has("--dry-run") ? "would be " : "";
+		if (result.action === "none") console.log(`engine already current (${result.status.packageVersion}): ${result.status.path}`);
+		else if (result.action === "installed") console.log(`engine ${verb}installed (${result.status.packageVersion}): ${result.status.path}`);
+		else console.log(`engine ${verb}upgraded (${result.status.installedVersion ?? "unstamped"} -> ${result.status.packageVersion}): ${result.status.path}`);
+		return result.code;
+	});
+}
+//#endregion
+//#region src/shared/scaffold.ts
+/**
+* scaffold — the single writer of the companion formatter, linter and
+* transformer configs. Every file comes from the packaged `templates/configs/`
+* tree with its two placeholders substituted, so what the engine writes is
+* what the setup instructions describe.
+*/
+var STYLELINT_TEMPLATES = {
+	sass: "stylelint.config.mjs",
+	css: "stylelint.css.config.mjs",
+	tailwind: "stylelint.tailwind.config.mjs"
+};
+function readTemplate(name, stylesRoot, outDir) {
+	let text;
+	try {
+		text = readFileSync(templatePath(import.meta.url, "configs", name), "utf8");
+	} catch (error) {
+		throw new Error(`shared config template missing: configs/${name}`, { cause: error });
+	}
+	return text.split("__STYLES_ROOT__").join(stylesRoot).split("__OUT_DIR__").join(outDir);
+}
+function scaffoldConfigs(options) {
+	const { root, formatter = "prettier", linter = "stylelint", css = "css", transformer = "none", stylesRoot = "src/styles", outDir = "build", force = false, dryRun = false } = options;
+	const plan = [];
+	if (formatter === "prettier") plan.push([".prettierrc.json", ".prettierrc.json"], [".prettierignore", ".prettierignore"]);
+	else if (formatter === "biome") plan.push(["biome.json", "biome.json"]);
+	if (linter === "stylelint") plan.push(["stylelint.config.mjs", STYLELINT_TEMPLATES[css]]);
+	if (transformer === "postcss") plan.push(["postcss.config.mjs", css === "tailwind" ? "postcss.tailwind.config.mjs" : "postcss.config.mjs"]);
+	let hadCollision = false;
+	const files = [];
+	for (const [name, template] of plan) {
+		const path = join(root, name);
+		const content = readTemplate(template, stylesRoot, outDir);
+		if (dryRun) files.push({
+			path,
+			status: "planned"
+		});
+		else if (existsSync(path) && !force) {
+			hadCollision = true;
+			files.push({
+				path,
+				status: "exists"
+			});
+		} else {
+			writeFileSync(path, content, "utf8");
+			files.push({
+				path,
+				status: "written"
+			});
+		}
+	}
+	return {
+		code: hadCollision ? EXIT.REFUSAL : EXIT.OK,
+		files
+	};
+}
+//#endregion
+//#region src/cli/commands/scaffold.ts
+/** A cwd-relative flag value as a project-relative posix path, as the config templates need it. */
+function projectPath(root, value, flag) {
+	const rel = relative(root, fromCwd(value));
+	if (rel === "" || rel.startsWith("..") || isAbsolute(rel)) throw new UsageError(`${flag} must name a directory inside the project root`);
+	return rel.split(sep).join("/");
+}
+function runScaffold(argv = process.argv.slice(2)) {
+	return runCommand("scaffold", argv, (flags) => {
+		const root = fromCwd(flags.get("--root") ?? ".");
+		const stylesRoot = flags.get("--styles-root");
+		const outDir = flags.get("--out");
+		const result = scaffoldConfigs({
+			root,
+			formatter: flags.get("--formatter"),
+			linter: flags.get("--linter"),
+			css: flags.get("--css"),
+			transformer: flags.get("--transformer"),
+			stylesRoot: stylesRoot === void 0 ? void 0 : projectPath(root, stylesRoot, "--styles-root"),
+			outDir: outDir === void 0 ? void 0 : projectPath(root, outDir, "--out"),
+			force: flags.has("--force"),
+			dryRun: flags.has("--dry-run")
+		});
+		for (const file of result.files) if (file.status === "planned") console.log(`would scaffold ${file.path}`);
+		else if (file.status === "written") console.log(`scaffolded: ${file.path}`);
+		else console.error(`file exists: ${file.path} (pass --force to overwrite)`);
+		return result.code;
 	});
 }
 //#endregion
@@ -43432,6 +43631,7 @@ var COMMAND_RUNNERS = {
 	extract: runExtract,
 	generate: runGenerate,
 	scaffold: runScaffold,
+	install: runInstall,
 	route: runRoute,
 	diagnose: runDiagnose,
 	figma: runFigma
@@ -43466,6 +43666,7 @@ Options:
   --json                Emit machine-readable JSON output
   --quiet               Suppress progress logs and non-error banners
   --help                Show this help message
+  --version             Print the engine version
 
 Exit codes:
   0  Success
@@ -43481,6 +43682,10 @@ async function runCli(argv = process.argv.slice(2)) {
 		return EXIT.OK;
 	}
 	const command = argv[0] ?? "";
+	if (command === "--version") {
+		console.log(ENGINE_VERSION);
+		return EXIT.OK;
+	}
 	if (command.startsWith("-")) return COMMAND_RUNNERS.sync(argv);
 	if (!COMMAND_KEYS.includes(command)) {
 		console.error(`unknown command "${command}"\n`);

@@ -20,7 +20,13 @@ Operational guide for the bundled `token-engine` CLI: auditing authored token JS
 
 ## 1. Execution lane
 
-Use the project-local engine when the project has one:
+Use the project-local engine when the project has one and it is current. Check it first with the installed skill's engine; the check is read-only:
+
+```bash
+node <skill-root>/scripts/token-engine.mjs install --root . --check
+```
+
+`current` means use it. `outdated` or `unstamped` means stop and ask the human to run `kami-design-token-setup`, which upgrades it behind its plan gate. `newer` means the installed skills are older than the project's engine: use the project engine and say so. `--upgrade` and `--version` exist, but this skill never upgrades an engine.
 
 ```bash
 node .kami-design/tools/token-engine/scripts/token-engine.mjs --help
@@ -157,9 +163,10 @@ For interchange limits and conversion expectations, read [figma-interoperability
 | `build` | Compile composed tokens to CSS/SCSS/Tailwind/TS/docs | `--tokens`, `--out`, `--theme`, `--selector`, `--format`, `--package`, `--prefix`, `--spec`, `--profile`, `--visualizer`, `--allow-unaudited`, `--force`, `--dry-run` | 0, 2, 3, 5 |
 | `generate` | Write one fresh bootstrap/proposal tree | `--spec`, `--out`, `--dry-run` | 0, 2, 3, 5 |
 | `extract` | Mine candidate colors/typography into a proposal spec | `--root`, `--url`, `--html`, `--out`, `--audit-baseline`, `--out-baseline`, `--force`, `--dry-run` | 0, 2, 3 |
-| `route` | Read-only state inspection and next-action recommendation | `--root`, `--spec`, `--tokens`, `--build`, `--scaffold`, `--formatter`, `--linter`, `--css`, `--json`, `--force`, `--dry-run` | 0, 2, 3 |
+| `route` | Read-only state inspection and next-action recommendation | `--root`, `--spec`, `--tokens`, `--build`, `--json` | 0, 2 |
 | `diagnose` | Read-only health report; `--report` also writes the HTML review | `--root`, `--spec`, `--tokens`, `--build`, `--report`, `--force` | 0, 2, 3 |
-| `scaffold` | Companion formatter/linter/CSS configs | `--root`, `--formatter`, `--linter`, `--css`, `--force`, `--dry-run`, `--json` | 0, 2, 3 |
+| `scaffold` | Companion formatter, linter and transformer configs from the packaged templates (used by setup) | `--root`, `--formatter`, `--linter`, `--css`, `--transformer`, `--styles-root`, `--out`, `--force`, `--dry-run`, `--json` | 0, 2, 3 |
+| `install` | Install or upgrade the project-local engine; `--check` reports its state read-only | `--root`, `--check`, `--upgrade`, `--dry-run`, `--json` | 0, 1, 2, 3 |
 | `figma` | Lossy import/export of Figma Variables JSON | `--to-figma`, `--from-figma`, `--out`, `--force` | 0, 2, 3, 5 |
 
 Flags are parsed strictly: an unknown, repeated, or valueless flag exits 2, and `--flag value` and `--flag=value` are equivalent.
