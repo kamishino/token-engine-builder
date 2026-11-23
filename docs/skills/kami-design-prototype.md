@@ -18,7 +18,7 @@ The central boundary is:
 
 | Your situation                                                        | Route                                       |
 | --------------------------------------------------------------------- | ------------------------------------------- |
-| “Try this style”, “show me this page”, or a supplied visual reference | New workbench                               |
+| “Try this style”, “show me this page”, or a supplied visual reference | New prototype                               |
 | A multi-page website with a confirmed structural plan                 | Whole website                               |
 | An existing owned workspace needs a bounded visual/content change     | Revision                                    |
 | “Review this workspace” without authoring or rebuilding               | Review-only                                 |
@@ -37,7 +37,7 @@ The skill is model-invoked. A fresh scaffold is not a revision, and a review is 
 
 ## Routes and workflow
 
-### New workbench
+### New prototype
 
 Inspect → confirm direction → build → verify → review.
 

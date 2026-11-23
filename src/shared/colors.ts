@@ -146,6 +146,9 @@ export function checkContrast(
   };
 }
 
+/** The full 11-step ramp scale; the 5- and 9-step sets are subsets of it. */
+export const FULL_RAMP_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+
 const RAMP_SETS: Record<RampStepCount, { steps: readonly number[]; offsets: readonly number[] }> = {
   5: { steps: [100, 300, 500, 700, 900], offsets: [0.36, 0.18, 0, -0.16, -0.32] },
   9: {
@@ -153,13 +156,13 @@ const RAMP_SETS: Record<RampStepCount, { steps: readonly number[]; offsets: read
     offsets: [0.36, 0.28, 0.18, 0.09, 0, -0.08, -0.16, -0.24, -0.32],
   },
   11: {
-    steps: [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950],
+    steps: FULL_RAMP_STEPS,
     offsets: [0.42, 0.36, 0.28, 0.18, 0.09, 0, -0.08, -0.16, -0.24, -0.32, -0.4],
   },
 };
 
 /** True when the color renders inside the sRGB gamut without clipping. */
-function isInSrgb(color: OklchColor): boolean {
+export function isInSrgb(color: OklchColor): boolean {
   ensureSpaces();
   return Boolean(inGamut(plain(color), sRGB));
 }

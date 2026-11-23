@@ -1,4 +1,10 @@
-import { contrastStatus, formatColor, formatRampLabel } from './color-tools.mjs';
+import {
+  contrastStatus,
+  formatColor,
+  formatRampLabel,
+  FULL_RAMP_STEPS,
+  rampBaseOf,
+} from './color-tools.mjs';
 import { gridGeometry, renderGridGuides } from './grid-guides.js';
 import { createIcon } from './icons.js';
 import { refreshSpacingEvidence } from './spacing-evidence.js';
@@ -93,20 +99,6 @@ export function mountInspector({ root, model, session, copy } = {}) {
     const cell = doc.createElement('td');
     cell.append(technicalChip(text));
     return cell;
-  }
-  function rampBase(family) {
-    const raw = root?.dataset?.[`rampBase${family.charAt(0).toUpperCase()}${family.slice(1)}`];
-    if (raw === undefined || raw === '') return { base: 500, error: '' };
-    const base = Number(raw);
-    if (
-      !Number.isInteger(base) ||
-      ![50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].includes(base)
-    )
-      return {
-        base: null,
-        error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted`,
-      };
-    return { base, error: '' };
   }
   function resultCell(pass) {
     const cell = doc.createElement('td');
@@ -326,7 +318,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
         ? [100, 300, 500, 700, 900]
         : count === 9
           ? [100, 200, 300, 400, 500, 600, 700, 800, 900]
-          : [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+          : FULL_RAMP_STEPS;
     host.replaceChildren();
     if (format === 'rgb' || format === 'oklch') {
       const caption = doc.createElement('p');
@@ -350,10 +342,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       }
       primitiveColors.push(entry);
       const match = /^(.*)-(\d+)$/.exec(name.slice('--sandbox-primitive-color-'.length));
-      if (
-        match &&
-        [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].includes(Number(match[2]))
-      ) {
+      if (match && FULL_RAMP_STEPS.includes(Number(match[2]))) {
         entry.step = Number(match[2]);
         if (!families.has(match[1])) families.set(match[1], []);
         families.get(match[1]).push(entry);
@@ -374,7 +363,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       const section = doc.createElement('section');
       const heading = doc.createElement('h4');
       heading.textContent = name;
-      const { base, error: baseError } = rampBase(name);
+      const { base, error: baseError } = rampBaseOf(root?.dataset, name);
       if (baseError) baseErrors.push(baseError);
       const scroll = doc.createElement('div');
       scroll.className = 'ramp-scroll';
@@ -612,7 +601,7 @@ export function mountInspector({ root, model, session, copy } = {}) {
       const section = doc.createElement('div');
       section.className = 'overview-family';
       const label = doc.createElement('p');
-      const { base } = rampBase(family);
+      const { base } = rampBaseOf(root?.dataset, family);
       const anchor = entries.find((entry) => entry.step === base);
       label.textContent = `${family} · ${anchor?.formatted || 'Unavailable'}`;
       const ramp = doc.createElement('div');

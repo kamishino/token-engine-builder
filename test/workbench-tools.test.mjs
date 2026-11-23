@@ -8,6 +8,7 @@ import {
   formatColor,
   formatRampLabel,
   inspectColor,
+  rampBaseOf,
 } from '../src/workbench/workbench-colors.ts';
 import { calculateGrid } from '../src/workbench/workbench-grid.ts';
 
@@ -199,4 +200,14 @@ test('scaffold brand tokens follow the generator policy from the 500 anchor', ()
   }
   assert.equal(hexes.size, 11, 'all displayed brand stops are distinct');
   assert.equal(expected.find((s) => s.step === 500).hex, '#FFCD70');
+});
+
+test('rampBaseOf reads the recorded base step', () => {
+  assert.deepEqual(rampBaseOf(undefined, 'brand'), { base: 500, error: '' });
+  assert.deepEqual(rampBaseOf({ rampBaseBrand: '' }, 'brand'), { base: 500, error: '' });
+  assert.deepEqual(rampBaseOf({ rampBaseBrand: '400' }, 'brand'), { base: 400, error: '' });
+  assert.deepEqual(rampBaseOf({ rampBaseBrand: '450' }, 'brand'), {
+    base: null,
+    error: 'Invalid recorded base step 450 for family brand; no step highlighted',
+  });
 });

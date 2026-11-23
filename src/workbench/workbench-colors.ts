@@ -1,21 +1,22 @@
 /**
  * Portable browser-safe workbench color helpers (internal authoring SDK).
  *
- * Moved unchanged from the kami-design-prototype color-tools script; the
- * intentionally different CLI tapered-ramp helper (`createRamp`) and the
- * feedback `statusAnchors` wrapper deliberately do not live here.
+ * `calculateOklchRamp` (linear lightness, constant chroma, for session
+ * trials) is intentionally separate from the engine's tapered `buildRamp`
+ * in `../shared/colors.ts`.
  */
-import { ColorSpace, contrastWCAG21, inGamut, OKLCH, serialize, sRGB, to } from 'colorjs.io/fn';
+import { contrastWCAG21, serialize, sRGB, to } from 'colorjs.io/fn';
 import {
   clampToSrgb,
   formatOklch,
   oklchToHex,
   parseToOklch,
-  type PlainColor,
+  FULL_RAMP_STEPS,
+  isInSrgb,
 } from '../shared/colors.js';
 import type { OklchColor } from '../shared/types.js';
 
-export { dtcgToOklch } from '../shared/colors.js';
+export { dtcgToOklch, FULL_RAMP_STEPS, isInSrgb } from '../shared/colors.js';
 
 export interface InspectedColor {
   hex: string;
@@ -29,14 +30,6 @@ export interface ContrastStatus {
   ratio: number;
   aa: boolean;
   aaa: boolean;
-}
-
-let registered = false;
-function ensureSpaces(): void {
-  if (registered) return;
-  ColorSpace.register(sRGB);
-  ColorSpace.register(OKLCH);
-  registered = true;
 }
 
 function parseOpaque(css: string): OklchColor {
@@ -107,7 +100,6 @@ export function formatRampLabel(css: string, format: ColorFormat = 'hex'): strin
 }
 
 export function contrastStatus(foreground: string, background: string): ContrastStatus {
-  ensureSpaces();
   const fg = parseOpaque(foreground);
   const bg = parseOpaque(background);
   const ratio = contrastWCAG21(
@@ -134,16 +126,25 @@ export interface OklchRampOptions {
   baseStep?: number;
 }
 
-const OKLCH_STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
-
-function colorToPlain(color: OklchColor): PlainColor {
-  ensureSpaces();
-  return { spaceId: 'oklch', coords: [color.l, color.c, color.h], alpha: color.alpha ?? 1 };
+export interface RampBase {
+  base: number | null;
+  error: string;
 }
 
-export function isInSrgb(color: OklchColor): boolean {
-  ensureSpaces();
-  return Boolean(inGamut(colorToPlain(color), sRGB));
+/** Recorded base step of a ramp family from a root element's dataset; 500 when unrecorded. */
+export function rampBaseOf(
+  dataset: Readonly<Record<string, string | undefined>> | undefined,
+  family: string,
+): RampBase {
+  const raw = dataset?.[`rampBase${family.charAt(0).toUpperCase()}${family.slice(1)}`];
+  if (raw === undefined || raw === '') return { base: 500, error: '' };
+  const base = Number(raw);
+  if (!Number.isInteger(base) || !FULL_RAMP_STEPS.includes(base as never))
+    return {
+      base: null,
+      error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted`,
+    };
+  return { base, error: '' };
 }
 
 export function calculateOklchRamp(
@@ -169,13 +170,13 @@ export function calculateOklchRamp(
     throw new RangeError('lightness endpoints must be between 0 and 1');
   if (!(lightnessMin < anchor.l && anchor.l < lightnessMax))
     throw new RangeError('lightnessMin must be below anchor.l and lightnessMax above it');
-  if (!OKLCH_STEPS.includes(baseStep as never))
+  if (!FULL_RAMP_STEPS.includes(baseStep as never))
     throw new RangeError(`baseStep must be an interior ramp step, not ${baseStep}`);
   if (baseStep === 50 || baseStep === 950)
     throw new RangeError(`Boundary base step ${baseStep} is unsupported for anchored ramps`);
   const hue = ((anchor.h % 360) + 360) % 360;
-  const baseIndex = OKLCH_STEPS.indexOf(baseStep as never);
-  return OKLCH_STEPS.map((step, index) => {
+  const baseIndex = FULL_RAMP_STEPS.indexOf(baseStep as never);
+  return FULL_RAMP_STEPS.map((step, index) => {
     let lightness: number;
     if (index <= baseIndex)
       lightness =

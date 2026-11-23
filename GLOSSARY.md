@@ -13,13 +13,11 @@ _Avoid_: Application theme, catalog-only page
 **Preview**: Representative live pages or flows assembled from the Design System's components, usable without developer controls.
 _Avoid_: Demo, widget dump
 
-**Component Preview**: A reproducible example of one component or composition under stated content, state, theme, and viewport conditions.
-
 **Token Visualizer**: The existing token-inspection surface showing ramps, semantics, and typography. It is distinct from a component workbench and from an applied prototype.
 _Avoid_: Workbench, prototype
 
 **Specimen**: A reproducible example of one component or composition under stated content, state, theme, and viewport conditions.
-_Avoid_: Story, example (when precision matters)
+_Avoid_: Story, example (when precision matters), Component Preview
 
 **Design Variant**: A named alternative design for a component or composition with an independently selectable implementation or composition.
 _Avoid_: Version, theme, state
@@ -56,7 +54,8 @@ _Avoid_: Instance, implementation
 
 **Instance**: One occurrence of a component in a rendered page or flow.
 _Avoid_: Definition
-**Styling Zones**: The three styling-ownership zones: developer chrome, component previews, and the assembled Preview. Project tokens belong to the latter two zones, not automatically to developer chrome.
+
+**Styling Zones**: The three styling-ownership zones: developer chrome, specimens, and the assembled Preview. Project tokens belong to the latter two zones, not automatically to developer chrome.
 _Avoid_: Global styles
 
 **Reference Site**: The supplied rendered example a consumer points to as a visual model; its composition and legibility guide the workbench without its assets becoming the workbench.
@@ -110,7 +109,7 @@ _Avoid_: Lossless mapping, automatic approval
 _Avoid_: Saved token, approved pairing
 
 **Revision brief**: A typed proposal of applied trial changes naming source paths with typed before/proposed values, settings, and verification notes; it requires agent verification before persistence.
-_Avoid_: Approval, automatic token adoption
+_Avoid_: Approval, automatic token adoption, Workbench revision
 
 **Scaffold**: An editable starting structure for a new workbench, distinct from a completed project design.
 _Avoid_: Finished design, served output
@@ -132,9 +131,6 @@ _Avoid_: Source of truth, hand-edited stylesheet
 
 **Browser bundle**: The single generated JS/CSS pair a workbench page loads; it is rebuilt from sources, never hand-edited.
 _Avoid_: Runtime script, per-file loads
-
-**Workbench revision**: A DTCG-first trial proposal (paths, typed before/proposed values, settings) produced from session trials; adopting it into an application is a separate explicit step.
-_Avoid_: Approved token, saved change
 
 **Website plan**: The structural record of a website's purpose, sitemap, page types, journeys and required states, which may be proposed or confirmed; visual style and implementation decisions remain separate.
 _Avoid_: Wireframe, style guide, specification of the design

@@ -20,16 +20,16 @@ Pick the route, then read only the references it names, in full, before acting o
 
 | Route | Read |
 | --- | --- |
-| New workbench from a prompt | [agent-authoring](references/agent-authoring.md), [build-and-tokens](references/build-and-tokens.md), [workspace-and-preview](references/workspace-and-preview.md), [presentation-rules](references/presentation-rules.md), [native-components](references/native-components.md) |
-| New workbench from a visual reference | The row above, plus [reference-to-design-system](references/reference-to-design-system.md); [grid-systems](references/grid-systems.md) only when the layout has multiple columns |
-| Whole website | The matching new-workbench row, plus [website-preview](references/website-preview.md) |
+| New prototype from a prompt | [agent-authoring](references/agent-authoring.md), [build-and-tokens](references/build-and-tokens.md), [workspace-and-preview](references/workspace-and-preview.md), [presentation-rules](references/presentation-rules.md), [native-components](references/native-components.md) |
+| New prototype from a visual reference | The row above, plus [reference-to-design-system](references/reference-to-design-system.md); [grid-systems](references/grid-systems.md) only when the layout has multiple columns |
+| Whole website | The matching new-prototype row, plus [website-preview](references/website-preview.md) |
 | Revision of an owned workspace | [build-and-tokens](references/build-and-tokens.md), [workspace-and-preview](references/workspace-and-preview.md), plus the one reference that owns the changed surface |
 | Review-only | [presentation-rules](references/presentation-rules.md), [build-and-tokens](references/build-and-tokens.md) |
 | A session trial, a ramp anchor change, or adopting tokens into the application | [trials-and-feedback](references/trials-and-feedback.md) |
 | A client-facing link or export | Delivery in [workspace-and-preview](references/workspace-and-preview.md) |
 | An older workspace, or a suspected shell defect | "Keep the shell current" in [workspace-and-preview](references/workspace-and-preview.md) |
 
-- **New workbench** runs steps 1–5 in order.
+- **New prototype** runs steps 1–5 in order.
 - **Whole website** is a multi-page site, or a request whose coverage matters more than one page. Use the confirmed plan the workspace index names. Without one, load the `kami-design-site-plan` skill and stop at structural approval. With one, reuse its typed structure rather than rediscovering coverage, and pass `--site-plan` on every rebuild.
 - **Revision** inspects the owned workspace and its recorded direction, makes the requested bounded change, rebuilds, then checks the affected catalog and Preview surfaces. Existing approval still holds: skip step 2 unless the request introduces a new material design decision, and ask rather than guess when ownership or scope is unclear. Changing one default label does not authorize changing its pressed wording, sibling variants, or other occurrences. Update `reference-analysis.md` only where the change alters a recorded row. A handed-off prototype keeps its recorded audience and origin: read its Delivery record before restarting anything.
 - **Review-only** inspects the existing workspace, its served snapshot and its recorded direction against the two contracts and returns findings. Do not author, rebuild, or start a server; inspect an already-running preview only when the human allows it. Each finding names its file or anchor, the consequence, and whether the evidence is observed, estimated, or unknown. Stop after the findings and their limits; steps 2–5 do not apply.
@@ -78,5 +78,6 @@ Hand off with clickable dashboard and direct Preview links, the launch command, 
 - Page structure is edited only in the plan, by its owner; route changed destinations or journeys to `kami-design-site-plan`.
 - A trial, a ramp change or a revision brief is a proposal, never design approval or a token save.
 - Route token generation to `kami-design-tokens` or the existing token owner. Adopting accepted prototype tokens into the application goes through the adoption handoff in trials-and-feedback.
+- A request only to inspect the application's tokens needs no prototype: route it to `kami-design-tokens`, whose `build --visualizer` emits the Token Visualizer (`visualizer.html`).
 - Keep imagery honest: use supplied, reference, or disclosed free-stock images matched for subject, lighting, and crop; missing originals never turn photography into text-only placeholders.
 - Application changes and Git history actions always require the user's instruction.
