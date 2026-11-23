@@ -38,7 +38,13 @@ Do not install `prettier`, and do not write `.prettierrc.json` or `.prettierigno
 
 ## 3. Configuration Scaffolding
 
-Copy `templates/configs/biome.json` to `biome.json` at the project root and substitute both placeholders as described in [`detection-and-defaults.md`](detection-and-defaults.md) §4. Do not retype the file from memory; the template is the source.
+Write `biome.json` with the installed engine, as described in [`detection-and-defaults.md`](detection-and-defaults.md) §4:
+
+```sh
+node .kami-design/tools/token-engine/scripts/token-engine.mjs scaffold --root . --formatter biome --linter none --styles-root src/styles --out build
+```
+
+Do not retype the file from memory; the engine writes it from the packaged template.
 
 What the template decides:
 

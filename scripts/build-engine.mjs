@@ -149,7 +149,7 @@ export function syncSkillPackages(
           recursive: true,
         });
         // The copied engine can emit the optional visualizer and report.
-        for (const name of ['visualizer', 'diagnostic-report']) {
+        for (const name of ['visualizer', 'diagnostic-report', 'configs']) {
           const from = join(sharedTemplates, name);
           if (existsSync(from)) {
             cpSync(from, join(dest, 'templates', name), { recursive: true });

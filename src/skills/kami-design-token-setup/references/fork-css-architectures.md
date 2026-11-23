@@ -50,9 +50,9 @@ styles/
 ### Tooling Changes
 
 - **No `sass` package installed.**
-- Stylelint uses `templates/configs/stylelint.css.config.mjs` (extends `stylelint-config-standard@^40`, no `customSyntax`).
+- Stylelint uses the plain-CSS config: `scaffold --linter stylelint --css css` (extends `stylelint-config-standard@^40`, no `customSyntax`).
 - No Sass bridge: components consume the engine's CSS variables (`var(--semantic-color-...)`) directly; skip `tokens.scss` and `_variables.scss`.
-- Script: `"lint:styles": "stylelint \"__STYLES_ROOT__/**/*.css\""`.
+- Script: `"lint:styles": "stylelint \"<stylesRoot>/**/*.css\""`.
 
 ---
 
@@ -84,7 +84,7 @@ Install Tailwind v4 with the matching bundler plugin:
 ### Tooling Changes
 
 - Zero 7-1 directories; single `main.css` entry.
-- Stylelint config adds `rules: { "at-rule-no-unknown": [true, { "ignoreAtRules": ["theme", "utility", "custom-variant"] }] }`.
+- Stylelint uses the Tailwind config: `scaffold --linter stylelint --css tailwind`. It extends the plain-CSS config and accepts Tailwind's `@theme`, `@utility`, `@custom-variant`, `@source` and `@apply` at-rules and its bare `@import 'tailwindcss'`.
 
 ---
 

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,9 @@ import { defineConfig } from 'vite';
 import { discoverSkillEntries } from './scripts/build-engine.mjs';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
+const engineVersion = (
+  JSON.parse(readFileSync(resolve(rootDir, 'package.json'), 'utf8')) as { version: string }
+).version;
 const skillsDir = resolve(rootDir, 'src/skills');
 const buildDir = process.env['SKILL_BUILD_DIR'];
 if (buildDir === undefined || buildDir === '') {
@@ -39,6 +43,8 @@ const entries =
 const singleEntry = Object.keys(entries).length === 1;
 const portableHelperBuild = singleEntry && onlySkill === portableHelperEntry;
 export default defineConfig({
+  // The bundled engine reports the package version it was built from.
+  define: { __ENGINE_VERSION__: JSON.stringify(engineVersion) },
   resolve: {
     alias: { '@shared': resolve(rootDir, 'src/shared') },
     conditions: portableHelperBuild ? [] : ['node'],

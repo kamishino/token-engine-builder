@@ -12,7 +12,9 @@ import {
 } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { runSync } from '../src/cli/commands/sync.ts';
+import { scaffoldConfigs } from '../src/shared/scaffold.ts';
 
 // A fresh setup is assembled the way the skill instructs, then checked with
 // the real tools. It lives under .smoke-run/ so the tools resolve their
@@ -20,7 +22,7 @@ import { runSync } from '../src/cli/commands/sync.ts';
 const repoRoot = process.cwd();
 const SKILL = join(repoRoot, 'src', 'skills', 'kami-design-token-setup');
 const TEMPLATES = join(SKILL, 'templates');
-const CONFIGS = join(TEMPLATES, 'configs');
+const CONFIGS = join(repoRoot, 'src', 'shared', 'templates', 'configs');
 const SEEDS = join(repoRoot, 'src', 'shared', 'templates', 'tokens');
 const WORKSPACE_TEMPLATE = join(
   repoRoot,
@@ -106,13 +108,17 @@ async function makeSetup(formatter) {
     `${PATHS.styles}/abstracts/_variables.scss`,
     `@forward '${bridge.startsWith('.') ? bridge : `./${bridge}`}';\n`,
   );
-  write(root, 'stylelint.config.mjs', substitute(config('stylelint.config.mjs')));
-  if (formatter === 'prettier') {
-    write(root, '.prettierrc.json', substitute(config('.prettierrc.json')));
-    write(root, '.prettierignore', substitute(config('.prettierignore')));
-  } else {
-    write(root, 'biome.json', substitute(config('biome.json')));
-  }
+  assert.equal(
+    scaffoldConfigs({
+      root,
+      formatter,
+      linter: 'stylelint',
+      css: 'sass',
+      stylesRoot: PATHS.styles,
+      outDir: PATHS.out,
+    }).code,
+    0,
+  );
   // The engine copy is vendored runtime and the hub index is created by setup.
   write(
     root,
@@ -190,7 +196,17 @@ test('the Sass Stylelint template still rejects hex colours and non-BEM classes'
 test('the plain-CSS Stylelint template lints BEM CSS and exempts vendor files', () => {
   const root = newRoot();
   try {
-    write(root, 'stylelint.config.mjs', substitute(config('stylelint.css.config.mjs')));
+    assert.equal(
+      scaffoldConfigs({
+        root,
+        formatter: 'none',
+        linter: 'stylelint',
+        css: 'css',
+        stylesRoot: PATHS.styles,
+        outDir: PATHS.out,
+      }).code,
+      0,
+    );
     write(
       root,
       `${PATHS.styles}/components/button.css`,
@@ -240,8 +256,8 @@ test('config templates use only the two documented placeholders and no hardcoded
     );
   }
   const defaults = readFileSync(join(SKILL, 'references', 'detection-and-defaults.md'), 'utf8');
-  for (const placeholder of PLACEHOLDERS) {
-    assert.ok(defaults.includes(placeholder), `detection-and-defaults.md documents ${placeholder}`);
+  for (const flag of ['--styles-root', '--out', 'scaffold']) {
+    assert.ok(defaults.includes(flag), `detection-and-defaults.md documents ${flag}`);
   }
 });
 
@@ -256,27 +272,124 @@ test('the BEM class pattern is identical in both Stylelint templates and the Sas
   assert.equal(reference, scss);
 });
 
-test('every config template and the starter tree are named in the instructions', () => {
+test('scaffold can write every packaged config template, with no placeholder left', () => {
+  const combos = [
+    { formatter: 'prettier', linter: 'stylelint', css: 'sass', transformer: 'postcss' },
+    { formatter: 'biome', linter: 'stylelint', css: 'css', transformer: 'none' },
+    { formatter: 'none', linter: 'stylelint', css: 'tailwind', transformer: 'postcss' },
+  ];
+  const written = new Set();
+  for (const combo of combos) {
+    const root = newRoot();
+    try {
+      const result = scaffoldConfigs({
+        root,
+        ...combo,
+        stylesRoot: PATHS.styles,
+        outDir: PATHS.out,
+      });
+      assert.equal(result.code, 0);
+      for (const file of result.files) {
+        const text = readFileSync(file.path, 'utf8').split('\r\n').join('\n');
+        assert.equal(new RegExp('__[A-Z][A-Z_]*__').test(text), false, file.path);
+        for (const name of readdirSync(CONFIGS)) {
+          if (substitute(config(name)) === text) written.add(name);
+        }
+      }
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+  assert.deepEqual([...written].sort(), readdirSync(CONFIGS).sort());
+});
+
+test('the Tailwind Stylelint config accepts Tailwind v4 syntax and still rejects hex colours', () => {
+  const root = newRoot();
+  try {
+    assert.equal(
+      scaffoldConfigs({
+        root,
+        formatter: 'none',
+        linter: 'stylelint',
+        css: 'tailwind',
+        stylesRoot: PATHS.styles,
+        outDir: PATHS.out,
+      }).code,
+      0,
+    );
+    write(
+      root,
+      `${PATHS.styles}/main.css`,
+      [
+        "@import 'tailwindcss';",
+        '',
+        '@theme inline {',
+        '  --color-canvas: var(--semantic-color-bg-canvas);',
+        '  --color-text-primary: var(--semantic-color-text-primary);',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    const good = tool('stylelint', ['**/*.css'], root);
+    assert.equal(good.code, 0, good.output);
+
+    write(root, `${PATHS.styles}/bad.css`, '.button {\n  color: #fff;\n}\n');
+    const bad = tool('stylelint', ['**/*.css'], root);
+    assert.notEqual(bad.code, 0);
+    assert.ok(bad.output.includes('color-no-hex'), bad.output);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the PostCSS configs load and enable the expected plugin', async () => {
+  for (const [css, plugin] of [
+    ['sass', 'autoprefixer'],
+    ['tailwind', '@tailwindcss/postcss'],
+  ]) {
+    const root = newRoot();
+    try {
+      const result = scaffoldConfigs({
+        root,
+        formatter: 'none',
+        linter: 'none',
+        css,
+        transformer: 'postcss',
+      });
+      assert.equal(result.code, 0);
+      assert.deepEqual(
+        result.files.map((file) => file.status),
+        ['written'],
+      );
+      const loaded = await import(pathToFileURL(join(root, 'postcss.config.mjs')).href);
+      assert.deepEqual(Object.keys(loaded.default.plugins), [plugin]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test('the instructions use the engine for configs and keep no hand-copied template', () => {
   const instructions = [
     readFileSync(join(SKILL, 'SKILL.md'), 'utf8'),
     ...readdirSync(join(SKILL, 'references')).map((name) =>
       readFileSync(join(SKILL, 'references', name), 'utf8'),
     ),
   ].join('\n');
-  for (const name of readdirSync(CONFIGS)) {
-    assert.ok(
-      instructions.includes(`templates/configs/${name}`),
-      `no instruction names templates/configs/${name}`,
-    );
-  }
+  assert.equal(instructions.includes('templates/configs/'), false);
+  assert.equal(instructions.includes('__STYLES_ROOT__'), false);
   assert.ok(instructions.includes('templates/styles/'));
-  assert.equal(existsSync(join(TEMPLATES, 'target-README.md')), false);
   assert.equal(instructions.includes('target-README'), false);
-});
-
-test('fork-biome.md points at the template instead of carrying a copy of it', () => {
-  const fork = readFileSync(join(SKILL, 'references', 'fork-biome.md'), 'utf8');
-  assert.ok(fork.includes('templates/configs/biome.json'));
-  assert.equal(fork.includes('"includes"'), false);
-  assert.equal(fork.includes('"formatter"'), false);
+  for (const option of [
+    '--formatter biome',
+    '--css tailwind',
+    '--css css',
+    '--transformer postcss',
+  ]) {
+    assert.ok(instructions.includes(option), `the instructions show ${option}`);
+  }
+  for (const command of ['install --root . --check', '--upgrade']) {
+    assert.ok(instructions.includes(command), `the instructions show ${command}`);
+  }
+  assert.equal(existsSync(join(TEMPLATES, 'configs')), false);
 });

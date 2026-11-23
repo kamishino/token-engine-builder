@@ -41,7 +41,7 @@ stamp, or `tokens:build` exists.
 - Inspect package manager, formatter, Stylelint, CSS architecture, token root, output path and existing compiler
   ownership.
 - Present a consolidated plan and stop before writing.
-- After approval, copy the complete runtime resource set (engine script, `assets/`, and the `tokens/`, `visualizer/`,
+- After approval, install with the packaged `install` command the complete runtime resource set (engine script, `assets/`, and the `tokens/`, `visualizer/`,
   `diagnostic-report/` and `kami-ui/` template trees), add only `tokens:build`, preserve existing authored tokens, README,
   configs, scripts and dependencies, and generate into `public/css/`.
 - Propose the formatter ignore entries in the plan instead of leaving the project's own format check to fail on files

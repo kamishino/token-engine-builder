@@ -71,12 +71,27 @@ test('runCli scaffold creates companion configs', async () => {
       '--linter',
       'stylelint',
       '--css',
-      'native',
+      'sass',
+      '--styles-root',
+      join(dir, 'app', 'styles'),
+      '--out',
+      join(dir, 'dist', 'tokens'),
     ]);
     assert.equal(code, 0);
-    assert.ok(existsSync(join(dir, '.prettierrc.json')));
-    assert.ok(existsSync(join(dir, '.stylelintrc.json')));
-    assert.ok(existsSync(join(dir, 'tokens.import.css')));
+    assert.equal(JSON.parse(readFileSync(join(dir, '.prettierrc.json'), 'utf8')).printWidth, 100);
+    const ignore = readFileSync(join(dir, '.prettierignore'), 'utf8');
+    assert.ok(ignore.includes('dist/tokens/'));
+    assert.ok(ignore.includes('app/styles/abstracts/_variables.scss'));
+    const stylelint = readFileSync(join(dir, 'stylelint.config.mjs'), 'utf8');
+    assert.ok(stylelint.includes("customSyntax: 'postcss-scss'"));
+    assert.ok(stylelint.includes('app/styles/vendors'));
+    assert.equal(
+      stylelint.includes('__'),
+      stylelint.includes('__[a-z0-9]'),
+      'no placeholder is left',
+    );
+    assert.equal(existsSync(join(dir, '.stylelintrc.json')), false);
+    assert.equal(existsSync(join(dir, 'tokens.import.css')), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -413,7 +428,7 @@ test('COMMAND_RUNNERS covers exactly the declared keys and every summary is non-
   }
 });
 
-test('usage() equals the pre-refactor text byte-for-byte', () => {
+test('usage() prints the pinned top-level help text', () => {
   const expected = `Usage: token-engine <command> [options]
 
 Deterministic design token pipeline for W3C DTCG, OKLCH scales, and Style Dictionary.
@@ -425,7 +440,8 @@ Commands:
   build       Compile tokens to CSS, Tailwind @theme, and typed TS/JS dictionaries
   extract     Extract color and typography signals from existing CSS/code
   generate    Bootstrap a new 3-tier token tree from an explicit recipe
-  scaffold    Generate companion configs for Prettier, Biome, Stylelint, or Tailwind
+  scaffold    Write companion Prettier, Biome, Stylelint and PostCSS configs from the packaged templates
+  install     Install or upgrade the project-local engine, or check whether it is current
   route       Inspect project state and recommend the next action
   diagnose    Evaluate design system health, find holes, and report next actions
   figma       Import from or export to Figma Variables REST format
@@ -445,6 +461,7 @@ Options:
   --json                Emit machine-readable JSON output
   --quiet               Suppress progress logs and non-error banners
   --help                Show this help message
+  --version             Print the engine version
 
 Exit codes:
   0  Success

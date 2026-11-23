@@ -209,6 +209,7 @@ const CASES = [
         'extract',
         'generate',
         'scaffold',
+        'install',
         'route',
         'diagnose',
         'figma',

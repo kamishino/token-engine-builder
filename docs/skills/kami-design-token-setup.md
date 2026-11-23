@@ -46,7 +46,7 @@ No global installation of the engine, no consumer Style Dictionary dependency, a
 
 1. **Inspect.** Detect the package manager/workspace root and classify the relevant slots with evidence paths: formatter, linter, CSS architecture, transformer, token root, output directory, and any existing compiler/build script.
 2. **Propose one plan.** Name every source/destination pair, whether seeds will be created, the exact `tokens:build` script, whether a Sass bridge is needed, packages to install, files that will be created or preserved, and the proposed cutover for an existing compiler. Wait for confirmation.
-3. **Install and wire.** Copy the engine/resources into `.kami-design/tools/token-engine/`, seed only when no authored tree exists, write only missing configs, preserve unrelated files, and replace production ownership only for the reviewed scope.
+3. **Install and wire.** Install the engine into `.kami-design/tools/token-engine/` with the engine’s `install` command, or upgrade an older copy, seed only when no authored tree exists, write only missing configs with `scaffold`, preserve unrelated files, and replace production ownership only for the reviewed scope.
 4. **Verify.** Run a read-only audit, the build command, Sass compilation when applicable, and the formatter/linter checks. Correct newly created files; report pre-existing failures without editing them.
 5. **Report and hand off.** Record the token root, engine, build command, derived outputs and styles root in the `Application target` section of the hub index, then state installed/kept/created/skipped items, the import order and the handoff to `kami-design-tokens`.
 

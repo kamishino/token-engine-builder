@@ -151,6 +151,8 @@ export function runBuildAll(argv = process.argv.slice(2), { root = rootDir, runV
         // these packaged templates; a project-local install must carry them.
         engineResources.push('templates/visualizer', 'templates/diagnostic-report');
       }
+      // `scaffold` and `install` read these from the package they run in.
+      engineResources.push('templates/configs', 'templates/kami-ui');
       for (const rel of engineResources) {
         if (!existsSync(join(staged, ...rel.split('/')))) {
           throw new Error(`missing staged engine resource: ${skill}/${rel}`);

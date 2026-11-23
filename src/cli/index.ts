@@ -6,6 +6,7 @@
 import { COMMAND_KEYS, COMMANDS } from '../shared/cli-flags.js';
 import { EXIT } from '../shared/exit-codes.js';
 import { isMainModule } from '../shared/paths.js';
+import { ENGINE_VERSION } from '../shared/version.js';
 import { COMMAND_RUNNERS } from './registry.js';
 
 export function usage(): string {
@@ -32,6 +33,7 @@ Options:
   --json                Emit machine-readable JSON output
   --quiet               Suppress progress logs and non-error banners
   --help                Show this help message
+  --version             Print the engine version
 
 Exit codes:
   0  Success
@@ -50,6 +52,11 @@ export async function runCli(argv = process.argv.slice(2)): Promise<number> {
   }
 
   const command = argv[0] ?? '';
+
+  if (command === '--version') {
+    console.log(ENGINE_VERSION);
+    return EXIT.OK;
+  }
 
   // Flag-first invocation with no command defaults to sync
   if (command.startsWith('-')) {

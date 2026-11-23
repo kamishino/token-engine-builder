@@ -3,7 +3,7 @@ import test from 'node:test';
 import { COMMAND_KEYS, COMMANDS, usageText } from '../src/shared/cli-flags.ts';
 
 test('every subcommand is declared in COMMANDS', () => {
-  assert.equal(COMMAND_KEYS.length, 10);
+  assert.equal(COMMAND_KEYS.length, 11);
   for (const key of COMMAND_KEYS) {
     assert.ok(COMMANDS[key].flags.length > 0, `${key} declares no flags`);
   }

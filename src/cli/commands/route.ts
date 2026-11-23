@@ -2,7 +2,6 @@ import { fromCwd, resolveSkillPathPlaceholders } from '../../shared/paths.js';
 import { routeProject, type RouteProjectResult } from '../../shared/route.js';
 import type { SystemPaths } from '../../shared/system-state.js';
 import { CLI_URL, runCommand } from '../command.js';
-import { scaffoldFiles } from './scaffold.js';
 
 /** Render a route diagnosis to stdout; shared by `route` and the greenfield `init` path. */
 export function renderRoute(result: RouteProjectResult, options: { asJson: boolean }): number {
@@ -58,9 +57,6 @@ export function renderRoute(result: RouteProjectResult, options: { asJson: boole
 export function runRoute(argv: string[] = process.argv.slice(2)): number {
   return runCommand('route', argv, (flags) => {
     const root = fromCwd(flags.get('--root') ?? '.');
-    if (flags.has('--scaffold')) {
-      return scaffoldFiles(flags, root);
-    }
     const paths: Partial<SystemPaths> = {};
     for (const key of ['spec', 'tokens', 'build'] as const) {
       const value = flags.get(`--${key}`);

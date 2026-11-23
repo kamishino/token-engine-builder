@@ -184,8 +184,8 @@ npx token-engine audit --tokens tokens --baseline .pre-audit-baseline.json
 # Extract colors and generate pre-audit accessibility debt scorecard:
 npx token-engine extract --root . --audit-baseline
 
-# Scaffold companion configs (Prettier, Stylelint, Tailwind) without modifying package.json:
-npx token-engine scaffold --formatter prettier --linter stylelint --css tailwind
+# Write companion configs (Prettier, Stylelint for Tailwind) without modifying package.json:
+npx token-engine scaffold --formatter prettier --linter stylelint --css tailwind --styles-root src/styles --out build
 ```
 
 Each `skills/<skill>/` also carries its own `SKILL.md` (agent instructions) and whichever of `scripts/`, `templates/`, `assets/`, `references/`, `examples/`, and `agents/` the skill ships — with shared/generated resources added at publication. See `ARCHITECTURE.md` §1. Agents working in this repo should start at `AGENTS.md`.

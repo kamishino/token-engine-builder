@@ -85,67 +85,16 @@ test('runRoute detects shadow-dom and tailors token-build command with --selecto
   }
 });
 
-test('runRoute with --scaffold creates toolchain companion files', () => {
+test('route is read-only: --scaffold is no longer a route flag', () => {
   const dir = mkdtempSync(join(tmpdir(), 'route-scaffold-'));
   try {
-    const code = runRoute([
-      '--root',
-      dir,
-      '--scaffold',
-      '--formatter',
-      'prettier',
-      '--linter',
-      'stylelint',
-      '--css',
-      'tailwind',
-    ]);
-    assert.equal(code, 0);
-
-    const prettierConfig = JSON.parse(readFileSync(join(dir, '.prettierrc.json'), 'utf8'));
-    assert.equal(prettierConfig.semi, true);
-
-    const stylelintConfig = JSON.parse(readFileSync(join(dir, '.stylelintrc.json'), 'utf8'));
-    assert.equal(stylelintConfig.rules['color-no-hex'], true);
-
-    const tailwindImport = readFileSync(join(dir, 'theme.import.css'), 'utf8');
-    assert.ok(tailwindImport.includes('@import "tailwindcss";'));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('runRoute with --scaffold refuses when target exists without --force and succeeds with --force', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'route-scaffold-collision-'));
-  try {
-    // Pre-create target file
-    writeFileSync(join(dir, '.prettierrc.json'), '{"preexisting": true}', 'utf8');
-
-    const codeWithoutForce = runRoute([
-      '--root',
-      dir,
-      '--scaffold',
-      '--formatter',
-      'prettier',
-      '--linter',
-      'stylelint',
-      '--css',
-      'tailwind',
-    ]);
-    assert.equal(codeWithoutForce, EXIT.REFUSAL);
-
-    const codeWithForce = runRoute([
-      '--root',
-      dir,
-      '--scaffold',
-      '--formatter',
-      'prettier',
-      '--linter',
-      'stylelint',
-      '--css',
-      'tailwind',
-      '--force',
-    ]);
-    assert.equal(codeWithForce, EXIT.OK);
+    const error = console.error;
+    console.error = () => {};
+    try {
+      assert.equal(runRoute(['--root', dir, '--scaffold']), EXIT.USAGE);
+    } finally {
+      console.error = error;
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

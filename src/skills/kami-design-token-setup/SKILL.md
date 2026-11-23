@@ -23,33 +23,33 @@ Steps 1–5 run in order for every setup. Read a reference only when the project
 
 | When | Read |
 | --- | --- |
-| Always, in step 1 | [references/detection-and-defaults.md](references/detection-and-defaults.md): slot detection, package manager precedence, styles-root resolution |
+| Always, in step 1 | [references/detection-and-defaults.md](references/detection-and-defaults.md): slots, package-manager commands, path resolution, configs, engine copy |
 | A compiler already owns production tokens | [references/existing-compiler-cutover.md](references/existing-compiler-cutover.md) |
 | A Sass tree exists, or the human asks for the Sass 7-1 starter | [references/sass-7-1-bem.md](references/sass-7-1-bem.md) |
 | Biome replaces Prettier | [references/fork-biome.md](references/fork-biome.md) |
 | Lightning CSS or PostCSS is requested or detected | [references/fork-css-transformers.md](references/fork-css-transformers.md) |
 | ITCSS, Tailwind v4 or SMACSS is requested or detected | [references/fork-css-architectures.md](references/fork-css-architectures.md) |
-| The human asks how the tiers map to Fowler's model | [references/fowler-tier-mapping.md](references/fowler-tier-mapping.md) |
 
 ## 1. Inspect
 
 - Verify `package.json`; if missing, stop and ask the human to initialize the project.
 - Detect the package manager and workspace root. Yarn PnP (`.pnp.cjs`) is unsupported: stop with that recovery.
-- Classify each slot with the evidence found: formatter (Prettier or Biome), style linter (Stylelint or none), CSS architecture (Sass 7-1 or a requested alternative), CSS transformer (none by default), token root and derived-output directory, and any existing token compiler or build script.
+- Check the engine copy: `node <skill-root>/scripts/token-engine.mjs install --root . --check` (detection-and-defaults §5).
+- Classify each slot with the evidence found: formatter (Prettier or Biome), style linter (Stylelint or none), CSS architecture (Sass 7-1 or a requested alternative), CSS transformer (none by default), token root and derived-output directory (resolved by detection-and-defaults §3), and any existing token compiler or build script.
 - Treat Sass as existing only with `.scss` or `sass` evidence. A new Sass 7-1 starter is an explicit architecture choice; an empty styles root is not implicit permission to select it.
 
-**Done when**: every slot is classified with an exact evidence path, and the token root, output directory and existing compiler (if any) are named.
+**Done when**: every slot is classified with an exact evidence path, and the token root, output directory, engine state and existing compiler (if any) are named.
 
 ## 2. Confirm the plan
 
 Present one consolidated plan and wait for the human. This is the Gate:
 
-- The engine copy destination `.kami-design/tools/token-engine/` and every source/destination pair.
+- The engine: a fresh install into `.kami-design/tools/token-engine/`, or an upgrade of an `outdated` or `unstamped` copy that states both versions and that authored tokens and project configs are untouched. A `current` copy is kept; a `newer` copy stops setup.
 - Whether token seeds will be created: only when no authored token tree exists.
 - The exact `tokens:build` script, preserving existing native token/output paths when they already exist.
 - Whether `_variables.scss` gets a relative `@forward` (Sass tree) or no bridge (CSS/Tailwind), and whether the opt-in Sass 7-1 starter will be applied. Starter approval is separate from token-seed approval.
 - Packages to install: formatter/linter/CSS architecture only.
-- Files created or modified, and a statement that existing unrelated configuration is preserved.
+- Files created or modified (`scaffold --dry-run` lists the configs), and a statement that existing unrelated configuration is preserved.
 - The hub index `.kami-design/workspace.md`: created from the packaged `templates/design-workspace/workspace.md` when absent, and its `Application target` section updated with the verified paths and build command.
 - Non-compiler alternatives only when requested or when detected evidence makes one relevant; do not turn setup into a tool menu.
 
@@ -57,22 +57,22 @@ Present one consolidated plan and wait for the human. This is the Gate:
 
 ## 3. Install and wire
 
-- Copy `<skill-root>/scripts/token-engine.mjs`, `<skill-root>/templates/tokens/`, `<skill-root>/templates/visualizer/`, `<skill-root>/templates/diagnostic-report/`, `<skill-root>/templates/kami-ui/` and `<skill-root>/assets/` into `.kami-design/tools/token-engine/`. Create missing resources; reuse identical ones; if a different tool tree already exists there, stop and ask for a reviewed replacement instead of overwriting it.
+- Run `node <skill-root>/scripts/token-engine.mjs install --root .`, adding `--upgrade` only when the confirmed plan replaces an existing copy. Never copy it by hand.
 - If no authored token tree exists, copy the engine's token templates to the token root.
 - Set `tokens:build` to `node .kami-design/tools/token-engine/scripts/token-engine.mjs sync --root . --tokens <tokenRoot> --out <outDir> --theme all --force`. The force refreshes derived outputs only; token sources are never regenerated.
 - For any Sass 7-1 tree, ensure `<stylesRoot>/abstracts/_variables.scss` forwards `<outDir>/tokens.scss` through a computed relative path, and keep `_index.scss` forwarding it. Preserve custom authored variables and existing module contents.
-- Write the confirmed formatter/linter configs and scripts only when missing, from `templates/configs/` as listed in detection-and-defaults §4, substituting both placeholders.
+- Write only the missing configs with the installed engine's `scaffold` command, and add only the missing scripts (detection-and-defaults §4).
 
 **Done when**: the engine resources, token inputs and scripts exist, and no pre-existing unrelated file was overwritten.
 
 ## 4. Verify
 
-Run from the project root with the detected package manager:
+Run from the project root, using the detected package manager's `<pm-run>` and `<pm-exec>` forms (detection-and-defaults §2):
 
 1. `node .kami-design/tools/token-engine/scripts/token-engine.mjs audit --tokens <tokenRoot> --theme all --dry-run` — read-only validation, no stamp.
-2. `npm run tokens:build` — audit + compile; confirm the derived CSS, JS/types, docs and `tokens.scss`.
+2. `<pm-run> tokens:build` — audit + compile; confirm the derived CSS, JS/types, docs and `tokens.scss`.
 3. `<pm-exec> sass --no-source-map <stylesRoot>/main.scss <outDir>/.main.verify.css` when a Sass tree exists; then delete the throwaway file.
-4. `lint:styles` and the formatter check.
+4. `<pm-run> lint:styles` and the formatter check.
 
 If newly created project files fail, correct them. If pre-existing files fail, report without editing them.
 
@@ -81,7 +81,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 ## 5. Report and hand off
 
 - State installed / kept / created / skipped with reasons.
-- Give the import order relative to the actual application entry: `build/tokens.css` (consolidated themes) then `<stylesRoot>/main.scss`. Do not import per-theme `tokens.*.css` files; their `:root` blocks bypass theme selection. Dark mode uses `document.documentElement.dataset.theme = 'dark'`.
+- Give the import order relative to the actual application entry: `build/tokens.css` (consolidated themes) then `<stylesRoot>/main.scss`. Never import per-theme `tokens.*.css` files. Dark mode uses `document.documentElement.dataset.theme = 'dark'`.
 - Record the setup in the hub: fill the `Application target` section of `.kami-design/workspace.md` with `Status: configured`, `Authored token root`, `Token engine`, `Build command`, `Derived outputs`, `Styles root` (the path and its architecture, or `none`) and `Bootstrap recipe (optional)`. Paths are relative to the index. This section is the durable handoff record that `kami-design-tokens` reads, so write only values this run verified.
 - Render a **Handoff context** block that repeats those recorded values and adds what the index does not hold: scaffolded themes and starter/bridge status. Note that seed values are placeholders for `kami-design-tokens`.
 - Recommend, without running git: commit `.kami-design/tools/token-engine/` and the authored tokens; git-ignore the derived-output directory and `.token-engine-audit.json`.
@@ -102,7 +102,7 @@ If newly created project files fail, correct them. If pre-existing files fail, r
 
 ## Checklist before yielding
 
-- [ ] `.kami-design/tools/token-engine/` contains the engine, token templates, visualizer, diagnostic-report and shared Kami presentation templates, and assets.
+- [ ] `install --check` reports the engine copy as `current`.
 - [ ] `tokens:build` runs the project-local engine.
 - [ ] Existing token trees, unrelated configuration and custom Sass variables were preserved.
 - [ ] The engine audit/build passed and Sass compiled when applicable.

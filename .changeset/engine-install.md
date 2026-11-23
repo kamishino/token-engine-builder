@@ -1,0 +1,7 @@
+---
+'token-engine-builder': minor
+---
+
+Make the project-local engine installable, versioned and upgradable. `token-engine install` copies the engine with its templates and assets into `.kami-design/tools/token-engine/` and stamps the version; `install --check` reports the copy as missing, current, outdated, unstamped or newer; `install --upgrade` replaces an older copy without touching authored tokens or project configs. `token-engine --version` prints the package version. `kami-design-token-setup` now runs `install` instead of copying six trees by hand and plans an upgrade when it finds an older copy, and `kami-design-tokens` stops and asks for that upgrade before relying on an outdated engine. Projects set up before this release have an unstamped copy and are asked to re-run setup once.
+
+`token-engine scaffold` is now the single writer of the companion configs and its output changes: it writes the packaged templates (`.prettierrc.json`, `.prettierignore`, `biome.json`, `stylelint.config.mjs`, `postcss.config.mjs`), takes `--styles-root`, `--out` and `--transformer`, and accepts `--css sass|css|tailwind`. `--linter eslint`, `--css native`, the `.stylelintrc.json` output and the `*.import.css` files are removed, and `route --scaffold` is gone: `route` is read-only. The setup references gain package-manager commands per step and a resolution rule for the token root and output folder, and `fowler-tier-mapping.md` moves to the tokens skill.
