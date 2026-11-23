@@ -9,10 +9,10 @@ import { contrastWCAG21, serialize, sRGB, to } from 'colorjs.io/fn';
 import {
   clampToSrgb,
   formatOklch,
-  oklchToHex,
-  parseToOklch,
   FULL_RAMP_STEPS,
   isInSrgb,
+  oklchToHex,
+  parseToOklch,
 } from '../shared/colors.js';
 import type { OklchColor } from '../shared/types.js';
 
@@ -186,7 +186,8 @@ export function calculateOklchRamp(
     else
       lightness =
         anchor.l -
-        ((anchor.l - lightnessMin) * (index - baseIndex)) / (OKLCH_STEPS.length - 1 - baseIndex);
+        ((anchor.l - lightnessMin) * (index - baseIndex)) /
+          (FULL_RAMP_STEPS.length - 1 - baseIndex);
     const source: OklchColor = { l: lightness, c: anchor.c, h: hue, alpha };
     const effective = clampSrgb ? clampToSrgb(source) : { ...source };
     const selected = clampSrgb ? effective : source;
