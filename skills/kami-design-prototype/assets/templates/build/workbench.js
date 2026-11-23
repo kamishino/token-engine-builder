@@ -6819,7 +6819,8 @@ function j(e, t) {
 //#endregion
 //#region project/components/foundation-demo/foundation-demo.specimens.ts
 function M(e) {
-	return [j(e, "catalog")];
+	let t = j(e, "catalog");
+	return t.dataset.projectSource = "src/project/components/foundation-demo/foundation-demo.ts", [t];
 }
 //#endregion
 //#region project/catalog/catalog.ts
@@ -11653,7 +11654,34 @@ function Ui({ root: e, dialog: t, model: n, session: r } = {}) {
 }
 //#endregion
 //#region components/workbench.js
-function Wi({ document: e, project: t, model: n } = {}) {
+var Wi = "src/project/";
+function Gi(e) {
+	if (typeof e != "string") return null;
+	let t = e.trim();
+	if (!t.startsWith(Wi)) return null;
+	for (let e of t) {
+		let t = e.charCodeAt(0);
+		if (t < 32 || t === 127 || "\\:?#".includes(e)) return null;
+	}
+	return t.slice(12).split("/").some((e) => e === "" || e === "." || e === "..") ? null : t;
+}
+function Ki(e) {
+	let t = e.ownerDocument;
+	for (let n of e.children) {
+		if (n.tagName !== "SECTION" || !n.hasAttribute("data-catalog-section")) continue;
+		let e = Gi(n.getAttribute("data-project-source"));
+		if (!e) continue;
+		let r = n.getAttribute("aria-labelledby"), i = r ? t.getElementById(r) : null;
+		if (!i || !n.contains(i)) continue;
+		let a = t.createElement("details");
+		a.className = "project-source";
+		let o = t.createElement("summary");
+		o.textContent = "Project source";
+		let s = t.createElement("code");
+		s.className = "technical-chip", s.textContent = e, a.append(o, s), i.after(a);
+	}
+}
+function qi({ document: e, project: t, model: n } = {}) {
 	if (!e) throw Error("mountWorkbench requires a document");
 	if (!t || typeof t.mountCatalog != "function") throw Error("mountWorkbench requires a project adapter with mountCatalog");
 	if (!n) throw Error("mountWorkbench requires a token model");
@@ -11665,7 +11693,9 @@ function Wi({ document: e, project: t, model: n } = {}) {
 	if (!a) throw Error("mountWorkbench: missing required root #preview-frame");
 	let o = e.querySelector("#trial-dialog");
 	if (!o) throw Error("mountWorkbench: missing required root #trial-dialog");
-	let s = me(e), c = t.mountCatalog(i), l = null;
+	let s = me(e), c = t.mountCatalog(i);
+	Ki(i);
+	let l = null;
 	if (t.website) {
 		let n = () => {
 			try {
@@ -11715,16 +11745,16 @@ function Wi({ document: e, project: t, model: n } = {}) {
 //#endregion
 //#region components/main.js
 window.basecoat && typeof window.basecoat.initAll == "function" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => window.basecoat.initAll()) : window.basecoat.initAll());
-var Gi = document.documentElement.dataset.workbenchView;
-if (Gi !== "catalog" && Gi !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Gi ?? "none"})`);
-var Ki = ae(n.namespaces.sandbox, {
+var Ji = document.documentElement.dataset.workbenchView;
+if (Ji !== "catalog" && Ji !== "preview") throw Error(`Workbench initialization failed: html requires data-workbench-view="catalog" or "preview" (found ${Ji ?? "none"})`);
+var Yi = ae(n.namespaces.sandbox, {
 	matches: (e) => window.matchMedia(e).matches,
 	query: "(width <= 767px)"
 });
-Gi === "catalog" ? Wi({
+Ji === "catalog" ? qi({
 	document,
 	project: N,
-	model: Ki
+	model: Yi
 }) : _({
 	document,
 	project: N
