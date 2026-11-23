@@ -9,6 +9,7 @@ The one reached recipe for turning a confirmed prompt into a workbench. Scaffold
 - Asset selection
 - Confirm before authoring
 - Foundation contract (do not break)
+- Find the file that owns a specimen
 - Project inputs the shell reads
 - Authoring rules
 - Build, serve, verify
@@ -36,7 +37,7 @@ This reference owns the record: both routes place their inventory in the workspa
 
 | Region/type | Atomic level | Responsibility | Variants | Evidence | Depends on | Path | Specimen | Preview occurrence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Where it appears | Atom…Pages | What it does | States/options | observed·estimated·proposed·unknown | Tokens and other types | File under `src/components/` | Catalog section | Where the page uses it |
+| Where it appears | Atom…Pages | What it does | States/options | observed·estimated·proposed·unknown | Tokens and other types | File under `src/project/components/` | Catalog section | Where the page uses it |
 
 Keep two axes apart: **provenance** (`observed`, `estimated`, `proposed`, `unknown`) records how you know something, while a recorded human confirmation is a separate fact about approval. Approval never promotes an estimate to an observation, and a prompt-derived choice is never presented as extracted evidence.
 
@@ -61,6 +62,11 @@ Project entry modules:
 - `src/project/pages/foundation.html` holds the neutral starter markup; the project entry clones it and binds data. Move real project composition into project-owned templates/modules after the direction is confirmed.
 - Project components live in `src/project/components/<name>/` and are imported by `src/project/index.ts` so catalog specimens and Preview share the same implementation. `src/project/styles.css` (imported last by `styles/main.css`) aggregates component and page CSS scoped to `.sandbox`; tokens stay under `src/tokens/`. The authoring recipe lives in [native-components.md](native-components.md).
 - Each catalog section is a direct-child `section[id][data-catalog-section][aria-labelledby]` of `#project-catalog` whose referenced heading exists inside it with nonempty text. Empty inventory produces no project navigation links.
+- Each project section also carries `data-project-source` in its specimens module: the workspace-relative file to open first for what the section shows, for example `section.dataset.projectSource = 'src/project/components/booking/booking.ts'`. It is the file to open first, not proof that Preview uses it, and not necessarily the module that mounted the catalog. Point at the project implementation; point at the specimens or composition file when the section is a catalog-only demo. The catalog renders it as a closed **Project source** disclosure under the heading; the consumer Preview never shows it. Sections without a valid `src/project/…` path simply render none.
+
+### Find the file that owns a specimen
+
+Read the section's `data-project-source` in the authored specimens module, or expand **Project source** in the catalog. Open that path relative to the workspace and confirm where the implementation is consumed before editing: a shared component edits once for catalog and Preview, while a catalog-only demo changes only its own specimen. An older workspace without the attribute: follow `src/project/catalog/catalog.ts` to the imported specimens module and then its implementation. Never edit `src/components/`, `src/ui/` or `public/` to change how a section looks, and never rewrite a workspace just to add pointers.
 
 ### Measured specimen spacing
 

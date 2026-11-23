@@ -39,6 +39,8 @@ function specimen(doc: Document, id: string, className?: string): HTMLElement {
 export function mountSampleLibrarySpecimens(doc: Document): HTMLElement[] {
 
   const buttons = section(doc, 'buttons', 'Buttons', 'atom');
+  buttons.dataset.projectSource =
+    'src/project/components/sample-library/sample-library.specimens.ts';
   const buttonRow = doc.createElement('div');
   buttonRow.className = 'button-specimen-row';
   const primary = specimen(doc, 'button-specimen');
@@ -55,6 +57,7 @@ export function mountSampleLibrarySpecimens(doc: Document): HTMLElement[] {
   buttons.append(buttonRow);
 
   const forms = section(doc, 'forms', 'Forms');
+  forms.dataset.projectSource = 'src/project/components/sample-library/sample-specimens.ts';
   const atomsHeading = doc.createElement('h3');
   atomsHeading.className = 'subsection-heading';
   atomsHeading.textContent = 'Field atoms';
@@ -68,6 +71,7 @@ export function mountSampleLibrarySpecimens(doc: Document): HTMLElement[] {
   forms.append(atomsHeading, moleculeHeading, formsNote, formsSpecimen);
 
   const cards = section(doc, 'cards', 'Cards', 'molecule');
+  cards.dataset.projectSource = 'src/project/components/sample-library/sample-specimens.ts';
   const cardsNote = doc.createElement('p');
   cardsNote.className = 'section-note';
   cardsNote.textContent = 'A heading, body copy, and action composed from atoms.';
@@ -75,6 +79,8 @@ export function mountSampleLibrarySpecimens(doc: Document): HTMLElement[] {
   cards.append(cardsNote, cardSpecimen);
 
   const collections = section(doc, 'collections', 'Collections', 'organism');
+  collections.dataset.projectSource =
+    'src/project/components/sample-library/sample-specimens.ts';
   const collectionsNote = doc.createElement('p');
   collectionsNote.className = 'section-note';
   collectionsNote.textContent = 'A collection composed from the shared cards.';
@@ -82,6 +88,7 @@ export function mountSampleLibrarySpecimens(doc: Document): HTMLElement[] {
   collections.append(collectionsNote, collectionSpecimen);
 
   const layouts = section(doc, 'page-layouts', 'Page layouts', 'templates');
+  layouts.dataset.projectSource = 'src/project/components/sample-library/sample-specimens.ts';
   const layoutsNote = doc.createElement('p');
   layoutsNote.className = 'section-note';
   layoutsNote.textContent =

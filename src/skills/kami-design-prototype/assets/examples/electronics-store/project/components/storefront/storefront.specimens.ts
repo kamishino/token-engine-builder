@@ -66,6 +66,7 @@ function cardMarkup(doc: Document, product: (typeof PRODUCTS)[number]): HTMLElem
 export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
 
   const atoms = section(doc, 'store-action', 'Primary action', 'atom');
+  atoms.dataset.projectSource = 'src/project/components/storefront/storefront.specimens.ts';
   atoms.append(note(doc, 'The one action style used by product and cart pages.'));
   const actionHost = doc.createElement('div');
   actionHost.className = 'store-action-demo';
@@ -83,6 +84,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   atoms.append(actionHost);
 
   const cards = section(doc, 'store-card', 'Product card', 'molecule');
+  cards.dataset.projectSource = 'src/project/components/storefront/storefront.specimens.ts';
   cards.append(
     note(doc, 'Image, title, condition, price and one action, shared by listing and home.'),
   );
@@ -93,6 +95,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   cards.append(cardHost);
 
   const checkoutSection = section(doc, 'store-checkout', 'Checkout form', 'molecule');
+  checkoutSection.dataset.projectSource = 'src/project/components/storefront/storefront.ts';
   checkoutSection.append(
     note(doc, 'Simulated order fields with local validation. No payment details are collected.'),
   );
@@ -110,6 +113,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   checkoutSection.append(checkoutHost);
 
   const listing = section(doc, 'store-listing', 'Laptop listing', 'organism');
+  listing.dataset.projectSource = 'src/project/components/storefront/storefront.specimens.ts';
   listing.append(note(doc, 'The three sample models composed from the shared product card.'));
   const listingHost = doc.createElement('div');
   listingHost.className = 'site-listing-demo';
@@ -120,6 +124,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   listing.append(listingHost);
 
   const headerSection = section(doc, 'store-header', 'Site header', 'organism');
+  headerSection.dataset.projectSource = 'src/project/components/storefront/storefront.ts';
   headerSection.append(
     note(doc, 'Brand, primary navigation and cart count, shared by every page.'),
   );
@@ -132,6 +137,7 @@ export function mountStorefrontSpecimens(doc: Document): HTMLElement[] {
   headerSection.append(headerHost);
 
   const pages = section(doc, 'store-pages', 'Website pages', 'templates');
+  pages.dataset.projectSource = 'src/project/components/storefront/storefront.specimens.ts';
   pages.append(
     note(
       doc,

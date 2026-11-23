@@ -5,6 +5,7 @@ import { createBooking } from './booking.ts';
 /** Catalog section for the booking flow; the live flow registers its own cleanup. */
 export function mountBookingSpecimens(doc: Document, cleanups: Array<() => void>): HTMLElement[] {
   const section = clonePage(doc, 'booking-catalog');
+  section.dataset.projectSource = 'src/project/components/booking/booking.ts';
   const booking = createBooking(doc);
   replaceFlow(section, booking);
   cleanups.push(() => booking.destroy());
