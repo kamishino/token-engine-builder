@@ -4296,15 +4296,15 @@ function contrastWCAG21(color1, color2) {
 * colorjs.io is stripped by Rollup (`treeshake.moduleSideEffects: false`).
 * Registration runs inside `ensureSpaces()` so tree-shaking cannot drop it.
 */
-var registered$1 = false;
-function ensureSpaces$1() {
-	if (registered$1) return;
+var registered = false;
+function ensureSpaces() {
+	if (registered) return;
 	ColorSpace.register(srgb_default);
 	ColorSpace.register(oklch_default);
-	registered$1 = true;
+	registered = true;
 }
 function plain(color) {
-	ensureSpaces$1();
+	ensureSpaces();
 	return {
 		spaceId: "oklch",
 		coords: [
@@ -4317,7 +4317,7 @@ function plain(color) {
 }
 /** Parse any CSS color string (`#hex`, `oklch(...)`, named) into OKLCH coords. */
 function parseToOklch(input) {
-	ensureSpaces$1();
+	ensureSpaces();
 	const converted = to(parse(input), oklch_default);
 	const [l, c, h] = converted.coords;
 	return {
@@ -4337,7 +4337,7 @@ function dtcgToOklch(value) {
 		h: c,
 		alpha: value.alpha ?? 1
 	};
-	ensureSpaces$1();
+	ensureSpaces();
 	const converted = to({
 		spaceId: "srgb",
 		coords: [
@@ -4356,17 +4356,31 @@ function dtcgToOklch(value) {
 }
 /** `oklch(60% 0.15 250deg)` CSS serialization of OKLCH coords (explicit hue unit, alpha-safe). */
 function formatOklch(color) {
-	ensureSpaces$1();
+	ensureSpaces();
 	return serialize(plain(color)).replace(/ ([0-9.]+)(\)| \/)/, " $1deg$2").replace(/\/ ([0-9.]+)\)/, (_match, alpha) => `/ ${Number((Number(alpha) * 100).toFixed(2))}%)`);
 }
 /** sRGB hex (`#rrggbb`) fallback for OKLCH coords, gamut-clipped by colorjs.io. */
 function oklchToHex(color) {
-	ensureSpaces$1();
+	ensureSpaces();
 	return serialize(to(plain(color), srgb_default), { format: "hex" });
 }
+/** The full 11-step ramp scale; the 5- and 9-step sets are subsets of it. */
+var FULL_RAMP_STEPS = [
+	50,
+	100,
+	200,
+	300,
+	400,
+	500,
+	600,
+	700,
+	800,
+	900,
+	950
+];
 /** True when the color renders inside the sRGB gamut without clipping. */
-function isInSrgb$1(color) {
-	ensureSpaces$1();
+function isInSrgb(color) {
+	ensureSpaces();
 	return Boolean(inGamut(plain(color), srgb_default));
 }
 /**
@@ -4378,12 +4392,12 @@ function isInSrgb$1(color) {
 * search holds both exact (chroma floored to 4dp so serialization stays in gamut).
 */
 function clampToSrgb(color) {
-	if (isInSrgb$1(color)) return color;
+	if (isInSrgb(color)) return color;
 	let lo = 0;
 	let hi = color.c;
 	for (let i = 0; i < 24; i++) {
 		const mid = (lo + hi) / 2;
-		if (isInSrgb$1({
+		if (isInSrgb({
 			...color,
 			c: mid
 		})) lo = mid;
@@ -4401,17 +4415,10 @@ function clampToSrgb(color) {
 /**
 * Portable browser-safe workbench color helpers (internal authoring SDK).
 *
-* Moved unchanged from the kami-design-prototype color-tools script; the
-* intentionally different CLI tapered-ramp helper (`createRamp`) and the
-* feedback `statusAnchors` wrapper deliberately do not live here.
+* `calculateOklchRamp` (linear lightness, constant chroma, for session
+* trials) is intentionally separate from the engine's tapered `buildRamp`
+* in `../shared/colors.ts`.
 */
-var registered = false;
-function ensureSpaces() {
-	if (registered) return;
-	ColorSpace.register(srgb_default);
-	ColorSpace.register(oklch_default);
-	registered = true;
-}
 function parseOpaque(css) {
 	const color = parseToOklch(css);
 	if (color.alpha !== 1) throw new RangeError("Contrast requires opaque colors");
@@ -4472,7 +4479,6 @@ function formatRampLabel(css, format = "hex") {
 	return `${lightness}% ${chroma} ${trimRampNumber(hue, 1)}°${alphaSuffix}`;
 }
 function contrastStatus(foreground, background) {
-	ensureSpaces();
 	const fg = parseOpaque(foreground);
 	const bg = parseOpaque(background);
 	const ratio = contrastWCAG21({
@@ -4498,34 +4504,22 @@ function contrastStatus(foreground, background) {
 		aaa: ratio >= 7
 	};
 }
-var OKLCH_STEPS = [
-	50,
-	100,
-	200,
-	300,
-	400,
-	500,
-	600,
-	700,
-	800,
-	900,
-	950
-];
-function colorToPlain(color) {
-	ensureSpaces();
-	return {
-		spaceId: "oklch",
-		coords: [
-			color.l,
-			color.c,
-			color.h
-		],
-		alpha: color.alpha ?? 1
+/** Recorded base step of a ramp family from a root element's dataset; 500 when unrecorded. */
+function rampBaseOf(dataset, family) {
+	const raw = dataset?.[`rampBase${family.charAt(0).toUpperCase()}${family.slice(1)}`];
+	if (raw === void 0 || raw === "") return {
+		base: 500,
+		error: ""
 	};
-}
-function isInSrgb(color) {
-	ensureSpaces();
-	return Boolean(inGamut(colorToPlain(color), srgb_default));
+	const base = Number(raw);
+	if (!Number.isInteger(base) || !FULL_RAMP_STEPS.includes(base)) return {
+		base: null,
+		error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted`
+	};
+	return {
+		base,
+		error: ""
+	};
 }
 function calculateOklchRamp(anchor, options) {
 	const { lightnessMin, lightnessMax, clampSrgb, baseStep = 500 } = options;
@@ -4544,14 +4538,14 @@ function calculateOklchRamp(anchor, options) {
 	finite(lightnessMax, "lightnessMax");
 	if (lightnessMin < 0 || lightnessMax > 1) throw new RangeError("lightness endpoints must be between 0 and 1");
 	if (!(lightnessMin < anchor.l && anchor.l < lightnessMax)) throw new RangeError("lightnessMin must be below anchor.l and lightnessMax above it");
-	if (!OKLCH_STEPS.includes(baseStep)) throw new RangeError(`baseStep must be an interior ramp step, not ${baseStep}`);
+	if (!FULL_RAMP_STEPS.includes(baseStep)) throw new RangeError(`baseStep must be an interior ramp step, not ${baseStep}`);
 	if (baseStep === 50 || baseStep === 950) throw new RangeError(`Boundary base step ${baseStep} is unsupported for anchored ramps`);
 	const hue = (anchor.h % 360 + 360) % 360;
-	const baseIndex = OKLCH_STEPS.indexOf(baseStep);
-	return OKLCH_STEPS.map((step, index) => {
+	const baseIndex = FULL_RAMP_STEPS.indexOf(baseStep);
+	return FULL_RAMP_STEPS.map((step, index) => {
 		let lightness;
 		if (index <= baseIndex) lightness = index === baseIndex ? anchor.l : anchor.l + (lightnessMax - anchor.l) * (baseIndex - index) / baseIndex;
-		else lightness = anchor.l - (anchor.l - lightnessMin) * (index - baseIndex) / (OKLCH_STEPS.length - 1 - baseIndex);
+		else lightness = anchor.l - (anchor.l - lightnessMin) * (index - baseIndex) / (FULL_RAMP_STEPS.length - 1 - baseIndex);
 		const source = {
 			l: lightness,
 			c: anchor.c,
@@ -4572,4 +4566,4 @@ function calculateOklchRamp(anchor, options) {
 	});
 }
 //#endregion
-export { calculateOklchRamp, contrastStatus, dtcgToOklch, formatColor, formatRampLabel, inspectColor, isInSrgb };
+export { FULL_RAMP_STEPS, calculateOklchRamp, contrastStatus, dtcgToOklch, formatColor, formatRampLabel, inspectColor, isInSrgb, rampBaseOf };

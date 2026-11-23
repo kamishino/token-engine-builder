@@ -1,4 +1,10 @@
-import { calculateOklchRamp, dtcgToOklch, formatColor, isInSrgb } from './color-tools.mjs';
+import {
+  calculateOklchRamp,
+  dtcgToOklch,
+  formatColor,
+  isInSrgb,
+  rampBaseOf,
+} from './color-tools.mjs';
 import { FONT_TRIALS, getFontTrial } from './font-trials.js';
 import { calculateTypeScale, fontPairingPatches, typeScalePatches } from './type-trials.js';
 
@@ -285,20 +291,6 @@ export function mountTrials({ root, dialog, model, session } = {}) {
     }
     return [...families.keys()];
   }
-  function rampBase(family) {
-    const raw = root?.dataset?.[`rampBase${family.charAt(0).toUpperCase()}${family.slice(1)}`];
-    if (raw === undefined || raw === '') return { base: 500, error: '' };
-    const base = Number(raw);
-    if (
-      !Number.isInteger(base) ||
-      ![50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].includes(base)
-    )
-      return {
-        base: null,
-        error: `Invalid recorded base step ${raw} for family ${family}; no step highlighted`,
-      };
-    return { base, error: '' };
-  }
   function familyEffectiveAnchor(family, base, baseToken) {
     const patch = session.patches().find((p) => p.path === `primitive.color.${family}.${base}`);
     const value = patch ? patch.$value : model.token(baseToken)?.$value;
@@ -329,7 +321,7 @@ export function mountTrials({ root, dialog, model, session } = {}) {
       setAnchorControlsEnabled(false);
       return;
     }
-    const { base, error } = rampBase(family);
+    const { base, error } = rampBaseOf(root?.dataset, family);
     if (error || base === null || base === 50 || base === 950) {
       errorEl.textContent =
         error || `Base step ${base} is a boundary step and cannot anchor a ramp`;
